@@ -1,1020 +1,868 @@
-# Security
+# 보안
 
-This document describes what the tool is allowed to touch, how that is enforced, how releases are
-built and can be checked, how it was reviewed, and what was actually found and fixed.
+> 🌐 한국어 문서입니다. English version: [`main` 브랜치의 SECURITY.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/SECURITY.md)
 
-This document describes the version this source tree builds, the one its
-`.codex-plugin/plugin.json` names. Historical differences below name the release they apply to.
-Unreleased source changes do not change any published release's bytes.
+이 문서는 이 도구가 무엇을 건드릴 수 있는지, 그것을 어떻게 강제하는지, 릴리스를 어떻게 만들고 어떻게
+확인할 수 있는지, 어떻게 검토했는지, 그리고 실제로 무엇을 발견하고 고쳤는지를 설명합니다.
 
-From v0.6.11 this tree builds two editions. Everything below describes the standard edition, and
-holds for the advanced edition too unless a passage names it: the advanced edition's capabilities
-are each off until a person turns one on, through the local bridge the Dashboard uses, and
-[The advanced edition](#the-advanced-edition) says what each does, once it is on, beyond what the
-rest of this page promises - and what its measurement harness does when a person runs it.
+이 문서는 이 소스 트리가 빌드하는 버전, 곧 `.codex-plugin/plugin.json`이 가리키는 버전을 설명합니다.
+아래의 과거 차이는 해당하는 릴리스를 밝혀 적습니다. 아직 공개되지 않은 소스 변경은 이미 공개된 어떤
+릴리스의 바이트도 바꾸지 않습니다.
 
-## Reporting
+v0.6.11부터 이 트리는 두 판을 빌드합니다. 아래의 모든 내용은 표준판을 설명하며, 고급판을 따로
+밝힌 대목이 아니면 고급판에도 그대로 들어맞습니다. 고급판의 기능은 사람이 대시보드가 쓰는 로컬 브리지를 거쳐
+켜기 전까지 하나하나 꺼져 있습니다. 켜진 기능이 이 문서의 나머지가 약속하는 것 밖에서 무엇을 하는지, 그리고
+사람이 고급판의 측정 도구를 돌릴 때 그것이 무엇을 하는지는 [고급판](#고급판)에 있습니다.
 
-If you find a security issue, please open an issue on this repository.
+## 신고
 
-This project operates no service of its own - no server, no endpoint, no telemetry - so there is no
-vendor backend to notify. The only service the code this project ships contacts is GitHub
-(github.com, and the GitHub storage hosts it redirects release downloads to), when setup downloads
-a release and when you press *Check for updates* - which from v0.6.11 also reads this repository's
-list of releases at api.github.com - or *Install another version...*, which reads that whole list
-there, and, from v0.6.5, raw.githubusercontent.com, when you ask for
-the compatibility data refresh. The Codex processes it starts talk to OpenAI with your
-existing sign-in, as Codex does (see *No network code in the recovery runtime* below). A finding in GitHub or in Codex itself
-belongs to that vendor's own reporting process, not here.
+보안 문제를 발견하시면 이 저장소에 이슈를 열어 주세요.
 
-## What it touches
+이 프로젝트는 자체 서비스를 운영하지 않습니다 - 서버도, 엔드포인트도, 텔레메트리도 없으므로 통보할
+벤더 백엔드가 없습니다. 이 프로젝트가 배포하는 코드가 직접 접속하는 서비스는 GitHub뿐입니다. 설치 중
+릴리스를 내려받을 때와 *업데이트 확인*을 누를 때의 github.com(그리고 GitHub가 릴리스 다운로드를 넘겨주는
+GitHub 저장 호스트들), v0.6.11부터 *업데이트 확인*이 이 저장소의 릴리스 목록을 함께 읽고
+*다른 버전 설치...*가 그 목록 전체를 읽는 api.github.com, 그리고 v0.6.5부터 사용자가 호환성 데이터 새로 받기를 요청할 때의
+raw.githubusercontent.com입니다. 이
+도구가 시작하는 Codex 프로세스는 평소 Codex와 마찬가지로, 이미 로그인된 계정으로 OpenAI와
+통신합니다(아래 *복구 런타임에는 네트워크 코드가 없음* 참고). GitHub나 Codex 자체의 문제라면 해당 벤더의
+신고 절차로 가야 하며 여기가 아닙니다.
 
-**Reads**, read-only for everything that is not its own:
+## 무엇을 건드리는가
 
-- Codex's SQLite state (thread metadata, turn history, the queue), opened with `mode=ro`,
-  `PRAGMA query_only=ON` and `PRAGMA trusted_schema=OFF`. SQLite takes its normal shared read
-  locks while it reads.
-- The conversation's rollout JSONL file, opened read-only: its first line, to confirm it is a
-  desktop-app conversation, and, for a usage limit only, up to 8 MiB just before the failure,
-  parsed in memory to find the reset time. That part of the file is conversation content.
-  Only the reset time and the name of the limit it belongs to, taken from the rate-limit snapshot,
-  are kept. Everything else is discarded, and nothing else from it is stored, logged or sent.
-- Only when you press *Rescan*, and only for a waiting recovery whose conversation
-  Codex's history has not caught up with, that conversation's whole rollout file, up to 32 MiB (a
-  larger one is not read), a line at a time, parsed in memory and dropped, to see whether a message
-  of yours that carries no marker of this tool's follows the failed turn's end. That is conversation
-  content too; only the yes-or-no answer is kept. It also lists the file names under the
-  `sessions` folder, opening none, to follow a conversation Codex split across files.
-- For a conversation an agent created, it also reads the rollout, a line at a time from its last 32 MiB, in memory, for the one word that says whether the person started the turn; only that answer is kept.
-- To prove its own message arrived, it has SQLite search that conversation's user messages and
-  queued messages for this tool's marker. Only rows containing the marker come back.
-- The recorded error of a failed turn. Its structured error type decides the category; only when a
-  failure carries no structured error at all is its message matched against a short fixed list of
-  transport failures. Either way, only the category name is kept.
-- Its own state and settings.
-- Windows process and Restart Manager information needed to identify the desktop app and its engine.
+**읽기** (자기 것이 아닌 것은 모두 읽기 전용):
 
-No prompt, assistant or tool content is kept in its state or written to its main log, apart from
-the conversation title Codex shows, which may be derived from your first message: notifications
-display it, and Windows keeps them in its notification history.
+- Codex의 SQLite 상태 (스레드 메타데이터, 턴 기록, 큐). `mode=ro`, `PRAGMA query_only=ON`,
+  `PRAGMA trusted_schema=OFF`로 엽니다. 읽는 동안 SQLite는 일반적인 공유 읽기 잠금을 겁니다.
+- 대화의 rollout JSONL 파일. 읽기 전용으로 엽니다. 데스크톱 앱 대화인지 확인하려고 첫 줄을 읽고,
+  사용량 한도일 때만 재설정 시각을 찾으려고 실패 직전 최대 8 MiB를 메모리에서 파싱합니다. 그 부분은 대화
+  내용입니다. 요청 제한 스냅숏에서 얻은 재설정 시각과 그 한도의 이름만 남기고 나머지는 모두 버리며, 그
+  밖의 무엇도 저장하거나 기록하거나 보내지 않습니다.
+- *다시 살펴보기*를 누를 때만, 그리고 Codex의 기록이 아직 따라오지 못한 기다리는 복구에 대해서만,
+  그 대화의 롤아웃 파일 전체를 최대 32 MiB까지(그보다 큰 파일은 읽지 않습니다) 한 줄씩 읽어 메모리에서
+  파싱한 뒤 버리며, 실패한 턴의 끝 뒤에 이 도구의 마커가 없는 사용자의 메시지가 있는지 확인합니다.
+  이것도 대화 내용이며, 남는 것은 예·아니요 답뿐입니다. 또 Codex가 여러 파일로 나눈 대화를 따라가려고
+  `sessions` 폴더 아래 파일 이름을 나열하되 하나도 열지 않습니다.
+- 에이전트가 만든 대화에 대해서는 그 턴을 사람이 시작했는지 알려 주는 낱말 하나를 찾으려고 롤아웃도 마지막 32 MiB부터 한 줄씩 메모리에서 읽으며, 남는 것은 그 답뿐입니다.
+- 자기 메시지가 도착했는지 증명하기 위해, SQLite가 그 대화의 사용자 메시지와 큐 메시지에서 이 도구의
+  마커를 찾게 합니다. 마커가 들어 있는 행만 돌아옵니다.
+- 실패한 턴에 기록된 오류. 구조화된 오류 유형으로 범주를 정하고, 구조화된 오류가 아예 없는 실패일 때만
+  그 메시지를 짧은 고정 목록의 전송 오류와 대조합니다. 어느 경우든 남는 것은 범주 이름뿐입니다.
+- 자체 상태와 설정.
+- 데스크톱 앱과 그 엔진을 식별하는 데 필요한 Windows 프로세스 및 재시작 관리자 정보.
 
-**Writes** while running:
+프롬프트, 어시스턴트 응답, 도구 내용은 상태에 저장하지도 본 로그에 남기지도 않습니다. 예외는 Codex가 보여 주는
+대화 제목이며, Codex가 첫 메시지에서 이 제목을 만들었을 수 있습니다. 알림이 이 제목을 표시하고, Windows는
+알림을 알림 기록에 보관합니다.
 
-- Files in its own `config/` and `logs/` directories, including the copy of the state file it
-  takes before the first watcher of a new version upgrades the schema, and before
-  `downgrade-state` rewrites it (`state.vN-backup-*.sqlite`), kept for forensics. From v0.6.5
-  that includes two compatibility files, each with one writer: `config/compatibility.json`, the
-  watcher's report, written atomically under the lock the watcher already holds; and
-  `config/compat-cache.json`, the Codex compatibility data a person asked for, written only by the
-  validator (the bridge's `compat-import`) and only after a document passed it. From v0.6.8 it also
-  holds `config/failure-seen.json`, one time - when a person last saw a failed recovery - which the
-  watcher, the popup and the window write through a temporary file under one named lock, and which
-  decides nothing but whether the icon is red. From v0.6.9 `logs/codex-start.log` holds one line
-  each time Codex starts the plugin's MCP server and that server considers starting the watcher:
-  what Windows wrapped the server in and what was decided, in fixed words, with no path in it.
-- Nothing, from the MCP server, since v0.6.9 measured what would happen: Codex runs each plugin's
-  MCP server in a job object that ends what that server starts, so the server starts no watcher and
-  writes one line saying so. Nothing else in the standard edition starts a process from inside
-  Codex. In the advanced edition, *start with Codex*, once a person turns it on, is the one
-  exception: the server then starts the watcher, through WMI where Codex's job would end it.
-- One continuation message to one exact thread, through the official `codex queue` CLI. Its
-  text is this product's message in the language and style you chose or, from v0.6.3, the
-  Custom message you wrote in the Dashboard (see *The Custom message is written in the
-  Dashboard, and nowhere else* below). In the advanced edition, the marker-free continuation and
-  the goal continuation, each once a person turns it on, go through Codex's app server instead.
-- When that message has to be withdrawn, `thread/queue/delete` requests to the official Codex App
-  Server for that exact queued item, repeated if the withdrawal cannot be confirmed.
-- The notifications it raises, which Windows keeps in its notification history. From v0.6.5 a
-  notification can instead be drawn as the product's own card beside the notification area - two
-  windows of its own that never take the focus - followed, once the card has been seen, by the same
-  toast raised silently into that history.
-- When you switch **Run at Windows sign-in** on or off in the window, its single `Run`
-  value is written or removed.
-- Only when you ask for it, one diagnostics JSON file at a path you choose, from **Export
-  diagnostics...** in the window or `codex-auto-resume.exe diagnostics`. It holds versions, settings,
-  every record's state, reason and the checks it is waiting on, the content-free journal (up to
-  2,000 entries) and the last 300 lines of each log; conversation and interruption ids become
-  aliases valid only inside that one file, and file-system paths, the Windows user name and
-  anything shaped like an e-mail address are replaced. It refuses to overwrite an existing file,
-  and nothing sends it. `errors.log` carries exception text this product did not write: that is
-  redacted the same way rather than filtered, and the file says so at the top.
+**실행 중의 쓰기**:
 
-The Codex processes it starts (`codex app-server`, `codex queue`) may also update Codex's own logs
-and caches, as any Codex process does.
+- 자체 `config/`와 `logs/` 디렉터리 안의 파일. 새 버전의 워처가 스키마를 올리기 직전, 그리고
+  `downgrade-state`가 상태를 되돌리기 직전에 뜨는 상태 파일 사본(`state.vN-backup-*.sqlite`)도
+  여기에 포함되며, 되돌리기용이 아니라 사후 확인용으로 남깁니다. v0.6.5부터는 쓰는 주체가
+  하나씩뿐인 호환성 파일 두 개도 포함됩니다. 워처의 보고서인 `config/compatibility.json`은 워처가 이미 쥐고
+  있는 잠금 아래에서 원자적으로 쓰고, 사람이 요청한 Codex 호환성 데이터인 `config/compat-cache.json`은
+  검증기(브리지의 `compat-import`)만, 그것도 문서가 검증을 통과한 뒤에만 씁니다. v0.6.8부터는
+  `config/failure-seen.json`도 들어갑니다. 사람이 실패한 복구를 마지막으로 본 시각 하나이며, 워처와 팝업과 창이
+  이름 붙은 잠금 하나 아래에서 임시 파일을 거쳐 쓰고, 아이콘을 빨갛게 할지 말고는 아무것도 정하지 않습니다.
+  v0.6.9부터는 `logs/codex-start.log`도 있습니다. Codex가 플러그인의 MCP 서버를 시작하고 그
+  서버가 워처를 시작할지 따져 볼 때마다 한 줄씩, Windows가 그 서버를 무엇으로 감쌌는지와 무엇을 결정했는지를
+  정해진 낱말로만 적으며 경로는 들어가지 않습니다.
+- MCP 서버는 아무것도 시작하지 않습니다. v0.6.9에서 실제로 재어 본 결과, Codex는 플러그인의 MCP
+  서버를 그 서버가 시작한 것을 함께 끝내는 작업 개체 안에서 돌립니다. 그래서 서버는 워처를 시작하지 않고 그
+  사실을 한 줄로 적습니다. 표준판에서 Codex 안으로부터 프로세스를 시작하는 것은 이것 말고 없습니다.
+  고급판에서는 사람이 *Codex와 함께 시작*을 켰을 때가 유일한 예외입니다. 그때 서버는 워처를 시작하며,
+  Codex의 작업 개체가 그 워처를 끝낼 상황이면 WMI를 거칩니다.
+- 공식 `codex queue` CLI를 통해 정확한 스레드 하나에 보내는 이어서 하기 메시지 한 건. 그 문장은
+  사용자가 고른 언어와 스타일로 된 이 제품의 메시지이거나, v0.6.3부터는 대시보드에서 쓴
+  직접 입력 메시지입니다(아래 *직접 입력 메시지는 대시보드에서만 씁니다* 참고). 고급판에서는 사람이 켠
+  마커 없는 이어서 하기와 목표 이어서 하기가 대신 Codex의 앱 서버를 거칩니다.
+- 그 메시지를 거둬들여야 할 때, 공식 Codex App Server에 보내는 그 큐 항목 하나에 대한
+  `thread/queue/delete` 요청(회수가 확인되지 않으면 다시 보냄).
+- 이 도구가 띄운 알림. Windows가 알림 기록에 보관합니다. v0.6.5부터는 알림을 대신 알림 영역
+  옆에 제품 자신의 카드로 그릴 수 있습니다. 포커스를 절대 가져가지 않는 자기 창 두 개이며, 카드가 보인
+  뒤에는 같은 토스트를 그 알림 기록에 조용히 띄웁니다.
+- 창에서 **Windows 로그인 시 실행**(Run at Windows sign-in)을 켜거나 끄면, 이 도구의 `Run` 값
+  하나를 쓰거나 지웁니다.
+- 사용자가 요청할 때만, 지정한 위치에 쓰는 진단 JSON 파일 하나. 창의 **진단 정보 내보내기...** 또는
+  `codex-auto-resume.exe diagnostics`로 만듭니다. 버전, 설정, 복구마다의 상태와 사유와 무엇을 기다리는지,
+  내용 없는 기록 최대 2,000건, 각 로그의 마지막 300줄이 들어갑니다. 대화 id와 중단 id는 그 파일
+  안에서만 통하는 별칭이 되고, 파일 경로와 Windows 사용자 이름, 이메일 형태의 문구는 대체됩니다. 이미
+  있는 파일은 덮어쓰지 않으며, 어디로도 보내지 않습니다. `errors.log`에는 이 제품이 쓰지 않은 예외
+  문구가 담길 수 있는데, 걸러내는 대신 같은 방식으로 가리고 파일 첫머리에 그렇게 적습니다.
 
-**Writes** at install time, for the current user only and never system-wide: a Start Menu
-shortcut, a shortcut on the Desktop only if you asked for one, the sign-in autostart value unless you decline it, the notification sender identity
-Windows requires before it will draw a toast at all, and the handler for the notification
-button's own URL scheme, and, from v0.6.16, the entry in Windows' Add or remove programs: one per-user key
-under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall` (`CodexAutoResume`; the other edition's adds its
-word), naming this version and folder and the command that removes it, with a copy of the installer's own
-uninstall, `uninstall\install.ps1`, kept in the installation for that command to name. Through the `codex plugin`
-CLI it also registers a local plugin
-marketplace and this plugin in your Codex configuration, and asks Codex to refresh
-marketplaces. v0.5.7 and earlier releases run that refresh with no name, so Codex refreshes
-every Git marketplace you have configured. From v0.6.0, it names this product's own marketplace
-and refreshes only that one. Uninstalling removes all of these, under the ownership checks
-described below.
+이 도구가 시작하는 Codex 프로세스(`codex app-server`, `codex queue`)도 여느 Codex 프로세스처럼 Codex
+자신의 로그와 캐시를 갱신할 수 있습니다.
 
-**Writes** while updating or uninstalling, on this PC only, none of it sent anywhere. An update that asks an open
-Dashboard to close has that window write its page and position to `config\reopen-after-update-<process id>.txt`,
-which the installer reads once to open the new version where it was and deletes. The uninstall that Settings >
-Apps starts copies the Dashboard program into a new folder of its own in the temporary folder,
-`%TEMP%\CodexAutoResume-Uninstall-<random>`, so that the installation can be deleted while the window shows it;
-the folder is removed once the copy has ended.
+**설치 시점의 쓰기** (현재 사용자에 한하며, 시스템 전역에는 절대 쓰지 않습니다): 시작 메뉴 바로 가기, 요청했을 때만 바탕 화면 바로 가기, 거절하지 않는 한 로그인 자동 시작 값, Windows가
+토스트를 그리기 위해 요구하는 알림 발신자 식별자, 그리고 알림 버튼이 쓰는 URL 스킴의 핸들러, 또 v0.6.16부터 Windows 설정 > 앱의 항목(`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall` 아래의
+사용자 단위 키 하나, `CodexAutoResume`이며 다른 판은 거기에 판 이름이 붙습니다)과, 그 항목이 가리킬 수 있도록 설치본 안에 보관해 두는 설치 프로그램 자신의
+제거 사본 `uninstall\install.ps1`. 또 `codex plugin` CLI를 통해 Codex 설정에 로컬
+플러그인 마켓플레이스와 이 플러그인을 등록하고, 마켓플레이스를 새로 고치도록 Codex에 요청합니다. v0.5.7과 그 이전 릴리스는 이름을 지정하지 않고 새로
+고치므로, Codex는 사용자가 설정한 모든 Git 마켓플레이스를 새로 고칩니다. v0.6.0부터는 이 제품 자신의 마켓플레이스를 이름으로 지정해 그 하나만 새로
+고칩니다. 제거하면 아래의 소유 확인을 거쳐 이 모두가 사라집니다.
 
-**Never reads**: `auth.json`, tokens, cookies, authorization headers, or process memory. The Codex
-processes it starts use Codex's own stored sign-in; this tool never sees it. The one exception is a
-feature of the advanced edition, off until a person turns it on, that switches between the person's own
-saved Codex accounts: it reads and replaces `auth.json` and keeps sealed copies of it (*Saved Codex
-accounts*, under *The advanced edition*).
+**업데이트와 제거 중의 쓰기** (이 PC 안에서만, 어디로도 보내지 않습니다): 열려 있는 대시보드에 닫아 달라고 요청하는 업데이트는 그 창이
+자기 페이지와 위치를 `config\reopen-after-update-<프로세스 id>.txt`에 쓰게 하며, 설치 프로그램이 이를 한 번 읽어 새 버전을 있던 자리에서 열고
+지웁니다. 설정 > 앱이 시작하는 제거는 설치본을 지우는 동안에도 창을 보여 줄 수 있도록 대시보드 프로그램을 임시 폴더의 새 폴더
+`%TEMP%\CodexAutoResume-Uninstall-<무작위>`에 복사하며, 그 사본이 끝나면 그 폴더를 지웁니다.
 
-**Never opens for writing**: a Codex database, rollout or configuration file. If a Codex database
-uses SQLite's write-ahead log, SQLite may still update the shared-memory index file (`-shm`) beside
-it while reading. Codex's state changes when the product asks official Codex interfaces to act:
-`codex queue` (add one message), `thread/queue/delete` (withdraw that same message), and
-`codex plugin` / `codex plugin marketplace` at install and uninstall (register, refresh or remove
-this product's plugin and marketplace). The advanced edition asks for more, each only while
-the capability that uses it is on, and only the methods that capability declares (the advanced core's
-`codex/protocol.rs`): adding one message to a queue with no marker, setting a goal the usage limit paused
-active again, resuming, starting and interrupting a turn, compacting a conversation, reading the list of models and
-putting a conversation's model back, reading usage and spending a reset credit. *Stop near a limit* also stops a
-running turn through the Codex app's own channel, the `\\.\pipe\codex-ipc` pipe. Its measurement harness, when
-a person runs a measurement by hand, asks for more whether or not any capability is on - among
-them `thread/goal/set`, `thread/queue/add` with words this product wrote, and `turn/start` (see
-*The measurement harness* under [The advanced edition](#the-advanced-edition)).
+**절대 읽지 않음:** `auth.json`, 토큰, 쿠키, authorization 헤더, 프로세스 메모리. 이 도구가 시작하는
+Codex 프로세스는 Codex가 저장해 둔 로그인 정보를 스스로 쓰며, 이 도구는 그것을 보지 않습니다. 단 하나의
+예외는 고급판의 기능으로, 사람이 켜기 전까지 꺼져 있으며 그 사람이 저장해 둔 자신의 Codex 계정 사이를
+전환합니다. 이 기능은 `auth.json`을 읽고 바꾸며 그 봉인된 사본을 보관합니다(*고급판* 아래 *저장된 Codex 계정*).
 
-## Enforced properties
+**쓰기 모드로 열지 않음:** Codex의 데이터베이스, rollout, 설정 파일. Codex 데이터베이스가 SQLite의
+write-ahead log를 쓰는 경우, 읽는 동안에도 SQLite가 그 옆의 공유 메모리 인덱스 파일(`-shm`)을 갱신할 수
+있습니다. Codex의 상태는 이 제품이 공식 Codex 인터페이스에 요청할 때 바뀝니다: `codex queue`(메시지 한 건
+추가), `thread/queue/delete`(그 메시지 회수), 그리고 설치·제거 시의 `codex plugin` /
+`codex plugin marketplace`(이 제품의 플러그인과 마켓플레이스 등록, 새로 고침, 제거). 고급판은 그것을 쓰는
+기능이 켜져 있는 동안에만, 그리고 그 기능이 선언한 메서드(고급판 코어의 `codex/protocol.rs`)만 더 요청합니다. 마커 없는
+메시지 한 건을 큐에 추가하기, 사용량 한도로 멈춘 목표를 다시 활성으로 돌리기, 턴을 재개하고 시작하고 중단하기, 대화 압축하기,
+모델 목록을 읽고 대화의 모델을 되돌려 놓기, 사용량을 읽고 재설정 크레딧 쓰기입니다. *한도 근처에서 멈추기*는 또 Codex 앱 자신의
+통로인 `\\.\pipe\codex-ipc` 파이프로 실행 중인 턴을 멈춥니다. 고급판의 측정 도구는 사람이 측정을 손으로 돌릴
+때, 켜진 기능이 있든 없든 그보다 많은 것을 요청합니다. `thread/goal/set`, 이 제품이 쓴 글을 담은
+`thread/queue/add`, 그리고 `turn/start`가 그 가운데 있습니다([고급판](#고급판)의 *측정 도구* 참고).
 
-- **No network code in the recovery runtime.** From v0.6.27 the runtime is the Rust core
-  (`codex-auto-resume.exe`, `car_core.dll` and the programs beside them in `app\bin`), and the
-  standard edition's binaries carry no networking code: the only HTTPS and TLS code in the Rust tree
-  (car-platform's `winhttp` and `tls` modules) is called by the advanced edition's courier alone, and
-  the standard core imports no networking library (no `winhttp.dll`, no `ws2_32.dll`), so the watcher
-  opens no connection of its own. The Python sources in `src/` that the core replaces, still in the
-  tree as the reference its tests compare it with, import no networking module either - nor, in the
-  advanced edition, its package's `advanced/src/` but for its courier - and a test fails if one gains
-  such an import. That is a property of the code, not a sandbox. In the advanced edition, from v0.6.20, the courier (the package's `courier/`) is the
-  one exception, and only while push notices, the status feed, the status server or Telegram's commands are on: a
-  short-lived process of its own that sends to the services a person typed in and reads status.openai.com - or, for the
-  last two, a resident one that listens on 127.0.0.1 or reads the paired Telegram bot (*The courier*, under
-  [The advanced edition](#the-advanced-edition)). The advanced edition's compatibility report reaches GitHub only by starting gh, the
-  GitHub CLI the person installed, when they ask in the Dashboard (*The compatibility report*, under
-  [The advanced edition](#the-advanced-edition)). *Run on another Python version*, which reached `www.python.org` up to
-  v0.6.26, has no code in the Rust build and is never offered (below). The traffic we know the product causes comes from elsewhere:
-  - The Codex processes it starts ask OpenAI for your current usage (`account/rateLimits/read`)
-    while a recovery is due. Codex identifies this tool to OpenAI by the client name and version
-    the tool gives it: `codex_auto_resume` and `0.1` in v0.5.7; from v0.6.0, `codex_auto_resume`
-    and the product's real version from the plugin manifest. These processes may also make
-    Codex's own background requests (for example refreshing your sign-in), as any Codex process
-    does. The resumed turn itself runs in your Codex desktop app, under your own Codex settings,
-    and goes to OpenAI like any turn you start.
-  - Setup: `scripts/bootstrap.ps1` downloads the release from GitHub over HTTPS and verifies it
-    before anything in it runs. The installer then asks Codex to refresh marketplaces. In v0.5.7
-    and earlier releases it names none, so Codex refreshes every Git marketplace you have
-    configured, fetching from their hosts. From v0.6.0, it names this product's own marketplace;
-    for the local marketplace it registers that is a no-op, and Codex fetches only if an earlier
-    GitHub registration of that name is still in place.
-  - When you use this plugin's tools, or ask Codex to run its commands, inside a conversation,
-    what they return (status, pending recoveries with their conversation ids, and for the
-    commands, local paths that include your Windows user name) becomes part of that
-    conversation, which Codex sends to OpenAI like any tool output. `get_status` also says
-    whether you have set an engine path (`codex_exe`), never the path itself, and in v0.5.7 it carried the install path, which contains
-    your Windows user name; from v0.6.0, it no longer includes the install path. From v0.6.5 it
-    also carries the Codex compatibility summary, as codes only - no version string, no path, no
-    free text, and not what other people report about that version.
+## 강제되는 속성
 
-  There is no telemetry, and no update check runs unless you press the button for it: from
-  v0.6.0 *Check for updates* makes one HEAD request to this repository's `releases/latest`
-  page and reads the version out of the address it redirects to, never out of the page,
-  which is not transferred. A redirect that leaves this exact owner and repository is
-  refused, and the version is rebuilt from its three numbers before it can reach a download
-  URL. This tool sends nothing to its developer; there is no
-  service of the developer's to send it to.
+- **복구 런타임에는 네트워크 코드가 없음.** v0.6.26 이후로 런타임은 Rust 코어(`app\bin`의
+  `codex-auto-resume.exe`, `car_core.dll`과 그 옆의 프로그램들)이며, 표준판의 바이너리에는 네트워크 코드가 없습니다. Rust
+  트리의 HTTPS·TLS 코드(car-platform의 `winhttp`와 `tls` 모듈)는 고급판의 쿠리어만 부르고, 표준판 코어는 네트워크
+  라이브러리(`winhttp.dll`, `ws2_32.dll`)를 하나도 가져오지 않으므로 워처는 스스로 연결을 열지 않습니다. 코어가 대신하는
+  `src/`의 Python 소스는 테스트가 코어와 견주는 기준으로 트리에 남아 있으며, 그것도 - 고급판에서는 쿠리어를 뺀 그 패키지의
+  `advanced/src/`도 - 네트워킹 모듈을 import하지 않고, 그런 import가 생기면 테스트가 실패합니다. 이것은 코드의 속성이지
+  샌드박스가 아닙니다. 고급판에서는 v0.6.20부터 쿠리어(패키지의
+  `courier/`)가 유일한 예외이며, 푸시 알림, 상태 피드, 상태 서버, Telegram 명령이 켜져 있을 때만 그렇습니다(뒤의 둘은 127.0.0.1에서 기다리거나 연결한 Telegram 봇을 읽는 상주 프로세스입니다). 사용자가 입력한 서비스로 보내고
+  status.openai.com을 읽는, 잠깐만 도는 자체 프로세스입니다([고급판](#고급판)의 *쿠리어*). 고급판의 호환성
+  보고서는 사람이 대시보드에서 요청할 때, 그 사람이 설치한 GitHub CLI인 gh를 시작해서만 GitHub에 닿습니다
+  ([고급판](#고급판)의 *호환성 보고서*). v0.6.26까지 `www.python.org`에 닿던 *다른 Python 버전으로 실행*은 Rust
+  빌드에 코드가 없고 내놓지도 않습니다(뒤에서). 이 제품이
+  일으키는 것으로 알려진 통신은 다른 곳에서 나옵니다.
+  - 이 도구가 시작하는 Codex 프로세스는 복구할 차례가 된 건이 있을 때 OpenAI에 현재 사용량을
+    묻습니다(`account/rateLimits/read`). Codex는 이 도구가 넘겨준 클라이언트 이름과 버전으로 이 도구를
+    OpenAI에 알립니다. v0.5.7에서는 `codex_auto_resume`와 `0.1`이고, v0.6.0부터는
+    `codex_auto_resume`와 플러그인 매니페스트에서 읽은 이 제품의 실제 버전입니다. 이 프로세스들은 여느 Codex 프로세스처럼 Codex 자체의 백그라운드 요청(예:
+    로그인 갱신)도 할 수 있습니다. 재개된 턴 자체는 사용자의 Codex 데스크톱 앱에서 사용자 자신의 Codex
+    설정으로 실행되며, 직접 시작한 턴과 똑같이 OpenAI로 갑니다.
+  - 설치: `scripts/bootstrap.ps1`이 HTTPS로 GitHub에서 릴리스를 내려받고, 그 안의 무엇이든 실행되기 전에
+    검증합니다. 이어서 설치 프로그램이 마켓플레이스를 새로 고치도록 Codex에 요청합니다. v0.5.7과 그
+    이전 릴리스는 이름을 지정하지 않으므로, Codex는 사용자가 설정한 모든 Git 마켓플레이스를 새로 고치며 그
+    호스트들에서 내려받습니다. v0.6.0부터는 이 제품 자신의 마켓플레이스를 이름으로 지정합니다.
+    설치 프로그램이 등록하는 로컬 마켓플레이스에 대해서는 아무
+    일도 일어나지 않으며, 같은 이름의 예전 GitHub 등록이 남아 있을 때만 Codex가 내려받습니다.
+  - 대화 안에서 이 플러그인의 도구를 쓰거나 Codex에게 이 도구의 명령을 실행하게 하면, 그 결과(상태, 대화
+    ID가 붙은 대기 중 복구 목록, 그리고 명령의 경우 Windows 사용자 이름이 들어간 로컬 경로)는 그 대화의
+    일부가 되고, Codex는 여느 도구 출력과 마찬가지로 그것을 OpenAI로 보냅니다. `get_status`에는 엔진
+    경로(`codex_exe`)를 설정했는지만 들어가고 경로 자체는 들어가지 않으며, v0.5.7에서는 Windows 사용자 이름이
+    들어간 설치 경로도 들어갔습니다. v0.6.0부터는 `get_status`에 설치 경로가 더 이상 들어가지
+    않습니다. v0.6.5부터는 Codex 호환성 요약도 코드로만 들어갑니다. 버전 문자열도, 경로도,
+    자유 문구도 없고, 다른 사람들이 그 버전에 대해 보고한 것도 없습니다.
 
-  From v0.6.11 the same press asks one more question once github.com has answered, because
-  `releases/latest` never names a pre-release: one unauthenticated `GET` to GitHub's list of this
-  repository's ten newest releases
-  (`api.github.com/repos/songyb111-gachon/codex-auto-resume-windows/releases?per_page=10`), with no
-  redirect followed and nothing about the machine in it. It is the one body the update check
-  parses, and it is read for one thing: the newest published pre-release - not a draft, tagged
-  `vMAJOR.MINOR.PATCH-alpha` or `-beta` with a stage's number - that is newer than both the version
-  installed and the newest release. A list that cannot be read, is over 32 MiB, is not a list or
-  has not arrived within the time the check has left - a deadline for the whole request, not only
-  for its first byte - offers nothing and changes nothing else in the answer. What it finds is only
-  offered, and only where there is no release to offer first, in a question whose default button is
-  *Not now*: a pre-release is installed only when you say yes, and the yes asks both questions
-  again, so a release published while the question was open is reported instead and nothing is
-  downloaded. It is installed only while the list still names it as published and it is newer than
-  the newest release, only over an older version, in the edition you have and with your state
-  kept, and - since no pre-release is ever pinned - verified against the `.sha256` published beside
-  it, the trust-on-first-use case `docs/PLUGIN.md` describes. The watcher, the panel and the MCP tools
-  never install one.
+  텔레메트리는 없고, 업데이트 확인은 단추를 누르지 않는 한 실행되지 않습니다. v0.6.0부터
+  *업데이트 확인*은 이 저장소의 `releases/latest` 쪽으로 HEAD 요청을 한 번 보내고, 버전을
+  페이지가 아니라 리디렉션이 끝난 주소에서 읽습니다. 페이지 본문은 오가지 않습니다. 이 소유자와
+  저장소를 벗어나는 리디렉션은 거부하며, 버전은 세 숫자로 다시 만든 뒤에야 내려받기 주소에
+  닿을 수 있습니다. 이 도구는 개발자에게 아무것도 보내지 않습니다. 보낼 개발자 쪽
+  서비스가 애초에 없습니다.
 
-  *Install another version...* on the same page is the bootstrap too (`-Versions`, then `-Pick`),
-  started by the window only when a person presses the button and again when they confirm a row;
-  building its dialog starts nothing, so the window audit never asks GitHub. It reads the whole list
-  of releases from a second api.github.com address on the same path - thirty to a page, at most twenty
-  pages, ending at the first page that is short or that reaches below v0.6.2, the page number the one
-  thing put in, each page under the same size, redirect and host checks and a deadline of 60 seconds,
-  or what is left of one budget of 400 seconds if that is less, the budget alone bounding the run - and any page that fails lists nothing, as does a twentieth
-  page as full as the rest, which more may follow. A picked version
-  never reaches a URL as typed: it is rebuilt from its integers by the version rule, the row must
-  still be offered exactly as it was shown when the list is read again, and `-Force` is required for
-  an older version or the other edition and refused for anything else, so a stray `-Force` never
-  widens a pick. The archive is downloaded, checked against its pin or its published `.sha256`,
-  tested and unpacked as every install's is, and only then is the install lock
-  (`Local\CodexAutoResume.Install`) taken; a lock held elsewhere installs nothing. For a version that
-  reads an older state, the installed version's own `downgrade-state --to <that version's schema> --stop-watcher` then asks
-  the watcher to stop and waits a minute at most - it is never killed, and a watcher that has not
-  stopped gets nothing installed and the state left as it was, though the request stands and it may
-  stop later, with nothing to start it again - converts the state in one transaction after a copy, and
-  answers on one closed line that must agree with its exit code. A conversion that fails starts the
-  installed watcher again and installs nothing. Only then does the archive's installer run, with the
-  edition change passed to it only on a change and only to installers that know editions. While it
-  runs, the window greys every action button, Start watcher included, so the window
-  cannot start the current watcher between the conversion and the installer. Nor does reading the
-  state put it back meanwhile: while an installation holds its lock, the window, the panel, Codex's
-  tools and the command line - a notification's Cancel, a status from Codex's skill, an installer's
-  own setup - read an older state as an older watcher's and never upgrade it; only a watcher, at its
-  start, does. A window or an MCP server left open from before the pick leaves it as it is after the
-  lock too, once the older version's installer has replaced the files it runs from. Nor can the control
-  layer start the current watcher meanwhile: while an installation holds its lock, the bridge's
-  `start-watcher`, which the window's Start watcher sends, and Codex's `start_watcher` tool refuse
-  (`start_failed`) and start nothing, as the start with Codex always has. The bootstrap's only
-  registry access is a read of the two policy keys' value names: while any policy value an older
-  version would stop applying is there - every one but `DisablePowerAction`, which holds back what no
-  older version has - or a key cannot be read, no version before v0.6.11-beta is offered.
+  v0.6.11부터는 같은 단추가 github.com이 답한 뒤에 질문을 하나 더 합니다. `releases/latest`는 사전
+  릴리스를 알려 주지 않기 때문입니다. GitHub에 있는 이 저장소의 최신 릴리스 열 개 목록
+  (`api.github.com/repos/songyb111-gachon/codex-auto-resume-windows/releases?per_page=10`)으로 인증 없는
+  `GET`을 한 번 보내며, 리디렉션은 따라가지 않고 이 PC에 관한 것은 아무것도 들어 있지 않습니다. 업데이트
+  확인이 파싱하는 본문은 이것 하나뿐이고, 읽어 내는 것도 하나뿐입니다. 초안이 아닌 공개된 사전 릴리스로서
+  `vMAJOR.MINOR.PATCH-alpha` 또는 `-beta`(단계 번호 포함)로 태그되어 있고, 설치된 버전과 최신 릴리스보다
+  모두 새로운 것 가운데 가장 새로운 것입니다. 읽을 수 없거나, 32 MiB를 넘거나, 목록이 아니거나, 확인에 남은
+  시간 안에 다 받지 못한 응답은(첫 바이트만이 아니라 요청 전체에 걸린 기한입니다) 아무것도 제안하지 않으며
+  답의 나머지도 바꾸지 않습니다. 찾은 것은 제안만 하며, 먼저 제안할 릴리스가 없을 때만 기본 단추가 *나중에*인
+  질문으로 묻습니다. 사전 릴리스는 사용자가 예라고 답할 때만 설치되고, 그 예는 두 질문을 다시 묻습니다. 그래서
+  질문이 열려 있는 동안 나온 릴리스가 있으면 그것을 알릴 뿐 아무것도 내려받지 않습니다. 목록이 여전히 공개된
+  것으로 적고 있고 최신 릴리스보다 새로울 때만, 그보다 오래된 버전 위에만, 지금 쓰는 판 그대로, 상태를 유지한
+  채 설치됩니다. 사전 릴리스는 고정되는 일이 없으므로 옆에 공개된 `.sha256`과 대조하며,
+  이는 `docs/PLUGIN.md`가 설명하는 처음 사용 시 신뢰(trust-on-first-use)의 경우입니다. 워처도, 패널도,
+  MCP 도구도 사전 릴리스를 설치하지 않습니다.
 
-  No compatibility refresh runs unless you ask for it either. From v0.6.5 the Codex
-  compatibility data refresh happens at exactly two moments: *Refresh compatibility data* on the
-  Diagnostics page (`scripts/bootstrap.ps1 -Compatibility`), and a *Check for updates* that
-  github.com answered, whether or not an update exists - and even then only while enough of the
-  check's time is left, so it never makes the update answer late or changes it. It is the
-  bootstrap again, never the watcher, and no MCP tool can start it. It makes one HTTPS `GET` to
-  one constant URL - this repository's `src/codex_auto_resume/data/codex_compat.json` on `main`,
-  at raw.githubusercontent.com - with no query string and nothing about the machine in it; a
-  download that ends on any other host is refused, and one over 256 KiB is refused before the
-  validator is started. The body goes to a temporary file the bootstrap deletes afterwards, and is
-  never parsed or run by PowerShell: it is handed to this installation's own validator,
-  which is described under *Compatibility data can only restrict* below. An advanced installation asks one more constant URL on the same host the same way, for the advanced edition's measurement data.
-- **No shell, and no values in script text.** The Rust core starts every process through one
-  starter (car-platform's `spawn`), always with an argument list and `CREATE_NO_WINDOW`, never
-  through a shell, and it evaluates no code it reads. Windows PowerShell runs the
-  installer, the uninstaller and the plugin's setup script; the core uses it to raise
-  notifications, and at setup to create the Start Menu shortcut (the list of running ChatGPT and Codex
-  processes is not its: since v0.6.24 it is one Toolhelp snapshot in the program's own process, of which
-  only the ChatGPT.exe and codex.exe rows are kept). Both receive their values - toast text, shortcut paths - as
-  environment variables read by a constant script (car-platform's `pwsh`). PowerShell
-  does not parse an environment variable's value as code, so no character in a conversation title
-  or a folder name can change what runs. The core starts PowerShell by its full path under
-  `%SystemRoot%\System32`, and `Install.cmd` and `Uninstall.cmd` call both `chcp` and PowerShell the
-  same way, so a program of the same name sitting beside them is not run instead. The core quotes
-  every command line it starts by the `CommandLineToArgvW` rules, and the settings window and the
-  watcher host start the core (`app\bin\codex-auto-resume.exe`) by its full path, with the shell
-  and the console window both off.
-- **Its own code, found by path.** This is new in v0.6.0. The skill tells Codex (an instruction, not a check) to run the setup script by its
-  absolute path inside the plugin, not as a relative `scripts/bootstrap.ps1`, which would resolve
-  against the user's project and could run a script of the same name from it. From v0.6.27 the
-  sign-in value names the installed watcher host, `app\bin\CodexAutoResume.exe`, by its full path.
-  A value an earlier version wrote, naming `runtime\pythonw.exe`, reaches the stand-in of that name
-  (see *Code signing*), which hands only the exact command lines published versions wrote to the
-  same host; the next setup writes the value again to name the host. Up to v0.6.26 the sign-in
-  launcher started the installed application; its fallback, for installations older than the
-  application directory, searched Codex's plugin cache only under this product's own marketplace
-  (`codex-auto-resume-windows`), and the only other copy it would start was the one recorded when
-  setup ran. If neither qualified, the launcher logged that no engine was found and started nothing.
-  In v0.5.7 the skill gives the relative path, and the fallback accepts a same-named plugin from
-  any marketplace in the cache.
-- **Exact thread only.** Thread ids must be canonical UUIDs. `--last` is never used.
-- **No secrets in logs or state.** Engine events are logged from a fixed message table, with
-  untrusted values masked unless they are hex or digits. Prompt text, error text and account
-  identifiers are discarded at parse time. From the usage response, only numeric usage windows,
-  reset times and the limit bucket's name are kept; from an error, only its category.
-  A few lines outside the table record local facts: the main log records the state directory's
-  path, which contains your Windows user name, and the engine's version string - in v0.6.4 and
-  earlier only for an engine this tool was not verified against, from v0.6.5 for every engine,
-  beside the Compatibility Registry's codes for it. Tracebacks go only to a separate error log
-  (`errors.log`), and the main log records the exception class name only.
-- **Fail closed.** Unknown loaded state, unknown usage, an unavailable probe, a corrupted state file
-  or, from v0.6.5, a compatibility evaluation that could not run results in waiting or refusing,
-  never in sending.
-- **No duplicate resume.** The interruption is durably reserved (SQLite, `synchronous=FULL`,
-  `BEGIN IMMEDIATE`) before any external process can accept a message. If the result of a send is
-  ambiguous, the record enters `submission_unknown` and is never resent. The watcher keeps checking
-  it for 24 hours, and if the message turns out to have arrived it is matched to the exact turn
-  it started and follows that turn to its outcome. (`resumed`, the name v0.5 wrote on delivery,
-  is kept so old rows stay valid and is never written now.)
-- **Observe only sends nothing, twice over.** From v0.6.11 Observe only is refused by the watcher on
-  the setting and by the claim itself on the state's own switch, which the setting is written into, so
-  either one alone stops a send the other has not heard of yet. What a conversation seen for the first
-  time gets and which projects may resume only ever hold an interruption for a person when it is
-  detected, and a project that cannot be read is held; a project is only a digest, it narrows what
-  may be sent and never names a conversation, whose identity stays its exact UUID.
-- **The waits and the guards only hold back.** From v0.6.11 the Custom retry waits are picked from
-  closed lists, the second to fifth starting at the engine's own 15-minute floor, which with the five
-  continuations a day stays a constant of the engine, not a setting; jitter and a named Retry-After only
-  lengthen a wait, and the time ceiling only stops a task sooner. The task-changed guard reads a
-  folder's `.git/HEAD` as a file - git is never started - and never a share path, and keeps only a
-  digest; the context-cost guard reads one number of Codex's, and only where it is a numeric column.
-  A guard's hold is a hold like any other: the claim and the last look before the send refuse it, and
-  only Let it continue, bound to the exact record, lets it go. Each is off by default.
-- **An administrator's policy keys only hold back.** From v0.6.11 seven values under
-  `Software\Policies\CodexAutoResume`, in `HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, are read and
-  never written - the core's `startup` module is still the only code that writes the registry - and applied after the
-  settings are read, never to the file: they can pause recovery, force Observe only, turn off the update
-  check or the status file, lower the attempts' ceiling, add quiet hours and, from v0.6.12, turn the power action off, and nothing else. Both
-  places' restrictions hold, a malformed value is ignored, one that is there and cannot be read holds the
-  most it could, and a write that would loosen one is refused.
-  `DisableAutoResume` is written into the state as a Pause before every check and refused by the engine
-  on the key as well. They are what a cooperating installation obeys, not a lock: the program is the
-  person's own, in their own folder, and a copy run from a source checkout reads none.
-- **Path confinement.** Owned directories are rejected if they are links, or if they resolve outside the
-  configured home. The resolve-based check also catches NTFS junctions, which a plain symbolic-link test does not.
-- **No contention with the app's thread lock.** There is no byte-lock API anywhere in the adapter.
-  Loaded state is determined purely from the Restart Manager inventory, so the tool never takes
-  the app's own thread writer lock. Reading Codex's databases uses SQLite's normal shared read locks.
-- **Least privilege.** No administrator rights are required. Optional autostart writes a single value
-  under the current user's `Run` key. No service, no scheduled task, nothing system-wide. From
-  v0.6.11 **Keep this PC awake while a task waits**, off by default, is the watcher's own request to
-  Windows (`SetThreadExecutionState`), which it takes back when nothing waits, after the hours chosen
-  (with Unlimited, not while a task waits), on a pause and when it stops, and which Windows ends with
-  the watcher; no power setting is changed, and nothing wakes a sleeping PC. The memory guard (from
-  v0.6.11, off by default) stops the watcher itself, between two checks, through the same stop a
-  person asks for; it leaves with an exit code
-  of its own that the sign-in launcher never starts again, and the standard edition has no
-  supervisor or other process that would. A status file for other tools (off by default) is a file
-  in the watcher's own `config\`, written whole: no port is opened and nothing listens.
-- **The power action asks Windows, and starts nothing.** From v0.6.12, off by default and turned
-  on only in the Dashboard, the watcher can put the PC to sleep, hibernate it or shut it down once
-  every usage-limit recovery has ended. It is the watcher's own call of `SetSuspendState`, or of
-  `ExitWindowsEx` with `EWX_POWEROFF` and no `EWX_FORCE` or `EWX_FORCEIFHUNG`, so every program may
-  refuse a shut down and Windows then does not shut down. Before the call it enables
-  `SeShutdownPrivilege` on its own token - a privilege a standard user holds, not administrator
-  rights - and disables it again if the call fails; an account without that privilege is offered
-  nothing. `powrprof.dll` and `wtsapi32.dll` are loaded from System32 only
-  (`LOAD_LIBRARY_SEARCH_SYSTEM32`), since neither is a KnownDLL. No process, scheduled task or
-  service is started (`shutdown.exe` and `rundll32` are never used), no Windows setting is changed -
-  Hibernate is never turned on and `powercfg` is never run - wake timers stay as Windows has them,
-  and it never shuts down while another person's session is signed in or disconnected. The batch is
-  written as done before Windows is asked, so a refusal is never retried. MCP, the icon and a notice
-  can only turn it off or stop one batch, named by an opaque id that every batch end replaces; an
-  administrator's `DisablePowerAction` holds it - one turned on before does nothing while the value is
-  set. The code refuses to act whenever `unittest` is
-  loaded, so no test can make a real call.
-- **Named objects planted by a less-trusted process are refused.** This is new in v0.6.0. The watcher's single-instance mutex, its stop event and the wake event the control layer signals to make it look now have
-  predictable names in the session namespace, where a process running at Low integrity may create
-  objects. If any of them already exists with an integrity label below Medium (the level an ordinary
-  user's programs run at), the watcher refuses it and logs `named_object_squatted`. A planted
-  mutex makes the watcher refuse to run and status read unknown; uninstall treats that unknown as
-  it treats any other, and aborts before removing anything. A planted stop event makes the watcher
-  refuse to start, so status reads not running. This covers an object a lower-integrity process
-  creates first. It does not cover a lower-integrity process that opens the running watcher's
-  mutex and takes it when the watcher exits: that mutex carries the watcher's own Medium label, so
-  it is not refused, and status reports a running watcher when none is, as in v0.5.7. In v0.5.7 a
-  planted mutex makes status report a watcher running when none is, and a planted, signalled stop
-  event makes a real watcher quit on start, logging only an ordinary stop request - nothing that
-  points to the planted event. From v0.6.11 the watcher's icon makes one more, the demo event that
-  Diagnostics' **Show me what happens** signals, and refuses a planted one the same way; a signal on it
-  can do nothing but draw one card of made-up words whose buttons do nothing, which is never a
-  Windows notification and reaches neither the recovery state nor the engine. From v0.6.18 an object
-  that already exists is refused as well when its owner is another account - one at the same
-  integrity, such as a sandbox account commands may run under in this session - and not the
-  computer's administrators or Windows itself, which only more rights can make owners.
-- **Tools that turn recovery back up request approval through MCP annotations.** This is new in v0.6.0. The plugin's MCP tools that can turn recovery back on or
-  up, or change its settings - `resume_auto_recovery`, `enable_conversation_recovery`,
-  `reset_recovery_budget`, `start_watcher`, `update_settings`, `restore_default_settings` and,
-  from v0.6.11, `release_hold` - are annotated `destructiveHint: true`, and so are `cancel_recovery`
-  and `clear_recovery_history`.
-  This requests approval; actual prompt behavior depends on Codex and its approval settings,
-  and has not been observed for this release. `pause_auto_recovery`,
-  `disable_conversation_recovery`, `retry_now` and `postpone_recovery` are not: pausing and
-  switching one conversation off never add automation, `retry_now` only moves an already-registered
-  attempt earlier, with every check still applied, and a postponement only ever makes one record
-  later. Taking a person's own postponement away again (**Don't postpone**, v0.6.11) brings a send
-  nearer, so it is no MCP tool at all: only the Dashboard and the notification-area popup offer it,
-  bound to the exact record and conversation, and it goes back no further than what the schedule says
-  without that postponement - never past an objection window, a retry's wait or a usage reset. The two switches do not cost the same, though. Pausing withdraws a
-  continuation already waiting in Codex's queue, and a withdrawal the watcher can confirm puts that
-  recovery back in its waiting state with its attempt returned, so resuming picks it up again; only
-  a withdrawal that cannot be confirmed becomes `submission_unknown`, and only a pause over a
-  submission that was already uncertain ends as `failed`. Switching one conversation off cancels
-  every recovery it has waiting, and a cancelled recovery is final: switching that conversation
-  back on does not revive it, and giving attempts back refuses it. The prompt is Codex's to show:
-  this product can only mark its tools, and Codex's approval settings decide whether a prompt
-  appears. `update_settings` offers and accepts only the settings a person can change in the
-  window, not the engine path (`codex_exe`) or the detection look-back, and `get_status` does not
-  include the install path. From v0.6.3 `update_settings` also leaves out the text of the Custom message, while the
-  settings `get_status` carries include it, read-only: Codex can read it there and cannot change it (see
-  the next item). In v0.5.7 only `restore_default_settings` and `cancel_recovery` are
-  marked; `set_auto_recovery`, `reset_recovery_budget`, `start_watcher` and `update_settings`,
-  which there also offers the engine path, have no destructive annotation requesting approval,
-  and a pause-withdrawn recovery there is cancelled outright. The advanced edition adds three
-  tools that list its capabilities or turn them off. They carry no destructive annotation, because they
-  only ever do less, and no tool turns a capability on (`advanced/tests/test_advanced_surfaces.py`).
-- **The Custom message is written in the Dashboard, and nowhere else.** New in v0.6.3. It is
-  the one piece of text a person writes that this product then sends by itself, into that
-  person's conversations, at every interruption it covers, while nobody is watching. So it is
-  written only through the local control layer the Dashboard uses, and never through
-  the plugin's MCP tools: `update_settings` leaves the text fields out of its schema and
-  refuses them by name when a client sends them anyway. From v0.6.11 the same holds for a message
-  for one conversation (`custom_message_by_thread`), written from its task's row in the Dashboard:
-  checked by the same validator, at most 50 conversations, no MCP tool writes it and
-  `update_settings` refuses it. A prompt-injected model that could
-  write it would turn one injected instruction into a standing one, delivered at every future
-  interruption. What Codex may still set - the continuation language, the style and the
-  Custom mode - only chooses among texts this product ships or the person wrote. The new
-  `preview_recovery_message` tool is annotated `readOnlyHint: true`, saves nothing and sends
-  nothing; it accepts a language and style to preview with, and refuses Custom text. The
-  placeholders a message may use are a whitelist - `{reason}`, `{category}`, `{attempt}`,
-  `{max_attempts}` and `{reset_time}`, values this product counted or was told by Codex - so
-  a placeholder nobody has thought of yet is refused by default, and the ones that would put
-  the prompt, the reply, the conversation title, a path, the Windows account name, the raw
-  error, an account, an e-mail address, a credential or a token into the message are refused
-  by name, saying why. A message is at most 2,000 characters, and it is stored and sent
-  exactly as typed or refused; it is never trimmed or rewritten. The same check runs when the
-  settings file is read, so text put into `config/settings.json` by other means that fails it
-  is treated as not set, and the next message in the fallback is sent instead. Nothing about
-  the text can change what is recovered: it is built only after the classifier has found the
-  interruption recoverable and every gate has passed, it is attached only to a recoverable
-  kind of interruption, and it cannot skip a check or choose a different conversation.
-- **A notification button can cancel one recovery or open one page, and nothing else.** The
-  `codex-auto-resume:` handler accepts exactly three requests. `cancel` names one interruption
-  by its opaque id, which has to match a real record, and can only stop a recovery. `open`,
-  new in v0.6.3 for the **Open Dashboard** button, names one page from a fixed list -
-  Overview, Pending, History, Statistics, Diagnostics or Settings - and opens it. It changes no
-  state and cannot cause a send, so a page that knows the scheme can at worst open a window.
-  The third, from v0.6.12, stops the power action for one batch, named by that batch's opaque id, which every batch
-end replaces; it can only turn the action off. Anything else is logged as unsupported and ignored. From v0.6.5 the notification card's
-  buttons are the toast's buttons, as data, and a press is handled inside the watcher rather than
-  through the handler - parsed by the same three parsers, with the same three outcomes: one exact
-  interruption cancelled through the control layer, one of the window's own pages opened, or one batch's power
-  action stopped. The
-  card imports nothing that can send, and the tests hold it to that. From v0.6.11 the needs-you
-  notice, off by default, has one button, **Open Dashboard**, at the Settings page: no cancel, and
-  no setting is written from a notification - which kinds are told is chosen on that page. What it
-  keeps to be told once is a table nothing that decides a send reads, and it never becomes a record.
-  The notice that tasks fell due during a long sleep (from v0.6.11, off by default) also has one
-  button, **Open Dashboard**, at Pending: no cancel, since it is about several tasks, each of which
-  is let continue or cancelled there on its own row. The memory guard's two notices (from v0.6.11,
-  off by default) are about the watcher, not a task: each has one button, **Open Dashboard**, at
-  Diagnostics or at the Overview.
-- **Front ends ask; the watcher alone sends.** New in v0.6.3. The **Auto-resume** switch
-  beside each task, on the Pending page and in the notification-area popup, carries the exact
-  interruption id and conversation id of the row it was drawn in. When the click arrives, the
-  control layer reads the record again and refuses one that no longer exists, has finished,
-  or belongs to a different conversation, and a refused click changes nothing - so a list that
-  re-sorted between drawing and clicking cannot turn a click on one task into a change to
-  another. What it changes is that conversation's switch, which is policy: it sends
-  nothing, and turning it on leaves every gate to run. The popup runs inside the watcher
-  process, on the notification-area icon's thread, and is a front end like the Dashboard: it
-  asks the control layer only for what its rows and menus offer - the pending list, the status, the global
-  switch and the per-task switch, postponing a task and taking that back, letting a held task continue, a
-  conversation's or a project's rule, and, in the icon's menu, turning the power action off - and imports nothing that can put a continuation into
-  Codex. **Cancel all** on the Pending page cancels every pending recovery one exact record
-  at a time. Cancelling is the only action offered in bulk, because it can only reduce what
-  the tool does; there is deliberately no bulk retry. The advanced edition has one exception: a
-  measurement a person runs by hand is carried out by the bridge process itself, not the
-  watcher, and some measurements put words into the conversation they are pointed at (*The
-  measurement harness*, below).
-- **Compatibility data can only restrict.** New in v0.6.5. The Codex Compatibility Registry's
-  data ships in the release and can be refreshed from this repository on request (above), so data
-  from outside the release reaches a decision the watcher makes - and it is built so that it can
-  only make that decision more careful. A failed local check always wins: nothing a document says
-  turns it into anything that sends. A document can mark a capability incompatible, for an
-  exact Codex version or a range, and then the watcher sends nothing while that data is in force;
-  it can mark one verified, or from v0.6.7 checked, only for an exact version, citing an evidence
-  file, and only where the local checks already pass - which changes the word shown and not what
-  is sent. A local check that fails on a version the data checked or verified reads as failed
-  here, since the cause is then most likely this computer rather than that version, and it
-  still sends nothing, exactly as incompatible does. A check that could not run stays unknown
-  whatever the data claims, and unknown sends nothing. The validator,
-  the bridge's `compat-import`, is the only writer of `config/compat-cache.json`: it refuses whole a
-  document of an unknown format, a malformed or oversized one, one with a duplicate key or a
-  number that is not finite, a range that tries to grant trust, one that says it needs a signature
-  (the slot is reserved and nothing verifies one yet), one older than the data already in force or
-  than the bundled data, one dated more than a day ahead of this computer's clock, and one meant
-  for a newer version of this product; a refusal leaves the cache exactly as it was. The cache is validated again on every
-  read. Refreshed data past its expiry, or dated ahead of a clock that was set back, keeps its
-  restrictions and loses its trust, so no clock can lift a restriction. Every reason that reaches
-  a person or a model is a code from a closed list, never text from a document. The watcher's report,
-  `config/compatibility.json`, is bound to the Codex executable it describes by a digest of its
-  path and its size and time, and every reader refuses one that is damaged, too old or about a
-  binary that has since changed. The MCP server can read a summary of it, as codes only, and cannot
-  refresh or import anything. And a failing evaluation fails closed: the gate reads unknown, and
-  nothing is sent on the strength of a check that did not run.
-- **What others report decides nothing.** New in v0.6.10. The Diagnostics page shows, beside the
-  Codex version, how many of the reports other people filed for that exact version saw it work,
-  fail or neither. Nothing can prove such a report was not written by hand, so it is built to
-  inform and never to decide. Its counts are a file of their own that ships with each release,
-  `src/codex_auto_resume/data/reported.json`, beside the compatibility data and never inside it,
-  and no request fetches it. One module reads it (`compat/reported.py`), with a reader of its own:
-  a size cap checked before parsing, the registry's decoder (a duplicate key, a number that is not
-  finite or too deep a structure refused), exact keys, and counts that must add up. Only the view
-  a person reads imports that module; the engine, the watcher's loop, the gates, the registry's
-  standing, permits, evaluator and cache, the popup and the tray never do, and
-  `tests/test_reported_isolation.py` holds that by structure and by behaviour - a thousand reports
-  that a version worked leave one with no evidence of its own *compatible*, a thousand that it
-  failed leave a verified one verified, and neither moves a permit or what the watcher writes. A
-  damaged file reads as *could not be read* and can never refuse the registry. The MCP summary
-  never carries the counts. And the compatibility data cannot rest on someone else's report: the
-  validator refuses a claim whose evidence is under `docs/evidence/community/`, in any spelling
-  Windows would still open as that folder.
-- **A report's pull request is judged by `main`'s check, as data.** New in v0.6.10.
-  `.github/workflows/community-report.yml` runs on `pull_request_target`, so its definition is
-  always `main`'s and a fork cannot rewrite the check it is judged by. It never runs the head: it
-  checks out the base commit with no token left on disk, holds `contents: read` and no secret,
-  installs nothing, keeps no cache or artifact, runs for at most five minutes, and reads the
-  head's commits with git plumbing only (`build/community_check.py`) - nothing in them is checked
-  out, merged or run. A contributor's pull request, from a branch whose name starts with
-  `compat-report/`, may add one new file, at
-  `docs/evidence/community/<their GitHub login>/codex-cli-<its own version>.json`, of at most 1 MB
-  known before it is read, that the report reader (`build/community_report.py`) accepts, and that
-  is not a copy of a filed report; anything else is refused. The report's own levels and verdict
-  are recomputed from what it measured, and only ever lowered. `tests/test_workflow_privilege.py`
-  and `tests/test_community_check.py` hold each rule.
-- **A report that passes is filed by `main`'s code, as data.** This is the repository's own
-  machinery rather than the product's, and works from the day it is on `main`.
-  `.github/workflows/community-file.yml` files what the check accepted with no step by the
-  maintainer, in two jobs, so that nothing a stranger sends can reach its write access. The first,
-  `plan`, holds no write access at all: a read-only token is given only to the steps that ask
-  GitHub's list and read endpoints and run nothing else, and the steps that run Python
-  (`build/community_file.py`) have no token. It fetches each pull request's commits anonymously,
-  with no file over 1 MB brought over, judges them again with the same check against `main` as it
-  is then, builds this project's own regeneration of the report - never the sender's bytes - and
-  runs the tests that read what a filing writes on the tree that would become `main`. Its whole
-  answer is a git bundle and a few lines of text, kept for a day. The second, `write`, starts on a
-  fresh runner, runs no Python and no repository code, uses git and gh by absolute path with no
-  configuration of the runner's and no hooks, and trusts nothing it is handed: it re-derives every
-  commit from git and refuses one that adds more than one report, changes a filed one, touches any
-  path but that report and the index, README and counts every filing rewrites, names a folder
-  Windows keeps for a device, or carries a message other than the filer's own. GitHub's hash for
-  every blob and tree it uploads has to equal the one tested, and `main` moves only forward and only
-  from the exact commit the plan was made on, so a race is lost rather than won wrongly. dev takes
-  the same files only when that cannot touch anything else on it. What a sender is told is fixed
-  text, with no mention, link or markup. The limits a maintainer used to apply - account age, one
-  open report per account, reports per account and per Codex version per week, a budget of Codex
-  versions the project's data does not name - are counted from `main`'s own history and keyed by
-  numeric account id, which a rename does not change. The repository variable `COMMUNITY_AUTOFILE`
-  pauses it on anything but unset or `on`, `COMMUNITY_BLOCKED` refuses an account, and cancelling a
-  running job stops it at once. A pull request whose comment the survey's page of recent comments
-  misses is read on its own before anything is decided about it, so none is told twice. `tests/test_workflow_privilege.py` and `tests/test_community_file.py`
-  hold each of these, the second by running the write step itself against a stand-in for GitHub.
+  같은 페이지의 *다른 버전 설치...*도 bootstrap입니다(`-Versions`, 이어서 `-Pick`). 창은 사람이 단추를 누를
+  때와 행을 확인할 때만 그것을 시작하며, 대화 상자를 만드는 것만으로는 아무것도 시작하지 않으므로 창 점검은
+  GitHub에 묻지 않습니다. 릴리스 목록 전체는 같은 경로에 있는 두 번째 api.github.com 주소에서 읽습니다. 한 쪽에
+  30개씩 많아야 스무 쪽이고, 짧은 쪽이나 v0.6.2보다 오래된 릴리스에 닿은 첫 쪽에서 끝나며, 넣는 것은 쪽 번호
+  하나뿐이고, 쪽마다 같은 크기·리디렉션·호스트 확인과 60초의 기한을 거치되 400초의 한 예산에 남은 시간이 그보다 적으면 그 시간까지만이고(실행 전체는 예산 하나로만 묶입니다), 실패한 쪽이
+  하나라도 있으면 아무것도 보여 주지 않습니다. 뒤에 더 있을 수 있는, 앞 쪽들만큼 가득 찬 스무째 쪽도
+  마찬가지입니다. 고른 버전은 입력된 그대로 URL에 닿지
+  않습니다. 버전 규칙에 따라 그 정수들로 다시 만들고, 목록을 다시 읽었을 때 그 행이 보여 준 그대로 제공되어야
+  하며, `-Force`는 더 오래된 버전이나 다른 판에는 반드시 필요하고 그 밖에는 거절되므로, 잘못 붙은 `-Force`가
+  고르기를 넓히는 일은 없습니다. 압축 파일은 모든 설치처럼 내려받아 고정값이나 공개된 `.sha256`과 대조하고
+  검사하고 풀며, 그런 다음에야 설치 잠금(`Local\CodexAutoResume.Install`)을 잡습니다. 다른 곳이 잠금을 쥐고
+  있으면 아무것도 설치하지 않습니다. 오래된 상태를 읽는 버전이면 이어서 설치된 버전 자신의
+  `downgrade-state --to <그 버전의 스키마> --stop-watcher`가 워처에게 멈추라고 요청하고 많아야 1분 기다립니다. 워처를 강제로
+  끝내는 일은 없으며, 멈추지 않은 워처가 있으면 아무것도 설치하지 않고 상태도 그대로 둡니다. 다만 요청은 남아
+  있어서 그 워처는 나중에 멈출 수 있고, 그때 다시 시작해 주는 것은 없습니다. 그다음 사본을 떠 둔 뒤 한 트랜잭션으로
+  상태를 바꾸고, 종료 코드와 맞아야 하는 닫힌 한 줄로 답합니다. 바꾸기에 실패하면 설치된 워처를 다시 시작하고
+  아무것도 설치하지 않습니다. 그런 다음에야 압축 파일의 설치 프로그램이 돌며, 판 변경은 판이 바뀔 때만, 판을
+  아는 설치 프로그램에만 넘깁니다. 이것이 도는 동안 창은 워처 시작까지 모든 동작 단추를 흐리게 하므로,
+  상태를 바꾼 뒤 설치 프로그램이 돌기 전에 창이 지금 버전의 워처를 시작할 수는 없습니다. 그동안 상태를 읽는
+  것도 상태를 되돌리지 않습니다. 설치가 잠금을 쥐고 있는 동안 창, 패널, Codex의 도구, 그리고 명령줄(알림의
+  취소, Codex 스킬의 상태 확인, 설치 프로그램 자신의 설치 단계)은 오래된 상태를 오래된 워처의 것으로 읽고 결코 올리지
+  않으며, 상태를 올리는 것은 시작할 때의 워처뿐입니다. 고르기 전부터 열려 있던 창이나 MCP 서버는, 오래된 버전의
+  설치 프로그램이 그것이 도는 파일을 바꿔 놓은 뒤라면, 잠금이 풀린 뒤에도 상태를 그대로 둡니다. 그동안 제어
+  계층이 지금 버전의 워처를 시작할 수도 없습니다. 설치가 잠금을 쥐고 있는 동안 창의
+  워처 시작이 보내는 브리지의 `start-watcher`와 Codex의 `start_watcher` 도구는, Codex와 함께 시작이 늘 그래
+  왔듯, 거절하고(`start_failed`) 아무것도 시작하지 않습니다. 부트스트랩이 레지스트리에 닿는 것은 두 정책 키의
+  값 이름을 읽는 것뿐이며, 오래된 버전이 더는 따르지 않을 정책 값이 하나라도 있거나(오래된 버전에는 없는 것을
+  막는 `DisablePowerAction`을 뺀 모든 값) 키를 읽을 수 없는 동안에는 v0.6.11-beta보다 이전 버전을 제공하지
+  않습니다.
 
-## The advanced edition
+  호환성 데이터 새로 받기도 사용자가 요청하지 않는 한 실행되지 않습니다. v0.6.5부터 Codex
+  호환성 데이터 새로 받기는 정확히 두 순간에만 일어납니다. 진단 페이지의 *호환성 데이터 새로 받기*
+  (`scripts/bootstrap.ps1 -Compatibility`), 그리고 github.com이 답한 *업데이트 확인*입니다. 뒤의 경우는
+  업데이트가 있든 없든 일어나지만, 확인에 쓸 시간이 충분히 남아 있을 때만이므로 업데이트에 관한 답을 늦추거나
+  바꾸는 일이 없습니다. 이것도 부트스트랩이 하는 일이지 워처가 하는 일이 아니며, 어떤 MCP 도구도 시작할 수
+  없습니다. raw.githubusercontent.com에 있는 이 저장소 `main`의 `src/codex_auto_resume/data/codex_compat.json`,
+  곧 고정된 URL 하나로 HTTPS `GET`을 한 번 보내며, 쿼리 문자열도 이 PC에 관한 것도 들어 있지 않습니다. 다른
+  호스트에서 끝난 다운로드는 거부하고, 256 KiB를 넘는 것은 검증기를 시작하기 전에 거부합니다. 본문은
+  부트스트랩이 나중에 지우는 임시 파일에 받으며, PowerShell은 그것을 파싱하지도 실행하지도 않습니다. 이 설치본
+  자신의 검증기로 넘길 뿐이며, 그 검증기는 아래 *호환성 데이터는 제한만 할 수 있습니다* 항목에
+  적었습니다.
+  고급판 설치본은 같은 호스트의 고정된 URL 하나를 같은 방식으로 더 읽어 고급판의 측정 데이터를 받습니다.
+- **셸 없음, 스크립트 본문에 값 없음.** Rust 코어는 모든 프로세스를 시작하는 곳 하나(car-platform의 `spawn`)에서,
+  언제나 인자 목록과 `CREATE_NO_WINDOW`로 시작하며 셸을 거치지 않고, 읽은 코드를 평가하지 않습니다. Windows
+  PowerShell은 설치 프로그램, 제거 프로그램, 플러그인 설치 스크립트를 실행합니다. 코어는 PowerShell로 알림을 띄우며, 설치 시에는
+  시작 메뉴 바로 가기를 만듭니다(실행 중인 ChatGPT·Codex 프로세스 목록은 PowerShell의 것이 아닙니다. v0.6.24부터는
+  프로그램 자신의 프로세스 안에서 뜬 Toolhelp 스냅숏 하나이며 ChatGPT.exe와 codex.exe 행만 남깁니다). 둘 다 토스트
+  문구나 바로 가기 경로 같은 값을 고정 스크립트가 읽는 환경 변수로
+  받습니다(car-platform의 `pwsh`). PowerShell은 환경 변수의 값을 코드로 해석하지 않으므로, 대화
+  제목이나 폴더 이름에 어떤 문자가 들어 있어도 실행되는 내용은 바뀌지 않습니다. 코어는
+  PowerShell을 `%SystemRoot%\System32` 아래의 전체 경로로 실행하고, `Install.cmd`와 `Uninstall.cmd`도
+  `chcp`와 PowerShell을 같은 방식으로 호출하므로, 옆에 놓인 같은 이름의 프로그램이 대신 실행되지
+  않습니다. 코어는 자기가 시작하는 모든 명령줄을 `CommandLineToArgvW` 규칙에 맞게 인용하고, 설정 창과
+  워처 호스트는 코어(`app\bin\codex-auto-resume.exe`)를 전체 경로로, 셸도 콘솔 창도 끈 채 시작합니다.
+- **자기 코드를 경로로 찾음.** 이 항목은 v0.6.0에서 새로 생겼습니다. 스킬은 Codex에게(검사가 아니라 지시입니다) 설치 스크립트를 플러그인 안의 절대 경로로
+  실행하게 하며, 상대 경로 `scripts/bootstrap.ps1`로는 실행하지 않게 합니다. 상대 경로는 사용자의
+  프로젝트를 기준으로 풀리므로, 그 프로젝트 안에 있는 같은 이름의 스크립트가 실행될 수 있기 때문입니다.
+  v0.6.26 이후로 로그인 값은 설치된 워처 호스트 `app\bin\CodexAutoResume.exe`를 전체 경로로 가리킵니다. 예전
+  버전이 쓴 값은 `runtime\pythonw.exe`를 가리키며 같은 이름의 대역 프로그램에 닿는데(*코드 서명* 참고), 그것은
+  공개된 버전이 쓴 명령줄만 그대로 같은 호스트에 넘기고, 다음 설정이 값을 호스트를 가리키도록 다시 씁니다.
+  v0.6.26까지는 로그인 런처가 설치된 애플리케이션을 시작했습니다. 애플리케이션 디렉터리가 생기기 전의 설치본을
+  위한 대체 경로는 Codex의 플러그인 캐시를 이 제품 자신의 마켓플레이스(`codex-auto-resume-windows`) 아래에서만
+  찾았고, 그 밖에 시작하는 사본은 설치할 때 기록된 것 하나뿐이었습니다. 둘 다 해당하지 않으면 엔진을 찾지
+  못했다고 로그에 남기고 아무것도 시작하지 않았습니다. v0.5.7에서는 스킬이 상대 경로를 알려
+  주고, 대체 경로가 캐시에 있는 어느 마켓플레이스의 같은 이름 플러그인이든 받아들입니다.
+- **정확한 스레드만.** 스레드 ID는 정규 형식의 UUID여야 합니다. `--last`는 절대 쓰지 않습니다.
+- **로그와 상태에 비밀 없음.** 엔진 이벤트는 고정된 메시지 테이블로 기록하며, 신뢰할 수 없는 값은
+  16진수나 숫자가 아니면 마스킹합니다. 프롬프트 텍스트, 오류 텍스트, 계정 식별자는 파싱 단계에서
+  폐기합니다. 사용량 응답에서는 숫자로 된 사용량 구간과 재설정 시각, 한도 버킷 이름만 남기고, 오류에서는 그
+  범주만 남깁니다. 테이블 밖의 몇 줄은 로컬 정보를 기록합니다. 본 로그에는 Windows 사용자 이름이 들어간
+  상태 디렉터리 경로와 엔진의 버전 문자열이 남습니다. 버전 문자열은 v0.6.4까지는 검증되지 않은 엔진일 때만
+  남았고, v0.6.5부터는 어느 엔진이든 호환성 레지스트리의 코드와 함께 남습니다. 트레이스백은
+  별도의 오류 로그(`errors.log`)에만 남고, 본 로그에는 예외 클래스명만 기록합니다.
+- **불확실하면 멈춤.** 로드 상태를 모르거나, 사용량을 모르거나, 프로브를 쓸 수 없거나, 상태 파일이
+  손상되었거나, v0.6.5부터는 호환성 평가를 실행할 수 없었으면 대기하거나 거부하며, 절대
+  전송하지 않습니다.
+- **중복 재개 없음.** 외부 프로세스가 메시지를 받을 수 있게 되기 전에 중단 건을 durable하게 예약합니다
+  (SQLite, `synchronous=FULL`, `BEGIN IMMEDIATE`). 전송 결과가 모호하면 레코드는 `submission_unknown`
+  상태가 되고 다시 전송되지 않습니다. 워처는 24시간 동안 계속 확인하며, 메시지가 실제로 도착했던 것으로
+  밝혀지면 그 메시지가 시작한 정확한 턴과 대응되고 그 턴의 결과까지 따라갑니다. (`resumed`는 v0.5가
+  전달 시점에 쓰던 이름입니다. 옛 레코드가 그대로 유효하도록 남겨 둘 뿐, 지금은 쓰지 않습니다.)
+- **지켜보기만은 두 겹으로 아무것도 보내지 않음.** v0.6.11부터 지켜보기만은 워처가 설정을 보고 거절하고,
+  보내려고 잡는 단계 자체도 설정이 옮겨 적히는 상태의 스위치를 보고 거절하므로, 어느 한쪽만으로도 다른 쪽이 아직
+  모르는 전송을 멈춥니다. 처음 보는 대화에 줄 것과 이어 가도 되는 프로젝트는 감지된 중단을 사용자가 볼 때까지
+  붙잡아 두기만 하고, 프로젝트를 읽을 수 없으면 붙잡아 둡니다. 프로젝트는 다이제스트일 뿐이며 보낼 수 있는
+  것을 좁히기만 하고 대화를 가리키지는 않습니다. 대화의 식별은 언제나 정확한 UUID입니다.
+- **대기와 보호는 붙잡아 두기만 함.** v0.6.11부터 직접 설정하는 재시도 대기는 정해진 목록에서만 고르며,
+  두 번째부터 다섯 번째까지는 엔진 자체의 15분 하한에서 시작합니다. 이 하한은 하루 다섯 번 제한과 함께 설정이
+  아닌 엔진의 상수로 남습니다. 지터와 Codex가 알려 준 Retry-After는 대기를 늘리기만 하고, 시간 상한은 작업을
+  더 일찍 멈추게 할 뿐입니다. 작업 변경 보호는 폴더의 `.git/HEAD`를 파일로 읽을 뿐 git을 실행하지 않고, 공유
+  경로는 읽지 않으며, 다이제스트만 남깁니다. 컨텍스트 비용 보호는 Codex의 숫자 하나를, 그것이 숫자 열일 때만
+  읽습니다. 보호가 거는 보류도 다른 보류와 같아서, 보내려고 잡는 단계와 보내기 직전의 확인이 거절하며, 정확한
+  기록에 묶인 이어 가도록 허용만이 풀 수 있습니다. 모두 기본으로 꺼져 있습니다.
+- **관리자의 정책 키는 붙잡아 두기만 함.** v0.6.11부터 `HKEY_LOCAL_MACHINE`이나 `HKEY_CURRENT_USER`의
+  `Software\Policies\CodexAutoResume` 아래 일곱 가지 값을 읽기만 하고 쓰지 않으며(레지스트리에 쓰는 코드는 여전히
+  코어의 `startup` 모듈뿐입니다), 설정을 읽은 뒤에 적용하고 파일에는 쓰지 않습니다. 이 값들은 복구를 일시 정지하고,
+  지켜보기만을 켜고, 업데이트 확인이나 상태 파일을 끄고, 시도 횟수의 상한을 낮추고, 조용한 시간을 더하고, v0.6.12부터는
+  전원 동작을 끌 수 있을 뿐 다른 일은 하지 않습니다. 두 곳의 제한이 모두 적용되고, 형식이 틀린 값은 무시하며, 있는데 읽을 수 없는 값은
+  걸 수 있었던 가장 큰 제한을 걸고, 제한을 느슨하게 할 쓰기는 거절합니다. `DisableAutoResume`은 확인할 때마다 그 전에 상태에 일시 정지로 적히고, 엔진도 키를 보고 한 번 더
+  거절합니다. 이 값들은 협조하는 설치본이 따르는 것이지 잠금 장치가 아닙니다. 프로그램은 그 사람의 폴더에 있는
+  그 사람의 것이며, 소스 체크아웃에서 실행한 사본은 아무 값도 읽지 않습니다.
+- **경로 봉쇄.** 소유 디렉터리가 링크이거나 설정된 홈 밖으로 풀리면 거부합니다. 경로를 풀어 보는 검사는
+  단순한 심볼릭 링크 검사로는 잡지 못하는 NTFS 정션도 잡아냅니다.
+- **앱의 스레드 잠금과 경합하지 않음.** 어댑터 어디에도 바이트 잠금 API가 없습니다. 로드 상태는 오직 재시작
+  관리자 목록으로 판정하므로, 앱 자신의 스레드 쓰기 잠금을 잡는 일이 없습니다. Codex 데이터베이스를
+  읽을 때는 SQLite의 일반적인 공유 읽기 잠금을 씁니다.
+- **최소 권한.** 관리자 권한이 필요 없습니다. 선택적 자동 시작은 현재 사용자의 `Run` 키에 값 하나만 씁니다.
+  서비스도, 예약 작업도, 시스템 전역 변경도 없습니다. v0.6.11부터 있는 **작업이 기다리는 동안 이 PC 깨워 두기**(기본으로
+  꺼져 있음)는 워처가 Windows에 하는 요청(`SetThreadExecutionState`)이며, 기다리는 것이 없을 때, 고른 시간이 지났을
+  때(무제한이면 해당 없음), 일시 정지했을 때, 워처가 멈출 때 거두고, Windows는 워처와 함께 끝냅니다. 전원 설정은
+  바뀌지 않으며, 절전 중인 PC를 깨우는 것도 없습니다. 메모리 보호(v0.6.11부터, 기본으로 꺼져 있음)는 두 번의 확인 사이에, 사람이
+  요청하는 것과 같은 멈춤으로 워처 스스로를 멈춥니다. 로그인 런처가 결코 다시 시작하지 않는 자기만의 종료
+  코드로 끝나며, 표준판에는 다시 시작할 감독 프로세스나 다른 프로세스가 없습니다. 다른 도구용 상태 파일(기본으로
+  꺼져 있음)은 워처 자신의 `config\`에 통째로 쓰는 파일입니다. 포트를 열지 않으며, 아무것도 수신 대기하지
+  않습니다.
+- **전원 동작은 Windows에 요청할 뿐 아무것도 시작하지 않음.** v0.6.12부터, 기본으로 꺼져 있고 대시보드에서만
+  켜며, 워처는 모든 사용량 한도 복구가 끝나면 PC를 절전, 최대 절전 상태로 두거나 시스템을 종료할 수 있습니다.
+  워처가 직접 `SetSuspendState`를, 또는 `EWX_POWEROFF`로 `ExitWindowsEx`를 `EWX_FORCE`나 `EWX_FORCEIFHUNG` 없이
+  부르므로, 어느 프로그램이든 시스템 종료를 거절할 수 있고 그러면 Windows는 종료하지 않습니다. 부르기 전에 자기
+  토큰에서 `SeShutdownPrivilege`를 켜며 - 관리자 권한이 아니라 표준 사용자가 지닌 권한입니다 - 호출이 실패하면
+  다시 끕니다. 그 권한이 없는 계정에는 아무것도 제공하지 않습니다. `powrprof.dll`과 `wtsapi32.dll`은 둘 다
+  KnownDLL이 아니므로 System32에서만 불러옵니다(`LOAD_LIBRARY_SEARCH_SYSTEM32`). 프로세스, 예약 작업, 서비스를
+  시작하지 않고(`shutdown.exe`와 `rundll32`는 쓰지 않습니다), Windows 설정을 바꾸지 않으며 - 최대 절전을 켜지
+  않고 `powercfg`도 실행하지 않습니다 - 깨우기 타이머는 Windows가 둔 대로 두고, 다른 사람의 세션이 로그인해 있거나
+  연결이 끊긴 채 있는 동안에는 시스템을 종료하지 않습니다. Windows에 요청하기 전에 묶음을 끝난 것으로 쓰므로,
+  거절은 다시 시도하지 않습니다. MCP, 아이콘, 알림은 그것을 끄거나 묶음 하나를 멈출 수만 있으며, 그 묶음은 묶음이
+  끝날 때마다 바뀌는 불투명한 id로 가리킵니다. 관리자의 `DisablePowerAction`은 그것을 붙잡아 두며, 그 전에 켜 둔 것은 그 값이
+  있는 동안 아무것도 하지 않습니다. 코드는 `unittest`가
+  불려 있으면 언제나 동작을 거부하므로, 어떤 테스트도 실제 호출을 할 수 없습니다.
+- **덜 신뢰되는 프로세스가 먼저 만든 이름 있는 객체는 거부.** 이 항목은 v0.6.0에서 새로 생겼습니다. 워처의 단일 인스턴스 뮤텍스, 중지 이벤트, 그리고 제어 계층이 지금 살펴보라고 신호를 주는 깨우기 이벤트는 세션 네임스페이스에서 이름을
+  예측할 수 있고, 낮은 무결성 수준(Low)으로 실행되는 프로세스도 그곳에 객체를 만들 수 있습니다. 그중 하나라도 Medium(일반 사용자 프로그램이 실행되는 수준)보다 낮은 무결성 레이블을
+  단 채 이미 있으면, 워처는 그것을 거부하고 로그에 `named_object_squatted`를 남깁니다. 미리 심어 둔
+  뮤텍스가 있으면 워처는 실행을 거부하고 상태는 알 수 없음으로 표시됩니다. 제거는 이 알 수 없음도 다른
+  경우와 똑같이 취급해, 아무것도 지우지 않고 중단합니다. 미리 심어 둔 중지 이벤트가 있으면 워처는 시작을
+  거부하므로, 상태는 실행 중 아님으로 표시됩니다. 이것은 낮은 무결성 프로세스가 먼저 만든 객체에
+  해당합니다. 낮은 무결성 프로세스가 실행 중인 워처의 뮤텍스를 열어 두었다가 워처가 종료할 때 그것을
+  차지하는 경우는 여기에 해당하지 않습니다. 그 뮤텍스에는 워처 자신의 Medium 레이블이 붙어 있으므로
+  거부되지 않고, v0.5.7에서와 마찬가지로 워처가 없는데도 상태가 실행 중으로 표시됩니다.
+  v0.5.7에서는 미리 심어 둔 뮤텍스 때문에 워처가 없는데도 상태가 실행 중으로 표시되고, 미리 심어 두고
+  신호를 준 중지 이벤트 때문에 진짜 워처가 시작하자마자 종료하며, 로그에는 평범한 중지 요청만 남고 심어
+  둔 이벤트를 가리키는 내용은 없습니다. v0.6.11부터 워처의 아이콘은 진단의 **어떻게 되는지 보기**가 신호를
+  주는 데모 이벤트를 하나 더 만들고, 미리 심어 둔 것은 같은 방식으로 거부합니다. 그 이벤트의 신호로는 단추가
+  아무 일도 하지 않는, 만들어 낸 문장의 카드 하나를 그리는 것밖에 할 수 없으며, 그 카드는 Windows 알림이 아니고
+  복구 상태에도 엔진에도 닿지 않습니다. 또한 v0.6.18부터는 이미 있는 객체의 소유자가 다른 계정이면 - 이 세션에서 명령을 실행하는
+  샌드박스 계정처럼 무결성 수준이 같은 계정이라도 - 그것도 거부합니다. 소유자가 이 컴퓨터의 관리자 그룹이나 Windows
+  자신이면 거부하지 않습니다. 그런 소유자는 더 큰 권한으로만 정할 수 있기 때문입니다.
+- **복구를 다시 켜거나 늘리는 도구에는 MCP 주석으로 승인을 요청합니다.** 이 항목은 v0.6.0에서
+  새로 생겼습니다. 플러그인의 MCP 도구 중 복구를 다시 켜거나
+  늘리거나 설정을 바꿀 수 있는 것 - `resume_auto_recovery`, `enable_conversation_recovery`,
+  `reset_recovery_budget`, `start_watcher`, `update_settings`, `restore_default_settings`, 그리고
+  v0.6.11부터 `release_hold` - 과 `cancel_recovery`, `clear_recovery_history`에는
+  `destructiveHint: true`를 달아,
+  승인을 요청합니다. 실제 확인 창은 Codex와 승인 설정에 달려 있으며 이번 릴리스에서 그 동작을
+  관찰한 적은 없습니다. `pause_auto_recovery`와
+  `disable_conversation_recovery`, `retry_now`, `postpone_recovery`는 그렇지 않습니다. 일시 정지도, 대화
+  하나를 끄는 것도 자동화를 늘리는 일이 없고, `retry_now`는 이미 등록된 시도를 앞당길 뿐 모든 확인을
+  그대로 거치며, 미루기는 레코드 하나를 더 나중으로만 옮깁니다. 사용자가 미룬 것을 다시 거두는 일(v0.6.11부터 있는
+  **미루지 않기**)은 전송을 앞당기므로 MCP 도구로는 아예 없습니다. 대시보드와 알림 영역 팝업만 그것을
+  제공하며, 정확한 레코드와 대화에 묶이고, 그 미룬 것이 없을 때 일정이 말하는 시각보다 앞으로는 되돌리지
+  않습니다. 이의 제기 시간의 끝, 재시도 대기, 사용량 재설정을 넘어서는 일은 없습니다.
+  다만 이 두 스위치의 대가는 같지 않습니다. 일시 정지하면 Codex의 큐에서 이미 기다리고 있던
+  이어서 하기가 회수되는데, 워처가 회수를 확인할 수 있으면 그 복구는 대기 상태로 돌아가고 시도 횟수도
+  돌려받으므로, 다시 재개하면 이어서 진행됩니다. 회수를 확인할 수 없을 때만 `submission_unknown`이 되고,
+  이미 불확실했던 전송을 일시 정지로 회수한 경우에만 `failed`로 끝납니다. 대화 하나를 끄면 그 대화가
+  대기시켜 둔 복구가 모두 취소되고, 취소된 복구는 되돌릴 수 없습니다. 그 대화를 다시 켜도 되살아나지
+  않고, 시도 횟수 되돌리기도 거부합니다. 확인 창을 띄우는 것은 Codex입니다. 이 제품은 도구에 표시를 달
+  수 있을 뿐이고, 확인 창이 뜰지는 Codex의 승인 설정이 정합니다. `update_settings`는 창에서 사람이 바꿀
+  수 있는 설정만 제시하고 받아들이며, 엔진
+  경로(`codex_exe`)나 감지 조회 기간은 다루지 않습니다. `get_status`에는 설치 경로가 들어 있지 않습니다.
+  v0.6.3부터는 `update_settings`가 직접 입력 메시지의 문장도 다루지 않으며, `get_status`가 돌려주는 설정에는 그 문장이
+  읽기 전용으로 들어 있어 Codex가 읽을 수는 있어도 바꿀 수는 없습니다(다음 항목 참고).
+  v0.5.7에서는 `restore_default_settings`와 `cancel_recovery`에만 표시가 있고,
+  `set_auto_recovery`, `reset_recovery_budget`, `start_watcher`, 그리고 그 릴리스에서는 엔진 경로도
+  제시하는 `update_settings`에는 승인을 요청하는 destructive 주석이 없습니다. 또 그 릴리스에서는 일시
+  정지로 회수된 복구가 그대로 취소됩니다. 고급판은 도구 세 개를 더합니다. 기능 목록을 보여 주거나 기능을 끌 뿐이라
+  destructive 주석을 달지 않으며, 기능을 켜는 도구는 없습니다(`advanced/tests/test_advanced_surfaces.py`).
+- **직접 입력 메시지는 대시보드에서만 씁니다.** 이 항목은 v0.6.3에서 새로 생겼습니다. 직접 입력
+  메시지는 사람이 쓴 문장 가운데, 이 제품이 그 사람의 대화에 스스로, 자신이 다루는 모든 중단마다, 아무도
+  지켜보지 않을 때 보내는 유일한 문장입니다. 그래서 이 문장은 대시보드가 쓰는 로컬 제어 계층을
+  통해서만 쓸 수 있고, 플러그인의 MCP 도구로는 쓸 수 없습니다. `update_settings`는 문장 필드를 스키마에서
+  빼 두고, 클라이언트가 그래도 보내면 이름을 대며 거부합니다. v0.6.11부터는 대시보드의 작업 행에서 쓰는
+  대화 하나만의 메시지(`custom_message_by_thread`)도 마찬가지입니다. 같은 검사를 거치고, 최대 50개 대화이며,
+  어떤 MCP 도구도 쓰지 않고 `update_settings`는 거부합니다. 프롬프트 인젝션된 모델이 이 문장을 쓸 수
+  있다면, 한 번 주입된 지시가 앞으로의 모든 중단마다 전달되는 상시 지시가 됩니다. Codex가 여전히 바꿀 수
+  있는 것, 곧 이어서 하기 언어, 메시지 스타일, 직접 입력 방식은 이 제품이 담아 온 문장과 사람이 쓴 문장
+  가운데서 고를 뿐입니다. 새 `preview_recovery_message` 도구에는 `readOnlyHint: true`를 달았고, 이 도구는
+  아무것도 저장하거나 보내지 않으며, 미리 볼 언어와 스타일은 받지만 직접 입력 문장은 거부합니다. 메시지에
+  쓸 수 있는 자리표시자는 허용 목록입니다. `{reason}`, `{category}`, `{attempt}`, `{max_attempts}`,
+  `{reset_time}`, 곧 이 제품이 직접 센 값이나 Codex에게서 들은 값뿐입니다. 그래서 아직 아무도 생각하지
+  못한 자리표시자는 기본적으로 거부되고, 프롬프트, 답변, 대화 제목, 경로, Windows 계정 이름, 가공하지 않은
+  오류, 계정, 이메일 주소, 자격 증명, 토큰을 메시지에 넣게 되는 것은 이름을 대며 왜 안 되는지 밝히고
+  거부합니다. 메시지는 최대 2,000자이며, 쓴 그대로 저장되고 보내지거나 거부될 뿐 다듬거나 고쳐 쓰는 일은
+  없습니다. 설정 파일을 읽을 때도 같은 검사를 하므로, 다른 방법으로 `config/settings.json`에 넣은 문장이
+  검사를 통과하지 못하면 설정되지 않은 것으로 보고 대체 순서에서 그다음 메시지를 보냅니다. 문장이 무엇이든
+  무엇을 복구할지는 바뀌지 않습니다. 메시지는 분류기가 복구 대상이라고 판정하고 모든 확인을 통과한 뒤에야
+  만들어지고, 복구 대상인 중단 종류에만 붙으며, 확인을 건너뛰거나 다른 대화를 고를 수 없습니다.
+- **알림 버튼은 복구 하나를 취소하거나 페이지 하나를 여는 것 말고는 아무것도 하지 못합니다.**
+  `codex-auto-resume:` 핸들러가 받아들이는 요청은 정확히 세 가지입니다. `cancel`은 중단 하나를 불투명한
+  id로 지정하며, 그 id는 실제 기록과 맞아야 하고, 할 수 있는 일은 복구를 멈추는 것뿐입니다. v0.6.3에서
+  **대시보드 열기** 버튼을 위해 추가된 `open`은 정해진 목록(개요, 대기 중, 기록, 통계, 진단,
+  설정) 가운데 페이지 하나를 지정해 엽니다. 상태를 바꾸지 않고 전송을 일으킬 수도 없으므로, 이 스킴을 아는
+  웹 페이지가 할 수 있는 최악은 창 하나를 여는 것입니다. 세 번째는 v0.6.12부터 있는 것으로, 한 묶음의 전원 동작을 그 묶음의 불투명한 id(묶음이 끝날 때마다 바뀝니다)로 지정해 멈추며,
+  전원 동작을 끌 수 있을 뿐입니다. 그 밖의 요청은 지원하지 않는 요청으로 로그에
+  남기고 무시합니다. v0.6.5부터 알림 카드의 단추는 데이터로서 토스트의 단추와 같고, 누르면
+  핸들러를 거치지 않고 워처 안에서 처리합니다. 같은 세 파서로 해석하며 결과도 같은 세 가지입니다. 제어
+  계층을 거쳐 정확한 중단 하나를 취소하거나, 창 자신의 페이지 하나를 열거나, 한 묶음의 전원 동작을 멈춥니다. 카드는 전송할 수 있는 것을
+  아무것도 import하지 않으며, 테스트가 그것을 붙잡고 있습니다. v0.6.11부터 있는 '대화에 사용자가 필요할 때'
+  알림(기본으로 꺼져 있음)에는 설정 페이지를 여는 **대시보드 열기** 단추 하나만 있습니다. 취소는 없고, 알림에서
+  설정을 쓰는 일도 없으며, 어떤 종류를 알릴지는 그 페이지에서 고릅니다. 한 번만 알리려고 남기는 것은 전송을
+  정하는 어떤 것도 읽지 않는 표에 있고, 결코 복구 기록이 되지 않습니다. 오래 절전하는 동안 예정 시각이 된
+  작업을 알리는 알림(v0.6.11부터, 기본으로 꺼져 있음)에도 대기 중을 여는 **대시보드 열기** 단추 하나만
+  있습니다. 여러 작업에 대한 알림이라 취소는 없고, 작업마다 그곳의 자기 행에서 이어 가도록 허용하거나 취소합니다.
+  메모리 보호의 알림 두 가지(v0.6.11부터, 기본으로 꺼져 있음)는 작업이 아니라 워처에 대한 것입니다. 각각 진단이나
+  개요를 여는 **대시보드 열기** 단추 하나만 있습니다.
+- **화면은 요청만 하고, 보내는 것은 워처뿐입니다.** 이 항목은 v0.6.3에서 새로 생겼습니다. 대기 중
+  페이지와 알림 영역 팝업에서 작업마다 있는 **자동 재개** 스위치는 그 행을 그릴 때의 정확한 중단
+  id와 대화 id를 함께 싣습니다. 클릭이 도착하면 제어 계층이 기록을 다시 읽어, 기록이 더 이상 없거나 이미
+  끝났거나 다른 대화의 것이면 거부하고, 거부된 클릭은 아무것도 바꾸지 않습니다. 그래서 그리는 시점과 누르는
+  시점 사이에 목록 순서가 바뀌어도, 한 작업에 대한 클릭이 다른 작업을 바꾸는 일은 없습니다. 이 스위치가
+  바꾸는 것은 그 대화의 자동 복구 여부, 곧 정책입니다. 아무것도 보내지 않으며, 켜더라도 모든 확인을 그대로 거칩니다.
+  팝업은 워처 프로세스 안에서 알림 영역 아이콘의 스레드로 실행되며, 대시보드와 마찬가지로 화면일 뿐입니다.
+  제어 계층에 요청하는 것은 행과 메뉴가 내놓는 것뿐입니다. 대기 목록, 상태, 전체 스위치, 작업별 스위치, 작업을 미루고 그것을 물리기, 붙잡힌
+  작업을 이어 가게 하기, 대화나 프로젝트의 규칙, 그리고 아이콘 메뉴에서 전원 동작 끄기입니다. Codex에
+  이어서 하기를 넣을 수 있는 것은 하나도 import하지 않습니다. 대기 중 페이지의 **모두 취소**는 기다리는
+  복구를 정확한 기록 하나씩 모두 취소합니다. 한꺼번에 할 수 있는 동작은 취소뿐입니다. 취소는 이 도구가 하는
+  일을 줄일 수만 있기 때문이며, 한꺼번에 다시 시도하는 기능은 일부러 두지 않았습니다. 고급판에는 예외가 하나
+  있습니다. 사람이 손으로 돌리는 측정은 워처가 아니라 브리지 프로세스 자신이 하고, 어떤 측정은 가리킨 대화에
+  글을 넣습니다(아래 *측정 도구*).
+- **호환성 데이터는 제한만 할 수 있습니다.** 이 항목은 v0.6.5에서 새로 생겼습니다. Codex 호환성
+  레지스트리의 데이터는 릴리스에 함께 담겨 오고 요청하면 이 저장소에서 새로 받을 수 있으므로(위 참고), 릴리스
+  바깥에서 온 데이터가 워처의 결정에 닿습니다. 그래서 그 데이터는 결정을 더 조심스럽게 만들 수만 있도록
+  만들었습니다. 로컬 확인의 실패가 언제나 우선합니다. 문서가 무엇을 말하든 실패는 무언가를 보내는 상태가 될 수
+  없습니다. 문서는 정확한 Codex 버전이나 버전 범위에 대해 기능을 호환되지 않음으로 표시할 수 있고, 그러면 그
+  데이터가 적용되는 동안 워처는 아무것도 보내지 않습니다. 검증됨으로, 그리고 v0.6.7부터는 점검됨으로
+  표시하는 것은 정확한 버전에 대해서만, 증거 파일을 인용해서만, 그리고 로컬 확인이 이미 통과한 곳에서만 할 수
+  있으며, 보이는 단어를 바꿀 뿐 무엇을 보내는지는 바꾸지 않습니다. 데이터가 점검했거나 검증한 버전에서 로컬
+  확인이 실패하면 이 PC에서 실패로 읽습니다. 그때는 원인이 그 버전보다 이 PC일 가능성이 높기 때문이며, 호환되지
+  않음과 똑같이 아무것도 보내지 않습니다. 실행할 수 없었던 확인은 데이터가 무엇을 주장하든 알 수 없음으로 남고, 알 수
+  없음에서는 아무것도 보내지 않습니다. 검증기인 브리지의 `compat-import`만이 `config/compat-cache.json`을
+  씁니다. 검증기는 형식을 모르는 문서, 형태가 잘못되었거나 너무 큰 문서, 키가 중복되거나 유한하지 않은 숫자가
+  든 문서, 신뢰를 주려는 범위, 서명이 필요하다고 하는 문서(자리는 마련해 두었지만 아직 서명을 검증하는 것이
+  없습니다), 이미 적용 중인 데이터나 함께 담긴 데이터보다 오래된 문서, 이 PC의 시계보다 하루 넘게 앞선 날짜의
+  문서, 이 제품의 더 새 버전을 위한 문서를 통째로 거부하며, 거부하면 캐시를 그대로 둡니다. 캐시는 읽을
+  때마다 다시 검증합니다. 유효 기간이 지났거나 뒤로 돌려진 시계보다 앞선 날짜인 새로 받은 데이터는 제한은
+  그대로 두고 신뢰만 잃으므로, 어떤 시계도 제한을 풀 수 없습니다. 사람이나 모델에게 가는 사유는 모두 닫힌
+  목록의 코드이며, 문서에서 온 글자는 아닙니다. 워처의 보고서 `config/compatibility.json`은 경로의
+  다이제스트와 크기, 시각으로 자신이 설명하는 Codex 실행 파일에 묶여 있으며, 읽는 쪽은 모두 손상되었거나
+  너무 오래되었거나 그 뒤로 바뀐 바이너리에 관한 보고서를 거부합니다. MCP 서버는 그 요약을 코드로만 읽을 수
+  있고, 아무것도 새로 받거나 가져올 수 없습니다. 그리고 평가가 실패하면 멈춥니다. 안전 확인은 알 수 없음으로
+  읽고, 실행되지 않은 확인을 근거로는 아무것도 보내지 않습니다.
+- **다른 사람들이 보고한 것은 아무것도 결정하지 않습니다.** 이 항목은 v0.6.10에서 새로 생겼습니다. 진단
+  페이지는 Codex 버전 옆에, 다른 사람들이 바로 그 버전에 대해 접수한 보고서 가운데 몇 건이 성공을, 몇 건이
+  실패를, 몇 건이 둘 다 아님을 보았는지 보여 줍니다. 그런 보고서를 손으로 지어내지 않았다는 것은 증명할 수
+  없으므로, 알리기만 하고 결정하지는 않도록 만들었습니다. 그 횟수는 릴리스마다 함께 오는 따로 된 파일
+  `src/codex_auto_resume/data/reported.json`에 있고, 호환성 데이터 옆에 있을 뿐 그 안에 들어가지 않으며, 그것을
+  받아 오는 요청은 없습니다. 그 파일은 모듈 하나(`compat/reported.py`)가 자기 판독기로 읽습니다. 파싱 전에
+  크기 상한을 확인하고, 레지스트리의 디코더로(중복 키, 유한하지 않은 숫자, 너무 깊은 구조는 거부) 읽고, 키가
+  정확히 맞아야 하며, 횟수가 서로 맞아떨어져야 합니다. 그 모듈을 가져오는 것은 사람이 읽는 보기뿐입니다. 엔진,
+  워처의 루프, 관문, 레지스트리의 판정·허가·평가기·캐시, 팝업과 알림 영역 아이콘은 가져오지 않으며,
+  `tests/test_reported_isolation.py`가 구조와 동작 양쪽으로 이를 붙잡습니다. 어떤 버전이 동작했다는 보고서
+  천 건이 와도 자체 근거가 없는 버전은 *호환됨*으로 남고, 실패했다는 보고서 천 건이 와도 검증된 버전은 검증된
+  채로 남으며, 어느 쪽도 허가나 워처가 쓰는 것을 움직이지 않습니다. 손상된 파일은 *읽을 수 없음*으로 읽힐 뿐
+  레지스트리를 거부하게 만들 수 없습니다. MCP 요약에는 그 횟수가 들어가지 않습니다. 그리고 호환성 데이터는
+  다른 사람의 보고서에 기댈 수 없습니다. 검증기는 근거가 `docs/evidence/community/` 아래에 있는 주장을,
+  Windows가 여전히 그 폴더로 열 수 있는 어떤 철자로 쓰였든 거부합니다.
+- **보고서의 풀 리퀘스트는 `main`의 확인이 데이터로 판정합니다.** 이 항목은 v0.6.10에서 새로 생겼습니다.
+  `.github/workflows/community-report.yml`은 `pull_request_target`에서 실행되므로 그 정의는 언제나 `main`의
+  것이고, 포크가 자신을 판정할 확인을 고쳐 쓸 수 없습니다. 헤드는 결코 실행하지 않습니다. 디스크에 토큰을 남기지
+  않고 기준 커밋을 체크아웃하며, `contents: read` 권한만 갖고 비밀은 갖지 않으며, 아무것도 설치하지 않고, 캐시도
+  아티팩트도 남기지 않으며, 최대 5분 동안만 실행되고, 헤드의 커밋은 git 배관 명령으로만 읽습니다
+  (`build/community_check.py`). 그 안의 어떤 것도 체크아웃되거나 병합되거나 실행되지 않습니다. 기여자의 풀
+  리퀘스트는 이름이 `compat-report/`로 시작하는 브랜치에서 와야 하고, 새 파일 하나만 더할 수 있습니다. 그 파일은
+  `docs/evidence/community/<그 사람의 GitHub 로그인>/codex-cli-<그 파일 자신의 버전>.json`에 있어야 하고, 읽기
+  전에 알 수 있는 크기가 1 MB 이하여야 하며, 보고서 판독기(`build/community_report.py`)가 받아들여야 하고,
+  이미 접수된 보고서의 사본이 아니어야 합니다. 그 밖의 것은 모두 거부합니다. 보고서가 스스로 주장하는 수준과
+  판정은 측정한 것에서 다시 계산하며, 낮아질 수만 있습니다. `tests/test_workflow_privilege.py`와
+  `tests/test_community_check.py`가 각 규칙을 붙잡습니다.
+- **통과한 보고서는 `main`의 코드가 데이터로 접수합니다.** 이것은 제품이 아니라 저장소 자신의 장치이며,
+  `main`에 올라간 날부터 동작합니다. `.github/workflows/community-file.yml`은 확인이 받아들인 것을 관리자의 손
+  없이 접수하며, 낯선 사람이 보낸 어떤 것도 그 쓰기 권한에 닿지 못하도록 두 작업으로 나뉩니다. 첫째인 `plan`은
+  쓰기 권한을 전혀 갖지 않습니다. 읽기 전용 토큰은 GitHub의 목록·읽기 엔드포인트를 묻고 그 밖에는 아무것도
+  실행하지 않는 단계에만 주고, Python을 실행하는 단계(`build/community_file.py`)에는 토큰이 없습니다. 각 풀
+  리퀘스트의 커밋은 익명으로 가져오며 1 MB가 넘는 파일은 가져오지 않고, 그때의 `main`을 기준으로 같은 확인으로
+  다시 판정하며, 이 프로젝트가 스스로 다시 만든 보고서를 짓습니다. 보낸 사람의 바이트는 쓰지 않습니다. 그리고
+  접수가 쓰는 파일을 읽는 테스트를 `main`이 될 트리에서 실행합니다. 그 답은 하루 동안 보관되는 git 번들 하나와
+  몇 줄의 텍스트가 전부입니다. 둘째인 `write`는 새 러너에서 시작하고, Python도 저장소의 코드도 실행하지 않으며,
+  git과 gh를 절대 경로로, 러너의 설정도 훅도 없이 쓰고, 넘겨받은 어떤 것도 믿지 않습니다. 모든 커밋을 git에서
+  다시 끌어내며, 보고서를 둘 이상 더하거나, 접수된 보고서를 바꾸거나, 그 보고서와 접수마다 다시 쓰는 색인·
+  README·횟수 말고 다른 경로를 건드리거나, Windows가 장치 이름으로 남겨 둔 폴더를 쓰거나, 접수 도구 자신의 것이
+  아닌 메시지를 가진 커밋은 거부합니다. 올리는 모든 블롭과 트리에 대해 GitHub의 해시가 테스트한 것과 같아야
+  하고, `main`은 앞으로만, 그리고 계획을 세운 바로 그 커밋에서만 움직이므로, 경쟁에서는 잘못 이기지 않고 집니다.
+  dev는 그 밖의 어떤 것도 건드릴 수 없을 때만 같은 파일을 받습니다. 보낸 사람에게 알리는 것은 멘션도 링크도
+  마크업도 없는 고정된 문구입니다. 관리자가 적용하던 한도 - 계정의 나이, 계정마다 열린 보고서 하나, 한 주에
+  계정마다와 Codex 버전마다의 보고서 수, 프로젝트의 데이터가 이름을 대지 않는 Codex 버전의 예산 - 는 `main`
+  자신의 기록에서 세며, 이름을 바꿔도 변하지 않는 계정의 숫자 id로 셉니다. 저장소 변수 `COMMUNITY_AUTOFILE`은
+  비어 있거나 `on`이 아니면 무엇이든 접수를 멈추고, `COMMUNITY_BLOCKED`는 계정을 거부하며, 실행 중인 작업을
+  취소하면 곧바로 멈춥니다. 최근 댓글 목록에서 댓글이 빠진 풀 리퀘스트는 무엇을 정하기 전에 하나씩 따로 읽으므로,
+  어느 풀 리퀘스트에도 같은 말을 두 번 하지 않습니다. `tests/test_workflow_privilege.py`와 `tests/test_community_file.py`가 이 모두를
+  붙잡으며, 뒤의 것은 쓰기 단계 자체를 GitHub를 대신하는 것에 대고 실행합니다.
 
-New in v0.6.11. The advanced edition is the standard edition plus capabilities that each depart,
-on purpose, from at least one of the standards the standard edition keeps, and each one's
-statement - what it does, what the standard edition does instead, which standards it departs
-from, what can go wrong and how to stop it - names them. While none is on and no measurement is
-being run, everything above holds for it as written. Once one is on, everything above still holds
-except what that capability's paragraph under *What each does* says; and while a person runs a
-measurement, it does what *The measurement harness* says.
+## 고급판
 
-The standards are the project's own list, kept by the maintainer and published in
-[STANDARDS.md](STANDARDS.md), each with how it is held and the tests that hold it. Where this
-section names one by its id it also says in a few words what that standard is, as each
-capability's statement does. [EDITIONS.md](EDITIONS.md) describes the two editions, and each
-capability, in plain words.
+v0.6.11에서 새로 생겼습니다. 고급판은 표준판에, 표준판이 지키는 기준 가운데 적어도 하나를 일부러
+벗어나는 기능들을 더한 것입니다. 기능마다 붙은 설명 - 무엇을 하는지, 표준판은 대신 무엇을 하는지, 어느 기준을
+벗어나는지, 무엇이 잘못될 수 있고 어떻게 멈추는지 - 이 그 기준을 밝힙니다. 아무 기능도 켜져 있지 않고 측정도
+돌리고 있지 않은 동안에는 위의 내용이 고급판에도 그대로 들어맞습니다. 기능이 하나 켜지면, *켜진 기능이 하는
+일*에서 그 기능의 문단이 달리 말하는 것 말고는 위의 내용이 여전히 들어맞습니다. 그리고 사람이 측정을 돌리는
+동안에는 *측정 도구*가 말하는 일을 합니다.
 
-**Saved Codex accounts.** One feature of this edition, off until a person turns it on and hidden until its
-measurements pass on the Codex in force, departs from *Never reads* above. To switch between the person's own Codex
-accounts at a usage limit, it reads Codex's sign-in file `auth.json`, keeps a copy of each saved account's file - with
-the account's address and plan - in the installation's `accounts` folder, each sealed with Windows' data protection for
-the current Windows user (a copy opens only for that user, and on another PC only where that user's profile roams with
-its keys), and puts another saved account's copy in place of `auth.json` while the Codex app is closed. That folder's
-access list lets in the current user alone. For a moment a copy is a plain file in a private Codex home under that
-folder, removed after each read; one a crash left is swept at the next look. It writes `auth.json` only where the file
-there is the one it expects, never over a sign-in a person made, and never while another Codex engine may use that
-home. Nothing of a copy reaches the settings, a log, the journal, diagnostics, a report or the network; the Dashboard
-shows the address masked. The saved accounts can be deleted on their card in every state, and an uninstall that
-deletes the settings deletes them too. Turning the feature off stops every switch, with one exception: a switch that did
-not finish is still undone - the account signed in before it is put back - and nothing else is switched.
-A change to the standard edition, which shows no such card, keeps the saved accounts - sealed, and unused by that
-edition - and the setup window says so first; it offers a box, off unless ticked, to delete them with the change.
+기준은 프로젝트 자신의 목록으로, 프로젝트 관리자가 두고 있으며 [STANDARDS.md](STANDARDS.md)에 공개되어
+있습니다. 기준마다 어떻게 지켜지는지와 그것을 지키는 테스트가 함께 적혀 있습니다. 이 절이 기준을 id로 부를
+때는, 기능의 설명이 그러듯 그 기준이 무엇인지 몇 마디로 함께 적습니다. 두 판과 기능 하나하나를 쉬운 말로
+설명한 것은 [EDITIONS.md](EDITIONS.md)입니다.
 
-**How the two editions are kept apart.**
+**저장된 Codex 계정.** 이 판의 기능 하나는, 사람이 켜기 전까지 꺼져 있고 지금 쓰는 Codex에서 측정이 통과하기
+전까지 숨겨져 있으며, 위의 *절대 읽지 않음*을 벗어납니다. 사용 한도에서 그 사람 자신의 Codex 계정 사이를 전환하려고
+Codex의 로그인 파일 `auth.json`을 읽고, 저장한 계정마다 그 파일의 사본을 - 계정의 주소와 요금제와 함께 - 설치본의
+`accounts` 폴더에 보관하며, 사본마다 현재 Windows 사용자에 대한 Windows 데이터 보호로 봉인합니다(사본은 그
+사용자에게만 열리고, 다른 PC에서는 그 사용자의 프로필이 키와 함께 로밍될 때만 열립니다). 그리고 Codex 앱이 닫혀
+있는 동안 저장된 다른 계정의 사본을 `auth.json` 자리에 넣습니다. 그 폴더의 접근 목록은 현재 사용자만 들입니다.
+잠깐 동안 사본은 그 폴더 아래의 비공개 Codex 홈에 평문 파일로 있으며, 읽을 때마다 지워지고, 충돌이 남긴 것은 다음
+확인 때 치웁니다. `auth.json`은 그 자리의 파일이 예상한 파일일 때만 쓰며, 사람이 직접 한 로그인 위에는 절대 쓰지
+않고, 다른 Codex 엔진이 그 홈을 쓸 수 있는 동안에도 쓰지 않습니다. 사본의 어떤 것도 설정, 로그, 저널, 진단, 보고서,
+네트워크에 닿지 않으며, 대시보드는 주소를 가려서 보여 줍니다. 저장된 계정은 어떤 상태에서든 카드에서 지울 수 있고,
+설정까지 지우는 제거도 그것을 지웁니다. 기능을 끄면 전환은 모두 멈추지만, 한 가지 예외로 끝나지 않은 전환은 여전히
+되돌려 그 전에 로그인되어 있던 계정을 다시 넣으며, 그 밖에는 아무것도 전환하지 않습니다. 그런 카드가 없는 표준판으로
+바꾸면 저장된 계정은 봉인된 채 남고 표준판은 그것을 쓰지 않으며, 설치 창이 먼저 그렇게 알려 줍니다. 창에는 선택하지
+않으면 꺼져 있는 상자가 있어, 선택하면 바꾸면서 그 계정도 지웁니다.
 
-- **The standard archive holds none of the advanced code.** It is built from a list of trees that
-  does not name `advanced/`, and `build/edition_audit.py` proves the rest from the two archives'
-  and the two setup programs' own bytes in every release build, before anything is kept: no
-  advanced path, file, name or marker in any entry of the standard ones, the standard archive
-  built again from `git archive` with `advanced/` deleted is the same file, and every standard
-  entry is in the advanced archive unchanged (`tests/test_edition_audit.py`,
+**두 판을 떼어 두는 방법.**
+
+- **표준판 압축 파일에는 고급판 코드가 하나도 없습니다.** 표준판 압축 파일은 `advanced/`를 올리지 않은 트리
+  목록으로 만들어지고, 나머지는 `build/edition_audit.py`가 릴리스를 빌드할 때마다, 무엇이든 남기기 전에 두 압축
+  파일과 두 설치 마법사의 바이트를 직접 읽어 증명합니다. 표준판 쪽 어느 항목에도 고급판의 경로, 파일, 이름,
+  표시가 없고, `advanced/`를 지운 `git archive`로 다시 만든 표준판 압축 파일이 같은 파일이며, 표준판의 모든
+  항목이 고급판 압축 파일에 바뀌지 않은 채 들어 있다는 것입니다(`tests/test_edition_audit.py`,
   `tests/test_edition_build.py`).
-- **An installation updates within its edition.** An update, and a pre-release the update check
-  offers, fetch the installed edition's archive. A bootstrap or installer that meets the other
-  edition refuses before anything is moved, unless the change was asked for and confirmed, and a
-  change of edition is a reinstall that keeps settings and pending recoveries
+- **설치본은 같은 판 안에서만 업데이트됩니다.** 업데이트도, 업데이트 확인이 권하는 사전 릴리스도 설치된 판의
+  압축 파일을 가져옵니다. 다른 판을 만난 부트스트랩이나 설치 프로그램은, 그 전환을 요청하고 확인한 것이 아니면
+  무엇이든 옮기기 전에 거부합니다. 판을 바꾸는 것은 설정과 대기 중인 복구를 그대로 두는 재설치입니다
   (`tests/test_edition_bootstrap.py`, `tests/test_edition_installer.py`).
-- **Its state is its own.** Which capability is on, what each has spent and what it did are kept
-  in `config/advanced/advanced.sqlite`, in closed words, ids and numbers. Nothing of it is written
-  into the standard edition's state or settings, and no secret is kept in it.
+- **상태는 따로 둡니다.** 어느 기능이 켜져 있는지, 저마다 얼마나 썼는지, 무엇을 했는지는
+  `config/advanced/advanced.sqlite`에 정해진 낱말과 id와 숫자로만 둡니다. 그 어느 것도 표준판의 상태나 설정에
+  쓰지 않으며, 비밀 값은 그 파일에 두지 않습니다.
 
-**Who turns a capability on, and what turns it off.**
+**누가 기능을 켜고, 무엇이 끄는가.**
 
-- **Only the Dashboard's bridge turns one on.** Every capability starts off, and entering the
-  edition turns every one off. A capability is turned on, or set to watch first, one at a time - or
-  turned on together with what it needs, in one confirmation that shows every statement involved - and
-  only by a request on the local bridge the Dashboard uses (`codex-auto-resume.exe bridge serve`), which must still
-  carry what the person has just been shown: the statement revision they read, the generation the
-  list was read at - so that nothing turned off since is undone by a request that had not seen it -
-  the warnings shown, and, for on, the Codex version shown. Every other surface may only turn
-  capabilities off, and no MCP tool turns one on, whatever a client sends
-  (`advanced/tests/test_advanced_arming.py`, `advanced/tests/test_advanced_surfaces.py`). The
-  Dashboard's **Advanced features** page is what makes that request, sending exactly what it showed
-  (`advanced/tests/test_advanced_page_arming.py`). Like every request on that bridge, it is open to
-  anything running as you; what cannot make it is a model through the plugin's MCP tools. A
-  capability watched first journals what it would have done and does nothing, and nothing moves it
-  from watched to on but a request of this kind.
-- **A warning is confirmed, never refused.** A measurement its route rests on that failed or was
-  never made for the Codex in force, a compatibility grade of Failed here, Incompatible or Unknown,
-  or a Codex version not yet known is shown in its statement as a warning, and turning it on
-  confirms each warning shown. What still refuses is an administrator's policy: three values under
-  `Software\Policies\CodexAutoResume`, in `HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, read and
-  never written - one says nothing may be on or watched, one that only the
-  ids listed may be, and one that a capability may be watched and never on. Both places count, together they are
-  the stricter, and a value or a key that cannot be understood reads as the strictest. Like the
-  standard edition's policy keys, they are what a cooperating installation obeys, not a lock.
-- **What turns one off by itself.** A new revision of its statement; a warning the person did not
-  confirm that says what it stands on went wrong - its compatibility failed here or is
-  incompatible, a local check failed, or a measurement its route rests on failed; one of its hooks
-  raising; a send it paid for becoming `submission_unknown`; and, for one that is on, a new Codex
-  version. Whatever turned it off, a person can turn it on again over the same bridge, with its
-  statement as it reads then.
-- **Pause and consent come first.** A capability answers only where core asks it, after core's own
-  checks: a paused watcher asks no capability anything, a conversation switched off or a cancelled
-  record is never put to one, and a pause that commits after the last look before a send still
-  stops a capability's send or route at the launch guard (`tests/test_plug_points.py`). Every gate a
-  send passes, the durable claim and the last look before the send stay core's.
-- **Ceilings.** Each capability has its own sends a day and in one conversation, spent when the
-  claim is made, before anything is asked of Codex. Over them stands one ceiling for every
-  capability together, 24 an hour, which a person may lower over the same bridge and never raise, and
-  every claim still counts against core's own caps for the conversation.
+- **켜는 것은 대시보드의 브리지뿐입니다.** 모든 기능은 꺼진 채 시작하고, 이 판으로 들어올 때 모두 꺼집니다.
+  기능을 켜거나 먼저 지켜보기로 두는 것은 한 번에 하나씩 - 또는 관련된 설명을 모두 보여 주는 확인 한 번으로 그 기능이
+  필요로 하는 기능과 함께 켜는 것이며 -, 대시보드가 쓰는 로컬 브리지(`codex-auto-resume.exe bridge serve`)에 하는
+  요청으로만 되며, 그 요청은 사람이 방금 본 것을 여전히 지니고 있어야 합니다. 사람이 읽은 설명의 개정 번호,
+  목록을 읽은 세대 - 그 뒤에 꺼진 것을, 그것을 보지 못한 요청이 되살리지 않도록 - , 보여 준 경고, 그리고 켤
+  때는 보여 준 Codex 버전입니다. 다른 화면은 기능을 끌 수만 있고, 클라이언트가 무엇을 보내든 기능을 켜는 MCP
+  도구는 없습니다 (`advanced/tests/test_advanced_arming.py`, `advanced/tests/test_advanced_surfaces.py`). 그
+  요청을 하는 것은 대시보드의 **고급 기능** 페이지이며, 보여 준 것을 그대로 보냅니다
+  (`advanced/tests/test_advanced_page_arming.py`). 그 브리지의 다른 요청과 마찬가지로, 사용자 권한으로
+  도는 것이면 무엇이든 이 요청을 할 수 있습니다. 할 수 없는 것은 플러그인의 MCP 도구를 쓰는 모델입니다. 먼저
+  지켜보는 기능은 무엇을 했을지 기록만 하고 아무것도 하지 않으며, 지켜보기에서 켜짐으로 옮기는 것은 이런
+  요청뿐입니다.
+- **경고는 확인받을 뿐 거절하지 않습니다.** 기능의 경로가 기대는 측정이 실패했거나 지금 쓰는 Codex에서 한 적이
+  없는 것, 호환성 등급이 이 PC에서 실패, 호환되지 않음, 알 수 없음인 것, 아직 모르는 Codex 버전은 설명에 경고로
+  나오고, 기능을 켜는 것이 보여 준 경고 하나하나를 확인하는 것입니다. 여전히 거절하는 것은 PC 관리자의 정책입니다.
+  `HKEY_LOCAL_MACHINE`이나 `HKEY_CURRENT_USER`의 `Software\Policies\CodexAutoResume` 아래 세 값으로, 읽기만 하고
+  쓰지 않습니다. 하나는 아무것도 켜거나 지켜볼 수 없다고, 하나는 적힌 id만 가능하다고,
+  하나는 지켜보기만 할 뿐 켤 수는 없다고 정합니다. 두 곳이 모두 셈에 들고 둘을 합치면 더 엄격한 쪽이 되며, 알아볼
+  수 없는 값이나 키는 가장 엄격하게 읽습니다. 표준판의 정책 키처럼, 협조하는 설치본이 따르는 것이지 잠금이
+  아닙니다.
+- **스스로 꺼지는 경우.** 설명의 새 개정, 사람이 확인하지 않은 경고 가운데 기능이 기대는 것이 잘못되었다고
+  말하는 것 - 호환성이 이 PC에서 실패했거나 호환되지 않음, 로컬 확인 실패, 경로가 기대는 측정의 실패 - ,
+  기능의 훅이 예외를 내는 것, 기능이 맡아 보낸 전송이 `submission_unknown`이 되는 것, 그리고 켜져 있는
+  기능이라면 새 Codex 버전입니다. 무엇이 껐든, 사람은 그때의 설명을 읽고 같은 브리지로 다시 켤 수 있습니다.
+- **일시 정지와 동의가 먼저입니다.** 기능은 코어가 자기 확인을 마친 뒤 묻는 곳에서만 답합니다. 일시 정지된
+  워처는 어떤 기능에도 묻지 않고, 꺼진 대화나 취소된 레코드는 기능에 넘기지 않으며, 전송 직전의 마지막 확인
+  뒤에 확정된 일시 정지도 기능의 전송이나 경로를 실행 보호 장치(launch guard)에서 멈춥니다
+  (`tests/test_plug_points.py`). 전송이 거치는 모든 관문, 영속하는 선점, 전송 직전의 마지막 확인은 여전히
+  코어의 것입니다.
+- **상한.** 기능마다 하루에, 그리고 대화 하나에 보낼 수 있는 수가 따로 있고, 선점할 때, Codex에 무엇이든 묻기
+  전에 씁니다. 그 위에 모든 기능을 합친 상한 하나가 한 시간에 24번으로 서 있으며, 사람이 같은 브리지로 낮출 수는
+  있어도 올릴 수는 없습니다. 모든 선점은 여전히 그 대화에 대한 코어 자신의 상한에도 셈에 듭니다.
 
-**What each does, once it is on.**
+**켜진 기능이 하는 일.**
 
-- **Start with Codex, through WMI.** It departs from C4 (nothing happens on its own, and nothing at
-  start) and F6 (the processes the product starts are a fixed list: here the server starts the
-  watcher on its own, which the standard edition never does; WMI is not what departs, since the
-  standard edition's installer and Dashboard use it too, to run outside another app's private
-  view). When Codex starts the plugin's MCP server, and recovery is not paused, no watcher runs, no
-  installation is in progress and this installation's launcher is there, the server starts the
-  watcher. Where Codex's job would end what the server starts, it asks WMI to
-  (`Win32_Process.Create`): one constant PowerShell script, run by PowerShell's full System32 path
-  with the command line in an environment variable, windowless. The watcher's parent is then WMI's
-  own host, outside Codex's job, so closing Codex does not end it. The command line is core's, built
-  from this installation's own launcher; the route never starts a second watcher, sends nothing and
-  claims nothing.
-- **The marker-free continuation.** It departs from A2 (one channel only, `codex queue`), A4 (every
-  continuation carries its marker, and counts as delivered only when the marker is found), B3
-  (Codex's state changes only through `codex queue`, `thread/queue/delete` and the plugin commands)
-  and B4 (the app server is asked only for usage and to withdraw a queued message). The
-  continuation's words go without the marker, added to the conversation's queue through `codex
-  app-server --stdio`'s `thread/queue/add` under a client id derived from the interruption, and
-  delivery is proven by that id alone. A send it cannot prove - the app server refuses, does not
-  answer, or the item never shows - is held as `submission_unknown`, never sent again, and turns the
-  capability off. At most 48 a day, and 5 in one conversation.
-- **The compatibility report.** It departs from B11 (gh reads the person's GitHub sign-in on the
-  product's behalf), C1 and C2 (network work, by delegation, from a second shipped file), C3 (GitHub
-  addresses beyond the two lists of releases), C8 (the person's GitHub identity and gh's User-Agent),
-  D1 (the report's counts go to the project), E8 (a gh that hangs, or outlives the Dashboard's
-  service, is ended), F3 (a file saved where the person chooses) and F6 (gh is not a listed process).
-  It is an action: core never asks it anything, and it sends nothing to Codex. Writing reads this PC's
-  records read-only, as codex-compat-reporter does, and saving never writes over a file. Only while it
-  is on, and recovery is not paused, does it start gh: the gh.exe first in an absolute folder on PATH
-  that is not the current one or the installation's - so whatever gh.exe is there is trusted - by its
-  full path, with an argument list and no shell, without GH_HOST or GH_REPO, prompts off, every API
-  call naming `--hostname github.com` and every pull request `--repo github.com/<the project>`; each
-  gh is started suspended and windowless in a job object that ends it when the Dashboard's service
-  ends, and one that has not answered in two minutes is ended alone. The file goes to gh on its
-  standard input. A send writes only after the word `send`, typed exactly, for the SHA-256 and the
-  writes the person was shown, which it reads again from GitHub first; before every write it looks
-  again at the capability, an administrator's policy and the pause, and stops with what it wrote. One
-  check or send runs at a time for an installation, across processes, under a named mutex of the
-  user's. A send that ended part way is told by the next check, from what is on GitHub: the
-  report's branch left on the fork with no pull request open. No MCP tool reaches any of it
+- **WMI를 통해 'Codex와 함께 시작'.** C4(아무것도 저절로 일어나지 않으며, 시작할 때도 그렇다)와 F6(제품이
+  시작하는 프로세스는 정해진 목록이다: 여기서는 서버가 워처를 저절로 시작하는데 표준판은 그런 일을 하지
+  않는다. 벗어나는 것은 WMI가 아니다. 표준판의 설치 프로그램과 대시보드도 다른 앱의 비공개 보기 밖에서
+  실행하려고 WMI를 쓴다)에서 벗어납니다. Codex가 플러그인의 MCP
+  서버를 시작할 때 복구가 일시 정지되지 않았고, 워처가 돌고 있지 않고, 설치가 진행 중이 아니고, 이 설치본의
+  실행기가 있으면 서버가 워처를 시작합니다. Codex의 작업 개체가 서버가 시작한 것을 끝낼 상황이면
+  WMI(`Win32_Process.Create`)에 시작을 맡깁니다. 명령줄을 환경 변수로 받는 고정된 PowerShell 스크립트 하나를
+  PowerShell의 System32 전체 경로로 실행하며, 창은 뜨지 않습니다. 그러면 워처의 부모는 Codex의 작업 개체 바깥에
+  있는 WMI 자신의 호스트가 되므로, Codex를 닫아도 워처는 끝나지 않습니다. 명령줄은 코어가 이 설치본 자신의
+  실행기로 만든 것이며, 두 번째 워처를 시작하는 일은 없고, 보내는 것도 선점하는 것도 없습니다.
+- **마커 없는 이어서 하기.** A2(보내는 경로는 `codex queue` 하나뿐이다), A4(이어서 하기 메시지마다 마커를 달고, 그
+  마커가 발견될 때만 전달된 것으로 본다), B3(Codex의 상태는 `codex queue`, `thread/queue/delete`, 플러그인
+  명령으로만 바뀐다), B4(앱 서버에는 사용량 조회와 대기 중인 메시지 회수만 요청한다)에서 벗어납니다. 이어서 하기
+  메시지의 글은 마커 없이 `codex app-server --stdio`의 `thread/queue/add`로, 중단에서 만든 클라이언트 id를 달고
+  대화의 큐에 들어가며, 전달은 그 id로만 증명합니다. 증명할 수 없는 전송 - 앱 서버가 거부하거나 답하지 않거나,
+  항목이 끝내 나타나지 않는 경우 - 은 `submission_unknown`으로 붙들어 두고 다시 보내지 않으며, 그러면 이 기능은
+  꺼집니다. 하루 최대 48번, 대화 하나에 5번입니다.
+- **호환성 보고서.** B11(gh가 제품을 대신해 사람의 GitHub 로그인 정보를 읽는다), C1과 C2(두 번째로 배포되는
+  파일에서, 위임을 통한 네트워크 작업), C3(두 릴리스 목록 밖의 GitHub 주소), C8(사람의 GitHub 계정과 gh의
+  User-Agent), D1(보고서의 횟수가 프로젝트로 간다), E8(멈춘 gh나 대시보드의 서비스보다 오래 남은 gh는 종료한다),
+  F3(사람이 고른 곳에 저장하는 파일), F6(gh는 정해진 프로세스 목록에 없다)을 벗어납니다. 이 기능은 동작(action)이라
+  코어가 아무것도 묻지 않고, Codex에 아무것도 보내지 않습니다. 보고서를 쓸 때는 codex-compat-reporter처럼 이 PC의
+  기록을 읽기 전용으로 읽고, 저장할 때는 이미 있는 파일 위에 쓰지 않습니다. 켜져 있고 복구가 일시 정지되지 않은
+  동안에만 gh를 시작합니다. 현재 폴더도 설치본의 폴더도 아닌, PATH의 절대 경로 폴더에서 처음 나오는 gh.exe를 -
+  그래서 거기 있는 gh.exe를 믿습니다 - 전체 경로로, 인수 목록으로, 셸 없이, GH_HOST와 GH_REPO 없이, 묻는 창을 끄고
+  시작하며, API 호출마다 `--hostname github.com`을, 풀 리퀘스트마다 `--repo github.com/<프로젝트>`를 붙입니다. gh는
+  하나하나 일시 정지된 채 창 없이 작업 개체(job) 안에서 시작되어, 대시보드의 서비스가 끝나면 함께 끝나며, 2분 동안
+  응답하지 않은 gh는 그것만 종료합니다. 파일은 gh의 표준 입력으로 넘깁니다. 보내기는 사람이 `send`를 정확히
+  입력한 뒤에만, 그리고 보여 준 SHA-256과 쓰기에 대해서만 쓰며, 먼저 GitHub에서 그것을 다시 읽습니다. 쓰기 전마다
+  기능의 상태, 관리자 정책, 일시 정지를 다시 보고, 이미 쓴 것을 남긴 채 멈춥니다. 설치본 하나에서는 확인이나
+  보내기가 프로세스를 가로질러 한 번에 하나만, 사용자의 이름 붙은 뮤텍스 아래에서 돕니다. 중간에 끝난 보내기는
+  다음 확인이 GitHub에 있는 것으로 알립니다. 열린 풀 리퀘스트 없이 포크에 남은 보고서 브랜치가 그 흔적입니다.
+  어떤 MCP 도구도 이것에 닿지 않습니다
   (`advanced/tests/test_advanced_report.py`, `advanced/tests/test_advanced_report_github.py`).
-- **The goal continuation.** It departs from 0.5 (a goal's state is never changed), A2, A11 (nothing
-  is done for a conversation the app does not hold), B3 and B4. For a usage limit only. Where the
-  app does not hold the conversation and the limit paused its goal, it sets that existing goal
-  active again through `thread/goal/set` - the thread and the status alone: no goal is created, and
-  its words are never read or written - so that Codex carries the goal on when the app next opens
-  the conversation. The set is made only while core's own look, made again once the session is up,
-  still finds the conversation not held. While that goal is active, the standard continuation is
-  held back, for at most ten minutes. Where the app holds the conversation it acts only if
-  measurement M2b passed for the Codex in force, setting the goal active and then adding the
-  continuation with `thread/queue/add`; anywhere else the standard route stands. Which goal a
-  conversation has, its status and when it changed are read from Codex's goals database, opened
-  read-only - while the capability is watched as well as while it is on. At most 24 a day, and 5 in
-  one conversation.
+- **목표 이어서 하기.** 0.5(목표의 상태는 바꾸지 않는다), A2, A11(앱이 열어 두지 않은 대화에는 아무것도 하지
+  않는다), B3, B4에서 벗어납니다. 사용량 한도에만 해당합니다. 앱이 대화를 열어 두지 않았고 한도 때문에 그 대화의
+  목표가 멈췄으면, 이미 있는 그 목표를 `thread/goal/set`으로 다시 활성으로 돌립니다. 보내는 것은 스레드와
+  상태뿐이어서 목표를 새로 만들지 않고, 목표의 글은 읽지도 쓰지도 않습니다. 그러면 앱이 다음에 그 대화를 열 때
+  Codex가 목표를 이어 갑니다. 이 설정은 세션이 열린 뒤 코어가 다시 해 본 확인에서도 대화가 열려 있지 않을 때만
+  합니다. 그 목표가 활성인 동안 표준 이어서 하기는 최대 10분까지 기다립니다. 앱이 대화를 열어 두고 있으면, 지금
+  쓰는 Codex에서 측정 M2b가 통과했을 때만 목표를 활성으로 돌린 뒤 `thread/queue/add`로 이어서 하기 메시지를
+  넣고, 그 밖에는 표준 경로가 그대로입니다. 대화에 어떤 목표가 있는지, 그 상태, 바뀐 시각은 읽기 전용으로 연
+  Codex의 목표 데이터베이스에서 읽으며, 기능이 켜져 있을 때뿐 아니라 지켜보기일 때도 읽습니다. 하루 최대 24번,
+  대화 하나에 5번입니다.
 
-Those four are the first. The others each have a statement in [EDITIONS.md](EDITIONS.md), which the Dashboard shows
-before a person turns one on, and the ones that add to what this page lists are: *Check for updates once a week*
-(unattended requests to GitHub, where C4, C5 and C7 allow only a pressed button), *Open Codex on a notice* (starts
-`explorer.exe` with a `codex:` link and reads, never writes, the handler Windows has registered for such links), *Stop
-near a limit* (stops a running turn through the Codex app's own pipe), *Run a conversation here while Codex is
-closed*, *Compact a full conversation, then continue* and *Use Codex's default model when one is at capacity* (resume,
-start, interrupt and, for the last two, compact or change a conversation's model, through an app server of their own),
-*Use a reset credit at the limit you pick* (reads usage on a schedule and spends one reset credit) and *Usage meter*
-and *Send your own message when a limit resets* (read usage on a schedule).
+이 넷이 처음의 것들입니다. 나머지도 저마다 [EDITIONS.md](EDITIONS.md)에 설명이 있고, 사람이 켜기 전에 대시보드가 그것을 보여 줍니다.
+이 문서가 나열한 것에 더하는 것은 다음과 같습니다. *일주일에 한 번 업데이트 확인*(C4, C5, C7이 누르는 단추만 허용하는 자리에서 스스로 하는
+GitHub 요청), *알림에서 Codex 열기*(`codex:` 링크로 `explorer.exe`를 시작하고, Windows가 그런 링크에 등록해 둔 처리기를 읽기만 하며
+쓰지 않음), *한도 근처에서 멈추기*(Codex 앱 자신의 파이프로 실행 중인 턴을 멈춤), *Codex가 닫혀 있을 때 여기서 대화 실행하기*,
+*가득 찬 대화를 압축한 뒤 이어서 하기*, *모델이 붐빌 때 Codex 기본 모델 쓰기*(자기 앱 서버로 재개하고 시작하고 중단하며, 뒤의 둘은
+대화를 압축하거나 모델을 바꿈), *고른 한도에서 재설정 크레딧 쓰기*(사용량을 일정에 따라 읽고 재설정 크레딧 하나를 씀), *사용량 미터*와
+*한도가 재설정될 때 직접 쓴 메시지 보내기*(사용량을 일정에 따라 읽음)입니다.
 
-Each capability's session with the app server is started as core starts its own, with the same
-arguments and environment. It may call only the methods that capability declares
-(the advanced core's `codex/protocol.rs`), and never calls a sign-in, token or attestation
-method. It answers the approval, permission, input and elicitation requests Codex may make of it -
-seven methods - with the refusal Codex's own schema gives each (a table in the same file), and
-every other request, a token
-refresh, an attestation or a tool call among them, with an error. Its code calls the HTTPS and TLS
-code only from the courier's own folder (`courier/`), below; in the Python reference, the package imports
-no networking module but there (`tests/test_privacy_claims.py`). The compatibility report reaches GitHub
-only through gh, above.
+각 기능이 앱 서버와 여는 세션은 코어가 자기 세션을 시작할 때와 같은 인수와 환경으로 시작합니다. 그 기능이
+밝혀 둔 메서드만 부를 수 있고(고급판 코어의 `codex/protocol.rs`), 로그인이나 토큰, 증명(attestation) 메서드는
+부르지 않습니다. Codex가 보낼 수 있는 승인, 권한, 입력, 정보 요청(elicitation) - 메서드 일곱 개 - 에는 Codex 자신의
+스키마가 저마다에 주는 거절로 답하고(같은 파일의 표), 토큰 갱신, 증명, 도구 호출을 비롯한 그 밖의 모든 요청에는 오류로
+답합니다. 그 코드는 쿠리어 자신의 폴더(`courier/`)에서만 HTTPS·TLS 코드를 부르며(아래 참고), Python 기준
+코드에서도 그 패키지는 거기 말고는 네트워킹 모듈을 import하지 않습니다(`tests/test_privacy_claims.py`). 호환성 보고서는 위처럼
+gh를 통해서만 GitHub에 닿습니다.
 
-**Run on another Python version** has no code from v0.6.27: the product is no longer Python, so there is no
-interpreter to change. Its definition is kept, hidden, and it is never offered; nothing of it runs, and it
-reaches nothing. Up to v0.6.26 it reached `www.python.org` alone, from the Dashboard's process and only when a
-button on its card was pressed, and ran nothing it fetched before its SHA-256 matched what python.org published
-and its interpreters carried the Python Software Foundation's signature.
+**다른 Python 버전으로 실행**은 v0.6.26 이후로 코드가 없습니다. 제품이 더는 Python이 아니므로 바꿀 인터프리터가 없기
+때문입니다. 정의는 숨긴 채 남아 있지만 내놓지 않으며, 그 어느 것도 실행되거나 어디에 닿지 않습니다. v0.6.26까지는 대시보드
+프로세스에서, 카드의 버튼을 눌렀을 때만 `www.python.org`에만 닿았고, 받은 것은 SHA-256이 python.org가 공개한 값과 같고
+인터프리터에 Python Software Foundation의 서명이 있기 전에는 실행하지 않았습니다.
 
-**The courier** (v0.6.20; push notices and the status feed, each off until a person turns it on). The
-advanced edition's only network code: `codex-auto-resume.exe courier`, the advanced core's own program, started by
-the watcher at most once a minute while a notice waits or a status reading is due (or by the
-Dashboard's service for a test notice, a Telegram pairing or a reading now), windowless, in the
-starting process's job object made KILL_ON_JOB_CLOSE, one per installation under a named mutex. It
-sends, then exits; that run never listens. Every HTTP request is HTTPS with the certificate verified (Windows'
-store, TLS 1.2 or later, never downgraded), no redirect followed, no user name or password in an
-address, no IP literal or loopback host; a body of at most 4 KiB, a reply read to 64 KiB; e-mail goes over SMTP on 465 (TLS) or 587 (STARTTLS), the server verified. Its hosts
-are the ones a person types (an ntfy topic, a webhook, an SMTP server on 465 or 587), api.telegram.org
-for a Telegram bot, and status.openai.com for the status feed. A push carries a closed event, a
-failure category word, `task N` and the time - never a title, a path, an id, an error's text or a
-word of a conversation. Addresses, tokens and passwords are kept in Windows Credential Manager
-(`credentials.rs`) and nowhere else; they never reach `advanced.sqlite`, a log, the journal, the
-diagnostics or a bridge answer. At most 30 notices an hour across channels, three tries each,
-dropped after seven days; twenty refusals in a day switch a channel off. Paused, nothing is written,
-sent or read. The status feed's words are shown, never read by any decision.
+**쿠리어**(v0.6.20; 푸시 알림과 상태 피드. 둘 다 사용자가 켤 때까지 꺼져 있음). 고급판의 유일한 네트워크 코드입니다:
+고급판 코어 자신의 프로그램인 `codex-auto-resume.exe courier`. 알림이 기다리거나 상태를 읽을 때가 되면 워처가 1분에 최대 한 번
+시작하며(테스트 알림, Telegram 연결, 지금 읽기는 대시보드의 서비스가 시작), 창이 없고, 시작한 프로세스의
+KILL_ON_JOB_CLOSE 작업 개체 안에서 돌며, 설치 하나에 이름 있는 뮤텍스로 하나만 돕니다. 보내고 나면 끝나며, 이 실행은 연결을
+기다리지 않습니다. 모든 HTTP 요청은 인증서를 확인하는 HTTPS(Windows 인증서 저장소, TLS 1.2 이상, 낮추지 않음)이고,
+리디렉션을 따르지 않으며, 주소에 사용자 이름이나 비밀번호, IP 주소, 루프백 호스트를 받지 않습니다. 본문은 최대 4 KiB,
+응답은 64 KiB까지만 읽으며, 이메일은 465(TLS)나 587(STARTTLS)의 SMTP로 가며 서버를 확인합니다. 닿는 호스트는 사용자가 입력한 곳(ntfy 토픽, 웹훅, 465나 587의 SMTP 서버), Telegram 봇을
+위한 api.telegram.org, 상태 피드를 위한 status.openai.com입니다. 푸시에는 정해진 이벤트, 실패 종류 단어, `task N`, 시각만
+담기며 제목, 경로, ID, 오류 문구, 대화의 내용은 담기지 않습니다. 주소, 토큰, 비밀번호는 Windows 자격 증명 관리자
+(`credentials.rs`)에만 보관되며 `advanced.sqlite`, 로그, 저널, 진단, 브리지 응답 어디에도 닿지 않습니다. 모든 채널을
+합쳐 한 시간에 최대 30개, 각각 세 번까지 시도하고 7일 뒤에는 버리며, 한 채널이 하루에 20번 거부되면 그 채널이 꺼집니다.
+일시 중지 중에는 아무것도 기록하거나 보내거나 읽지 않습니다. 상태 피드의 단어는 보여 줄 뿐 어떤 결정에도 쓰이지 않습니다.
 
-**The resident courier and the loopback API** (v0.6.22; each off until a person turns it on). The same program with
-`--serve`, kept running by the watcher while the status server is on: at most three restarts an hour, then its card says
-stopped; a mutex of its own, so it never holds a notice back; windowless, in the watcher's job object, so it ends with the
-watcher. It holds the one listening socket of this product (in the Rust core only the courier's `api.rs`
-opens one, and a test fails if a shipped script or window can listen, `tests/test_privacy_claims.py`), bound to 127.0.0.1 alone, with exclusive use of its port - or to every network only
-while *Open the status server to your local network* is on too, where Windows asks about its firewall and the product
-changes no rule. Each request, in this order: closed for five minutes to the program or device that sent ten wrong tokens
-in a minute (503) - each address counted on its own and this PC's own loopback as one, so a device on the network can
-never close it to this PC's programs or to another device; exactly
-one Host header, naming 127.0.0.1 or localhost with the port - or, open to the network, an IPv4 address with the port -
-or 421, which is what stops a web page rebinding a name to it; an unknown path 404, another method 405; a Bearer token kept
-in Windows Credential Manager and compared in constant time, or 401; an action while actions are off 403; a body over 1 KiB
-413. No answer carries a CORS header, a cookie or a server's version; a query string is never read, and nothing is logged:
-no request, no address, no failure. At most eight requests at once; each has ten seconds in all, from its connection to its answer, and then its connection is shut, and after its answer one second more in all to read what the client still sends, so clients that send a byte at a time cannot hold every slot. What it serves is the status file's
-closed keys and the waiting recoveries as `task N` with their public codes, never an id, a label or a path. What it does is
-core's own pause and cancel, by the list the caller read or 409: it reduces, and has no route that sends, chats, changes a
-setting, turns a feature on, sends now or gives attempts back (a test holds the routes to the design's table). Only the
-watcher sends: neither its code nor anything it calls by name touches a claim or a dispatch (a test reads the imports and
-the names, and drives every route with a spy on each claim method). Its web page names no host and loads nothing, under a
-Content-Security-Policy that lets it connect only to itself; it takes the token from the address's fragment, which a browser
-never sends, and writes what it reads as text. Its token is the second secret of this edition, kept and never shown as
-the courier's are. On a network the connection is not encrypted; the statement says so.
+**상주 쿠리어와 루프백 API**(v0.6.22; 각각 사용자가 켤 때까지 꺼져 있음). 같은 프로그램을 `--serve`로 실행한 것으로, 상태 서버가 켜져 있는
+동안 워처가 계속 돌게 합니다. 다시 시작은 한 시간에 최대 세 번이고, 그 뒤에는 카드가 멈췄다고 알려 줍니다. 뮤텍스가 따로 있어
+알림을 막지 않으며, 창이 없고, 워처의 작업 개체 안에서 돌아 워처와 함께 끝납니다. 이 제품의 유일한 수신 소켓을 가지며(Rust 코어에서
+소켓을 여는 것은 쿠리어의 `api.rs`뿐이고, 배포되는 스크립트나 창이 수신할 수 있으면 `tests/test_privacy_claims.py`가 실패합니다), 127.0.0.1에만 묶이고 포트를 독점합니다. 모든 네트워크에
+묶이는 것은 *상태 서버를 로컬 네트워크에 열기*도 켜져 있을 때뿐이며, 그때는 Windows가 방화벽을 묻고 제품은 규칙을 바꾸지 않습니다.
+요청마다 이 순서입니다: 한 프로그램이나 기기에서 1분에 토큰이 10번 틀리면 그쪽에 5분 동안 닫힘(503). 주소마다 따로 세고 이 PC의 루프백은 하나로
+세므로, 네트워크의 기기가 이 PC의 프로그램이나 다른 기기에 서버를 닫을 수는 없습니다. Host 헤더는 정확히 하나이며 포트와 함께 127.0.0.1이나 localhost를,
+네트워크에 열렸으면 IPv4 주소를 불러야 하고 아니면 421이며, 이것이 웹 페이지가 이름을 바꿔치기해 닿는 것을 막습니다. 없는 경로는 404,
+다른 메서드는 405. Windows 자격 증명 관리자에 보관하고 일정한 시간에 비교하는 Bearer 토큰, 아니면 401. 동작이 꺼져 있을 때의 동작은 403.
+1 KiB를 넘는 본문은 413. 어떤 응답에도 CORS 헤더, 쿠키, 서버 버전이 없고, 쿼리 문자열은 읽지 않으며, 요청도 주소도 실패도 로그에 남기지
+않습니다. 동시에 최대 여덟 요청이며, 각 요청은 연결부터 응답까지 모두 합쳐 10초이고 그 뒤에는 연결이 끊기며, 응답 뒤 클라이언트가 더 보내는 것을 읽는 데는 모두 합쳐 1초가 더 있습니다. 그래서 한 바이트씩 보내는 클라이언트가 모든 자리를 붙들 수 없습니다. 내주는 것은 상태 파일의 정해진 키와, 기다리는 복구의 `task N`과 공개 코드이며 ID, 이름,
+경로는 내주지 않습니다. 하는 일은 코어 자체의 일시 중지와 취소이며, 호출자가 읽은 목록 기준이고 아니면 409입니다. 줄이기만 하며, 보내거나
+채팅하거나 설정을 바꾸거나 기능을 켜거나 지금 보내거나 시도 횟수를 돌려주는 경로는 없습니다(경로 표를 설계와 맞추는 테스트가 있습니다).
+보내는 것은 워처뿐입니다. 이 코드도, 이름으로 부르는 어떤 것도 선점이나 전송에 닿지 않습니다(테스트가 import와 이름을 읽고, 모든 경로를
+선점 메서드마다 감시를 걸고 돌려 봅니다). 웹 페이지는 호스트를 부르지 않고 아무것도 불러오지 않으며, 자기 자신에게만 연결하게 하는
+Content-Security-Policy 아래에 있습니다. 토큰은 브라우저가 보내지 않는 주소의 조각에서 읽고, 읽은 것은 글자로만 씁니다. 토큰은 이 판의 두
+번째 비밀이며 쿠리어의 비밀처럼 보관하고 보여 주지 않습니다. 네트워크에서는 연결이 암호화되지 않으며, 기능 설명이 그렇게 말합니다.
 
-**Commands from Telegram** (v0.6.22; each off until a person turns it on). The same resident process long-polls the bot
-push notices keep, over the courier's one HTTPS request (above), and waits while a pairing reads the bot. It obeys the one
-chat the pairing kept: a message from any other is ignored with no answer, and so is one older than five minutes. A reply
-is bounded by asking for two messages a read, so strangers' long messages cannot stop it. The text is read as one of six
-commands (a test holds them to the design's table) and nothing else, and no word of it reaches a conversation; answers are
-closed words, numbers and `task N`. `/status` and `/list` read; `/cancel task N`, resolved against the list last sent or
-refused with "list again", and `/pause` reduce; `/continue task N` (core's release of a hold, which sends nothing and skips
-no gate) and `/recovery-on` (which an administrator's policy still refuses) need a second capability of their own. The
-offset is kept before a command is carried out, so it runs at most once. Five wrong codes during a pairing turn it off,
-whether or not it is kept on. It answers while recovery is paused, only the paired chat and only what that chat asked - after a watcher restart
-too: while paused, core asks the plug one question alone, P22, and only the residents that declare they send nothing to
-Codex answer it (the maintainer's word of 2026-11-06); no other capability is asked, so a pause still beats every send.
-Group chats: every member of a paired group is obeyed; the statement says so. The bot's token is only ever in the request's
-path, never in a log, the journal or an answer.
+**Telegram 명령**(v0.6.22; 각각 사용자가 켤 때까지 꺼져 있음). 같은 상주 프로세스가 푸시 알림의 봇을 쿠리어의 HTTPS 요청 하나로(위) 오래
+기다려 읽으며, 연결이 봇을 읽는 동안은 기다립니다. 연결이 보관한 대화 하나만 따릅니다. 다른 대화의 메시지와 5분이 넘은 메시지는 답 없이
+무시합니다. 한 번에 메시지 둘만 받아 응답 크기를 묶으므로, 낯선 사람의 긴 메시지가 멈추게 할 수 없습니다. 글은 명령 여섯 가지(설계의 표와
+맞추는 테스트가 있음)로만 읽고 어떤 말도 대화에 닿지 않으며, 답은 정해진 단어, 숫자, `task N`뿐입니다. `/status`와 `/list`는 읽기만 합니다.
+`/cancel task N`(마지막으로 보낸 목록 기준이며, 아니면 "목록을 다시" 거부)과 `/pause`는 줄이기만 합니다. `/continue task N`(코어의 보류 해제.
+보내지 않고 어떤 관문도 건너뛰지 않음)과 `/recovery-on`(관리자의 정책은 그대로 거부)은 따로 켜는 두 번째 기능이 필요합니다. 명령을 실행하기
+전에 오프셋을 보관하므로 최대 한 번만 실행합니다. 연결 중에 틀린 코드가 다섯 번 오면 켜 두기 여부와 상관없이 꺼집니다. 복구가 일시 중지된 동안에도, 워처가 다시 시작된 뒤에도, 연결한 대화에 그 대화가 물은 것만 답합니다. 일시 중지 중에 코어는 플러그에
+P22 하나만 묻고, Codex로 아무것도 보내지 않는다고 밝힌 상주 기능만 답합니다(2026-11-06 프로젝트 관리자의 말). 다른 기능은 묻지 않으므로 일시 중지는 여전히 모든 전송보다 앞섭니다. 그룹 대화를 연결하면 모든 구성원을 따르며, 기능 설명이 그렇게 말합니다. 봇의 토큰은
+요청의 경로에만 있고 로그, 저널, 응답에는 없습니다.
 
-**The measurement harness.** The advanced edition's archive also carries `measure` (the advanced
-core's `measure.rs`), with which the maintainer finds out whether a
-capability's route can work on a given Codex. It is not a capability: nothing turns it on, and it
-runs whether or not any capability is on - once for each request, when a person sends
-`measure <id>` over the same bridge, with a conversation id where they give one. No MCP tool
-reaches it, and the window offers it nowhere. Each measurement opens a `codex app-server --stdio`
-session of its own, limited to the requests the harness declares it may make (in the same
-`codex/protocol.rs`) and answering Codex's requests as a capability's session does, and some of
-those methods change Codex's state or start work in the conversation named:
+**측정 도구.** 고급판의 압축 파일에는 `measure`(고급판 코어의 `measure.rs`)도 들어
+있습니다. 프로젝트 관리자가 어떤 기능의 경로가 주어진 Codex에서 통하는지 알아낼 때 쓰는 도구입니다. 기능이
+아니므로 켜는 것이 따로 없고, 켜진 기능이 있든 없든 돌아갑니다. 사람이 같은 브리지로 `measure <id>`를 보낼
+때마다 한 번씩 돌며, 대화 id를 함께 주었으면 그 대화를 상대로 합니다. 여기에 닿는 MCP 도구는 없고, 창도 이것을
+어디서도 내놓지 않습니다. 측정마다 자기만의 `codex app-server --stdio` 세션을 열며, 그 세션은 측정 도구가 보내도 된다고 밝혀 둔
+요청으로 제한되고(같은 `codex/protocol.rs`에 있습니다) Codex의 요청에는 기능의 세션과 똑같이 답합니다. 그 메서드
+가운데 몇몇은 Codex의 상태를 바꾸거나 가리킨 대화에서 일을 시작합니다.
 
-- M2 and M2b set the conversation's existing goal active (`thread/goal/set`).
-- M2b and M7 add a message this product wrote to its queue (`thread/queue/add`) - *Reply with the
-  single word: ok.* and `/compact` - which the Codex app runs as a turn once it takes it; M3 adds
-  an empty one.
-- M6 resumes the conversation in its own session and starts one model turn there (`thread/resume`,
-  `turn/start`), asking Codex to run `whoami` under the strictest approval policy and a read-only
-  sandbox. It declines every approval it is asked for, interrupts the turn if it has not ended
-  within three minutes (`turn/interrupt`), and unsubscribes.
-- MW starts two throwaway processes of its own - a helper inside a job built the way Codex builds
-  its plugins' jobs, and a heartbeat the helper asks WMI to start - and ends both.
-- M1, M4, M5, MH and MA only read: the loaded conversations, a queue, the hooks, the account's
-  state (`account/read`, of which the record keeps only that it was read).
-- MP1 only reads too - the Codex home's list of MCP servers (`mcpServerStatus/list`), asking for this
-  product's server by its name first and for every server only where Codex knows it by another
-  name - but Codex starts each server it lists, as the app does when it starts. Starting this
-  product's installed server runs that server's own start step: a line in the installation's
-  `logs/codex-start.log`, and, where Start with Codex is on and no watcher runs, the watcher
-  started. Run it with the watcher running. MP2 and MP3 open no session: they are what a person
-  sees in the Codex app.
-- Others among its measurements also act - one spends a real reset credit, some send to throwaway conversations, steer a running turn, open a Codex link, set a wake timer or change the Codex sign-in; each is run only by hand, on a throwaway conversation.
+- M2와 M2b는 그 대화에 이미 있는 목표를 활성으로 돌립니다(`thread/goal/set`).
+- M2b와 M7은 이 제품이 쓴 메시지 - *Reply with the single word: ok.*와 `/compact` - 를 그 대화의 큐에
+  넣고(`thread/queue/add`), Codex 앱은 그것을 받아 가면 턴으로 실행합니다. M3은 빈 메시지를 넣습니다.
+- M6은 자기 세션에서 그 대화를 다시 열고 거기서 모델 턴 하나를 시작합니다(`thread/resume`, `turn/start`).
+  가장 엄격한 승인 정책과 읽기 전용 샌드박스 아래에서 Codex에게 `whoami`를 실행하라고 하고, 요청받는 승인은
+  모두 거절하며, 턴이 3분 안에 끝나지 않으면 중단하고(`turn/interrupt`) 구독을 끊습니다.
+- MW는 버리는 프로세스 둘을 스스로 시작합니다. Codex가 플러그인에 두는 것과 같은 모양으로 만든 작업 개체 안의
+  도우미와, 그 도우미가 WMI에 시작을 맡기는 하트비트이며, 끝나면 둘 다 끝냅니다.
+- M1, M4, M5, MH, MA는 읽기만 합니다. 불러온 대화 목록, 큐, 훅, 계정 상태(`account/read`. 기록에는 읽었다는
+  사실만 남깁니다)입니다.
+- MP1도 읽기만 합니다. Codex 홈의 MCP 서버 목록(`mcpServerStatus/list`)을 읽는데, 먼저 이 제품의 서버를 그
+  이름으로 묻고, Codex가 그 서버를 다른 이름으로 알 때만 모든 서버를 묻습니다. 다만 Codex는 목록에 올리는
+  서버를 앱이 시작할 때처럼 하나하나 시작합니다. 설치된 이 제품의 서버가 시작되면 그 서버 자신의 시작 단계가
+  돕니다. 설치본의 `logs/codex-start.log`에 한 줄이 생기고, Codex와 함께 시작이 켜져 있고 도는 워처가 없으면
+  워처가 시작됩니다. 워처를 켜 둔 채 돌리세요. MP2와 MP3은 세션을 열지 않습니다. 사람이 Codex 앱에서 보는
+  것입니다.
+- 측정 가운데 몇 가지는 그 밖에도 실제로 동작합니다. 실제 재설정 크레딧 하나를 쓰는 것, 버려도 되는 대화에 보내는 것, 실행 중인 턴을 조종하는 것, Codex 링크를 여는 것, 깨우기 타이머를 거는 것, Codex 로그인을 바꾸는 것이 있으며, 모두 손으로, 버려도 되는 대화에서만 돌립니다.
 
-Without a conversation id, the calls carry a placeholder id that is no one's. A record is written
-only into a source checkout's `docs/evidence/live/`, and holds booleans, counts and closed words
-(`evidence.rs`). An installed copy has no such folder, so there the record is refused - but only
-after the calls were made. Run a measurement only on a throwaway conversation.
+대화 id를 주지 않으면 호출에는 누구의 것도 아닌 자리 표시 id가 실립니다. 기록은 소스 체크아웃의
+`docs/evidence/live/`에만 쓰며, 참거짓 값과 횟수와 정해진 낱말만 담습니다(`evidence.rs`). 설치본에는 그 폴더가
+없어서 기록은 거절되지만, 그것은 호출이 이미 이루어진 뒤입니다. 측정은 버려도 되는 대화에서만 돌려야 합니다.
 
-## Destructive-operation safety
+## 파괴적 동작의 안전성
 
-**Nothing is destroyed that this installation cannot prove it owns, with two exceptions at install
-time.** The rule covers files, directories, processes and registrations, when installing and when
-uninstalling, because "it has the right name" was never evidence for any of them. The two exceptions
-are things installing replaces by name, both described under *Installing*: this product's own
-per-user registrations, which exist once per user, and the Codex marketplace name it registers
-under.
+**이 설치본이 자기 것임을 증명하지 못하는 것은 무엇도 파괴하지 않습니다. 예외는 설치 시점의 두
+가지입니다.** 이 규칙은 파일, 디렉터리, 프로세스, 등록 항목을 모두 덮고 설치와 제거 양쪽에 적용됩니다.
+"이름이 맞다"는 것은 그 무엇에 대해서도 증거였던 적이 없기 때문입니다. 두 예외는 설치가 이름으로 교체하는
+것들이며, 둘 다 *설치* 항목에 적었습니다. 사용자당 하나뿐인 이 제품의 사용자 단위 등록 항목과, 이 제품이
+등록하는 Codex 마켓플레이스 이름입니다.
 
-- **Installing.** The install path destroys things too: it sweeps set-aside copies, moves
-  `app/` and `runtime/` out of the way, and deletes what it moved. From v0.6.0, it writes a small
-  JSON journal at the installation root before the first move, naming every tree it is about to
-  move and the `*.old-*` name it will use - written to a temporary name and moved over the real
-  one, so a crash during the write leaves either the previous journal or none. The next run reads
-  it before it sweeps anything: it puts back a tree whose target is missing, and checks both ends
-  of every move against the installation it has already proved is its own. The two files that
-  belong at the installation root are copied there by name rather than by wildcard, so nothing
-  else a payload happens to carry reaches the home - including a file named like this product's
-  own provenance marker. It cannot ask the question the uninstaller asks, because the first
-  install happens into a directory that is not ours yet. So it asks the other half: is anything
-  of ours here? A directory already holding `app`, `runtime`, `config`, `logs` or a set-aside
-  copy, with no proof any of it is ours, is refused and nothing in it is touched. A directory
-  holding none of them has nothing to destroy, and is marked as ours *before* the first file is
-  written - never afterwards, because a marker written after the fact would authorise the
-  deletions backwards. Two things are replaced by name. The notification identity, the Start Menu
-  shortcut and the URL handler exist once per user, so installing writes this installation's
-  values over whatever is registered under those names - in practice, another copy of this
-  product that did not register for sign-in. The sign-in value is not replaced: if it belongs to
-  another installation, setup stops before writing any of the per-user entries above and says so.
-  By then the installer has already copied the files and registered the Codex plugin and
-  marketplace, including the repointing described next. And if the marketplace name
-  `codex-auto-resume-windows` is already registered from a different source, installing removes
-  that registration and registers the name again, pointing at this installation, without checking
-  what the old source was.
-- **Upgrading.** Before replacing its files, an upgrade asks a running watcher to stop through its
-  stop event - the same request `stop` and uninstall make - and waits up to a minute. It never
-  kills the watcher: one stopped mid-submission would leave that recovery unable to prove whether
-  it was sent. If the watcher is still running after the wait, the upgrade completes and says that
-  the previous version is still running and how to replace it. The only processes an install
-  stops by force are this plugin's own MCP launchers, identified by path as on uninstall, when
-  they hold the plugin's files open and Codex cannot update the plugin; Codex starts a fresh one
-  when it needs it.
-- **Uninstalling: directories.** The installation root has to be one we created: it carries our
-  provenance marker (`.owned-by-codex-auto-resume`), or its `config/` does, or its `runtime.json`
-  names that very directory. The root can be pointed anywhere by `CODEX_AUTO_RESUME_PLUGIN_HOME`,
-  so a directory that merely contains folders called `app`, `runtime`, `config` and `logs` is
-  refused and nothing in it is touched. Every path deleted is then re-checked against the
-  *canonical* root, with junctions and symlinks resolved, so a link inside the installation
-  cannot redirect a recursive delete out of it. Inside an owned directory, only our own file
-  names are removed.
-- **Uninstalling: processes.** The MCP launcher is stopped only when its executable resolves
-  inside this installation or inside this plugin's own Codex cache directory. Another program
-  running under the same filename is left alone, and a process whose path cannot be read is
-  skipped: not being able to tell is not permission to kill.
-- **Uninstalling: Codex configuration.** The plugin and its marketplace are removed only while
-  they still point at this installation, which is read from `codex plugin list --json` and
-  `codex plugin marketplace list --json`. If you have repointed that marketplace name at a fork
-  of your own, uninstalling this product leaves your configuration exactly where it is and says
-  so. If Codex refuses a removal, that is reported as a refusal, never as a removal.
-- **Uninstalling: registry and Start Menu.** The sign-in entry, the notification identity, the
-  Start Menu shortcut, the `codex-auto-resume:` handler and the Add or remove programs entry are per-user singletons that a second
-  installation would overwrite, so each is removed only when it still belongs to the
-  installation being removed. A shortcut on the Desktop is no singleton of ours, since the Desktop is yours: it is
-  replaced or removed only when its file name is exact and its target is inside the installation, and any other is
-  left alone.
+- **설치.** 설치 경로도 파괴를 합니다. 밀쳐둔 사본을 청소하고, `app/`과 `runtime/`을 옆으로 옮기고, 옮긴
+  것을 지웁니다. v0.6.0부터는 무언가를 처음 옮기기 전에, 옮길 트리와
+  거기에 붙일 `*.old-*` 이름을 적은 작은 JSON 저널을 설치 루트에 씁니다. 임시 이름으로 썼다가 제자리로
+  옮기므로, 쓰다 만 저널은 남지 않고 이전 저널이 남거나 아무것도 남지 않습니다. 다음 실행은 무엇을 쓸어
+  내기 전에 그것부터 읽어, 대상이 사라진 트리는 되돌리고, 모든 이동의 양끝을 이미 자기 것임을 증명한
+  설치본과 대조합니다. 설치 루트에 놓여야 할 파일 두 개도 와일드카드가 아니라 이름으로 복사하므로,
+  릴리스에 딸려 온 다른 파일 - 이 제품이 자기 소유의 증거로 읽는 이름을 가진 파일까지 - 이 홈에 들어오지
+  않습니다. 설치 경로는 제거가 던지는 질문을 던질 수 없습니다. 최초 설치는 아직 우리 것이 아닌
+  디렉터리에서 일어나기 때문입니다. 그래서 반대쪽 절반을 묻습니다. 여기에 우리 것이 있는가? `app`,
+  `runtime`, `config`, `logs` 또는 밀쳐둔 사본이 이미 있는데 그중 무엇도 우리 것이라는 증거가 없다면
+  거부하고 아무것도 건드리지 않습니다. 그중 무엇도 없는 디렉터리는 파괴할 것이 없으므로, 첫 파일을 쓰기
+  *전에* 우리 것으로 표시합니다 - 나중이 아니라 먼저입니다. 나중에 쓴 표식은 이미 한 삭제를 소급해서
+  승인하는 것이고, 그것은 승인이 아닙니다. 이름으로 교체하는 것은 두 가지입니다. 알림 식별자, 시작 메뉴
+  바로 가기, URL 핸들러는 사용자당 하나뿐이므로, 그 이름으로 등록된 것이 무엇이든(실제로는 로그인 등록을
+  하지 않은 이 제품의 다른 사본이 만든 것) 그 위에 이 설치본의 것을 씁니다. 로그인 값은 교체하지 않습니다.
+  그 값이 다른 설치본의 것이면, 설치의 마지막 단계(setup)는 위의 사용자 단위 등록 항목을 하나도 쓰기 전에
+  멈추고 그렇다고 알립니다. 다만 그 시점에는 설치 프로그램이 이미 파일을 복사하고, 아래에 적은 마켓플레이스
+  이름 재등록을 포함해 Codex 플러그인과 마켓플레이스를 등록한 뒤입니다. 또 `codex-auto-resume-windows`라는
+  마켓플레이스 이름이 이미 다른 출처로 등록되어 있으면, 예전 출처가 무엇이었는지 확인하지 않고 그 등록을
+  지운 뒤 이 설치본을 가리키도록 다시 등록합니다.
+- **업그레이드.** 파일을 교체하기 전에 실행 중인 워처에게 중지 이벤트로 멈춰 달라고 요청하고 - `stop`과
+  제거가 보내는 것과 같은 요청입니다 - 최대 1분 기다립니다. 워처를 강제로 종료하지는 않습니다. 전송 도중에
+  멈춘 워처는 그 복구가 전송되었는지 증명할 수 없게 만들기 때문입니다. 기다린 뒤에도 워처가 실행 중이면,
+  업그레이드는 마무리하되 이전 버전이 아직 실행 중이라는 사실과 교체하는 방법을 알립니다. 설치가 강제로
+  멈추는 프로세스는 이 플러그인 자신의 MCP 런처뿐입니다. 제거 때와 같이 경로로 식별하며, 그것이 플러그인
+  파일을 열고 있어 Codex가 플러그인을 갱신하지 못할 때만 멈춥니다. 필요해지면 Codex가 새로 시작합니다.
+- **제거: 디렉터리.** 설치 루트가 우리가 만든 것이어야 합니다. 루트에 소유 표시 파일
+  (`.owned-by-codex-auto-resume`)이 있거나, `config/`에 있거나, `runtime.json`이 바로 그 디렉터리를
+  가리켜야 합니다. 루트는 `CODEX_AUTO_RESUME_PLUGIN_HOME`으로 어디든 가리킬 수 있으므로, 단지 `app`,
+  `runtime`, `config`, `logs`라는 이름의 폴더를 담고 있을 뿐인 디렉터리는 거부되고 그 안의 무엇도 손대지
+  않습니다. 이후 삭제하는 모든 경로는 정션과 심볼릭 링크를 모두 풀어낸 *정규* 루트에 대해 다시
+  검사하므로, 설치본 안의 링크가 재귀 삭제를 바깥으로 돌릴 수 없습니다. 소유한 디렉터리 안에서도 우리
+  자신의 파일 이름만 지웁니다.
+- **제거: 프로세스.** MCP 런처는 그 실행 파일 경로가 이 설치본 안이나 이 플러그인 자신의 Codex 캐시
+  디렉터리 안으로 풀릴 때만 중지합니다. 같은 파일 이름으로 실행 중인 다른 프로그램은 그대로 두며,
+  경로를 읽을 수 없는 프로세스는 건너뜁니다. 판단할 수 없다는 것은 죽여도 된다는 허가가 아닙니다.
+- **제거: Codex 설정.** 플러그인과 마켓플레이스는 여전히 이 설치본을 가리키고 있을 때만 제거하며, 이는
+  `codex plugin list --json`과 `codex plugin marketplace list --json`으로 읽습니다. 같은 마켓플레이스
+  이름을 직접 만든 포크로 돌려놓으셨다면, 이 제품을 제거해도 그 설정은 그대로 두고 그 사실을 알립니다.
+  Codex가 제거를 거부하면 거부는 거부로 보고하며, 제거했다고 말하지 않습니다.
+- **제거: 레지스트리와 시작 메뉴.** 로그인 항목, 알림 식별자, 시작 메뉴 바로 가기, `codex-auto-resume:`
+  핸들러, 설정 > 앱의 항목은 두 번째 설치본이 덮어쓰게 되는 사용자 단위 단일 항목이므로, 제거 대상 설치본에 여전히 속해
+  있을 때만 제거합니다. 바탕 화면 바로 가기는 바탕 화면이 사용자의 것이므로 단일 항목이 아닙니다. 파일 이름이 정확히 같고 대상이
+  설치본 안에 있을 때만 바꾸거나 제거하며, 그 밖의 것은 건드리지 않습니다.
 
-Uninstall first asks a running watcher to stop through its stop event. If a watcher is still
-running, or if it cannot verify whether one is running, uninstall aborts before removing anything
-at all — registrations included. The proof of ownership is deleted after the last step that can
-still stop the run, so an interrupted uninstall can be run again. Uninstall never deletes ChatGPT or
-Codex files itself: it asks the `codex` CLI to unregister this plugin and its marketplace, only
-while they still point at this installation, and Codex removes its own cached copy of the plugin.
-User repositories and parent directories are never deleted.
+제거는 먼저 실행 중인 워처에게 중지 이벤트로 멈춰 달라고 요청합니다. 그래도 워처가 실행 중이거나 실행
+여부를 확인할 수 없으면, 등록 항목을 포함해 무엇도 지우지 않고 중단합니다. 중간에 멈춘 제거가 다시 시도될
+수 있도록, 소유 증거는 멈출 수 있는 마지막 단계보다 나중에 지웁니다. 제거는 ChatGPT나 Codex 파일을 스스로
+지우지 않습니다. 이 설치본을 가리키고 있을 때에만 `codex` CLI에 이 플러그인과 마켓플레이스의 등록 해제를
+요청하고, 플러그인의 캐시 사본은 Codex가 지웁니다. 사용자 저장소와 상위 디렉터리는 절대 삭제하지 않습니다.
 
-## Release integrity
+## 릴리스 무결성
 
-Releases are built and published by GitHub Actions (`.github/workflows/release.yml`) from the
-tagged commit, not from a developer's working tree.
+릴리스는 GitHub Actions(`.github/workflows/release.yml`)가 태그된 커밋에서 빌드하고 공개하며, 개발자의
+작업 트리에서 만들지 않습니다.
 
-Archives v0.5.0 through v0.5.7 were built by the earlier single-job
-workflow, which referenced its actions by floating tags and produced executables that were not
-reproducible. The two-job split, the pinned actions, the reproducible executables and the
-version resource described below are new in v0.6.0.
+v0.5.0부터 v0.5.7까지의 압축 파일은 예전의 단일 작업 워크플로가 빌드했습니다. 그 워크플로는 Action을 떠다니는 태그로
+참조했고, 만든 실행 파일은 재현 가능하지 않았습니다. 아래에 적은 두 작업 분리, 고정된 Action, 재현 가능한 실행 파일, 버전 리소스는 v0.6.0부터 적용됩니다.
 
-- **Two jobs, split by privilege.** From v0.6.0. `build` runs the repository's code - the tests
-  and the build scripts - with a read-only token that is not left on disk. `publish` holds the
-  rights to create the release and attest it, runs no script from the repository - only the steps
-  written in the workflow itself (it does not check the repository out) - and runs only on a tag
-  push. A manual run builds and verifies whatever ref it names and never reaches `publish`.
-- **Pinned actions.** From v0.6.0. Every GitHub Action the workflows use is pinned to a full
-  commit SHA, with the release it corresponds to in a comment, and a test enforces it. Dependabot
-  proposes updates as pull requests for a person to review; nothing in the repository merges them
-  automatically.
-- **A published version is not replaced by the workflow.** From v0.6.0, `publish` refuses a
-  version that already has assets, so a correction needs a new version; the earlier single-job
-  workflow refused the same way from v0.5.4 on. These are not GitHub "immutable releases": that
-  repository setting is not enabled, so the rule is this workflow's rather than a platform
-  guarantee, and a person with write access to the repository could still change a release's
-  assets by hand. The digest an install is checked against is therefore kept as a commit on
-  `main` rather than as a release asset; the next item says what that does and does not catch.
-- **What an install is checked against.** The plugin's setup script verifies the archive's
-  SHA-256 against the digest pinned for that version in `scripts/release.json` - the copy that
-  came with the plugin from `main`, where the pin is committed after the archive is published. It
-  is a commit on `main`, not a release asset. A replaced asset no longer matches it unless the pin
-  is changed too, and that change is a new commit on `main`, visible in its history unless that
-  history is rewritten; the pin lives in the same repository, under the same write access. For a
-  version with no pin yet - between publication and the pin commit - the script falls back to the
-  `.sha256` published beside the archive and says so; that file shows the download is intact,
-  not where it came from. A file passed with `-ArchivePath` is checked only against a pinned
-  digest; if the version has none, its SHA-256 is compared with nothing, and the script says so.
-  Every archive from v0.5.4 on also carries a GitHub build provenance attestation, which ties it
-  to the workflow run and the commit that built it.
-- **Two editions, one attestation.** From v0.6.11 a release publishes each edition's archive
-  (`CodexAutoResume-vX.Y.Z-win-x64.zip`, `CodexAutoResume-Advanced-vX.Y.Z-win-x64.zip`) and each
-  one's setup program (`CodexAutoResume-Setup-vX.Y.Z.exe`,
-  `CodexAutoResume-Advanced-Setup-vX.Y.Z.exe`), each with its `.sha256`, and one attestation names
-  all four as its subjects (`tests/test_workflow_privilege.py`). `scripts/release.json` pins the
-  standard archive's digest under `sha256` and the advanced archive's under `advanced`, each version
-  in both in the same commit on `main`, and each edition's bootstrap checks its own archive against
-  its own pin. A setup program has no pin of its own: it carries its edition's archive byte for
-  byte, and `build/make_setup.py --check` shows that from the published files.
-- **Reproducible Rust binaries.** From v0.6.27. Both Rust workspaces are built by the toolchain they
-  pin (`rust-toolchain.toml`, Rust 1.100.0) with `--locked`, the linker's `/Brepro`, the build folder,
-  cargo's and rustup's paths remapped and no PDB (`tools/rustflags.sh release`), so no builder's path
-  or time is in the bytes. The release build's edition audit builds the standard archive a second
-  time, from `git archive` of the tag with `advanced/` deleted, in another folder, and refuses to
-  publish unless it is the same file; on every push, rust.yml builds the standard binaries twice, in
-  two folders, with and without `advanced/`, and compares them byte for byte. Two
-  different MSVC linker builds are not expected to give the same bytes: rebuild with the one the
-  tag's run used.
-- **Reproducible executables.** From v0.6.0. The in-box C# compiler stamps every build with the
-  time and a random module id (MVID). `build/normalize_pe.py` fixes the PE timestamp and derives
-  the MVID from the module's content, so the C# executables - the settings windows and, from
-  v0.6.27, the watcher host - depend only on their source and the
-  compiler build (which the build log records), and the release build compiles them twice and
-  refuses to publish if the two builds differ. Text files are checked out with CRLF everywhere
-  (`.gitattributes`), because their line endings are part of the archive's bytes. Two full builds
-  from fresh clones on one machine, with the same compiler, Python and zlib, produced
-  byte-identical archives. For v0.6.0, the archive GitHub's runner published and a rebuild on another Windows machine had the same SHA-256 - a
-  same-toolchain match, since the two used the same compiler build ([VERIFY.md](VERIFY.md)); two different
-  compiler builds have never been compared.
-- **Version resource.** From v0.6.0. Every executable of ours - from v0.6.27 the Rust programs and
-  `car_core.dll` too - carries a Windows version resource -
-  product, publisher, file and product version - generated from the plugin manifest, so a file's
-  Properties name what it is. That is a label, not a signature: it says nothing about who built
-  the file.
+- **권한으로 나눈 두 작업.** v0.6.0부터 적용됩니다.
+  `build`는 테스트와 빌드 스크립트 같은 저장소의 코드를 실행하되, 디스크에 남지 않는 읽기 전용 토큰만
+  가집니다. `publish`는 릴리스를 만들고 증명(attestation)할 권한을 갖지만 저장소의 스크립트는 전혀
+  실행하지 않고 워크플로 자체에 적힌 단계만 실행하며(저장소를 체크아웃하지도 않습니다), 태그 push에서만
+  실행됩니다. 수동 실행은 지정한 ref를 빌드하고
+  검증할 뿐 `publish`에는 도달하지 않습니다.
+- **고정된 Action.** v0.6.0부터 적용됩니다.
+  워크플로가 쓰는 모든 GitHub Action은 전체 커밋 SHA로 고정되어 있고, 해당하는 릴리스가 주석으로 붙어
+  있으며, 테스트가 이를 강제합니다. Dependabot은 업데이트를 사람이 검토할 pull request로 제안하며, 저장소의
+  어떤 설정도 이를 자동으로 병합하지 않습니다.
+- **공개된 버전을 워크플로가 교체하지 않음.** v0.6.0부터는 `publish`가 이미 자산이 있는 버전을 거부하므로, 고치려면 새 버전이 필요합니다. 예전의 단일
+  작업 워크플로도 v0.5.4부터 같은 방식으로 거부했습니다. 다만 GitHub의 "immutable releases"는 아닙니다. 그
+  저장소 설정이 켜져 있지 않으므로 이것은 플랫폼의 보장이 아니라 이 워크플로의 규칙이며, 저장소 쓰기
+  권한이 있는 사람은 여전히 릴리스 자산을 손으로 바꿀 수 있습니다. 그래서 설치가 대조하는 다이제스트는 릴리스
+  자산이 아니라 `main`의 커밋으로 둡니다. 그것이 무엇을 잡아내고 무엇을 잡아내지 못하는지는 다음 항목에
+  적었습니다.
+- **설치가 대조하는 기준.** 플러그인의 설치 스크립트는 압축 파일의 SHA-256을 `scripts/release.json`에 그
+  버전용으로 고정된 다이제스트와 대조합니다. 이 파일은 플러그인과 함께 `main` 브랜치에서 온 사본이며, 고정값은
+  압축 파일이 공개된 뒤에 `main`에 커밋됩니다. 이것은 릴리스 자산이 아니라 `main`의 커밋입니다. 교체된
+  자산은 고정값도 함께 바꾸지 않는 한 그것과 맞지 않게 되고, 고정값을 바꾸면 그 변경은 `main`의 새 커밋이
+  되어, 그 기록이 다시 쓰이지 않는 한 기록에 드러납니다. 고정값은 같은 저장소에, 같은 쓰기 권한
+  아래에 있습니다. 아직 고정값이 없는 버전이면 - 공개와 고정값 커밋 사이의 기간입니다 - 압축 파일 옆에 공개된 `.sha256`으로 대신 확인하고 그렇다고 알립니다. 그
+  파일은 다운로드가 온전한지는 보여 주지만 출처는 보여 주지 못합니다. `-ArchivePath`로 넘긴 파일은 고정된
+  다이제스트와만 대조합니다. 그 버전에 고정값이 없으면 SHA-256을 아무것과도 대조하지 않으며, 스크립트가
+  그렇다고 알립니다. v0.5.4 이후의 모든 압축 파일에는 GitHub 빌드 출처 증명(build provenance
+  attestation)도 붙어 있어, 그 파일을 빌드한 워크플로 실행과 커밋을 알려 줍니다.
+- **두 판, 출처 증명 하나.** v0.6.11부터 릴리스는 판마다 압축 파일(`CodexAutoResume-vX.Y.Z-win-x64.zip`,
+  `CodexAutoResume-Advanced-vX.Y.Z-win-x64.zip`)과 설치 마법사(`CodexAutoResume-Setup-vX.Y.Z.exe`,
+  `CodexAutoResume-Advanced-Setup-vX.Y.Z.exe`)을 저마다의 `.sha256`과 함께 공개하고, 출처 증명 하나가 이 네
+  파일을 모두 대상으로 삼습니다(`tests/test_workflow_privilege.py`). `scripts/release.json`은 표준판 압축
+  파일의 다이제스트를 `sha256` 아래에, 고급판 압축 파일의 다이제스트를 `advanced` 아래에 고정하며, 한 버전은 `main`의
+  같은 커밋에서 두 곳에 함께 고정됩니다. 판마다 부트스트랩은 자기 압축 파일을 자기 고정값과 대조합니다. 설치
+  마법사에는 따로 고정값이 없습니다. 제 판의 압축 파일을 바이트 그대로 담고 있으며, `build/make_setup.py
+  --check`가 공개된 파일로 그것을 보여 줍니다.
+- **재현 가능한 Rust 바이너리.** v0.6.26 이후의 릴리스에 적용됩니다. 두 Rust 작업 공간은 각자 고정한 도구
+  모음(`rust-toolchain.toml`, Rust 1.100.0)으로 `--locked`, 링커의 `/Brepro`, 빌드 폴더·cargo·rustup 경로의 다시 매기기,
+  PDB 없음(`tools/rustflags.sh release`)으로 빌드하므로, 빌드한 사람의 경로나 시각이 바이트에 들어가지 않습니다. 릴리스
+  빌드의 판 감사는 표준판 압축 파일을 태그의 `git archive`에서 `advanced/`를 지운 채 다른 폴더에서 한 번 더 빌드해, 같은
+  파일이 아니면 공개를 거부합니다. 푸시마다 rust.yml은 표준판 바이너리를 두 폴더에서, `advanced/`가 있을 때와 없을 때
+  두 번 빌드해 바이트 단위로 비교합니다. 서로 다른 MSVC 링커 빌드가 같은 바이트를 낸다고 기대할 수는 없으니, 태그의
+  실행이 쓴 것으로 다시 빌드하세요.
+- **재현 가능한 실행 파일.** v0.6.0부터 적용됩니다.
+  Windows에 기본으로 들어 있는 C# 컴파일러는 빌드할 때마다 시각과 무작위 모듈 ID(MVID)를 찍어 넣습니다.
+  `build/normalize_pe.py`가 PE 타임스탬프를 고정하고 MVID를 모듈 내용에서 도출하므로 C# 실행 파일 - 설정 창들과, v0.6.26 이후로는 워처 호스트 - 은 소스와
+  컴파일러 빌드(빌드 로그에 기록됩니다)에만 의존하며, 릴리스 빌드는 이를 두 번 컴파일해 결과가 다르면
+  공개를 거부합니다. 줄 끝이 압축 파일 바이트의 일부이므로, 텍스트 파일은 어느 컴퓨터에서든 CRLF로
+  체크아웃됩니다(`.gitattributes`). 한 컴퓨터에서 같은 컴파일러, 같은 Python과 zlib로, 새로 클론한 두
+  사본으로 각각 전체 빌드한 결과는 바이트 단위로 같은 압축 파일이었습니다. v0.6.0에서는 GitHub의 runner가 공개한
+  압축 파일과 다른 Windows 컴퓨터에서 다시 빌드한 것의 SHA-256이 같았습니다. 두 곳이 같은 컴파일러 빌드를 썼으므로 같은 도구 모음의
+  일치이며([VERIFY.md](VERIFY.md)), 서로 다른 두 컴파일러 빌드는 비교한 적이 없습니다.
+- **버전 리소스.** v0.6.0부터 적용됩니다. 우리의 모든 실행
+  파일 - v0.6.26 이후로는 Rust 프로그램과 `car_core.dll`도 - 에는 플러그인 매니페스트에서 생성한 Windows 버전 리소스 - 제품, 게시자, 파일 버전, 제품 버전 - 가
+  들어 있어, 파일 속성에서 무엇인지 알 수 있습니다. 이것은 표시일 뿐 서명이 아니며, 누가 빌드했는지는
+  말해 주지 않습니다.
 
-## Code signing
+## 코드 서명
 
-Nothing this project builds is Authenticode-signed: the settings window, the watcher host
-(`CodexAutoResume.exe`), the Rust programs (`codex-auto-resume.exe`, `codex-auto-resume-setup.exe`,
-`codex-auto-resume-link.exe` and the MCP launcher `codex-auto-resume-mcp.exe`), `car_core.dll`, the two
-stand-ins `runtime\python.exe` and `runtime\pythonw.exe`, the setup programs, `Install.cmd`, `Uninstall.cmd` and
-the PowerShell scripts. From v0.6.27 an archive carries no Python interpreter, and so no file signed by anyone
-else; up to v0.6.26 the bundled Python kept the Python Software Foundation's signature on `pythonw.exe`,
-`python.exe` and its DLLs, and Microsoft's on two Visual C++ runtime DLLs.
+이 프로젝트가 만드는 파일은 어느 것도 Authenticode 서명이 되어 있지 않습니다. 설정 창, 워처 호스트
+(`CodexAutoResume.exe`), Rust 프로그램(`codex-auto-resume.exe`, `codex-auto-resume-setup.exe`,
+`codex-auto-resume-link.exe`, MCP 런처 `codex-auto-resume-mcp.exe`), `car_core.dll`, 두 대역 프로그램
+`runtime\python.exe`와 `runtime\pythonw.exe`, 설치 마법사, `Install.cmd`, `Uninstall.cmd`, PowerShell 스크립트가 모두
+그렇습니다. v0.6.26 이후의 압축 파일에는 Python 인터프리터가 없으므로 다른 누가 서명한 파일도 없습니다. v0.6.26까지는
+번들된 Python의 `pythonw.exe`, `python.exe`와 그 DLL에 Python Software Foundation의 서명이, 두 Visual C++ 런타임 DLL에
+Microsoft의 서명이 남아 있었습니다.
 
-- What the sign-in entry starts is the watcher host, `app\bin\CodexAutoResume.exe`, which is unsigned. Up to
-  v0.6.26 it was the bundled `pythonw.exe`, with the Python Software Foundation's signature.
-- `runtime\python.exe` and `runtime\pythonw.exe` are not Python. They are a small program of this project's
-  (car-legacy, built from the Rust workspace), kept under those two names because every earlier version's
-  updater, sign-in value, notification button, skill and MCP launcher started an installation through them.
-  Each accepts only the exact command lines published versions used, refuses any other with nothing run, and
-  hands an accepted one to `app\bin\codex-auto-resume.exe` or the watcher host, with the same words after it.
-- Every program of ours is unsigned, and with Smart App Control on, Windows may block them. On the manual route SmartScreen may warn, because a
-  ZIP downloaded in a browser and extracted with Explorer passes the mark of the web on to its
-  files. A `.cmd` file cannot carry an embedded Authenticode signature.
+- 로그인 항목이 시작하는 것은 워처 호스트 `app\bin\CodexAutoResume.exe`이며 서명되어 있지 않습니다. v0.6.26까지는
+  Python Software Foundation의 서명이 있는 번들 `pythonw.exe`였습니다.
+- `runtime\python.exe`와 `runtime\pythonw.exe`는 Python이 아닙니다. 이 프로젝트의 작은 프로그램(car-legacy, Rust
+  작업 공간에서 빌드)이며, 예전 버전의 업데이터, 로그인 값, 알림 단추, 스킬, MCP 런처가 모두 이 두 이름으로 설치본을
+  시작했기 때문에 그 이름으로 남아 있습니다. 공개된 버전이 쓴 명령줄만 정확히 받아들이고 다른 것은 아무것도 실행하지
+  않은 채 거절하며, 받아들인 줄은 뒤의 낱말을 그대로 붙여 `app\bin\codex-auto-resume.exe`나 워처 호스트에 넘깁니다.
+- 우리의 프로그램은 모두 서명되어 있지 않으며, 스마트 앱 컨트롤(Smart App
+  Control)이 켜져 있으면 Windows가 이 실행 파일들을 차단할 수 있습니다. 직접 내려받는 경로에서는
+  SmartScreen이 경고할 수 있는데, 브라우저로 내려받은 ZIP을 탐색기로 풀면 인터넷에서 왔다는 표시(mark of
+  the web)가 풀린 파일에 그대로 옮겨 가기 때문입니다. `.cmd` 파일은 파일 안에 Authenticode 서명을 담을 수
+  없습니다.
 
-Without a signature on this project's own files, what establishes that a file is the one this
-repository published is the checking described under *Release integrity* and below.
+이 프로젝트 자신의 파일에는 서명이 없으므로, 파일이 이 저장소가 공개한 바로 그 파일임을 확인해 주는 것은
+*릴리스 무결성*과 아래에 설명한 검사입니다.
 
-## Verifying a release
+## 릴리스 확인하기
 
-If you download the archive yourself, verify it before extracting it. In PowerShell:
+압축 파일을 직접 내려받았다면, 풀기 전에 확인하세요. PowerShell에서:
 
 ```powershell
 (Get-FileHash .\CodexAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
 ```
 
-Compare the result, ignoring case, with the `.sha256` file published beside the archive, and with
-the digest pinned for that version in
-[`scripts/release.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json)
-on the `main` branch. The pin reaches you by a different channel - a commit on `main`, not a
-release asset - so it is the comparison that does not rest on the release page alone. It is still
-in the same repository; a change to it is a new commit on `main`, visible in its history unless
-that history is rewritten. v0.5.0 and v0.5.1 have no pin, and a version published very recently
-may not be pinned yet. For v0.5.4 and later, you can also check the build provenance with
-the GitHub CLI:
+그 결과를 대소문자 구분 없이, 압축 파일 옆에 공개된 `.sha256` 파일과 비교하고, `main` 브랜치의
+[`scripts/release.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json)에
+그 버전용으로 고정된 다이제스트와도 비교합니다. 고정값은 릴리스 자산이 아니라 `main`의 커밋이라는 다른
+경로로 오므로, 릴리스 페이지에만 기대지 않는 비교는 이쪽입니다. 그래도 같은 저장소에 있으며, 고정값이
+바뀌면 그 변경은 `main`의 새 커밋이 되어, 그 기록이 다시 쓰이지 않는 한 기록에 드러납니다. v0.5.0과
+v0.5.1에는 고정값이 없고, 막 공개된 버전은 아직 고정값이 없을 수 있습니다. v0.5.4 이후
+버전이라면 GitHub CLI로 빌드 출처도 확인할 수 있습니다:
 
 ```powershell
 gh attestation verify .\CodexAutoResume-vX.Y.Z-win-x64.zip `
@@ -1023,239 +871,207 @@ gh attestation verify .\CodexAutoResume-vX.Y.Z-win-x64.zip `
     --source-ref refs/tags/vX.Y.Z
 ```
 
-The advanced edition's archive, from v0.6.11, is checked the same way, under its own name
-(`CodexAutoResume-Advanced-vX.Y.Z-win-x64.zip`) and against its own pin, under `advanced` in the
-same file; so is each setup program, against its `.sha256` and the attestation.
+v0.6.11부터 나오는 고급판 압축 파일도 같은 방법으로, 제 이름(`CodexAutoResume-Advanced-vX.Y.Z-win-x64.zip`)으로
+같은 파일의 `advanced` 아래 제 고정값과 대조해 확인합니다. 설치 마법사도 저마다 `.sha256`과 출처 증명으로
+확인합니다.
 
-`Install.cmd` checks nothing about the archive it came in; this step is the check. The plugin route
-does the SHA-256 comparison itself, except for a file passed with `-ArchivePath` for a version with
-no pin, as described under *Release integrity*.
-[`docs/VERIFY.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md)
-goes through each step, what the plugin route checks for you, and how to rebuild a release and
-compare. Archives up to and including v0.5.7 were not built reproducibly, so a rebuild of those tags
-is not expected to match them byte for byte.
+`Install.cmd`는 자기가 들어 있던 압축 파일에 대해 아무것도 확인하지 않습니다. 이 단계가 곧 확인입니다.
+플러그인 경로에서는 설치 스크립트가 SHA-256 비교를 직접 합니다. 예외는 *릴리스 무결성*에 적은 대로,
+고정값이 없는 버전에 `-ArchivePath`로 넘긴 파일입니다. 단계별 설명, 플러그인 경로가 대신 확인해 주는 것,
+릴리스를 직접 다시 빌드해 비교하는 방법은
+[`docs/VERIFY.ko.md`](VERIFY.md)에
+있습니다. v0.5.7까지의 압축 파일은 재현 가능하게 빌드되지 않았으므로, 그 태그들을 다시
+빌드해도 바이트 단위로 일치하리라고 기대할 수 없습니다.
 
-## Review process
+## 검토 과정
 
-Three adversarial review rounds. Each round ran several independent reviewers across different
-dimensions, and every finding was then given to three further independent agents whose task was to
-*refute* it. Only findings that survived refutation were treated as real.
+세 차례의 적대적 검토를 수행했습니다. 각 회차마다 여러 차원에 걸쳐 독립 리뷰어를 두었고, 나온 모든 발견은
+다시 세 명의 독립 에이전트에게 넘겨 **반증**을 시도하게 했습니다. 반증을 견뎌낸 발견만 실제 문제로
+취급했습니다.
 
-| Round | Scope | Confirmed | Rejected |
+| 회차 | 범위 | 확인 | 반증 |
 |---|---|---:|---:|
-| 1 | detector, store, Windows adapter, scheduler | 12 | 6 |
-| 2 | CLI, app, config, logging, autostart | 3 | 0 |
-| 3 | final audit across 9 dimensions | 8 | 3 |
+| 1 | 감지기, 저장소, Windows 어댑터, 스케줄러 | 12 | 6 |
+| 2 | CLI, app, config, 로깅, 자동 시작 | 3 | 0 |
+| 3 | 9개 차원 최종 감사 | 8 | 3 |
 
-Empirical verification beyond review:
+검토 외의 실증 검증:
 
-- **Mutation testing.** Around twenty safety guards were deliberately broken to confirm the test suite
-  catches it. Three survivors exposed real gaps, all in uninstall safety, and regression tests were added.
-- **Crash-window matrix.** The process was killed at four points around sending. After restart, every
-  case sent at most once.
-- **Cross-process race.** Four processes raced to reserve the same interruption, eight times, with
-  exactly one winner each time.
+- **뮤테이션 테스트.** 안전 가드 약 20개를 의도적으로 망가뜨려 테스트가 잡아내는지 확인했습니다. 살아남은
+  3건이 실제 공백을 드러냈고 모두 제거 안전성 영역이었으며, 회귀 테스트를 추가했습니다.
+- **충돌 구간 매트릭스.** 전송 전후 네 지점에서 프로세스를 강제 종료했습니다. 재시작 후 모든 경우에서
+  전송은 최대 1회였습니다.
+- **교차 프로세스 경쟁.** 네 개 프로세스가 같은 중단 건을 두고 여덟 번 경쟁했고, 매번 정확히 하나만
+  성공했습니다.
 
-A later review took in the installer, the plugin's skill and MCP tools, the Windows named
-objects and the release workflow as well as the runtime, and its findings were checked again by
-a second, independent pass. What held up is in the last two lists below. The PowerShell fix is
-tested by running the original payload through the real interpreter (`tests/test_pwsh.py`), and
-the named-object check, which is new in v0.6.0, was measured against a real low-integrity
-process.
+이후의 검토는 런타임뿐 아니라 설치 프로그램, 플러그인의 스킬과 MCP 도구, Windows의 이름 있는 객체, 릴리스 워크플로까지 다루었고, 그 발견은 독립된 두 번째
+검증을 다시 거쳤습니다. 살아남은 것은 아래의 마지막 두 목록에 있습니다. PowerShell 수정은 원래의 공격 문자열을 실제 인터프리터에 넣어 보는
+테스트(`tests/test_pwsh.py`)로 확인하고, v0.6.0에서 새로 생긴 이름 있는 객체 검사는 실제 낮은 무결성 프로세스를 상대로 측정했습니다.
 
-## Notable issues found and fixed
+## 발견하고 고친 주요 문제
 
-- **The loaded-state probe could acquire the app's own exclusive writer lock** when the byte range was
-  momentarily free, which could make the app's own lock attempt fail with a lock violation. The locking
-  code was removed entirely.
-- **Autostart could point at the wrong state.** With a home configured by environment variable, the
-  registered command omitted it, so the autostarted watcher would use a different state database and a
-  different single-instance mutex, allowing a second watcher and silently resuming nothing.
-- **Uninstall could delete same-named files it never created.** Fixed with the provenance marker.
-- **Uninstall treated an unverifiable watcher probe as "not running".** Now fails closed.
-- **NTFS junctions bypassed directory confinement**, because `is_symlink()` does not detect them.
-- **A transient engine probe failure at logon terminated the watcher** for the whole session.
-- **Two inherited bugs made the prototype non-functional**: detection results were rejected by the store,
-  so nothing was ever registered or resumed, and the entry point swallowed all exit codes.
+- **로드 상태 프로브가 앱의 배타적 쓰기 잠금을 획득할 수 있었습니다.** 바이트 범위가 순간적으로 비어
+  있으면 획득에 성공해, 앱 자신의 잠금 시도가 잠금 위반(lock violation)으로 실패할 수 있었습니다. 잠금 코드를 통째로
+  제거했습니다.
+- **자동 시작이 잘못된 상태를 가리킬 수 있었습니다.** 환경변수로 홈을 설정한 경우 등록 명령에서 그것이
+  빠져, 자동 시작된 워처가 다른 상태 데이터베이스와 다른 단일 인스턴스 뮤텍스를 쓰게 됐습니다. 두 번째
+  워처가 뜰 수 있었고 아무것도 재개하지 못했습니다.
+- **제거가 자기가 만들지 않은 동명 파일을 지울 수 있었습니다.** 소유 표시 파일로 해결했습니다.
+- **제거가 확인 불가한 워처 프로브를 "미실행"으로 취급했습니다.** 이제 불확실하면 멈춥니다.
+- **NTFS 정션이 디렉터리 봉쇄를 우회했습니다.** `is_symlink()`가 정션을 감지하지 못하기 때문입니다.
+- **로그인 시점의 일시적 엔진 프로브 실패가 워처를 세션 내내 종료시켰습니다.**
+- **인수받은 버그 두 건이 프로토타입을 동작 불능으로 만들고 있었습니다.** 감지기 결과가 저장소에서 거부되어
+  아무것도 등록·재개되지 않았고, 진입점이 모든 종료 코드를 삼키고 있었습니다.
 
-From the later review, fixed in v0.5.7:
+이후의 검토에서 발견해 v0.5.7에서 고친 것:
 
-- **A folder or conversation name could run PowerShell.** Toast text and shortcut paths were
-  written into the script as single-quoted strings, escaping only the ASCII apostrophe. PowerShell
-  also treats U+2018, U+2019, U+201A and U+201B as single quotes, so a name containing one ended the
-  string and the rest ran as PowerShell under the user's account, silently. Every release from
-  v0.4.0 through v0.5.6 was affected; the next release fixed it. Values now travel as environment
-  variables to constant scripts.
-- **An upgrade could leave the old watcher running.** Renaming `app/` under a live watcher succeeds,
-  so the old code carried on from the renamed copy and a security fix could be installed but not in
-  effect. The installer now asks it to stop, as described under *Upgrading*.
-- **`Install.cmd` and `Uninstall.cmd` called `chcp` and PowerShell by bare name**, so `cmd.exe`
-  would run a program of the same name sitting in the same folder - which, if that folder is
-  Downloads, could be any earlier download. Both are now called by full path.
+- **폴더나 대화 이름이 PowerShell 코드를 실행할 수 있었습니다.** 토스트 문구와 바로 가기 경로를 작은따옴표
+  문자열로 스크립트 본문에 넣으면서 ASCII 아포스트로피만 이스케이프했습니다. PowerShell은 U+2018, U+2019,
+  U+201A, U+201B도 작은따옴표로 취급하므로, 이런 문자가 든 이름은 문자열을 일찍 닫았고 나머지가 사용자
+  계정으로, 아무 표시 없이 PowerShell로 실행되었습니다. v0.4.0부터 v0.5.6까지의 모든 릴리스가 영향을
+  받았고, v0.5.7에서 고쳤습니다. 이제 값은 환경 변수로 고정 스크립트에 전달됩니다.
+- **업그레이드가 이전 워처를 계속 실행 중인 채로 둘 수 있었습니다.** 실행 중인 워처 아래에서 `app/`의
+  이름을 바꾸는 것은 성공하므로, 옛 코드가 이름이 바뀐 사본에서 계속 돌았고 보안 수정이 설치되었는데도
+  적용되지 않을 수 있었습니다. 이제 설치 프로그램이 *업그레이드* 항목에 적은 대로 워처에게 멈춰 달라고 요청합니다.
+- **`Install.cmd`와 `Uninstall.cmd`가 `chcp`와 PowerShell을 이름만으로 호출했습니다.** 그래서 `cmd.exe`는
+  같은 폴더에 있는 같은 이름의 프로그램을 실행했을 것이고, 그 폴더가 다운로드 폴더라면 예전에 내려받은
+  아무 파일이나 그것이 될 수 있었습니다. 이제 둘 다 전체 경로로 호출합니다.
 
-From the later review, fixed in v0.6.0 (v0.5.7 still has each of these):
+이후의 검토에서 발견해 v0.6.0에서 고친 것입니다(v0.5.7에는 아래 문제가 모두 남아 있습니다):
 
-- **The MCP tools let content in a conversation turn recovery back up without asking.**
-  `set_auto_recovery` needed no approval in either direction, so a prompt-injected turn could
-  undo the user's pause; `reset_recovery_budget` revived exhausted recoveries the same way; and
-  `update_settings` offered the engine path. From v0.6.0, see *Tools that turn recovery back up
-  request approval through MCP annotations*.
-- **The installer refreshed every Git marketplace the user had configured**, because it ran
-  `codex plugin marketplace upgrade` with no name - an action on other publishers' plugins, and
-  a network fetch from their hosts. From v0.6.0 it names its own marketplace.
-- **The sign-in launcher's fallback accepted a plugin of the same name from any marketplace** in
-  Codex's plugin cache, and, for an installation with no application directory, could have run
-  it at sign-in. From v0.6.0 it searches only this product's own marketplace, besides the copy
-  recorded when setup ran.
-- **The skill ran the setup script by a relative path**, which resolves against the user's
-  project. From v0.6.0 it gives the absolute path inside the plugin.
-- **A lower-integrity process could squat the watcher's mutex or stop event.** Creating the mutex
-  first made status report a running watcher when none existed and kept the real one from
-  starting; creating and signalling the stop event made a real watcher quit on start, logging
-  only an ordinary stop request - nothing that points to the planted event. From v0.6.0 such
-  objects are refused and logged. This covers an object a lower-integrity process creates first.
-  It does not cover a lower-integrity process that opens the running watcher's mutex and takes it
-  when the watcher exits: that mutex carries the watcher's own Medium label, so it is not
-  refused, and status reports a running watcher, as in v0.5.7.
-- **The release workflow's dry run was not one.** A manual run against a tag could publish, and a
-  manual run against any ref ran that ref's code holding a write token left in `.git/config`. On
-  v0.6.0 the workflow is split into the two jobs described under *Release integrity*.
-- **An interrupted install was destroyed by the run that came next.** The old `app\` and
-  `runtime\` are moved aside before the new ones are copied in, and the first thing the next run
-  does is delete every `*.old-*` directory it finds - so a power cut between the two left the
-  only complete copy under exactly that name, and the recovery attempt was what destroyed the
-  installation. From v0.6.0 a journal written before the first move tells the next run what to
-  put back, as described under *Installing*.
-- **Whatever sat at the payload root was copied into the installation home.** It was a wildcard
-  copy, so a stray file in a release landed in the home under whatever name it carried,
-  including the two this product reads as proof that the home is its own
-  (`.owned-by-codex-auto-resume`, `runtime.json`). From v0.6.0 the two files that belong there
-  are copied by name, and a payload missing either fails the install before anything is moved.
-- **An upgrade switched automatic recovery back on, and put back a sign-in start that had been
-  removed.** Plain `setup` runs the engine's `enable`, so upgrading over an installation whose
-  owner had paused recovery turned it back on silently, under the name of an update. From v0.6.0
-  the installer, and Repair in the window, run setup with `--keep-state` whenever the program
-  directory is already there: the pause is left alone, and the sign-in entry is re-registered
-  only where the one registered is already this installation's.
+- **MCP 도구를 통해 대화 속 내용이 묻지 않고 복구를 다시 켜거나 늘릴 수 있었습니다.**
+  `set_auto_recovery`는 어느 방향이든 승인이 필요 없어서, 프롬프트 인젝션된 턴이 사용자의 일시 정지를
+  되돌릴 수 있었습니다. `reset_recovery_budget`도 같은 식으로 소진된 복구를 되살렸고, `update_settings`는
+  엔진 경로를 노출했습니다. v0.6.0부터의 동작은 *복구를 다시 켜거나 늘리는 도구에는 MCP 주석으로 승인을
+  요청합니다* 항목을 참고하세요.
+- **설치 프로그램이 사용자가 설정한 모든 Git 마켓플레이스를 새로 고쳤습니다.** 이름 없이
+  `codex plugin marketplace upgrade`를 실행했기 때문이며, 다른 게시자의 플러그인에 손을 대고 그 호스트에서
+  내려받는 일이었습니다. v0.6.0부터는 자기 마켓플레이스 이름을 지정합니다.
+- **로그인 런처의 대체 경로가 Codex 플러그인 캐시에서 어느 마켓플레이스의 같은 이름 플러그인이든
+  받아들였고,** 애플리케이션 디렉터리가 없는 설치본이라면 로그인 시 그것을 실행할 수 있었습니다.
+  v0.6.0부터는 설치할 때 기록된 사본 외에는 이 제품 자신의 마켓플레이스만 찾습니다.
+- **스킬이 설치 스크립트를 상대 경로로 실행했습니다.** 상대 경로는 사용자의 프로젝트를 기준으로 풀립니다.
+  v0.6.0부터는 플러그인 안의 절대 경로를 알려 줍니다.
+- **낮은 무결성 수준의 프로세스가 워처의 뮤텍스나 중지 이벤트를 선점할 수 있었습니다.** 뮤텍스를 먼저
+  만들면 워처가 없는데도 상태가 실행 중으로 표시되고 진짜 워처는 시작되지 못했으며, 중지 이벤트를 먼저
+  만들어 신호를 주면 진짜 워처가 시작하자마자 종료했으며, 로그에는 평범한 중지 요청만 남고 심어 둔
+  이벤트를 가리키는 내용은 없었습니다. v0.6.0부터는 그런 객체를 거부하고 로그에 남깁니다. 이것은
+  낮은 무결성 프로세스가 먼저 만든 객체에 해당합니다. 낮은 무결성 프로세스가 실행 중인 워처의 뮤텍스를
+  열어 두었다가 워처가 종료할 때 그것을 차지하는 경우는 여기에 해당하지 않습니다. 그 뮤텍스에는 워처 자신의
+  Medium 레이블이 붙어 있으므로 거부되지 않고, v0.5.7에서와 마찬가지로 상태가 실행 중으로
+  표시됩니다.
+- **릴리스 워크플로의 시험 실행이 시험 실행이 아니었습니다.** 태그를 대상으로 한 수동 실행이 공개할 수
+  있었고, 어떤 ref를 대상으로 한 수동 실행이든 `.git/config`에 남은 쓰기 토큰을 가진 채 그 ref의 코드를
+  실행했습니다. v0.6.0부터는 워크플로가 *릴리스 무결성*에 적은 두 작업으로 나뉘어 있습니다.
+- **끝까지 가지 못한 설치를 그다음 실행이 파괴했습니다.** 새 `app\`과 `runtime\`을 복사해 넣기 전에
+  옛것을 옆으로 밀어 두는데, 다음 실행이 가장 먼저 하는 일이 눈에 띄는 `*.old-*` 디렉터리를 모두 지우는
+  것이었습니다. 그래서 그 사이에 전원이 끊기면 온전한 사본 하나가 바로 그 이름을 달고 남았고, 복구하려던
+  실행이 설치본을 파괴했습니다. v0.6.0부터는 처음 옮기기 전에 쓴 저널이 다음 실행에 무엇을
+  되돌려야 하는지 알려 줍니다. *설치* 항목을 참고하세요.
+- **페이로드 루트에 있던 것이 무엇이든 설치 홈으로 복사되었습니다.** 와일드카드 복사였기 때문에,
+  릴리스에 섞여 든 파일이 이름 그대로 홈에 들어갔습니다. 이 제품이 홈을 자기 것으로 읽는 근거인 두
+  이름(`.owned-by-codex-auto-resume`, `runtime.json`)도 예외가 아니었습니다. v0.6.0부터는 거기에
+  놓여야 할 파일 두 개를 이름으로 복사하며, 그중 하나라도 없는 페이로드는 무엇을 옮기기 전에 설치를
+  실패시킵니다.
+- **업그레이드가 자동 복구를 도로 켜고, 지워 둔 로그인 시작을 도로 넣었습니다.** 그냥 `setup`은 엔진의
+  `enable`을 실행하므로, 복구를 일시 정지해 둔 설치본 위로 업그레이드하면 업데이트라는 이름 아래 아무
+  표시 없이 다시 켜졌습니다. v0.6.0부터는 프로그램 디렉터리가 이미 있으면 설치 프로그램도, 창의 **설치
+  복구**도 setup을 `--keep-state`로 실행합니다. 일시 정지는 그대로 두고, 로그인 항목은 등록된 것이 이미
+  이 설치본의 것일 때만 다시 등록합니다.
 
-Found while planning v0.6.5, fixed in v0.6.5 (v0.6.4 still has each of these):
+v0.6.5를 계획하다 발견해 v0.6.5에서 고친 것입니다(v0.6.4에는 아래 문제가 모두 남아 있습니다):
 
-- **Text sent as a switch's value turned the switch on.** The window's bridge read the
-  `enabled` value of its switch commands with a plain truth test, so any non-empty string counted
-  as on: `{"enabled": "false"}` switched automatic recovery on, and for Run at Windows sign-in
-  wrote this product's value under the current user's `Run` key; a request with no value switched
-  them off. The settings window always sends a real `true` or `false`, so its own switches were
-  never affected; a request made some other way could be. Anything but a boolean is now refused,
-  with the control layer's own code, before the control layer is asked.
-- **A settings value of the wrong type was accepted whenever it equalled the default.** An update
-  was compared with what it coerced to, and coercion answers a value it does not like with the
-  field's default - so `{"reduce_motion": 0}` and `{"notifications": 1}` were accepted while
-  `{"notifications": 0}` was refused. The type the settings schema publishes is now checked
-  first, for every field, and a wrong one is refused whatever it equals.
-- **The release job checked fewer entries than an installed bootstrap requires of an update.**
-  It did not check `.codex-plugin/plugin.json`, `scripts/plugin_setup.py` or the icon at the
-  payload's root, so an archive missing one could have been published and then refused by every
-  installed copy. It now checks everything the bootstrap requires, and tests hold the two lists to
-  each other in both directions and to what published bootstraps require.
+- **스위치의 값으로 보낸 글자가 스위치를 켰습니다.** 창의 브리지가 스위치 명령의 `enabled` 값을 단순한
+  참·거짓 판정으로 읽어서, 비어 있지 않은 문자열은 모두 켜짐으로 쳤습니다. `{"enabled": "false"}`가 자동
+  복구를 켰고, Windows 로그인 시 실행에서는 현재 사용자의 `Run` 키 아래에 이 제품의 값을 썼습니다. 값이
+  없는 요청은 둘 다 껐습니다. 설정 창은 언제나 진짜 `true`나 `false`를 보내므로 창 자신의 스위치는 영향을
+  받은 적이 없고, 다른 방법으로 만든 요청은 그럴 수 있었습니다. 이제 불리언이 아닌 값은 제어 계층에 묻기
+  전에 제어 계층 자신의 코드로 거부합니다.
+- **형식이 틀린 설정 값이 기본값과 같기만 하면 받아들여졌습니다.** 변경 요청을 강제로 변환한 결과와
+  견주었는데, 변환은 마음에 들지 않는 값에 그 필드의 기본값으로 답합니다. 그래서 `{"reduce_motion": 0}`과
+  `{"notifications": 1}`은 받아들이고 `{"notifications": 0}`은 거부했습니다. 이제 모든 필드에서 설정
+  스키마가 밝힌 형식을 먼저 확인하고, 형식이 틀리면 무엇과 같든 거부합니다.
+- **릴리스 작업이 설치된 부트스트랩이 업데이트에 요구하는 것보다 적은 항목을 확인했습니다.**
+  `.codex-plugin/plugin.json`, `scripts/plugin_setup.py`, 그리고 페이로드 루트의 아이콘을 확인하지 않았으므로,
+  그중 하나가 빠진 압축 파일이 공개된 뒤 설치된 모든 사본에게 거부될 수 있었습니다. 이제 부트스트랩이
+  요구하는 것을 모두 확인하며, 테스트가 두 목록을 양쪽 방향으로, 그리고 공개된 부트스트랩들이 요구하는 것과
+  맞춥니다.
 
-## Residual risks
+## 남아 있는 위험
 
-- The blocking usage bucket cannot always be identified from history with certainty, so live
-availability is re-checked immediately before sending. This reduces but does not eliminate the
-uncertainty.
-- The tool no longer requires an exact engine version. An unrecognised build is
-accepted when the `codex queue` interface probe passes, which means a Codex update can change
-*semantics* without the probe noticing. This is mitigated rather than eliminated: every send is
-still proven afterwards by the per-interruption marker in that exact thread, an unproven send
-is never recorded as a recovery, and `status`/`doctor`/the log state clearly when the engine is
-unverified.
-- Unloaded threads are not resumed at all; this is a documented product limitation,
-not a security control.
-- If withdrawing its own queued message cannot be confirmed, the record
-becomes `submission_unknown` and the message may stay in Codex's queue, where it may be
-delivered if the conversation is opened later. The tool never sends it again.
-- A
-lower-integrity process that holds the watcher's mutex or stop event name keeps recovery from
-running while it holds it, in v0.5.7 and in v0.6.0 alike. From v0.6.0, a planted
-mutex makes status read unknown and a planted stop event makes the watcher refuse to start, so
-status reads not running; both are logged as `named_object_squatted`. This covers an object a
-lower-integrity process creates first. It does not cover a lower-integrity process that opens
-the running watcher's mutex and takes it when the watcher exits: that mutex carries the
-watcher's own Medium label, so it is not refused, and status reports a running watcher, as in
-v0.5.7. In v0.5.7 a planted mutex makes status report a running watcher and the real one exit
-as a duplicate, and a planted, signalled stop event makes a real watcher quit on start, logging
-only an ordinary stop request - nothing that points to the planted event.
-- Content in a
-conversation can pause recovery without a prompt, in v0.5.7 (through `set_auto_recovery`) and
-in v0.6.0 (through `pause_auto_recovery`) alike. Pausing withdraws a continuation already
-waiting in Codex's queue. From v0.6.0 a withdrawal that can be confirmed returns that recovery
-to waiting with its attempt returned, so resuming picks it up; only a withdrawal that cannot be
-confirmed (`submission_unknown`), or a pause over an already uncertain submission (`failed`),
-is final. In v0.5.7 the recovery is cancelled for good and resuming does not bring it back.
-Either way the message is never sent twice.
-- From v0.6.0, content in a conversation can also
-switch recovery off for one conversation without a prompt, through
-`disable_conversation_recovery` - and that one is not reversible. It cancels every recovery
-that conversation has waiting, switching the conversation back on does not revive them, and
-giving attempts back refuses a cancelled recovery. What it costs is unfinished work left
-unresumed, never a message sent twice.
-- Whether Codex shows an approval prompt for the tools
-marked destructive is up to Codex's approval settings, not this product.
-- Nothing this project
-builds is Authenticode-signed (the windows, the watcher host, the Rust programs and `car_core.dll`,
-the two stand-ins under `runtime\`, the setup programs, `Install.cmd`, `Uninstall.cmd` and the
-PowerShell scripts), and from v0.6.27 an archive carries no file signed by anyone else: the Python
-interpreter, with the Python Software Foundation's signature, and the two Visual C++ runtime DLLs,
-with Microsoft's, are no longer in it. Releases are not GitHub-immutable. Trust in a
-download rests on the pinned digest and the provenance attestation (*Release integrity*,
-*Verifying a release*).
-- Archives v0.5.0 through v0.5.7 were built by
-the earlier single-job workflow with floating action tags and executables that are not
-reproducible. For v0.6.0 a rebuild on another Windows machine reproduced, byte for byte, the archive GitHub's runner published,
-with the same compiler build ([VERIFY.md](VERIFY.md)); two different compiler builds have never been compared.
-- A Custom message is sent as written, and
-Codex reads it as your own words. The checks above decide which values it may contain and
-that it cannot change what is recovered; they do not judge what it asks Codex to do. Any
-program running under your Windows account can also edit `config/settings.json`, as it can
-your other files; the placeholder and length checks still apply to what it writes.
-- The Codex
-compatibility data a refresh fetches is not signed. It comes over HTTPS from this repository's
-`main` branch, so anyone who can change that branch can change what the next refresh on every
-machine receives. What such data could do is bounded by the rules under *Compatibility data can
-only restrict*: at worst it marks a Codex build incompatible and recovery stops for that build
-until the data changes again - unfinished work left unresumed, never a message sent that the
-local checks would refuse. A document that requires a signature is refused whole until something
-verifies one. Any program running under your Windows account can also write
-`config/compat-cache.json`; it is validated on every read, and the same rules apply to it.
-- What
-other people report can be made up. The check a report's pull request runs refuses one that could
-not have been measured - a setup that could not have written it, times the machine could not have
-recorded, a copy of a filed report - but nothing proves that a plausible report was measured, so
-the counts beside a version are only as honest as the people who sent them. They are shown as
-other people's reports and change nothing: no state, no check and nothing sent moves with them. -
-In the advanced edition, a capability a person turned on does, by design, what the standard edition
-refuses. A watcher started with Codex through WMI outlives Codex. A marker-free continuation is
-proven delivered only by the client id it was queued under, which Codex keeps on the message; that
-`thread/queue/add` takes such an id and delivers the words as plain text was measured once, on one
-Codex version (M7), and no marker-free continuation has yet been followed to its turn on a real
-Codex. A goal set active is left for Codex itself to carry on, under Codex's own settings, when
-the app next opens the conversation. M2 found that the app does not take such a goal up while it
-holds the conversation, and saw the goal live again once the app loaded the conversation - which
-its record, holding only the failing verdict, does not keep - and nobody has yet followed Codex
-carrying such a goal on by itself. Turning the capability off leaves a goal it already set active
-as it is. Each rests on a measurement of one Codex version, and a failed
-or missing one is a warning the person confirmed rather than a refusal. The policy keys that can
-forbid them are what a cooperating installation obeys, not a lock. And a measurement run by hand
-makes its calls into the conversation it names from an installed copy as from a source checkout;
-only its record is refused where there is no `docs/evidence/live/`.
-- A version picked with *Install another version...* that reads an older state has the state
-converted before its installer runs. Between the two, reading the state no longer upgrades it - not
-through the window, the panel, Codex's tools or the command line - nor does a window or an MCP server
-left open after the pick, once the older version's files have replaced the ones it runs from; the
-control layer starts no watcher - the window's Start watcher, the bridge's `start-watcher` and
-Codex's `start_watcher` tool all wait for the install lock - but a watcher started outside it, from
-the command line as an installer's own setup does, would still bring the state back to the current
-schema; the older watcher would then refuse that state and send nothing. That fails closed, but
-recovery stays off until the installation is repaired. An older
-installer can also fail after the conversion: the state then stays converted, which sends less and
-never more, and the copy taken first is kept for forensics, not restored.
+- 실제로 차단한 사용량 버킷을 기록만으로 항상 특정할 수는 없어서, 전송 직전에 실시간 가용성을 다시 확인합니다. 불확실성을 줄이지만 완전히 없애지는 못합니다.
+- 이제
+엔진 버전 완전 일치를 요구하지 않습니다. 처음 보는 빌드도 `codex queue` 인터페이스 검사를 통과하면 받아들이는데, 이는 Codex 업데이트가 인터페이스는
+그대로 두고 **동작 의미만** 바꾸는 경우를 검사가 잡지 못한다는 뜻입니다. 제거가 아니라 완화입니다. 전송은 여전히 해당 스레드의 고유 마커로 사후 증명되고,
+증명되지 않은 전송은 복구로 기록되지 않으며, `status`/`doctor`/로그가 미검증 엔진임을 분명히 표시합니다.
+- 미로드 스레드는 아예 재개하지 않습니다. 이는
+문서화된 제품 제한이지 보안 통제가 아닙니다.
+- 자기 큐 메시지의 회수를 확인하지 못하면 레코드는 `submission_unknown`이 되고, 그 메시지는 Codex의
+큐에 남아 나중에 대화가 열릴 때 전달될 수도 있습니다. 이 도구가 그것을 다시 보내지는 않습니다.
+- 워처의 뮤텍스나 중지 이벤트 이름을 차지한 낮은 무결성 프로세스는,
+v0.5.7에서든 v0.6.0에서든 그것을 쥐고 있는 동안 복구를 막을 수 있습니다. v0.6.0부터는 미리 심어 둔 뮤텍스가
+있으면 상태가 알 수 없음으로 표시되고, 미리 심어 둔 중지 이벤트가 있으면 워처가 시작을 거부하므로 상태가 실행 중 아님으로 표시되며, 둘 다
+`named_object_squatted`로 로그에 남습니다. 이것은 낮은 무결성 프로세스가 먼저 만든 객체에 해당합니다. 낮은 무결성 프로세스가 실행 중인 워처의
+뮤텍스를 열어 두었다가 워처가 종료할 때 그것을 차지하는 경우는 여기에 해당하지 않습니다. 그 뮤텍스에는 워처 자신의 Medium 레이블이 붙어 있으므로 거부되지 않고,
+v0.5.7에서와 마찬가지로 상태가 실행 중으로 표시됩니다. v0.5.7에서는 미리 심어 둔 뮤텍스 때문에 상태가 실행 중으로 표시되고 진짜 워처는 자신을
+중복으로 여겨 종료하며, 미리 심어 두고 신호를 준 중지 이벤트 때문에 진짜 워처가 시작하자마자 종료합니다. 이때 로그에는 평범한 중지 요청만 남고 심어 둔 이벤트를
+가리키는 내용은 없습니다.
+- 대화 속 내용이 확인 창 없이 복구를 일시 정지할 수 있습니다. v0.5.7에서는 `set_auto_recovery`로,
+v0.6.0에서는 `pause_auto_recovery`로 똑같이 가능합니다. 일시 정지하면 Codex의 큐에서 이미 기다리고 있던
+이어서 하기가 회수됩니다. v0.6.0부터는 회수가 확인되면 그 복구가 대기 상태로 돌아가고 시도 횟수도 돌려받으므로 다시 재개하면 이어서 진행되며,
+회수를 확인할 수 없는 경우(`submission_unknown`)나 이미 불확실했던 전송을 회수한 경우(`failed`)만 최종입니다. v0.5.7에서는 그 복구가
+영구히 취소되고 다시 재개해도 되살아나지 않습니다. 어느 쪽이든 메시지를 두 번 보내는 일은 없습니다.
+- v0.6.0부터는 대화 속 내용이 확인 창 없이 대화
+하나의 복구를 끌 수도 있습니다 (`disable_conversation_recovery`). 그리고 이쪽은 되돌릴 수 없습니다. 그 대화가 대기시켜 둔 복구가 모두
+취소되고, 그 대화를 다시 켜도 되살아나지 않으며, 시도 횟수 되돌리기도 취소된 복구는 거부합니다. 대가는 끝내지 못한 작업이 재개되지 않는 것이지, 메시지가 두 번
+전송되는 것은 아닙니다.
+- destructive로 표시한 도구에 대해 Codex가 확인 창을 띄울지는 이 제품이 아니라 Codex의 승인 설정이 정합니다.
+- 이
+프로젝트가 만드는 파일은 어느 것도 Authenticode 서명이 되어 있지 않으며(창, 워처 호스트, Rust 프로그램과
+`car_core.dll`, `runtime\`의 두 대역 프로그램, 설치 마법사, `Install.cmd`, `Uninstall.cmd`, PowerShell 스크립트),
+v0.6.26 이후의 압축 파일에는 다른 누가 서명한 파일도 없습니다. Python Software Foundation이 서명한 Python
+인터프리터와 Microsoft가 서명한 두 Visual C++ 런타임 DLL은 더는 들어 있지 않습니다. 릴리스는
+GitHub에서 immutable로 설정되어 있지 않습니다. 다운로드에 대한 신뢰는 고정된 다이제스트와 빌드 출처 증명에 기댑니다(*릴리스 무결성*, *릴리스
+확인하기*).
+- v0.5.0부터 v0.5.7까지의 압축 파일은 떠다니는 태그로 참조한 Action을 쓰는 예전의 단일 작업 워크플로가
+빌드했고, 그 실행 파일은 재현 가능하지 않습니다. v0.6.0에서는 GitHub의 runner가 공개한 압축 파일을 다른 Windows 컴퓨터에서 다시 빌드해 바이트 단위로 재현했고, 컴파일러 빌드는
+같았습니다([VERIFY.md](VERIFY.md)). 서로 다른 두 컴파일러 빌드는 비교한 적이 없습니다.
+- 직접 입력 메시지는 쓴 그대로 보내지고, Codex는 그것을 사용자 자신의 말로
+읽습니다. 위의 검사가 정하는 것은 어떤 값을 담을 수 있는지와 무엇을 복구할지 바꿀 수 없다는 것이지, 그 문장이
+Codex에게 무엇을 시키는지는 판단하지 않습니다. 또 사용자의 Windows 계정으로 실행되는 프로그램은 다른 파일과
+마찬가지로 `config/settings.json`도 고칠 수 있습니다. 그렇게 쓴 문장에도 자리표시자와 길이 검사는 그대로
+적용됩니다.
+- 새로 받기가 가져오는 Codex 호환성 데이터에는 서명이 없습니다. 이 저장소의 `main` 브랜치에서
+HTTPS로 오므로, 그 브랜치를 바꿀 수 있는 사람은 모든 기계의 다음 새로 받기가 받는 내용을 바꿀 수 있습니다.
+그런 데이터가 할 수 있는 일은 *호환성 데이터는 제한만 할 수 있습니다*의 규칙 안으로 묶여 있습니다. 최악의
+경우 어떤 Codex 빌드를 호환되지 않음으로 표시해, 데이터가 다시 바뀔 때까지 그 빌드에서 복구가 멈춥니다.
+대가는 끝내지 못한 작업이 재개되지 않는 것이지, 로컬 확인이 거부할 메시지가 보내지는 것은 아닙니다. 서명이
+필요하다고 하는 문서는 서명을 검증하는 것이 생길 때까지 통째로 거부됩니다. 사용자의 Windows 계정으로
+실행되는 프로그램은 `config/compat-cache.json`도 쓸 수 있지만, 그 파일은 읽을 때마다 검증되고 같은 규칙이
+적용됩니다.
+- 다른 사람들이 보고한 것은 지어낼 수 있습니다. 보고서의 풀 리퀘스트가 거치는 확인은 측정했을 수
+없는 보고서를 거부합니다. 그것을 쓸 수 없었을 환경, 그 컴퓨터가 기록할 수 없었을 시각, 이미 접수된
+보고서의 사본이 그렇습니다. 하지만 그럴듯한 보고서가 실제로 측정한 것이라는 증명은 없으므로, 버전 옆의
+횟수는 그것을 보낸 사람들이 정직한 만큼만 정직합니다. 그 횟수는 다른 사람들의 보고로 보여 줄 뿐 아무것도
+바꾸지 않습니다. 어떤 상태도, 어떤 확인도, 보내는 어떤 것도 그 수를 따라 움직이지 않습니다.
+- 고급판에서
+사람이 켠 기능은, 의도한 대로, 표준판이 거부하는 일을 합니다. WMI로 Codex와 함께 시작한 워처는 Codex보다 오래
+삽니다. 마커 없는 이어서 하기는 큐에 넣을 때 단 클라이언트 id, 곧 Codex가 메시지에 남기는 id로만 전달이
+증명됩니다. `thread/queue/add`가 그런 id를 받아들이고 글을 평범한 텍스트로 전달한다는 것은 한 Codex 버전에서 한
+번 측정했을 뿐이며(M7), 마커 없는 이어서 하기를 실제 Codex에서 그 턴까지 따라가 본 적은 아직 없습니다. 활성으로
+돌린 목표는 앱이 다음에 그 대화를 열 때 Codex가 자기 설정대로 스스로 이어 가도록 남겨 두는 것입니다. M2는 앱이
+대화를 열어 두고 있는 동안에는 그런 목표를 받아 가지 않는다는 것과, 앱이 대화를 다시 불러오자 목표가 다시 살아
+있었다는 것을 보았습니다. 다만 M2의 기록에는 실패 판정만 남아 있고, Codex가 그런 목표를 스스로 이어 가는 것을
+끝까지 따라가 본 사람은 아직 없습니다. 기능을 꺼도 이미 활성으로 돌린 목표는 그대로 남습니다. 저마다 한 Codex
+버전의 측정에 기대며, 실패했거나 없는 측정은 거절이 아니라 사람이 확인한 경고입니다. 이 기능들을 금지할 수
+있는 정책 키는 협조하는 설치본이 따르는 것이지 잠금이 아닙니다. 그리고 손으로 돌린 측정은 소스 체크아웃에서든
+설치본에서든 가리킨 대화에 호출을 합니다. `docs/evidence/live/`가 없는 곳에서 거절되는 것은 그 기록뿐입니다.
+- *다른 버전 설치...*로 고른 버전이 오래된 상태를 읽는 버전이면, 그 설치 프로그램이 돌기 전에 상태를 바꿉니다.
+그 사이에 상태를 읽는 것은 창, 패널, Codex의 도구, 명령줄 어디를 거치든 더 이상 상태를 올리지 않고, 고른 뒤에도
+열려 있는 창이나 MCP 서버도 오래된 버전의 파일이 그것이 도는 파일을 바꿔 놓은 뒤라면 올리지 않으며, 제어 계층은
+워처를 시작하지 않습니다. 창의 워처 시작,
+브리지의 `start-watcher`, Codex의 `start_watcher` 도구가 모두 설치 잠금을 기다립니다. 그러나 그 밖에서, 곧
+설치 프로그램 자신의 설치 단계처럼 명령줄에서 시작한 워처는 여전히 상태를 지금 스키마로 되돌리고, 오래된 워처는 그
+상태를 거부하며 아무것도 보내지 않습니다. 안전한 쪽으로 실패하지만, 설치본을 고칠 때까지 복구는 꺼진 채입니다. 오래된 설치
+프로그램이 상태를 바꾼 뒤에 실패할 수도 있습니다. 그때 상태는 바뀐 채로 남아 덜 보낼 뿐 더 보내지는 않으며,
+먼저 떠 둔 사본은 조사용으로 남을 뿐 되돌리는 데 쓰지 않습니다.

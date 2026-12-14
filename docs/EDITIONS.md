@@ -1,1927 +1,1639 @@
-# The two editions
-
-From v0.6.11 Codex Auto Resume is built and released as two editions, from one repository, with one
-version, at the same time: the **standard** edition and the **advanced** edition. This page says
-what each is, what each of the advanced edition's capabilities does and what it risks, how to choose
-and switch between them, and what comes next. The rules both editions are held to are listed by id
-in [STANDARDS.md](STANDARDS.md); where this page names one, it says in a few words what it is.
-
-## The standard edition
-
-The standard edition is the product as it is, plus only what keeps every standard in families 0
-and A to J ([0.1](STANDARDS.md#0-the-edition-boundary)). What a release adds to it keeps them too:
-each addition is off, or does what the release before it did, until you change it, and nothing it
-already did is loosened (0.2). Among what it keeps:
-
-- it sends a continuation through one channel only, Codex's own `codex queue`, to one conversation
-  named by its exact id, and ends it with a marker by which it proves the continuation arrived (A2,
-  A3, A4);
-- it never sends again when the first continuation may already have been delivered (A6);
-- it sends only while the Codex app has the conversation open (A11);
-- it starts nothing on its own, and nothing when Codex starts (C4, F14);
-- it never changes a Codex goal, retries a failure it cannot name, or wakes a conversation the app
-  does not hold (0.5, A14).
-
-It holds none of the advanced edition's code. Its archive and its setup program are built from
-trees that do not include `advanced/`, and `build/edition_audit.py` proves from their own bytes, in
-every release build, that nothing of the advanced edition is in them ([K1](STANDARDS.md#k-the-advanced-editions-own-rules)).
-Everything the [guide](GUIDE.md) describes is the standard edition, and the plugin added to Codex
-from GitHub installs it.
-
-## The advanced edition
-
-The advanced edition is the standard edition plus capabilities that each depart, on purpose, from
-at least one of those standards, and say which (K4). A capability that kept every standard would
-belong in the standard edition instead. Until you turn one on or have one watched, the advanced
-edition does what the standard edition does; the plugin's name in Codex carries the word *Advanced*.
-
-**Everything is off until you turn it on, one at a time, in the Dashboard.** Every capability
-starts off, and installing the edition, or switching to it, turns every one off - except installing it
-again over what its own uninstall kept, which, like an update, keeps every choice (K2). The Dashboard has
-one more page in this edition, **Advanced features**, the last tab after Settings. Choose a
-capability there and read its statement: what it does, what the standard edition does instead,
-which standards it departs from, what can go wrong and how to stop it, and any warnings it carries
-now. **Turn on** asks once more, with the statement and every warning in front of you; saying yes
-confirms them, for the version of Codex shown. Its dialog also carries a *Keep it on* check box, ticked unless
-you untick it (below). **Watch first** instead has it asked wherever it
-would act, and note what it would have done, while it does nothing. What it would have done is
-counted on its page, under its other cards, for the last 30 days: each answer in words, once for
-each recovery it would have acted on, how many times and when last; a diagnostics export you ask
-for includes the same. A capability that acts on what you set up for it - a message or a credit at a
-reset, a conversation kept going, a queued message - can be set up while it is watched as well: what
-it would have sent, and when, is counted there, nothing is sent, spent or read for it, and turning it
-on keeps what you set up (from v0.6.16-beta.3). If anything changed while you
-were reading, the page reads it again and asks again with what holds now (K3); where it cannot read
-it again, or your administrator's policy now refuses it, it says that nothing was turned on, and why.
-The page reads the list again after everything you do there, and whenever the watcher says a
-capability was turned on or off, here or anywhere else.
-
-**What one needs, it turns on with it.** A capability can need another: Wrap up near a limit and Stop
-near a limit both need the usage meter. Turning one on when what it needs is off asks once, with every
-statement involved in front of you - its own, then each one it needs - and that one yes turns them all on;
-if your administrator's policy refuses any of them, or any statement changed, nothing is turned on. Its
-page says what it needs. Turning a needed one off turns off first what needs it, and the page names those
-first. A capability whose need is no longer on - turned off, watched, refused by the policy, or failed here
-- turns itself off, and says why (K3, as the maintainer amended it on 2026-10-15).
-
-**Everywhere else, only off.** Nothing else - the panel inside Codex, the notification-area icon,
-a card - can turn a capability on. Codex's tools (MCP) can list the capabilities and turn one, or
-all of them, off, and no MCP tool turns one on, whatever a client sends (K3). **Turn every advanced
-feature off** on the page turns them all off at once.
-
-**Pause stops everything.** While recovery is paused, no capability sends to Codex or starts Codex, and none is asked anything except the status server and the Telegram control, which send nothing to Codex and keep answering so a pause can be seen or lifted; a
-conversation you switched off and a recovery you cancelled are never handed to one; and a pause
-that arrives just before a send still stops it at the last moment. Every check a send passes, the
-record that it was claimed and the last look before it stay the standard edition's (K5).
-
-**Ceilings.** Each capability may send only so many times a day, in all and in any one
-conversation, counted when the send is claimed. Over them stands one ceiling for all capabilities
-together, 24 sends an hour - a send counts once, however many capabilities answered for it - which you can
-lower on the page, as far as one an hour, and never raise past 24. The page shows a capability's own ceilings beside its statement. Every send also counts
-against the standard edition's own limits for the conversation: five in any 24 hours, at least 15
-minutes apart (A20) - except where a capability says it departs from A20: a send of the short retries
-when Codex is at capacity counts against the program's own capacity limits instead, 96 a day, a minute
-apart, and Send now skips the 15 minutes for the one recovery you choose, still within the five a day.
-
-**Two capabilities, one send.** Two capabilities may answer for the same send in ways Codex cannot carry together.
-Then the one asked later stands aside for that send - never the one already taken - and the journal says so, on a line
-that names the capability it stood aside for and why, instead of recording the send as acted. Each goes on serving
-its own cases; where a capability's section below says two apply together, both do.
-
-**Warnings, not refusals.** A measurement a capability rests on that failed, or was never made for
-your version of Codex, a compatibility grade of Failed here, Incompatible or Unknown, or a Codex
-version not known yet is shown in its statement as a warning. It does not stop you turning the
-capability on; turning it on confirms you read it (K6).
-
-**Checked automatically.** When the Codex in force changes, the watcher asks that Codex once for its version, its own
-list of calls (its generated app-server schema) and its feature list, and for nothing else. It runs on an empty scratch
-Codex home with no sign-in, which it then removes, with no window, and starts no app server, turn or sign-in. A run with
-no answer waits six hours, three tries for one build. This is not a measurement, and it says so. Where a person measured a capability
-on an earlier Codex and its route is this edition's own calls on its own server, a pass reads *Compatible: checked
-automatically on this Codex*, says the check cannot see how Codex behaves, and names the Codex a person last measured that
-on; *Compatible: measured by a person on this Codex* is a different line. Five capabilities can read this way: a turn run here,
-another model at capacity, a reset credit at the limit you pick, your own message at a reset, and the usage meter. Most of
-what a measurement asks only the app, a usage limit, a sign-in, a real conversation or a person's eyes can answer, so those
-stay as they are, with the warning: where the calls are all still there, a line says that this cannot settle it. An
-automatic pass never turns a failed measurement into a pass (a line says so), never widens a route a measurement narrows,
-and never lets a hidden capability out. A call gone from the schema is a warning at once, for every capability that makes
-it, and turns off one whose route rests on it as any such warning does.
-
-**Tripwires.** A capability turns itself off when its statement gets a new revision; when a warning
-you did not confirm says that what it stands on went wrong; when one of its parts fails; when a send
-it made becomes one whose delivery cannot be proven; and, while it is on, when Codex is updated. The
-page says so under the capability's state, and why. You can turn it on again, with its statement as
-it then reads (K7). A continuation sent once more and then found twice turns off what sent it again:
-Once more when unsure itself, or the *Also send again when unsure* of a capability kept on.
-
-**Keep it on.** Turning a capability on keeps it on unless you choose otherwise: the dialog **Turn on** opens
-has a *Keep it on* check box under its words, ticked unless you untick it, and what it turns on with the capability
-follows the same choice. Unticked, the capability is turned on alone and turns itself off as above. Where its
-own compatibility check failed on this PC, the check box is unticked and cannot be moved, and the capability is turned
-on without it. On the capability's card, *Keep it on...* keeps on one that is on but not kept, or turns one on
-and keeps it on, in the one confirmation turning it on asks - its warning, then its statement and what it needs - and is refused as
-turning it on is, and also where its own compatibility check failed on this PC. Kept on is on: the list
-and the page say *Keep it on* for it, and setting it to watch takes Keep it on away. Kept on, it does not
-turn itself off for any of the tripwires above, nor for a new version of Codex:
-the page notes the most serious of them under its state until you turn it on again; a part of it that
-fails skips only that one recovery; and a send it made whose delivery cannot be proven is held, as the
-standard edition holds one. A Codex version or a compatibility grade that cannot be read still holds
-it back, its ceilings stay, and turning it off - here, from Codex or with every advanced feature at
-once - always works and lets it turn itself off again. With it you can also choose *Also send again
-when unsure*, after a warning of its own: such a send is then sent once more under the rules of Once
-more when unsure below, so the capability departs from what that one departs from too, and only where
-your administrator's policy allows Once more when unsure as well; a continuation sent again and found
-twice turns that choice off, and the capability stays on. The compatibility report sends nothing to
-Codex, so it has no such choice. Every capability offers Keep it on, and only a person chooses it: with the
-check box when turning one on, or on that capability's card. One already on without it stays so through an update
-until you choose it. The policy reads a kept-on capability down
-as any other, by the capability's own id: no policy value reaches Keep it on alone (K8).
-
-**Your administrator's policy.** Three values under `Software\Policies\CodexAutoResume`, in
-`HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, read and never written: `ForbidAdvanced` (nothing may be
-on or watched), `AllowedCapabilities` (only the ids listed may be) and `ForceShadow` (watched, never
-on). Both places count, together they are the stricter, and a value that cannot be read counts as
-the strictest. The page says when one of them applies. Like the standard edition's policy keys,
-they are what a cooperating installation obeys, not a lock (K6).
-
-What the advanced edition keeps is its own: which capability is on, what each has spent and what it
-did, the choices you made for a capability, the rules you wrote, which capability took up which
-interruption, the samples of failures it could not classify, the reset rules and what it counted of
-the usage windows - and, until each is sent, cancelled or ended, the words of a message you wrote for a
-reset - are kept in
-`config/advanced/advanced.sqlite`, in fixed words, ids, numbers and Codex's own error codes - never a
-word of an error or a conversation, and of yours only the words of a message waiting to be sent (for a reset, queued, or typed in the chat), steered lines for History for 30 days, and the copies of pictures sent with a queued message - and nothing of it is written into the standard edition's state. Its only network code is the courier, which runs only while *Send notices to your phone or inbox*, *Show OpenAI's service status*, *Read this PC's status from a browser or a script* or *Control recovery from Telegram* is on (below). Two capabilities cause GitHub traffic: the compatibility report asks gh - the GitHub CLI you
-installed - to reach GitHub, and only when you start it in the Dashboard (below), and
-*Check for updates once a week* runs the installed `bootstrap.ps1 -CheckOnly` once a week (below). Its archive also carries
-the harness the project uses to measure whether a capability's route works on a given version of
-Codex; nothing runs it unless a person asks, and [SECURITY.md](SECURITY.md) says what it does.
-
-Two capabilities store secrets: *Send notices to your phone or inbox* keeps the addresses, tokens and passwords
-you type for it, and *Read this PC's status from a browser or a script* the token it makes, in Windows' Credential
-Manager, under names of their own, and never in its database, a settings file or a log. The saved accounts of the account switch are the one other secret: copies of Codex's sign-in file sealed with Windows' data protection in the product's own folder (B11).
-
-## Today's capabilities
-
-*Run on another Python version*, which earlier versions offered an installed copy, is retired: the product is no
-longer a Python program, so there is no Python to choose ([below](#run-on-another-python-version)).
-
-Fifty: twenty-three that change how a recovery is made, which conversations are recovered or what
-follows a turn, two that tell you elsewhere - notices sent to your phone or inbox, and OpenAI's service status
-on the Overview (v0.6.20) - three that let a browser or a script of yours read how this PC stands, pause and cancel,
-and reach it from your network, and two that take commands from the Telegram chat you paired (v0.6.22) - one that shows where your usage and tokens go (v0.6.20), three that send at a time you
-pick - the two at a usage reset, and queued messages - one that adds a line to the turn running now (v0.6.20; the
-Codex app shows that line in the running turn as your own message, and History records it too) - three
-before a usage limit is reached - the usage meter, and the wrap-up and the forced stop that need it - one that
-starts the 5-hour window early when it is idle (v0.6.20), one that switches the Codex account (v0.6.20), one that switches to another saved account at a usage limit, one that opens a waiting conversation in Codex so that it can be sent to, one that
-checks for updates once a week, one that puts this PC to sleep or shuts it down after tasks you pick (v0.6.20), two that look after the watcher and the PC - restart the watcher if it stops unexpectedly,
-and wake this PC for a reset (v0.6.19) - and four actions: Longer messages, which only lets a message be longer, Open Codex on a notice, which only makes a click on a notice
-show a conversation, chat with a conversation in the Dashboard (v0.6.19), which sends a message of yours, and the
-compatibility report, which only you start. Five rest on a measurement each that was made - the first three, queue for when a conversation
-is opened, and open a waiting conversation in Codex (MOPEN, on `codex-cli 0.165.0-alpha.1.2`). All five added in v0.6.16-beta.4 rest on measurements that were made - running a conversation
-here, the other sessions, compacting a full conversation, another model at capacity and a continuation with
-no words - and four more (the reset credit, the reset message, the usage meter and the forced stop) rest on
-measurements made on `codex-cli 0.162.0-alpha.17.2` and, for the forced stop, again on the newer one. Six rest on
-measurements made later - wake this PC for a reset, on MWAKE, and the usage and token analytics, on MTOK, were new ones and were made on `codex-cli 0.167.0-alpha.3.2` on 2026-11-08: MWAKE failed and MTOK passed -
-switching the Codex account rests on MA, which passed, and its button on MALR - the sign-in, then the product's restart
-of Codex - which passed on `codex-cli 0.166.0-alpha.5.1` on 2026-11-02 (MAL, the sign-in alone, failed there on 2026-11-01) - the chat rests on M7, MC1 and MC2, which were made, as its own
-section below says, starting the 5-hour window early on MANCHOR, made on `codex-cli 0.165.0-alpha.1.2` on 2026-10-29, steering the running turn on MSTEER2,
-which failed on `codex-cli 0.165.0-alpha.1.2` the same day and passed on `codex-cli 0.167.0-alpha.3.2` on 2026-11-08, and the other seventeen on none. Each measurement made was made by hand, on the
-maintainer's machine, first on `codex-cli 0.158.0-alpha.2.1`, again on `codex-cli 0.162.0-alpha.17.2` and, for those this release's
-capabilities rest on, once more on `codex-cli 0.163.0-alpha.10.2` (2026-10-17) - and MQO, MQP and MQG, which decide how
-the continuation with no marker, several conversations at once and the goal continuation sit beside the queue for
-when a conversation is opened, on the same version on 2026-10-20 - and, on 2026-11-08, the advanced re-measure made again on `codex-cli 0.167.0-alpha.3.2` every reading that could be made without a sign-in, a credit or typing into an IDE (the sections below name the version each was first measured on; the records name the newest);
-its record is in [`docs/evidence/live/`](evidence/live/). On any other version of Codex, and for a
-measurement not made yet, a capability's statement carries the warning that it was not measured there.
-
-### Start with Codex
-
-**What it does.** When Codex starts the plugin's server, recovery is not paused, no watcher is
-running and no installation is in progress, it starts the watcher, through Windows' WMI, outside
-the job Codex closes when it quits, so the watcher keeps running after Codex closes. It starts this
-installation's own launcher and nothing else, never a second watcher, and it sends nothing itself.
-Codex starts the plugin's server when a conversation is opened in it: after Windows starts, the Codex
-app waiting in the notification area starts no plugin, so nothing starts the watcher until you open a
-conversation. To have the watcher run right after sign-in, turn on the setting *Run at Windows sign-in*
-as well; with both on, a second watcher never starts.
-
-**When it helps.** When you do not have the watcher start at sign-in and want it running whenever
-you work in Codex. The standard edition starts nothing here: a watcher started from inside Codex ends when
-Codex closes, so it says so and waits for you to start the watcher yourself (F14).
-
-**What it risks.** Its whole purpose is to step outside a limit Codex places on its plugins on
-purpose. If WMI is off, or a policy blocks starting processes through it, nothing starts and the
-reason is logged; you are never asked to change that policy.
-
-**Departs from** [C4](STANDARDS.md#c-network) (nothing happens on its own, nothing at start) and
-[F6](STANDARDS.md#f-footprint-on-the-machine) (the processes the product starts are a fixed list,
-and a route through WMI is not on it).
-
-**Ceilings.** None come into play: it sends nothing.
-
-**Measurement MW: passed.** A process started through WMI from inside a job built as Codex builds
-its plugins' jobs landed outside that job and was still running after the job was closed. Nobody has
-yet watched a watcher started this way outlive Codex itself; [LIVE_ACCEPTANCE.md](LIVE_ACCEPTANCE.md)
-asks for that.
-
-### Restart the watcher if it stops unexpectedly
-
-**What it does.** The watcher's launcher stays running beside the watcher, as its parent. When the watcher
-stops unexpectedly - not stopped by you, by an update or the uninstaller, by the memory guard, or because
-another watcher already runs for this installation - the launcher starts it again five seconds later, at
-most three times an hour. After the third restart in an hour it is left stopped: the Dashboard says it
-*stopped unexpectedly*, as in the standard edition, and one notification, *The watcher was left stopped*,
-says so. The notification is a kind of its own in **Keep on screen until clicked**. A watcher started again
-checks what it was doing before it sends anything, as every watcher does when it starts.
-
-**When it helps.** When the watcher should keep recovering while you are away, even if something makes it
-crash.
-
-**What it risks.** A watcher that fails again each time it starts is started three times in the hour before
-it is left stopped, so the same fault can happen three times. The launcher stays in memory, small, for as
-long as the watcher runs. It never ends anything itself; it only starts again what ended. Each restart is
-kept, with its exit code, in the advanced state for seven days.
-
-**Departs from** [F6](STANDARDS.md#f-footprint-on-the-machine) (the processes the product starts are a
-fixed list, and a second `CodexAutoResume.exe` of its own - the launcher kept beside the watcher - is not on it) and
-[F8](STANDARDS.md#f-footprint-on-the-machine) (no resident helpers: the launcher stays as the watcher's
-parent).
-
-**Ceilings.** None come into play: it sends nothing to Codex. It rests on no measurement.
-
-### Wake this PC for a reset
-
-**What it does.** When a usage limit, a reset credit or a message of your own waits for a reset, it sets a
-wake timer for that time, less the minutes you choose (**Minutes before the reset to wake it**: 1, 2 or 5; 2
-by default), so a PC asleep wakes and the watcher looks at once. It does so only where Windows' **Allow wake
-timers** already allows it for the power source in use (Control Panel > Power Options > Change plan settings >
-Change advanced power settings > Sleep > Allow wake timers); the product reads that setting and never changes
-it. The timer is moved when the time changes, and taken back when nothing waits, when recovery is paused,
-when the feature is turned off or when the watcher stops - the timer belongs to the watcher's process, so
-Windows drops it when the watcher ends. Waking changes nothing else: every recovery is checked as before.
-
-**When it helps.** When this PC sleeps while a usage limit waits to reset, and you would rather the work went
-on at the reset than when you next wake it.
-
-**What it risks.** A laptop may wake in a bag or with its lid closed - on battery too, where Windows allows
-wake timers on battery - and stays awake until it sleeps again by its own settings. Some PCs that sleep the
-modern way (Modern Standby) are not woken by such a timer at all - on the PC it was measured on (MWAKE), the timer
-fired and the PC stayed asleep until the mouse was moved, about six minutes later; there, the standard edition's **Keep this PC
-awake while a task waits** is the way.
-
-**Departs from** [C4](STANDARDS.md#c-network) (nothing happens on its own, on a schedule: it wakes the PC at
-a time of its own) and [B16](STANDARDS.md#b-what-it-reads-and-how) (Windows is asked only the listed questions; the
-power plan's Allow wake timers value is asked too). It changes nothing machine-wide (F1 kept).
-
-**Ceilings.** None come into play: it sends nothing to Codex. **Measurement MWAKE: failed** on `codex-cli 0.167.0-alpha.3.2` (2026-11-08), on a laptop that
-sleeps in Modern Standby: the 180-second timer fired, but the PC left standby only when the mouse was moved, about six
-minutes later. Its statement shows that as a warning you confirm when you turn it on.
-
-### Marker-free continuation
-
-**What it does.** Sends each continuation without the marker the standard edition ends it with. The
-message is added to the conversation's queue through Codex's own app server (`thread/queue/add`),
-under an id made from the interruption, and that id, which Codex keeps on the message, is what proves
-it arrived. Past its ceilings, a continuation goes with the marker, as in the standard edition.
-
-It serves every send that carries words. A continuation queued for when a conversation is opened it
-carries with no marker too, under its id, where measurement MQO passed on your Codex: the message is found in the
-conversation's history by that id when you open it. Where MQO did not pass, and for a continuation sent to another
-Codex session, it stands aside and the ordinary send goes with its marker. The sends of Several conversations at once
-wait for their receipts together where MQP passed, and one at a time elsewhere. Beside Continue with no words, which
-serves the routes that go without words, it serves the sends that carry words.
-
-**When it helps.** When you would rather the continuation read as plain words in the conversation,
-without `[codex-auto-resume:…]` at the end.
-
-**What it risks.** It rests on one app-server request, measured on one version of Codex; another
-version may refuse it or stop keeping the id. When arrival cannot be proven - the app server
-refuses or does not answer, or the message never shows - the continuation is treated as uncertain,
-exactly as the standard edition treats one: it is never sent again, and the capability turns itself
-off. Every check and limit stays as it is.
-
-**Departs from** [A2](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (one channel only,
-`codex queue`), A4 (every continuation carries its marker, and counts as delivered only when the
-marker is found), [B3](STANDARDS.md#b-what-it-reads-and-how) (Codex's state changes only through its
-queue, the withdrawal of a queued message and the plugin commands) and B4 (the app server is asked
-only for usage and to withdraw a queued message).
-
-**Ceilings.** 48 a day, and 5 in any one conversation - the standard edition's own limit for a
-conversation.
-
-**Measurement M7: passed.** The app server accepted a message added with such an id, and delivered
-the words `/compact` as plain text rather than running them as a command. **MQO: passed** on
-`codex-cli 0.163.0-alpha.10.2`: such a message, queued for opening while nothing held the conversation, ran once
-when it was opened, as your own message, and was found by its id. **MQP: passed** there too: two added at once, each
-in a session of its own, each landed only in its own conversation. On any other version the queue carries its
-message with its marker and the sends go one at a time.
-
-### Continue inside the turn
-
-**Hidden, because its measurement failed.** It stays in the product, built and hidden: measurement M4 failed on
-`codex-cli 0.166.0-alpha.5.1` (2026-10-31) - Codex runs a plugin's Stop hook after a turn that completed, but not after
-a turn that failed, which is the case this capability needs - and on `codex-cli 0.162.0-alpha.17.2` (2026-10-10), where
-no plugin Stop hook existed yet. It is offered only once a Codex runs Stop hooks after failed turns and three
-measurements pass on the Codex you have: MHK (how Codex declares a plugin's Stop hook), M4 (Codex runs a plugin's Stop
-hook after a failed turn) and M4B (Codex carries out the hook's answer - the turn goes on, with no console window);
-until then no row, statement or switch of it is shown.
-
-**What it does.** When a turn stops on a short temporary failure - a dropped connection, a timeout, a server error or
-an interrupted stream, whose first wait in your retry timing is a minute or less - this product's Stop hook, a small
-program Codex starts as the turn ends, asks Codex to go on at once inside that same turn, with the standard
-continuation and its marker, instead of the watcher sending a new message after the wait. Codex asks you once to
-trust the hook; say yes in Codex. It reads only the conversation's and the turn's ids from what Codex hands it, and
-the latest turn from Codex's history, read-only; the hook claims the continuation in the watcher's own file under the
-watcher's claim's lock, so the two never both continue one failure: the watcher first, the hook stands aside; the hook
-first, the watcher holds that recovery for fifteen minutes and then finds the conversation moved on. A turn is
-continued this way once at most. A usage limit, which waits hours, and a turn that ended normally (Keep a conversation
-going) are never the hook's. While it is on, its declaration is written into this product's own plugin copies - the
-installation's and the copy Codex keeps - and it is removed when it is turned off, when every advanced feature is
-turned off and at an edition change.
-
-**When it helps.** When a short failure should cost seconds, not the first wait and a new message.
-
-**What it risks.** Codex's hook interface changes more than any other surface this product uses; a new Codex version
-may stop running the hook, ignore its answer or read its declaration differently. If Codex does not go on, the watcher
-recovers the conversation as usual after its hold. A hook that cannot decide within two seconds lets the turn end as
-it would have. The hook trust prompt is Codex's own and is never bypassed.
-
-**Departs from** [A2](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (one channel only, `codex queue`), A5 (only
-the watcher's own claim decides a send), A26 (a continuation is a message added to the conversation's queue),
-[B3](STANDARDS.md#b-what-it-reads-and-how) (Codex's state changes only through its queue and plugin commands: here
-the hook's declaration in the plugin copies) and [F6](STANDARDS.md#f-footprint-on-the-machine) (Codex starts the
-hook's program, which is not a listed process).
-
-**Ceilings.** 48 a day, and 5 in any one conversation - each continuation of the hook's counts as a claim toward the
-standard edition's five a day and fifteen minutes apart, as the watcher's count toward the hook's. **Measurements
-MHK passed, M4 failed and M4B has not been made** - M4 failed on `codex-cli 0.162.0-alpha.17.2` (2026-10-10), where no plugin Stop hook
-existed to run, and again on `codex-cli 0.166.0-alpha.5.1` (2026-10-31), where Codex ran the hook after a completed
-turn and not after a failed one, and on `codex-cli 0.167.0-alpha.3.2` (2026-11-07); hidden because the measurement failed, until all three pass.
-
-### Goal continuation
-
-**What it does.** For a usage limit only. When the limit paused a conversation's Codex goal and the
-conversation is due to continue while the Codex app does not have it open, it sets that existing
-goal active again through Codex's own app server (`thread/goal/set`), so that Codex carries the goal
-on when the app next opens the conversation. It never creates a goal and never reads or changes what
-the goal says. While the app has the conversation open, the continuation goes through Codex's queue
-as in the standard edition, except where measurement M2b passed for your version of Codex - so far
-`codex-cli 0.167.0-alpha.3.2`: there it sets the paused goal active first and then adds the
-continuation to the conversation's queue, as M2b did. While a goal it set active carries the
-conversation on, the standard continuation waits, for up to ten minutes, so the two do not both run. A conversation
-another Codex session holds is not its to wake: that continuation goes to that session, as without it.
-
-**When it helps.** When a usage limit stopped work under a goal and you do not keep that
-conversation open: in the standard edition the goal stays paused until you resume it yourself.
-
-**What it risks.** Measurement M2 found that a goal set active this way is not taken up while the app
-has the conversation open, which is why, unless M2b passed for your version of Codex, it acts only
-where the app does not; where M2b passed it acts there too, setting the goal active and then queueing
-the continuation. In the same measurement
-the goal was live again once the app loaded the conversation, as its statement says, though the
-record in [`docs/evidence/live/`](evidence/live/) keeps only the failing verdict; nobody has yet
-followed Codex carrying such a goal on by itself as the app opens the conversation. Another version
-of Codex may handle goals differently. When the result cannot be confirmed - Codex does not answer,
-or the goal does not read back as active - that interruption is not tried again and the capability
-turns itself off. Turning it off leaves a goal it already set active as it is: pause the goal in
-Codex to stop it.
-
-**Departs from** [0.5](STANDARDS.md#0-the-edition-boundary) (a goal's state is never changed), A2
-(one channel only), A11 (nothing is done for a conversation the app does not have open), A20 (at most five
-continuations a conversation in 24 hours), B3, B4 and [H2](STANDARDS.md#h-user-control) (nothing can move a limit
-the program fixes: A20's are the engine's).
-
-**Ceilings.** 24 a day, and 5 in any one conversation. A continuation at a usage-limit reset the watcher verified - the
-interruption was a usage limit, its expected reset has passed, and the usage reading taken before the send shows room -
-counts toward neither the 5 in one conversation nor the standard edition's five a day, so a goal paused at every reset
-is set active again at every one. The 15 minutes between two continuations, the 24 a day, the hourly ceiling over every
-advanced feature and every recovery gate still hold, and a continuation that answers no verified reset - one after a
-failed turn, or one with no reset time - counts toward the 5 as before.
-
-**Measurement M2: failed**, for a conversation the app holds (again on `codex-cli 0.167.0-alpha.3.2`: the goal read active in Codex's storage while the app kept showing it paused and ran no turn); its statement shows that as a warning.
-**Measurement M2b: passed** on `codex-cli 0.167.0-alpha.3.2` - a goal set active beside a queued turn
-carries on while the app holds the conversation - so on that version it acts there too; on any other,
-a conversation the app holds gets the standard continuation alone.
-
-Where the goal continuation and the marker-free continuation are both on and the goal applies, the
-goal continuation carries the send.
-
-### Short retries when Codex is at capacity
-
-**What it does.** When Codex says it is at capacity - its own error code `serverOverloaded`, a server
-error the standard edition recovers already - it tries again sooner and more often: about a minute
-after the failure, then two, four and five minutes, each lengthened by up to a fifth, at least a
-minute apart and at most 96 times a day in one conversation. It keeps this up for as long as you
-choose on the page, one to 24 hours (two by default), counted on the clock from the task's first
-failure; after that the standard edition's waits and limits apply again, and they may end the task.
-Each try is the ordinary continuation through Codex's queue, with its marker. Other server errors,
-rate limits and usage limits keep the standard edition's waits.
-
-**When it helps.** When Codex is busy for a while and you would rather it kept trying than waited the
-standard edition's retry timing and stopped after four attempts.
-
-**What it risks.** Retrying a busy service often adds to its load and spends usage on continuations
-that may fail again, and each try is a visible message in the conversation. While the ceiling for
-all capabilities together is reached, a capacity error is handled as the standard edition handles
-it. However long it keeps answering, the program itself never retries one task for more than 24
-hours on the clock, 96 times a day, or sooner than a minute apart.
-
-**Departs from** [A20](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (five continuations a
-conversation in 24 hours, 15 minutes apart), A21 (the attempt, no-progress and continuation budgets),
-A22 (waits come only from the retry timing you chose), [B9](STANDARDS.md#b-what-it-reads-and-how)
-(only a failure's kind is kept: this also reads Codex's own error code, never its words) and
-[H2](STANDARDS.md#h-user-control) (nothing can move a limit the program fixes: A20's are the engine's).
-
-**Ceilings.** 96 a day, and 96 in any one conversation - the one capability whose conversation
-ceiling is above the standard edition's five, because it departs from A20.
-
-### Compact a full conversation, then continue
-
-**What it does.** When a turn fails because the conversation is longer than its model's context window, the
-conversation is compacted and then continued once. If the Codex app has the conversation open, the recovery
-waits, shown in Pending as scheduled, until you run `/compact` in Codex yourself; once you have, the ordinary
-continuation follows. If nothing has it open
-and Codex is closed, it is compacted here, on Codex's own app server, then continued here as Run a
-conversation here while Codex is closed would. Codex's own automatic compaction comes first; this is for when
-it did not. The program never sends `/compact` itself: a queued `/compact` reaches Codex as plain text.
-
-**When it helps.** When a conversation has grown too long, Codex's own compaction did not save it, and you
-would rather it were compacted and carried on than left stopped.
-
-**What it risks.** A compaction loses detail of the earlier conversation. If the compaction fails or does not
-end within ten minutes, or none comes within a day, the recovery ends as the failure it is. That a
-compaction behaves here (MX) and after your own `/compact` (MXA) was measured, but not on every version of Codex.
-
-**Departs from** [0.5](STANDARDS.md#0-the-edition-boundary), A2, A11, B3, B4, E8 and F8 (as Run a
-conversation here while Codex is closed), A13 and A14 (a context-length failure is taken up), A16 (the
-continuation follows the compaction turn, so the failure is no longer the latest turn), A17 (a compaction
-turn does not supersede the record) and A26 (the continuation's words for a failure the standard edition does
-not recover).
-
-**Ceilings.** 12 a day, and 4 in any one conversation - the compaction's and its continuation's.
-**Measurement M7: made** (a queued `/compact` reaches Codex as plain text) and **MX: passed** on `codex-cli
-0.163.0-alpha.10.2`; **MXA: passed** on `codex-cli 0.162.0-alpha.17.2`. On any other version, a warning each.
-
-### Use Codex's default model when one is at capacity
-
-**What it does.** When a turn keeps failing because its model is at capacity, for as many attempts as you
-choose (one to five, two by default), and nothing has the conversation open while Codex is closed, it runs
-the next turn here on Codex's default model instead, then puts the conversation's own model back. Only where
-the conversation is on another model than the default; never for a usage, rate, sign-in or billing failure.
-
-**When it helps.** When a model stays at capacity and you would rather the conversation went on, on another
-model, than waited.
-
-**What it risks.** The turn runs on another model, which may answer differently. If Codex refuses to put the
-conversation's model back, Pending and History say so, and you switch it back in Codex. Putting it back
-through `thread/settings/update`, and reading it back, was measured (MF).
-
-**Departs from** [0.5](STANDARDS.md#0-the-edition-boundary) (it changes and replays a model setting, and runs
-a turn of its own), A2, A11, B3, B4, E8 and F8 (as Run a conversation here while Codex is closed) and
-[B9](STANDARDS.md#b-what-it-reads-and-how) (it reads Codex's error code, not only a kind).
-
-**Ceilings.** 12 a day, and 4 in any one conversation. **Measurement MF: passed** on `codex-cli 0.163.0-alpha.10.2`; on any other version, a warning.
-
-### Rules for Codex's error codes
-
-**What it does.** Lets you write up to ten rules on the page. Each names one of Codex's own error
-codes, and if you like a range of status numbers, and the kind of temporary failure to treat it as: a
-dropped connection, a timeout, a rate limit, a server error or a broken stream. A rule applies only
-to a failure the program could not classify; it then waits as that kind waits in your retry timing,
-counts against that kind's budget and follows that kind's switch in Settings. A code the program
-already knows can never be a rule, nor one whose name speaks of a policy, budget, quota, permission,
-approval, sign-in or cancellation, and no rule makes a failure a usage limit. Rules read codes, never
-the words of an error. The page lists each rule with how many failures it took up in the last 30
-days, and offers the codes the samples (below) saw.
-
-**When it helps.** When you know that a code Codex sends, which this program does not know yet, is
-temporary.
-
-**What it risks.** A rule is your judgement that a code is temporary. A wrong one retries failures
-that retrying cannot fix, until that kind's budget runs out, and Codex may rename or reuse a code in
-another version. Removing a rule ends what it took up and has not sent.
-
-**Departs from** [0.5](STANDARDS.md#0-the-edition-boundary) (a failure it cannot classify is never
-retried), A13 (only the classified kinds are recovered), A14 (anything unclassified is never
-retried), A26 (continuation text only for a kind that is recovered), B9 and
-[H2](STANDARDS.md#h-user-control) (nothing can retry an unknown failure: a rule is a setting of yours).
-
-**Ceilings.** 48 a day, and 5 in any one conversation.
-
-### Retry failures it cannot name
-
-**What it does.** When a turn fails with an error code of Codex's that the program cannot classify,
-it continues the conversation anyway, on a budget of its own: one to five tries a task, as you
-choose on the page (one by default), the first ten minutes after the failure, then 15 and 30. It
-never takes up a failure that came with no code, or a code whose name speaks of a policy, budget,
-quota, permission, approval, sign-in or cancellation; a rule that names the code comes first. Each
-failure it takes up leaves a sample: Codex's error code, the status number, the form of the error,
-how many items of each kind the turn left, a time rounded to the minute and how long the turn ran -
-never a word of the error, the conversation or the reply. The page lists them for the last 30 days,
-and a diagnostics export you ask for includes them; nothing sends them.
-
-**When it helps.** When Codex fails in a way nobody has classified yet, and you would rather the
-conversation tried again than waited for you.
-
-**What it risks.** A failure nobody classified may be one retrying cannot help, or one where trying
-again repeats something a person should have decided. A sample keeps a code Codex chose, which may say
-more than the program's own words. Samples are kept 90 days at most.
-
-**Departs from** 0.5, A13, A14, A26, B9, [D2](STANDARDS.md#d-privacy-and-the-data-it-keeps)
-(state holds only the program's own fixed words, never a code Codex chose) and
-[H2](STANDARDS.md#h-user-control) (nothing can retry an unknown failure).
-
-**Ceilings.** 24 a day, and 5 in any one conversation.
-
-### Retry when Codex gave up
-
-**What it does.** When Codex ended a turn after its own retries failed (its error code
-`responseTooManyFailedAttempts`) and the last answer it had was a server error or none at all, it
-continues the conversation once Codex has had time to recover: ten minutes after the failure, then
-15, and at most twice a task. When the last answer was a rate limit, the standard edition already
-retries it.
-
-**When it helps.** When Codex gave up during an outage that has since passed.
-
-**What it risks.** Codex already tried several times, so trying again is not a fresh attempt: it may
-fail the same way and use your usage.
-
-**Departs from** A14 (Codex giving up without a 429 is never retried), A26 and B9.
-
-**Ceilings.** 24 a day, and 4 in any one conversation.
-
-### Retry a sign-in failure after proof
-
-**What it does.** When a turn fails because Codex was not signed in (its error code `unauthorized`, or
-status 401), it waits at least ten minutes and continues the conversation once - and only when the
-usage read every continuation already needs shows Codex is signed in again. Once a task and four a
-day in all; if the continuation fails at sign-in again, it stops there, and after a day without a
-working usage read it gives up. It never reads or changes Codex's sign-in, its `auth.json` or any
-token, and never asks Codex to sign in or out. A permission refusal (403) is never retried.
-
-**When it helps.** When Codex's sign-in lapsed and you signed in again, and you would rather the
-conversation went on by itself than you continued it.
-
-**What it risks.** A usage read proves Codex reaches your account, not that every request will be
-accepted, so the continuation may fail again. If you signed in with another account, the
-conversation continues under that one.
-
-**Departs from** 0.5 (a sign-in failure is never retried), A14 (401 and 403 are never retried) and
-A26.
-
-**Ceilings.** 4 a day, and 2 in any one conversation.
-
-### Notice a usage limit that lifts early
-
-**What it does.** While a conversation waits for a usage limit to reset, it asks Codex every five
-minutes whether usage is available - one question for every conversation waiting - and when two
-answers at least five minutes apart both say yes, it continues the waiting conversations then,
-before the reset time Codex gave. A postponement and quiet hours still hold, and a look that finds no
-usage changes nothing about the conversation: it keeps its state and its next look. It only reads: it
-never sends anything to start a usage window or keep one open. While it is on, Pending's **Why it is
-waiting** says, for a conversation that waits for a usage limit and under the other usage readings, when
-it last asked, what the answer was and whether anything was continued. It has no line or button of its
-own on Pending (from v0.6.19; the Check now and Early reset settings buttons of v0.6.19-beta.2 are gone):
-a **Retry now** or a **Rescan** there reads usage at once, and while this is on that reading counts as
-one of its questions, for every waiting conversation together - the next one at least five minutes
-after it. If that reading says usage is available, the conversations it was asked for go on through
-every check, as they would without this; every other check still runs. It is turned on and off only on
-the Advanced features page.
-
-**When it helps.** When Codex lifts a limit before the time it gave.
-
-**What it risks.** Each question is a request to OpenAI through Codex. Usage that reads as available
-may be available for another model or plan than the one the conversation uses, and the continuation
-may meet the limit again; the usage check every continuation makes still applies.
-
-**Departs from** [A12](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (never before the real reset
-time) and [C9](STANDARDS.md#c-network) (Codex is asked about usage only when a recovery is due).
-
-**Ceilings.** 24 a day, and 5 in any one conversation.
-
-### Once more when unsure
-
-**What it does.** When it cannot be proven that a continuation arrived - the queue command's answer
-was lost, or no receipt came - it sends it once more, its words built the same way and with the same
-marker, between 15 minutes and 6 hours after the first: only if Codex was never seen holding it in
-its queue, neither Codex's history nor its queue holds the marker, the history was current at every
-look since, the conversation has no later turn and nothing queued, its attempts are not used up and
-every check a send passes still holds. A continuation is sent again at most once, one that Pause or
-Observe only takes back is never sent again, and nothing is sent again after the watcher restarts. A
-continuation another advanced feature carried by a route or a channel of its own is never sent again
-by this one.
-
-**When it helps.** When a continuation never reached Codex and nothing could say so.
-
-**What it risks.** If the first continuation did arrive late, the conversation gets the same
-continuation twice and Codex may do the same work twice; if the marker is then found twice, it turns
-itself off. The words are built again from your settings as they are then.
-
-**Departs from** [0.2](STANDARDS.md#0-the-edition-boundary) (never again when the first may already have been delivered),
-[A6](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (an uncertain delivery is never sent again), [E2](STANDARDS.md#e-failure-behaviour) (better to miss a resume than resume
-twice) and [H2](STANDARDS.md#h-user-control) (nothing can resend an uncertain submission).
-
-**Ceilings.** 12 a day, and 4 in any one conversation.
-
-### Send now
-
-**What it does.** While it is on, the page lists the recoveries waiting now, each with *Send now...*.
-For the one you choose, the watcher sends its continuation at its next look instead of when its
-schedule says: it passes the wait before the next try, a postponement, the minutes before a first
-send, the 15 minutes between two continuations in one conversation and an attempt budget you set that
-is used up - never one your administrator set. Where an early look - the look a reset credit allows before the reset
-time - could answer for the same recovery, your request wins where Send now can send; before a usage reset, which
-Send now never passes, the early look sends it. Every other check still runs. A request not used within
-15 minutes lapses, and turning it off, or setting it to watch, voids one not yet used.
-
-**When it helps.** When the cause of a failure is gone and you do not want to wait for the schedule.
-
-**What it risks.** A continuation sent sooner may meet the same failure again and use an attempt the
-schedule would have kept for later. It never sends before a usage limit resets, in quiet hours, past an
-attempt limit your administrator set, past five continuations in a conversation in a day, while
-recovery is paused or the conversation is off, before the app has the conversation open, while
-something else is queued for it, or without usage.
-
-**Departs from** [A8](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (the claim checks the schedule and the budgets again, passing none),
-[A20](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (at least 15 minutes between two continuations in a conversation), [A21](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (the attempt
-budget stops a recovery) and [H2](STANDARDS.md#h-user-control) (nothing can force a send).
-
-**Ceilings.** 48 a day, and 5 in any one conversation.
-
-None of the eight rests on a measurement: what each sends is the continuation the standard edition sends.
-Each of the four that take up a failure the standard edition leaves for you takes up only failures
-from the last six hours, and none from before it was turned on or set to watch; turning it off or setting
-it to watch only ends what it took up and has not sent, and the program ends such a recovery unsent a
-day on the clock after the failure in any case.
-
-### Open Codex on a notice
-
-**What it does.** While it is on, every notice about one conversation - a usage limit detected, a
-continuation being sent, how one ended - opens Codex when it is clicked, on the program's card and on
-Windows' own notification alike (no button is added: the buttons stay as they were, and the click that
-would have opened a page of the Dashboard opens Codex instead). The click shows that conversation in the
-Codex app through Codex's own link to it: a running or minimized app comes to the front at that
-conversation, and a closed one starts there (measured on Codex app 26.1007). A click you sent to the
-conversation's chat in the Dashboard's chat card stays there. It applies only where Windows has something
-registered for `codex:` links, which is read and never written. A notice about no one conversation - a
-warning near a limit, the memory guard, the power action - never has it.
-
-**When it helps.** When a notice says something about a conversation and you want to look at it at once.
-
-**What it risks.** The link is Codex's, not this program's: a version of the Codex app that changes it may
-open without the conversation, or not at all. Nothing is sent and nothing in the conversation changes.
-
-**Departs from** [A28](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (a notice's button only cancels
-one interruption or opens one page of the Dashboard), [B16](STANDARDS.md#b-what-it-reads-and-how) (Windows
-is asked only the listed questions; whether something is registered for Codex's links is read too) and
-[F6](STANDARDS.md#f-footprint-on-the-machine) (starting explorer.exe with a Codex link, which hands the link to Windows, is not one of
-its listed uses: showing the logs folder).
-
-**Ceilings.** None: it is an action, and sends nothing. It rests on no measurement of its own.
-
-### Send notices to your phone or inbox
-
-**What it does.** When the watcher shows one of the notices you pick on its card - a usage limit detected, a
-recovery done or failed, a conversation that needs you, the watcher stopped unexpectedly or restarted, an
-update offered - it also sends a short message to the services you set up there: an ntfy topic, a webhook, a
-Telegram bot (paired with your chat by a one-time code of six digits you send it) or an e-mail address over
-SMTP on port 465 or 587. The message says what happened, the task's place in Pending (`task 3`), the
-failure's category word and the time, and the edition - never a conversation's title or words, a project, a
-path, an id, an error's text or an account. A separate courier process sends it: started by the watcher at
-most once a minute, windowless, ending with the watcher, sending and then exiting. At most 30 messages an
-hour across every channel; each is tried up to three times and dropped after seven days. **Send a test** on
-each channel sends a fixed test message and says whether it went. Addresses, tokens and passwords are typed
-into the card once and kept in Windows Credential Manager, never shown again and never in a file; **Forget**
-takes them out.
-
-**When it helps.** When you are away from the PC and want to know that a limit was hit, that work went on,
-or that something needs you.
-
-**What it risks.** Whoever runs a service you choose, and anyone who can read your topic, webhook or chat,
-sees when your recoveries happen; each service sees this PC's address and the courier's name. An ntfy topic
-can be read by anyone who knows its name. Every request is HTTPS with the certificate checked and no
-redirect followed; a server that wants another way of signing in, or a network that inspects secure
-connections, refuses the message, which is tried again and dropped, never sent another way. Twenty refusals
-in a day on one channel switch that channel off, and its card says so. While recovery is paused nothing is
-written or sent.
-
-**Departs from** [C1](STANDARDS.md#c-network) and [C2](STANDARDS.md#c-network) (no network code, and one
-shipped file reaching the network: the courier is a second), [C3](STANDARDS.md#c-network) (only the listed
-hosts: here also the ones you type, and api.telegram.org), [C8](STANDARDS.md#c-network) (each service sees
-this PC's address and the courier's name), [D1](STANDARDS.md#d-privacy-and-the-data-it-keeps) (an event,
-its kind and the time leave the PC, to services you chose), [D6](STANDARDS.md#d-privacy-and-the-data-it-keeps)
-(notices are Windows notices only), [F6](STANDARDS.md#f-footprint-on-the-machine) (the courier is a process
-of its own beside the listed ones) and [F8](STANDARDS.md#f-footprint-on-the-machine) (a second process
-while it sends).
-
-**Ceilings.** None come into play: it sends nothing to Codex. Its own bounds are 30 messages an hour, three
-tries and seven days. It rests on no measurement.
-
-### Show OpenAI's service status
-
-**What it does.** While a recovery waits for a usage limit or a connection failure, the courier reads
-OpenAI's public status page (status.openai.com) every 10, 30 or 60 minutes - your choice - and once when the
-Dashboard opens. While the page reports degraded service or an outage, for the whole service or for Codex,
-the Overview says so in one line under **Right now**. It keeps two words and the number of incidents,
-nothing else, and they never decide anything: the line only explains a wait.
-
-**When it helps.** When a recovery waits and you wonder whether the trouble is OpenAI's.
-
-**What it risks.** Whoever runs the status page sees this PC's address and the time of each reading. The
-page can be late or wrong, and a change to its format leaves the line empty. While recovery is paused
-nothing is read.
-
-**Departs from** [C1](STANDARDS.md#c-network) and [C2](STANDARDS.md#c-network) (no network code, and one
-shipped file reaching the network: the courier is a second), [C3](STANDARDS.md#c-network) (only the listed
-hosts: status.openai.com is one more), [C4](STANDARDS.md#c-network) (nothing happens on its own: it reads on
-a schedule) and [C8](STANDARDS.md#c-network) (the status page sees this PC's address and the courier's name).
-
-**Ceilings.** None come into play: it sends nothing to Codex. It rests on no measurement.
-
-### See your other PCs
-
-**What it does.** This PC writes its status every 5 minutes, as one small file named after it, into a folder
-you choose and keep in sync with a tool of your own - OneDrive, Syncthing, whatever you already use - and
-the Overview gains an **Other PCs** list of the files your other PCs put there: each one's name, whether its
-watcher runs, how many recoveries wait, its next check and when it wrote. There is nothing to press on a
-row: it only reads. This program never contacts another PC, and there is no network code in it: whatever
-moves the file is your tool. The folder may also be a network share (`\\server\share\...`, or a drive letter
-mapped to one): Windows reaches it, and this program only opens files there. The file holds the status the
-status file for other tools holds (counts by closed state, the usage last read, the version, the engine's word) and the name you give this PC, and no
-conversation's id or title, no path, no user name and no account.
-
-**When it helps.** When you run Codex on several PCs and want to see from one whether the others are waiting
-or stopped.
-
-**What it risks.** Whoever can read the folder, your sync service among them, sees this PC's name, its counts,
-its usage and when it wrote. A file another PC or program put there is ignored, and counted in the journal,
-unless it is exactly what this program writes: at most 16 files of at most 16 KiB are read, and every word and
-number is checked before the window shows it. While recovery is paused nothing is written, so this PC looks
-older on the others. A file older than a week shows greyed as *not seen since*, and a clock set wrong on another
-PC is said rather than believed. On a network share, anyone who can read that share can read what each PC
-writes there: its status, which names no conversation, and the usage it last read. If the folder vanishes or
-your sync tool holds a file, it waits, says so and tries again 5 minutes later; a share that does not answer
-within 5 seconds is skipped the same way (*the shared folder did not answer in time*), and the watcher never
-waits on it. It refuses a folder inside this program's folder or Codex's, a link or junction, and a device path
-(`\\?\` or `\\.\`), and it overwrites only a file it wrote itself. Turned off, this PC's file stays in the folder,
-so the other PCs show it greyed instead of it vanishing: delete it there if you want it gone.
-
-**Departs from** [C4](STANDARDS.md#c-network) (nothing happens on its own: it writes on a schedule),
-[D1](STANDARDS.md#d-privacy-and-the-data-it-keeps) (this PC's status leaves it through your sync tool, never to
-the developer), [D2](STANDARDS.md#d-privacy-and-the-data-it-keeps) (the state keeps the folder's path and this
-PC's name) and [F3](STANDARDS.md#f-footprint-on-the-machine) (a file outside its own folder).
-
-**Ceilings.** None come into play: it sends nothing to Codex. It rests on no measurement.
-
-### Read this PC's status from a browser or a script
-
-**What it does.** While it is on, a small server runs beside the watcher, on this PC alone: 127.0.0.1, port 47615 or
-one you choose. Four things can be asked of it. `GET /status.json` answers what the [status file](GUIDE.md) holds and
-nothing more: whether the watcher runs, whether recovery is on, how many recoveries wait and at which state, the next
-check, usage as last read. `GET /metrics` says the same as Prometheus text. `GET /pending` lists the waiting recoveries as
-`task 1`, `task 2` and so on, each with its state and next check, never by name. `GET /` is a small page showing those.
-Every request but the page needs `Authorization: Bearer <token>`. The token is made on its card with **New token...**,
-kept in Windows Credential Manager, and **Copy address** copies an address that carries it after `#`, the part a browser
-never sends; the page reads it from there and puts it in a header.
-
-**When it helps.** A status bar, a Prometheus scrape or a phone on the same PC's browser that wants to know how recoveries
-stand without opening the Dashboard.
-
-**What it risks.** Any program on this PC holding the token can read how your recoveries stand, and the address carries
-it, so Windows' clipboard history and your browser's history keep it once you copy and open it: keep it out of
-screenshots and shared notes. Copy address is offered only while the server runs. It shows state and counts, no conversation's title, path or words. A
-server is one more process and one more port; a program already on that port keeps it from starting, and the card says so.
-
-**How it is held.** A request naming the server by any other host name is refused (421), so a web page cannot reach it
-by rebinding a name. The token is compared in constant time (401 otherwise); ten wrong in a minute close the server for
-five minutes (503). An unknown path is 404, another method 405, a body over 1 KiB 413. No answer carries a CORS header
-or a cookie, the page has a Content-Security-Policy that loads nothing and connects only to itself, a query string is
-never read, and nothing is logged. Nothing here can send to Codex, chat, change a setting or turn a feature on. The
-watcher restarts the server at most three times an hour; after that the card says it stopped. **New token...** makes the
-old address useless at once.
-
-**Departs from** [C1](STANDARDS.md#c-network) and [C2](STANDARDS.md#c-network) (its server's file imports networking
-modules: one more shipped file reaching the network beside the courier's), [B14](STANDARDS.md#b-what-it-reads-and-how) (a
-listening socket and a localhost server),
-[F8](STANDARDS.md#f-footprint-on-the-machine) (a second process for as long as it is on),
-[F6](STANDARDS.md#f-footprint-on-the-machine) (a process of its own beside the listed ones),
-[D1](STANDARDS.md#d-privacy-and-the-data-it-keeps) (any local program holding the token can read the status) and
-[C12](STANDARDS.md#c-network) (the page asks this server for its numbers).
-
-**Ceilings.** None come into play: it sends nothing to Codex. It rests on no measurement.
-
-### Let whoever holds the token pause and cancel
-
-**What it does.** While it and the status server are on, whoever holds the token can also pause recovery
-(`POST /pause`, or `POST /resume-off`, which is the same pause: there is no way to resume from outside) and cancel one
-waiting recovery by its place on the list (`POST /cancel/1` with the list's `snapshot` in the body). A list that changed
-since it was read gets 409 and nothing is cancelled. Turned off, each answers 403.
-
-**When it helps.** A script of your own that stops recovery when you start something else.
-
-**What it risks.** A program holding the token can pause recovery and cancel recoveries that wait, so a usage limit may
-not be recovered from until you notice. A cancelled recovery does not come back. It can only do less: nothing here sends,
-resumes, gives attempts back or changes a setting.
-
-**Departs from** [H3](STANDARDS.md#h-user-control) (a surface beside the three that changes state) and
-[H8](STANDARDS.md#h-user-control) (an address carries no warning). It needs *Read this PC's status from a browser or a
-script* on.
-
-**Ceilings.** None: it is an action, and sends nothing. It rests on no measurement.
-
-### Open the status server to your local network
-
-**What it does.** While it and the status server are on, the server answers on every network this PC is on, so another
-device can read it at this PC's IP address and the port, with the token. A request must name the server by an IP address
-or as localhost; any other name is refused. Windows asks about its firewall the first time. This product never changes a
-firewall rule, so one you allowed stays after this is off and after an uninstall: remove it in Windows Security, Firewall &
-network protection, Allow an app through firewall (the entry for this product's codex-auto-resume.exe, which the server runs in).
-
-**When it helps.** A phone or another PC at home that wants to see how this one stands.
-
-**What it risks.** The connection is not encrypted. Anyone who can watch your network can read the status and the token as
-they pass, and with the token ask for the same - and pause and cancel, if that is on too. Use it only on a network you
-trust, never on a public one.
-
-**Departs from** [B14](STANDARDS.md#b-what-it-reads-and-how) (a listening socket other devices can reach),
-[F8](STANDARDS.md#f-footprint-on-the-machine) (the server's process) and
-[D1](STANDARDS.md#d-privacy-and-the-data-it-keeps) (the status can reach whoever on your network holds the token). It needs
-*Read this PC's status from a browser or a script* on.
-
-**Ceilings.** None: it is an action, and sends nothing. It rests on no measurement.
-
-### Control recovery from Telegram
-
-**What it does.** The Telegram bot you paired for notices also takes commands, from that one chat and no other. `/status`
-says whether the watcher runs, whether recovery is on and how many recoveries wait. `/list` lists them as `task 1`,
-`task 2` and so on, with their state and next check. `/cancel task 1` cancels one, against the list it last sent: if the
-list has changed it asks you to list again. `/pause` pauses recovery. Anything else is answered with the list of commands,
-and a message from any other chat gets no answer at all. A process stays running beside the watcher to read the bot,
-restarted at most three times an hour, and after that its card says it stopped.
-
-**When it helps.** When you are away from the PC, a notice told you something, and you want to look or stop it from your
-phone.
-
-**What it risks.** Whoever holds your Telegram account or the paired chat - in a group, every member - can pause recovery
-and cancel recoveries that wait. Telegram's servers see the bot's token and every command and answer. It goes on answering
-while recovery is paused: that is what its `/status` is for.
-
-**How it is held.** No command can send to Codex, chat, change a setting or turn a feature on, and no word of a message
-reaches a conversation; answers carry task numbers and state words alone. A command older than five minutes, sent while
-this PC was off, is ignored, and each is carried out at most once. Five wrong codes during a pairing turn it off, whether or
-not you keep it on: someone is guessing at the chat it obeys.
-
-**Departs from** [C1](STANDARDS.md#c-network) and [C2](STANDARDS.md#c-network) (no network code, and one
-shipped file reaching the network: this reads api.telegram.org too), [C3](STANDARDS.md#c-network) (only the listed
-hosts: api.telegram.org is one more), [C8](STANDARDS.md#c-network) (Telegram sees this PC's address and the courier's
-name), [D1](STANDARDS.md#d-privacy-and-the-data-it-keeps) (how your recoveries stand goes to Telegram),
-[F6](STANDARDS.md#f-footprint-on-the-machine) (a process of its own beside the listed ones) and
-[F8](STANDARDS.md#f-footprint-on-the-machine) (a process that stays running). It needs *Send notices to your phone or inbox*
-on, whose bot and pairing it uses.
-
-**Ceilings.** None come into play: it sends nothing to Codex. It rests on no measurement.
-
-### Let Telegram continue a held recovery and lift a pause
-
-**What it does.** While it and *Control recovery from Telegram* are on, the paired chat may also send `/continue task 1`,
-which lets one recovery held for you go on, and `/recovery-on`, which lifts a pause. Neither sends anything itself: the
-watcher still checks everything before it sends, and an administrator's policy still holds a pause.
-
-**When it helps.** When you paused from your phone, or a conversation asks first, and you want it to go on without going
-back to the PC.
-
-**What it risks.** Whoever holds the paired chat can undo a pause you made on purpose and let go on a recovery you held
-back; recoveries then send their continuations as usual. A pause is no longer yours alone while this is on.
-
-**Departs from** [H4](STANDARDS.md#h-user-control) (a pause is a kill switch at this PC: here it can be lifted from
-outside it). It needs *Control recovery from Telegram* on.
-
-**Ceilings.** None: it is an action, and sends nothing. It rests on no measurement.
-
-### Use a reset credit at the limit you pick
-
-**What it does.** On the page you pick a usage limit ahead of time - the next time the 5-hour limit
-is reached, a later time up to nine from now, or the next weekly limit - once or every time, and
-whether it asks you first. When that limit is reached while a recovery waits for usage, it uses one of
-your reset credits, so the recovery can go on. While a rule waits it reads usage every 15 minutes, at
-most once in five minutes, and counts each window's fills and resets itself, from the first reading
-after you added the rule: a limit reached when you add it is not the next one. Before it spends a
-credit it reads usage again: the window must still be full, a recovery must still be waiting for
-usage, and how many credits you have and when the soonest expires must both be readable. Where
-measurement MR has neither passed nor failed on your version of Codex, the app tries the first credit
-there itself, at the limit you picked and within the same limits (unless you chose to be asked
-first), and checks it: it reads usage right after, and once more half a minute later if the window
-has not moved yet. If the window reset and exactly one credit was taken, later ones there go on their
-own; if not, or if the result cannot be known, each one there waits for your press of *Use a reset
-credit now...*, which the page also offers whenever a limit is reached, until a press is seen to
-work, and a spend whose result is not known is never asked of Codex a second time. Nothing else is
-spent on its own while a try has no result yet. Where MR failed on your version, each one waits for
-your press. Since the card says this, anyone who had it on is asked to turn it on again. The
-page shows how many credits you have, when the soonest expires and when one was last used; Pending
-lists each rule still waiting as a row of its own, with Cancel.
-
-**When it helps.** When your account has reset credits and you would rather spend one than wait for a
-limit you know is coming, without watching for it.
-
-**What it risks.** A credit spent cannot be given back, and one may be spent shortly before the window
-would have reset anyway. If you redeem two credits yourself in Codex's `/usage` inside one window, its
-count can run one window late. If this PC is off or recovery is paused for longer than the window, the
-rule is held until you say *Go on counting* or cancel it, rather than guess. It never spends more than
-one credit for one filling of a window, two in a day or seven in a week; never while recovery is
-paused, in Observe only, in quiet hours or with no recovery waiting; and never when the count or the
-expiry cannot be read. A spend whose result cannot be known turns it off.
-
-**Departs from** [A12](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (a look before the real
-reset time, once a credit reset the window), [B3 and B4](STANDARDS.md#b-what-it-reads-and-how) (it
-changes your account, through Codex's `account/rateLimitResetCredit/consume`, a method beyond the
-app server's three requests), [B10](STANDARDS.md#b-what-it-reads-and-how) (it keeps how many credits
-you have and when the soonest expires), [C4](STANDARDS.md#c-network) (it reads usage and spends on
-its own, at the time you chose) and [C9](STANDARDS.md#c-network) (it reads usage when no recovery is
-due).
-
-**Ceilings.** 24 a day, and 5 in any one conversation; and never more than one credit for one filling
-of a window, two a day or seven a week. Four rules may wait at once.
-
-**Measurements MU, MN and MR: passed** on codex-cli 0.162.0-alpha.17.2 (2026-10-10,
-[`docs/evidence/live/`](evidence/live/)). MU reads usage as this capability reads it - with the
-credits' count, and without their details - and how still a window's reset time stays; MN asks for a
-credit on an account with none and checks that nothing is spent; MR, at a real limit and only with
-the person's own second yes, spent exactly one credit, which lifted the limit, and asking again with
-the same key spent no second one. On that version of Codex the statement carries none of them as a
-warning, and a credit is used at the limit you picked by itself, unless you chose *Ask me first*; on
-any other version each is a warning until it is measured there, and the first credit there is the
-app's own try, checked as above. MR only decides whether a credit is spent without asking first, so its failing never
-turns the capability off: it asks first.
-
-### Send your own message when a limit resets
-
-**What it does.** On the page you write a message of your own, up to 2,000 characters, for one
-conversation that is switched on, and pick when it goes: when the 5-hour limit next resets, a later
-reset up to nine from now, or the weekly limit's next reset. The page offers the conversations the Dashboard knows from Pending and History that are switched on; one that has never appeared in either is not offered yet. At that reset the watcher sends it once,
-exactly as you wrote it, with its marker after a blank line, through every check a continuation passes
-- the conversation open in the app, nothing else queued there, usage available. A recovery waiting in
-that conversation for the same reset sends your message in its place, at the very moment the window
-resets too; it waits for your message up to 30 minutes after the reset, and then goes on. It counts from the first reading after you added it, so the window open
-then is the first to reset; a window not used yet counts once it is. While a message waits it reads
-usage every 15 minutes, at most once in five minutes. One message may wait for a conversation, and
-fifty in all; the page lists each with its words, and Pending lists each as a row of its own, with
-Cancel - its words are never shown there.
-
-**When it helps.** When you know what a conversation should do once the limit is gone - "carry on with
-the release notes", "run the tests again" - and want it said as soon as it can be, in your words.
-
-**What it risks.** Your message may arrive when you no longer want it: it goes as written, whatever the
-conversation has become. If you redeem two credits yourself inside one window, it can go one window
-late. If this PC is off or recovery is paused for longer than the window, it waits for you to say *Go
-on counting*. It is never sent twice; one that cannot be proven to have arrived a day after it was
-sent turns this off. Your words are kept in the advanced edition's state until they are sent,
-cancelled or ended, and then deleted.
-
-**Departs from** [A8](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (its message passes the
-checks that apply to it; a recovery's budgets and failure checks are not run),
-[A17](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (a turn after it does not take it back),
-[A26](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (the words are yours, not a template, and
-recover no failure), [C4](STANDARDS.md#c-network) (it sends at a time you chose),
-[C9](STANDARDS.md#c-network) (it reads usage when no recovery is due),
-[D2](STANDARDS.md#d-privacy-and-the-data-it-keeps) (your words are kept until they are sent),
-[H4](STANDARDS.md#h-user-control) (a Pause takes back a message Codex already holds and cancels it, rather
-than returning it to waiting; revision 2, from v0.6.16-beta, first published as v0.6.15-beta) and
-[H6](STANDARDS.md#h-user-control) (Cancel no longer reaches a message being sent). It keeps A27: a
-message is at most 2,000 characters, as the Custom message is, unless Longer reset messages is on.
-Switching its conversation off cancels it (H5).
-
-**Ceilings.** 20 a day, and 4 in any one conversation.
-
-**Measurement MU: passed** on codex-cli 0.162.0-alpha.17.2 (2026-10-10). It counts resets from the same
-usage readings as the reset credit, so it rests on MU; on any other version of Codex, until MU is made
-there, the statement carries it as a warning.
-
-### Longer messages
-
-**What it does.** An action: it sends nothing and answers at no point of a recovery. While it is on, a
-message you schedule for a reset, and from v0.6.16-beta (revision 2) a message you queue, may be up to
-29,962 characters - the most one continuation can carry - instead of 2,000. That holds for plain words; it
-goes on Windows' command line, where a double quote takes two characters and an emoji two, so a long message
-with many of them is refused when you write it. Turned off, every waiting
-message longer than 2,000 characters is cancelled.
-
-**When it helps.** When what you want a conversation to do after a reset takes more than 2,000
-characters to say.
-
-**What it risks.** A long message uses more of the window it starts than a short one.
-
-**Departs from** [A27](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (a message a person writes
-is at most 2,000 characters), and from nothing else: on its own it does nothing.
-
-**Ceilings.** None of its own: it sends nothing. **No measurement.**
-
-### Several conversations at once
-
-**What it does.** The standard edition sends one continuation at a time and waits up to 45 seconds for
-Codex's answer before it looks at the next. With this on, two to eight continuations wait for Codex's
-answer at once, each in a conversation of its own - one conversation still never has two on their way -
-while every check, every claim and the last look before each send still run one at a time. You choose
-how many (2 by default), and that many are used at once; only where MQ failed on your version of
-Codex, never more than 2.
-
-**When it helps.** When several conversations hit the same usage limit and should all go on as soon as it
-resets.
-
-**What it risks.** Several Codex queue processes start close together, which a busy Codex may answer late.
-A continuation whose arrival cannot be proven is never sent again, and this turns itself off.
-
-**Departs from** [0.5](STANDARDS.md#0-the-edition-boundary) (one recovery is dispatched at a time) and
-[A19](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (continuations are dispatched in sequence, under
-one lock). It keeps A19's one continuation in flight per conversation.
-
-The sends of the continuation with no marker are pooled with the rest where MQP passed on your Codex; where it
-has not, they go one at a time, and the journal says so.
-
-**Ceilings.** 96 a day, and core's 5 in any one conversation. **Measurement MQ: not made yet;
-MQP: passed** on `codex-cli 0.163.0-alpha.10.2`.
-MQ failing only holds it to 2 workers; it never turns it off.
-
-### Queue for when a conversation is opened
-
-**What it does.** When a usage limit has reset in a conversation the Codex app does not have open, it sends
-the ordinary continuation anyway - the program's own words and marker, through every check; with the
-continuation with no marker on, and MQO passed on your Codex, with no marker, under its id - and leaves it
-in Codex's queue, so Codex runs it when you open the conversation. It stays there for the days you choose (3
-by default, 30 at most); the program takes it back at 30 days and an hour whatever it is told, and at once
-when this is turned off. An interruption is queued this way once; taken back, it waits for the app as usual.
-It takes up conversations a usage limit stopped, and no others: a full context window waits for its compaction,
-and a network or server failure waits for the app. Beside the goal continuation: where MQG passed on your Codex - a
-queued message runs once when the conversation is opened, and the goal carries on after it - both apply; where it
-has not, a conversation whose goal is active is left to the goal continuation alone, one continuation, and the
-journal says why.
-
-**When it helps.** When you will come back to a conversation later and want it to go on the moment you open
-it.
-
-**What it risks.** A message may wait in Codex for days, and while it waits its recovery counts as open, so
-an action set for after every recovery has finished waits too. Opened and not run within five minutes, it
-is taken back, sent the ordinary way, and this turns itself off.
-
-**Departs from** [A11](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (nothing is queued on the off
-chance that a conversation will be opened). It keeps A17, H4 and H6: every withdrawal still happens at once.
-
-**Ceilings.** 24 a day, and 5 in any one conversation. **Measurement M1: made** on `codex-cli
-0.163.0-alpha.10.2`; on any other version, a warning. **MQO and MQG: passed** there too (MQO is described
-under Marker-free continuation).
-
-### Open a waiting conversation in Codex
-
-**What it does.** When a recovery or a scheduled message is due and waits only because the Codex app does not have
-its conversation open, it opens that exact conversation once, through Codex's own link (`codex://threads/<id>`,
-the one Open Codex on a notice uses), and the next ordinary check finds it loaded and sends as always - opening is
-never taken as proof of loading. It opens only where the app is known not to hold the conversation, never where
-that is unknown; only while this PC has been idle for the minutes you choose (2, 5 or 15; 5 by default - opening
-brings Codex to the front); only while a handler for `codex:` links is registered; and only while Codex is running,
-unless **Also start Codex when it is closed** is on (off by default). A Pause, Observe only and quiet hours hold
-it. Beside Queue for when a conversation is opened, the opening delivers what that queued - nothing is sent twice;
-a conversation another session holds is never opened.
-
-**When it helps.** When you are away and the only thing between a recovery or a scheduled message and Codex is that
-nobody opened the conversation.
-
-**What it risks.** Codex comes to the front when it opens a conversation - which is why it waits until the PC is
-idle. If opening does not load the conversation, nothing is sent; it tries again later, three times for one
-message at most.
-
-**Departs from** [0.5](STANDARDS.md#0-the-edition-boundary) (it wakes a conversation the app does not hold, through
-the app's own link), [B16](STANDARDS.md#b-what-it-reads-and-how) (it asks Windows when this PC was last used - a time,
-nothing of what was typed - and reads whether the `codex:` handler is registered),
-[C4](STANDARDS.md#c-network) (it acts on its own) and [F6](STANDARDS.md#f-footprint-on-the-machine) (Windows opens
-the link). It keeps B13 - it simulates no input and drives no window - and A11: nothing is sent until the ordinary
-check finds the conversation loaded.
-
-**Ceilings.** Ten minutes between any two opens, an hour between two of one conversation, three for one message and
-24 a day - kept on disk, so they hold after a restart. **Measurement MOPEN: passed** on `codex-cli
-0.165.0-alpha.1.2` - a conversation the app did not hold, opened through its link, brought Codex to the front and
-was held by the app within ten seconds (thirty are allowed); on any other version, a warning.
-
-### Run a conversation here while Codex is closed
-
-**What it does.** When a recovery is due in a conversation that nothing has open - the Codex app is closed
-and no terminal or VS Code session holds it - it runs that one turn here, on Codex's own app server on this
-PC, with the program's ordinary continuation, marker included, and the settings Codex saved for that
-conversation. Every approval the turn asks for is declined: open the conversation in Codex to approve. The
-turn runs for the hours you choose at most, one to six, eight or twelve (one by default), and is stopped at once when the
-Codex app starts. A running turn can be stopped from the Dashboard (the Advanced features page); no Codex
-tool (MCP) can stop it.
-
-**When it helps.** When a limit resets or a request fails while Codex is closed, and you want the
-conversation to go on without opening the app.
-
-**What it risks.** Work is done while nobody watches, within the conversation's own saved permissions: a
-command those settings allow can run. A conversation saved with full access, with an outside sandbox or
-with approvals that go to anyone but you is refused before anything starts. While the turn runs, the
-conversation is busy for Codex. That a turn on a conversation's own settings behaves was measured (M6B).
-
-**Departs from** [0.5](STANDARDS.md#0-the-edition-boundary) (it wakes a conversation and runs a turn of
-its own), A2 (a way to Codex beside `codex queue`), [A11](STANDARDS.md#a-what-it-may-send-to-codex-and-when)
-(something is done for a conversation the app does not hold), [B3 and B4](STANDARDS.md#b-what-it-reads-and-how)
-(more of Codex's app server) and [E8 and F8](STANDARDS.md#e-failure-behaviour) (a Codex helper process that
-lives for the turn, which this program ends). It keeps A4: the continuation carries its marker, and the
-marker proves its arrival.
-
-**Ceilings.** 24 a day, and 5 in any one conversation. **Measurement M6: made** on `codex-cli
-0.163.0-alpha.10.2`. **M6B: passed** there too; on any other version, a warning.
-
-### Recover CLI, TUI and VS Code conversations
-
-**What it does.** Also finds the failures of conversations you run in a terminal (the Codex CLI and TUI) or
-in the VS Code extension, and recovers them as it recovers the Codex app's. While another Codex session
-holds such a conversation, the continuation goes through `codex queue` for that session to take; if that
-session ends first, the continuation is taken back and waits again. With Run a conversation here while Codex
-is closed also on, a conversation nothing holds is run here.
-
-**When it helps.** When you work in a terminal or in VS Code and want those conversations to go on after a
-usage limit or a failure as the app's do. The standard edition looks only at the app's conversations, and a
-conversation held by another session waits with a reason of its own.
-
-**What it risks.** The words Codex uses to tell these conversations apart (MO) were measured on
-`codex-cli 0.163.0-alpha.10.2` and may differ in another version of Codex: a wrong word finds nothing, never the wrong conversation. A session that ends with
-the continuation still queued leaves it to be taken back, and one that cannot be taken back is never sent
-twice. A session that did not take a queued message within five minutes turns this off; kept on, it stays on and
-the page notes it, and the message is still taken back and waits again.
-
-**Departs from** [A15](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (only the desktop app's
-conversations are detected), A11 (it sends while a Codex session other than the app holds the
-conversation) and B6 (it reads from such a conversation's first line which Codex version wrote it, and waits while that is newer than the Codex here). It keeps A2, A3, A4, A17, H4 and H6: one channel, the exact conversation, the marker, newer
-work wins, and Pause and Cancel take a queued continuation back.
-
-**Ceilings.** 48 a day, and 5 in any one conversation. **Measurement M5: made** on `codex-cli
-0.163.0-alpha.10.2`. **MO: passed** there too; on any other version, a warning.
-
-### Continue a turn that ended with no reply
-
-**What it does.** When a turn in a conversation of yours ended with no reply - Codex completed it with only
-your message and its reasoning in it, which is all it judges by, never the words - it sends one short
-continuation of its own: "The last turn ended without a reply. Please continue from where you stopped." It
-looks twice, half a minute apart, before it decides; a conversation whose goal Codex is keeping going, or
-has stopped, is left alone. Each such turn is answered once, and a run of them twice at most.
-
-**When it helps.** When Codex sometimes stops a turn with nothing said, and you would rather it carried on.
-
-**What it risks.** Codex may have meant to end the turn quietly. It is sent only while that turn is still
-the conversation's latest, and never twice for one turn.
-
-**Departs from** [0.5](STANDARDS.md#0-the-edition-boundary) (only failed turns are recovered),
-[A13](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (only failures the product can classify) and
-[A26](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (its continuations are its fixed templates or your
-Custom message).
-
-**Ceilings.** 24 a day, and 4 in any one conversation. **Measurement ME: not made yet.**
-
-### Tell a parent which of its subagents stopped
-
-**What it does.** When a subagent of one of your conversations stops on a failure, the parent is told in
-fixed words, one line for each subagent, five at most: "Subagent <its id> stopped: <why>. Resume or respawn
-it only if it is still needed." If the parent failed too, the lines are added to the continuation the program
-sends it anyway; if it finished normally, it is sent one continuation with the lines - only once MS passes
-on your Codex. Nothing is ever written to a subagent, and each stop is told once.
-
-**When it helps.** When a parent goes on without knowing that work it handed out stopped.
-
-**What it risks.** The parent may resume or respawn work you meant to drop. Only a subagent's id and a fixed
-word for why it stopped are told - never anything it said.
-
-**Departs from** [0.5](STANDARDS.md#0-the-edition-boundary), [A15](STANDARDS.md#a-what-it-may-send-to-codex-and-when)
-(subagent conversations are never detected or recovered) and
-[A26](STANDARDS.md#a-what-it-may-send-to-codex-and-when).
-
-**Ceilings.** 24 a day, and 5 in any one conversation. **Measurement MS: not made yet** - until it is, a
-parent that finished normally is told nothing,
-and MS failing does the same; it never turns it off.
-
-### Keep a conversation going
-
-**What it does.** For a conversation you pick on the page - one the Dashboard knows from Pending and
-History that is switched on - with a count of 1 to 10: when its latest turn
-ended well and it has been idle for a minute, it sends one continuation of its own - "Carry on with the next
-step of the plan." - up to the count you chose. It stops when a turn made no progress, when every step of
-the plan is completed, when a plan cannot be read, when a goal of Codex's own is keeping it going, when a
-turn failed or was interrupted, or when the count is used. It reads only the kinds of item a turn left and
-the status of each plan step, never their words. Until MK passes on your Codex, no more than 3 are sent.
-
-**When it helps.** When a long plan should go on step by step while you are away. Codex's own goals
-(`/goal`) are the first thing to try: they keep a conversation going within Codex's own limits.
-
-**What it risks.** Work goes on when you might have wanted it to stop: stop it on the page, or switch the
-conversation off. It is paced like every recovery.
-
-**Departs from** [A13](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (only failures are recovered),
-[A26](STANDARDS.md#a-what-it-may-send-to-codex-and-when) and [B9](STANDARDS.md#b-what-it-reads-and-how) (nothing is
-read from the content of a conversation's items).
-
-**Ceilings.** 48 a day, and core's 5 in any one conversation. **Measurement MK: not made yet.**
-Until it passes, or where it fails, no more than 3 are sent; its failing never turns it off.
-
-### Queue messages for later
-
-**What it does.** You queue messages of your own for one conversation - one the Dashboard knows from Pending
-and History that is switched on: to go after the turn now running, at a
-time you pick, or every day or week from a time - as many times as you pick, up to 30 (a series written by an earlier version keeps its 30 days). They go in the order you queued
-them, each once, exactly as you wrote them, and one can wait for the one before it to arrive. For a message at a
-time or on a schedule you choose what it does while a turn is running in that conversation: **Wait until it ends**
-(recommended, and what a new message does unless you choose otherwise) or **Add it to Codex's queue now**, for
-Codex to run after that turn; a message queued before this choice existed goes into Codex's queue, as every message
-did. They are paced like every recovery: fifteen minutes apart and five a day in one conversation. Codex's own
-automations are the official way to schedule work; these wait for usage and go to one exact conversation.
-
-A message is scheduled with **Schedule...** - on this capability's card on the Advanced features page, or under
-Pending's list, where it stands in one place after Cancel all and Rescan whatever row is chosen - both opening the same
-editor. From then on it is managed on Pending, whose one list holds
-every message still to go and every reset rule still to act as rows after the recoveries (from v0.6.19; v0.6.19-beta.2 had a Scheduled tab for them).
-There is no tab strip and the list stays flat; its **Kind** column tells a recovery, a scheduled message (with what it
-does while a turn runs) and a reset rule apart, and a row says the conversation, where it stands and when it goes,
-never its words. The buttons under the list follow the row you choose: for a recovery, Retry now, Cancel, Timeline and
-Turn off for this conversation; for a message, **Edit...** (while it is still waiting), **Go on** and **Cancel**; for
-a rule, **Go on** and **Cancel** - the others are hidden, Cancel all and Rescan never move, and the row stands on one
-line in every language. A double-click on a waiting message opens its editor. The editor shows the words larger
-than the rest of the window, marks the recommended mode and chooses it for a new message, and has **Save and return**:
-saved, it closes and the saved row is chosen; refused, every field stays as you typed it and the reason is said above
-the buttons. An edit reaches only a message still waiting, and is refused if anything changed since the list was
-read. A reset rule's row says where it stands in a word, and Why it is waiting says it in full. Completed messages
-are history: the History page lists the messages of the last 30 days that were delivered, their times written as a
-recovery's are, and its one **Clear history** clears them with the finished recoveries: it asks first, saying how many
-of each; hides the recoveries as it always did; deletes only the completed messages it shows that are unchanged
-since; says how many it deleted and how many it kept because they changed; and never touches a waiting, held,
-cancelled or failed message or anything of Codex's. A delivered message chosen on History offers **Follow
-through...** (a double-click on its row does the same): it shows what the work the message started did after - when it
-was sent and delivered, the limit that cut its turn off and when, the reset its recovery waits for, where that
-recovery stands in History's own words, every further cut-off of the recovery's own turn, and how it ended (still
-running, finished without a cut-off, waiting, recovered, or ended). One line says how the turn was tied to the
-message: exactly, when the message's own mark is in that turn in Codex's history; **linked by time**, when the mark
-cannot be found and one cut-off alone started between its sending and its delivery - which may not be its turn; or
-not at all, and why. A turn you started yourself is never followed as the message's. It reads only, changes nothing
-and sends nothing, and for a series it follows the last occurrence. The Advanced features page's card for
-this capability keeps its switch and limits, and **Schedule...**, and says that a message is scheduled there or on
-Pending and managed on Pending.
-
-**When it helps.** When you want the next instruction to be there as soon as Codex can take it.
-
-**What it risks.** A queued message can go when you no longer want it: cancel it. One Codex already holds
-is taken back out of its queue; if Codex will not give it back, its row says so and it is never sent again. One
-added to Codex's queue while a turn runs waits there - Codex decides when it runs it; one that waits for a running
-turn keeps waiting while whether a turn is running cannot be read. Both still pass every check a message passes.
-Your words are kept in the advanced edition's state until each has arrived, been cancelled or ended -
-while Codex holds one, so that Go on after a Pause can send it again - and then deleted.
-
-A message may carry up to 10 pictures of 20 MB each, kept as the product's own copies until delivered.
-
-**Departs from** [A2](STANDARDS.md#a-what-it-may-send-to-codex-and-when), [B3](STANDARDS.md#b-what-it-reads-and-how) and [B4](STANDARDS.md#b-what-it-reads-and-how) (a message with pictures is added through `thread/queue/add`), [A4](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (that message carries no marker: it is proven by its id), [A8](STANDARDS.md#a-what-it-may-send-to-codex-and-when),
-[A17](STANDARDS.md#a-what-it-may-send-to-codex-and-when), [A26](STANDARDS.md#a-what-it-may-send-to-codex-and-when),
-[A27](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (longer than 2,000 characters while Longer messages
-is on), [C4](STANDARDS.md#c-network), [D2](STANDARDS.md#d-privacy-and-the-data-it-keeps),
-[H4](STANDARDS.md#h-user-control) (a Pause takes back a message Codex already holds and holds it for you to go
-on or cancel) and [H6](STANDARDS.md#h-user-control) (Cancel no longer reaches a message being sent). It keeps
-A20.
-
-**Ceilings.** 60 a day, and core's 5 in any one conversation. **Measurement MT: not made yet** - "after this
-turn" says it is unproven until it is, and where it fails that choice says so; its failing never turns the capability
-off. Its statement is at revision 2 since the send mode (v0.6.19): if it was on,
-you read the new statement once and turn it on again.
-
-### Steer the running turn
-
-> **A steered line cannot be taken back.** On `codex-cli 0.167.0-alpha.3.2` the Codex app shows it inside the running turn as your own
-> message (measured on 2026-11-08; on `codex-cli 0.165.0-alpha.1.2` it showed it nowhere). This product's **History**
-> also shows what was sent - the words, when, to which conversation, and what came of it.
-
-**What it does.** Adds a line you write to the turn that is running now in a conversation the Codex app has open -
-at once, not after the turn ends - through the Codex app's own connection, the pipe its windows use. You write it in
-the prompt queue's editor (**Schedule...**), choosing **Now, into the turn that is running (steer)** as **When**; the
-hour, the count and the wait for the one before are not asked, the note above stands in the editor in red, and
-the button reads **Steer now**. Only the watcher sends it, once: only while Codex's history says that conversation's
-latest turn is running and the app has the conversation open (who holds its lock file, then the same loaded check
-every recovery passes), inside the same guard a send passes - a Pause, Observe only, an administrator's
-DisableAutoResume and quiet hours hold it - and claimed before it is written, so it is never written twice. Asked
-while no turn runs there, it is refused at once and nothing waits; a steer not sent within two minutes is refused.
-It needs **Queue messages for later**, whose editor it is written in: turning it on turns that on too.
-
-**What History says.** Each steer is a row of History - its conversation, **accepted**, **may have been delivered**
-or **refused**, Steer, when it was asked and when it settled. Chosen, the note under the list says the words that
-were sent and what the outcome means: accepted - the Codex app took it into the running turn; may have been
-delivered - it was written and no answer came, and it was not sent again; refused - why (no turn running, the app
-did not have the conversation open, the app's connection was not there, the app refused it, recovery paused or
-quiet hours, not sent within two minutes, the conversation or this feature switched off) and that nothing was sent.
-Whether it was seen in the conversation is never said: this product does not check what the app shows. The
-words are kept in the advanced edition's state for History for 30 days; Clear history leaves them.
-
-**When it helps.** When a long turn is going the wrong way and you want to correct it without stopping it.
-
-**What it risks.** Whether the app showed the line, or the model used it, is not checked here; where a Codex does
-not show the line, History is the only record of it. The pipe is not documented by Codex: an update of the app may refuse it or change what it does. A turn that
-ends between the check and the write may not take the line. Once written, nothing takes it back.
-
-**Departs from** [A4](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (the line carries no marker of this product's: the app
-shows it in the running turn as your own message, but nothing here checks that it did),
-[A2](STANDARDS.md#a-what-it-may-send-to-codex-and-when) and [B3](STANDARDS.md#b-what-it-reads-and-how) (an
-undocumented route: the Codex app's own IPC pipe, not `codex queue`),
-[A1](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (the watcher's own step hands it on, not the one
-dispatch), [A8](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (its own checks in place of the 13 gates),
-[A17](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (it joins a running turn),
-[A20](STANDARDS.md#a-what-it-may-send-to-codex-and-when), [A26](STANDARDS.md#a-what-it-may-send-to-codex-and-when),
-[D2](STANDARDS.md#d-privacy-and-the-data-it-keeps) (the words kept after the send, for History),
-[H2](STANDARDS.md#h-user-control) (its own limits, not the engine's) and [H6](STANDARDS.md#h-user-control) (nothing
-takes a written line back). It keeps A3, A6 and B13.
-
-**Ceilings.** 60 in one conversation and 120 a day. **Measurement MSTEER2: passed** on `codex-cli 0.167.0-alpha.3.2`
-(2026-11-08) - the line reached the running turn once, appeared in it as your own message with no new turn, and the
-model obeyed it; on `codex-cli 0.165.0-alpha.1.2` it failed, the app never showing the line. MIPC (the pipe the
-forced stop uses) passed on `codex-cli 0.167.0-alpha.3.2` too. MSTEER, the same steer from this product's own connection to
-Codex, was refused again. On any other version, a warning.
-
-### Chat with a conversation in the Dashboard
-
-**What it does.** A **Chat** tab beside **Advanced features**, there only while this is on, opens a **Chat**
-page of its own, and is marked as the chosen tab while that page is on screen (from v0.6.19; v0.6.19-beta.2's tab
-went to a card on the Advanced features page). That page's card for this capability keeps its switch, its limits
-and its statement, with a button that opens the chat; a notification whose click goes to a conversation's chat opens
-the Chat page at that conversation. You pick a conversation - one the Dashboard knows from Pending and History that is switched
-on, or the one a notice opened the chat on - and read its last twenty turns - your messages
-and Codex's replies, read from Codex's history on this PC while the chat is open, with a turn's commands and
-file changes as counts - and send a message of up to 2,000 characters. It goes into the conversation exactly
-as you typed it, with no marker, through Codex's own queue (`thread/queue/add`), and shows there as your own
-message. While its turn runs the chat says "in progress"; the reply shows once the turn ends. Approvals are
-still answered in Codex. A message written while the usage limit is full waits - at the same usage check every
-send waits at, with no schedule of its own - and goes when the limit resets. While it is on you also pick where a
-click on a notification goes: its page, that conversation's chat here, or Codex at that conversation.
-
-**When it helps.** When you want to tell a conversation what to do next without switching to Codex, or to
-leave the next instruction for when the limit resets.
-
-**What it risks.** Messages and replies are read and shown on this PC, never kept, logged or sent anywhere
-else. Your words are kept in the advanced edition's state only until the message is sent, and deleted then.
-A message Codex does not take within three minutes is taken back and never sent again by itself. It works
-only where the Codex app has the conversation open - with Codex closed nothing is sent - and on this PC only.
-
-**Departs from** [A2](STANDARDS.md#a-what-it-may-send-to-codex-and-when), [A4](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (no marker: it is proven by its id), [A8](STANDARDS.md#a-what-it-may-send-to-codex-and-when), [A17](STANDARDS.md#a-what-it-may-send-to-codex-and-when),
-[A20](STANDARDS.md#a-what-it-may-send-to-codex-and-when) and [H2](STANDARDS.md#h-user-control) (its own pace), [A26](STANDARDS.md#a-what-it-may-send-to-codex-and-when), [A27](STANDARDS.md#a-what-it-may-send-to-codex-and-when), [B3](STANDARDS.md#b-what-it-reads-and-how) and [B4](STANDARDS.md#b-what-it-reads-and-how) (the app
-server's queue), [B7](STANDARDS.md#b-what-it-reads-and-how) (it reads messages and replies), [D2](STANDARDS.md#d-privacy-and-the-data-it-keeps), [H4](STANDARDS.md#h-user-control) and [H6](STANDARDS.md#h-user-control).
-
-**Ceilings.** 60 a day, 30 in one conversation, one in flight in a conversation at a time - its own pace, not
-core's fifteen minutes and five a day. **Measurements M7, MC1 and MC2.** MC1 (a message shows as your own and
-starts a turn) passed on `codex-cli 0.162.0-alpha.17.2`; MC2 (where a turn's progress is read) found that the
-history says first that a turn started and ended but shows no wait for an approval, so the chat says only "in
-progress" - recorded as a fail, which is the warning its statement carries on every Codex; on any other
-version MC1 is unmeasured too.
-
-### Recover every conversation but Codex's own
-
-**What it does.** Takes up a failed turn in every conversation of the Codex app except the ones Codex makes
-for itself: subagents (Tell a parent which of its subagents stopped handles those), reviews
-(`guardian_review`), memory passes (`memory_consolidation`) and conversations an agent created
-(`agent_created_thread`) - except a failed turn in one of those that the person started from the input box,
-which is theirs and is taken up in both editions, whatever this switch says (a turn Codex queued, a goal's
-turn, or one whose start Codex did not record is not). A conversation with a label Codex adds later is taken
-up too, instead of left alone. A conversation the Codex app records as its own is taken up whichever program its
-first line names - a fork of a `codex exec` run, or a program Codex adds later - except the VS Code extension's; the
-standard edition takes up only those a program it knows wrote: the app itself, a terminal's Codex that the app took
-over or forked, and a fork of a `codex exec` run. Archived conversations, those of another Codex home, and those of a
-terminal or VS Code are still never taken up, nor is a `codex exec` run of its own.
-
-**When it helps.** When a conversation of yours carries a label the standard edition does not know, so its
-failures are left alone.
-
-**What it risks.** A conversation Codex uses for itself under a new label could be continued, which may cost
-usage or add a message where none was wanted, and so could a conversation another program writes on the app's own
-record. Every recovery gate still applies: the conversation must be
-switched on and open in the app before anything is sent.
-
-**Departs from** [A15](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (only the desktop app's own user
-conversations are detected).
-
-**Ceilings.** None of its own come into play: what it takes up is recovered under the standard limits.
-It rests on no measurement.
-
-### Usage meter
-
-**What it does.** While the Codex app runs, reads your Codex usage on its own every 5 to 60 minutes, as you
-choose or type in - 15 by default - and shows it in the icon's tooltip and the popup. When a window reaches
-the percentage you set for a warning (85% by default, each window its own), it shows a notice, once for that
-window. Each window - the five-hour and the weekly - can be switched off on its own (*Act on the five-hour
-window*, *Act on the weekly window*): it is still read and shown, and no warning is shown for it. These two
-switches decide only the warnings: Wrap up near a limit and Stop near a limit each have a pair of their own.
-Every on/off choice on the page is a switch; every number on the page has *Custom...* beside its choices,
-which opens a small dialog for a number of your own, as on the Settings page, checked before it is saved - a
-whole percentage from 1 to 100, a spacing from 5 to 60 minutes - and for each window the warning stays at or
-below the wrap-up, and the wrap-up below the stop its words ask for.
-The reading is only shown: whether a recovery may go is still decided by the reading the program makes when
-a recovery is due.
-
-**When it helps.** When you want to see how close a limit is before it is reached.
-
-**What it risks.** Each reading is one short request to Codex's own app server, as a recovery's is. A
-reading that cannot be read is shown as nothing and warns of nothing.
-
-**Departs from** [C4](STANDARDS.md#c-network) (nothing happens on its own, on a schedule) and
-[C9](STANDARDS.md#c-network) (usage is read only when a recovery is due).
-
-**Ceilings.** None come into play: it sends nothing. **Measurement MU: passed** on codex-cli
-0.162.0-alpha.17.2 (2026-10-10).
-
-### Wrap up near a limit
-
-**What it does.** Needs the usage meter, which turns on with it. Its own switches, *Act on the five-hour
-window* and *Act on the weekly window* (both on by default), say which windows it acts on - apart from the
-meter's, which decide only the warnings; with both off it acts on neither, and the page says so. When a window
-it may act on reaches the percentage you set (90% by default, each window its own), each conversation that is switched on and has a
-turn running is sent one message, once for that window, in the wording you pick: the standard "Please finish
-the current step, then stop.", the short "Please stop now.", the detailed "Commit what is pending, write down
-where you are and what is left, then stop.", one with the numbers - "You have used 90% of the five-hour limit.
-Get ready to stop safely, and stop when it reaches 95%." (the stop it asks for is its own number, apart from
-Stop near a limit's) - or your own words for each window, which may hold {percent}, {window}, {stop_at} and
-{reset} and are checked as a custom continuation message is. *Include the reset time* (on by default) adds
-when that window resets. The page shows, under the choice, exactly what would be sent for each window, in
-your continuation language. It goes through Codex's queue as every continuation does, so Codex delivers it
-when the current turn ends. With *Continue after the reset* (on by default), a conversation that then ended
-well is sent one continuation once the window resets - only if nothing newer happened there, and while the
-app has it open.
-
-**When it helps.** When you would rather a long turn stopped at a good place than ran into the limit.
-
-**What it risks.** The message arrives only when the current turn ends, which may be after the limit is
-reached: it cannot stop a turn midway - Stop near a limit can. A turn that ended before the message went
-gets none. Your own words are sent as you wrote them, with only the numbers filled in.
-
-**Departs from** [A13](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (only failures are recovered) and
-[A26](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (words of its own).
-
-**Ceilings.** 24 a day, and 4 in any one conversation - the five-hour and the weekly window's. **Measurement
-MT: not made yet.**
-
-### Stop near a limit
-
-**What it does.** Needs the usage meter, which turns on with it. (Pause near a limit until v0.6.16-beta.4.)
-Its own switches, *Act on the five-hour window* and *Act on the weekly window* (both on by default), say which
-windows it acts on, as the wrap-up's do; with both off it acts on neither, and the page says so. A window
-switched off in the meter's choices before this version is switched off here and in Wrap up near a limit too,
-once, when the program first opens its state after the update - so nothing starts acting on a window you had
-off. When a window it may act on reaches the stop percentage you set (97% by default, each window its own), each
-conversation that is switched on and has a turn running is stopped, as the Stop button in the Codex app
-stops one - through the app's own internal channel, the `\\.\pipe\codex-ipc` pipe, once for that window -
-and the program sends no further continuation until that window resets: recoveries wait, and the advanced
-edition's own continuations are held. A reset credit spent for that window - yours, or a rule's - lets the hold go,
-since the credit empties the window; one Codex has not answered yet, one that reset nothing, and a credit for the
-other window leave it. It works only for a conversation the Codex app has open; where it
-cannot stop a turn - the app does not have the conversation open, is not running, or its build no longer
-answers this request as measured - it only holds, and a notice says the turn could not be stopped. Codex
-pauses a stopped conversation's queue, and that survives the app's restart, until the turn started after the
-reset lets it go; with Continue after the reset off, a notice asks you to press Resume in Codex. When the window resets, a conversation it stopped is continued once (*Continue after the reset*, a
-choice of Wrap up near a limit, on by default) by a turn started through the same channel - past the paused
-queue - only if nothing newer happened there and the app has it open; otherwise it waits, and a notice says
-to open it in Codex. Messages you queued yourself, and anything you type in Codex, are not touched. Each of
-these three notices, and the meter's warning, is a kind of its own under *Keep on screen until clicked*
-(Settings > General > Notifications), and a click on one opens the Dashboard.
-
-**When it helps.** When you would rather a turn stopped before the limit than ran into it.
-
-**What it risks.** A stopped turn may leave work half done; the wrap-up's words ask Codex to stop safely
-first. The app's internal channel is not a documented interface: a new Codex app may change it, and then
-nothing is stopped. Work may wait that could still have run in the usage left, and an old or wrong reading
-may stop a turn or hold recoveries too early.
-
-**Departs from** [A2](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (its continuation after the reset
-is a turn started through the app's channel, not `codex queue`), [B3](STANDARDS.md#b-what-it-reads-and-how)
-(Codex's state changed through that channel), [C9](STANDARDS.md#c-network) (it decides on the usage meter's
-reading) and [H6](STANDARDS.md#h-user-control) (a running turn is stopped).
-
-**Ceilings.** One stop and one continuation a conversation a window. **Measurement MIPC: passed** (codex-cli
-0.162.0-alpha.17.2, app 26.1007.9446.0; again on 0.163.0-alpha.10.2, app 26.1013.3656.0, with the stop that
-names its turn - f16c9ca2 on measure-20261017); **MU: passed** (codex-cli 0.162.0-alpha.17.2, 2026-10-10).
-
-### Usage and token analytics
-
-**What it does.** Needs the usage meter, which turns on with it. At most every ten minutes, while recovery is not
-paused, it reads what Codex added to its conversations' rollout files (under each watched Codex home's `sessions`
-folder) since it last looked - only each model call's token counts (input, cached input, output and reasoning) and
-when each turn began, nothing else of any line - at most 2 MiB of a file and 8 MiB in one look, and adds them up by
-day for each project. While it is on, each reading of the usage meter is kept as well. Its cards on the Advanced
-features page show, for the five-hour and the weekly window, how much of it is left, the share of it used over the last
-hour and - with three readings over fifteen minutes at least, and only when the window would fill before it resets -
-around when none would be left at that pace, beside the reset time. A flat list shows each project's input, cached input,
-output, reasoning and turns over the last 7, 30 or 90 days (**Days shown**; 7 by default), a total line, and each
-project's conversations on demand; a project is named as Codex names it, else by its folder's name, read when the
-page is shown and never kept. **Save as CSV...** writes the numbers - day, project, the five counts, and lifetime
-totals where only those are known - to a file you choose in the save dialog. A conversation the rollout files gave
-nothing for shows its lifetime total, as Codex keeps it. Where these counts failed their measurement (MTOK) on your
-Codex, no rollout file is read at all and the list shows each conversation's lifetime total instead.
-
-**When it helps.** When you want to see which projects use your tokens, and how soon a window fills at the
-current pace.
-
-**What it risks.** A first look at a long history takes many looks, and the card says while older conversations
-are still being read. Codex may change what its rollout files hold; the numbers would then stop growing. The pace
-is an estimate, never a promise. What is kept - numbers by day, under a digest of each project's key and of each
-file's path, and the meter's readings - stays in the advanced state for 90 days. Nothing here changes what is
-recovered or when, no gate reads it, and nothing leaves this PC.
-
-**Departs from** [B6](STANDARDS.md#b-what-it-reads-and-how) (a rollout file is read only for its first line and,
-after a usage limit, the reset time), [C4](STANDARDS.md#c-network) (nothing happens on its own, on a schedule),
-[C9](STANDARDS.md#c-network) (usage is read only when a recovery is due), [D2](STANDARDS.md#d-privacy-and-the-data-it-keeps)
-(the state holds no token counts) and [F3](STANDARDS.md#f-footprint-on-the-machine) (files are written only in the
-product's own folders: the CSV goes where you choose).
-
-**Ceilings.** None come into play: it sends nothing to Codex. **Measurement MTOK: passed** on `codex-cli 0.167.0-alpha.3.2`
-(2026-11-08; its first record, read-only: a conversation's rollout and Codex's own columns agree on its token counts);
-on any other Codex the statement carries the warning that it was not measured there, and where it fails, the
-narrower route above - its failing never turns it off. **MU: passed** (codex-cli 0.162.0-alpha.17.2, 2026-10-10) for the
-meter's readings.
-
-### Sleep or shut down after tasks you pick
-
-**What it does.** Its card on the Advanced features page lists your own conversations whose turn is running now. Pick
-one or more, choose **Then** (Sleep, Hibernate or Shut down - what the power action in Settings offers on this PC) and
-**Warn me first for** (2 to 30 minutes, 5 by default), say whether a task that **failed** or was **interrupted** counts
-too (a completed one always does), and press **Turn on...**, which asks first. It arms the very power action of
-Settings, once: once every task you picked has ended in an ending you count, and - as for the power action after
-recoveries - no recovery waits or runs anywhere, Codex has finished recording, no turn runs in any conversation, no
-input is queued, nobody has used this PC for 2 minutes and the notice's countdown has run out unstopped, this PC does
-what you picked. The notice says it is for the tasks you picked and has the same stop button, for this one time. A
-task cut off by a usage limit is recovered as usual, and the power action waits for that task's real end, after its
-recovery. While armed, the card shows each task and how it stands, and **Turn off**; Settings, the notification-area
-icon and the notice turn it off too. It reads each task's turn status and core's records of it - ids and statuses,
-never what a conversation says - and sends nothing to Codex.
-
-**When it helps.** When you leave long tasks running and want the PC off once they are done, whether or not a usage
-limit comes in between.
-
-**What it risks.** Only Codex in this Codex home is checked: other programs, downloads and unsaved work are not, and
-Shut down closes every program. A task that never ends - one left running by a crash - keeps it waiting until you turn
-it off. Anything it cannot read means it waits.
-
-**Departs from** [H14](STANDARDS.md#h-user-control) (the power action is armed on this page for tasks you started, and
-decided by how they end, not only by usage-limit recoveries). The rest of H14 holds: off until you turn it on, a stop
-first, every way to turn it off, nothing unreadable lets it act, nothing sent.
-
-**Ceilings.** None come into play: it sends nothing to Codex. It rests on no measurement: the turn statuses it reads
-are the ones every recovery already reads.
-
-### Start the 5-hour window early
-
-**What it does.** Codex's 5-hour window starts at your first use, so a late first use gives a late reset. When
-the window is idle - nothing used, and its reset not counting down - the watcher sends Codex one tiny request so
-that the window starts now and its reset is fixed five hours later: at the times of day you pick (**Start at
-(1)**, **(2)** and **(3)**: Off or any time, every half hour in the list and any minute through Custom...; none by
-default), right after a reset it has seen (**Start right after a reset**, a switch, on by default), or both. An
-idle window still reports a reset five hours ahead, so it reads usage twice, twenty seconds apart, and takes the
-window as idle only when it is at 0% and that reset moved forward with the clock. The request is
-`codex exec -c notify=[] --disable hooks --disable plugins --disable apps --skip-git-repo-check --ephemeral --json -s read-only -c model_reasoning_effort="low" "Reply with OK"`
-(and, where the Codex home's `config.toml` declares MCP servers, one more `-c` that turns each of them off),
-run with no window from an empty folder of its own, on the Codex the watcher drives and its home; only its exit
-code and its token counts are read, never what it printed. Then it reads usage again, and the reset it fixed is
-shown on its card (**Next reset fixed at ...**) and said in the watcher's log. At most one start a window; never
-while a window runs, the weekly limit is reached, recovery is paused or only observed, or Codex is not signed in.
-Right after a reset acts only on a reset it has seen - the reset of a running window it read, or the one its own
-start fixed - so started once, the window is kept back to back. Every start and every skip is a word in its
-journal.
-
-**When it helps.** When you start work late in the day and would rather the window had begun earlier - say at
-07:00, so that it resets at 12:00 rather than in the middle of the afternoon.
-
-**What it risks.** Each start uses a little of your usage: about 24,000 input tokens, half of them cached, and
-five output tokens - under 1% of the 5-hour window when measured - and the weekly window counts it too. A window
-started early also ends early: if you begin late in it, less of it is left. Codex may change how an idle window
-reports itself; then nothing is started, and the journal says why. Since v0.6.24 the request starts none of your own
-programs: no MCP server, hook, plugin, app or `notify` program runs for it. Only where Codex refuses those
-switches is the plain request sent again as it was before v0.6.24, and then your programs do run for it; or where
-the Codex home's `config.toml` cannot be read here, when no MCP server can be named off and its MCP servers may run
-for it - the watcher's log says so either way.
-
-**Departs from** [A1 and A2](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (a request beside the one send,
-through `codex exec`), [A13 and A26](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (nothing failed, and its
-words are no continuation's), [A25](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (it opens a usage
-window), [B3 and B4](STANDARDS.md#b-what-it-reads-and-how) (it changes the account's usage, and asks whether an
-account is signed in), [C4 and C9](STANDARDS.md#c-network) (it acts on a schedule, and reads usage when no
-recovery is due) and [F6](STANDARDS.md#f-footprint-on-the-machine) (`codex exec` is not a process the product
-starts).
-
-**Ceilings.** Five starts a day, one a window. **Measurement MANCHOR: passed** (`codex-cli 0.165.0-alpha.1.2`,
-2026-10-29, and again with the switches that keep your programs out on `codex-cli 0.167.0-alpha.4.1`): on an idle window the request fixed the reset five hours after it and left no conversation, rollout
-or history line; a second request in the running window did not move the reset.
-
-### Continue with no words
-
-**What it does.** When a conversation is run here while Codex is closed, its continuation is started with no
-words at all, so nothing extra appears in the conversation; the id it was started under proves its arrival.
-It continues nothing by itself: it changes only how Run a conversation here while Codex is closed, or a
-compacted conversation's continuation, starts its turn. Where Codex refuses a turn with no words, that turn
-is started with the usual words instead, and this turns itself off. It yields where a continuation carries words
-beyond the program's own template - another capability's words, or the message you wrote for this time: that
-continuation goes with its marker, and your words are never taken or lost for it. Beside the continuation with no
-marker, this serves the routes and that one the sends that carry words.
-
-**When it helps.** When you would rather the program's sentence did not appear in a conversation.
-
-**What it risks.** That Codex starts and ends a turn with no words was measured (M3B).
-Where Codex refuses it, this stops answering for that version of Codex. Kept on, it stays on after such a refusal
-and the page notes it; the next continuation still carries words.
-
-**Departs from** [A4](STANDARDS.md#a-what-it-may-send-to-codex-and-when) (no marker: the turn is proven by
-its id) and A26 (no words at all).
-
-**Ceilings.** 48 a day, and 5 in any one conversation. **Measurement M3B: passed** on `codex-cli 0.163.0-alpha.10.2`; on any other version, a warning.
-
-### Check for updates once a week
-
-**What it does.** At most once a week, while no recovery is waiting, being sent or being watched, the
-watcher runs the same check the Dashboard's **Check for updates** runs: the installed copy's own
-`scripts/bootstrap.ps1 -CheckOnly`, with the same two-minute limit and no window. When it finds a newer
-release - or a newer pre-release, where a check you start would offer one - it shows one notification,
-*A newer version is available*, whose **Open Dashboard** button opens the Diagnostics page, where you
-install it as always. It never downloads or installs anything itself. The notification is a kind of its own
-in **Keep on screen until clicked**. While recovery is paused, or `DisableUpdateCheck` is set, no check is
-made.
-
-**When it helps.** When you would rather hear of a new version than remember to look.
-
-**What it risks.** Each check makes the requests a check you start makes - to github.com, to GitHub's list
-of this project's releases, and for the Codex compatibility data - so GitHub sees this PC's address and the
-time, once a week. A check that fails, that GitHub refuses or that has not finished in time says nothing
-and waits for the next week; the time of the last check is kept in the advanced state, so turning it off
-and on again does not check sooner. A version it found is kept there too and shown again each time the
-watcher starts, until that version is installed, a later check finds nothing newer, or you turn the feature
-off.
-
-**Departs from** [C4](STANDARDS.md#c-network) (nothing happens on its own, on a schedule),
-[C5](STANDARDS.md#c-network) (the update check runs when a button is pressed) and
-[C7](STANDARDS.md#c-network) (the compatibility data is refreshed only on request, never by the watcher).
-
-**Ceilings.** None come into play: it sends nothing to Codex. It rests on no measurement.
-
-### Switch the Codex account
-
-**What it does.** Its card on the Advanced features page shows which Codex account this PC is signed in to:
-the plan and a masked e-mail address such as `s•••@e•••.com`, read from Codex (`account/read`) while the card is
-open and never stored. **Sign out and sign in with another account...** asks first, then runs Codex's own
-`codex logout` and `codex login`, with no window: your browser opens Codex's own sign-in page, you sign in
-there, and the card says how it ended - signed in, cancelled, not finished after ten minutes, or failed. The
-running Codex app uses the new account only once it is restarted, so a sign-in that finished leaves the card asking
-**Restart Codex now so it uses the new account?** **Restart Codex** waits until no turn runs in any conversation, no
-recovery waits or runs and nothing is queued in Codex - until then the card says Codex is busy and offers it again
-once it is clear - then asks Windows to close the Codex app (the Restart Manager's request, as an installer makes it),
-ends its main process only if it is still running 30 seconds later, starts it again through its own `codex:` link at
-your newest conversation and reads the account afresh. **Not now** leaves the new account signed in, and the card says
-Codex needs a restart to use it. The product never asks Codex to sign anyone in or out by a route of its own, never
-asks Codex for a token or a cookie, and never picks an account on its own. Its card also shows your saved accounts - the
-same ones, in one store, as [Switch to another saved account at a usage limit](#switch-to-another-saved-account-at-a-usage-limit),
-with their meters, **Add an account...**, **Save the account in use**, **Read usage**, **Delete**, **Delete all** and
-**Switch to this account**, described there: an account added, saved or deleted on either card is so on both, and the
-copies are kept, encrypted, until you delete them. While it is on, the watcher reads which
-account is signed in when it starts and every 30 minutes, and keeps only a keyed digest of it (HMAC-SHA256,
-its key in Windows Credential Manager). When another account is signed in, every recovery waiting for a usage
-limit waits for you - Pending says *Another Codex account was signed in after it stopped*, with **Let it
-continue** and **Cancel** - every reset rule still counting is held until you press **Go on counting**, and
-one notification, a kind of its own in **Keep on screen until clicked**, says how many wait. A plan that
-changed is the same account; a reading that failed, or found no one signed in, changes nothing.
-
-**When it helps.** When you use more than one ChatGPT account with Codex and switch between them at a limit.
-
-**What it risks.** `codex login` is Codex's own sign-in: it opens your default browser and listens on this PC
-for the answer. Cancelled there, Codex stays signed out, and recoveries wait - usage cannot be read - until
-you sign in in Codex. A change of account is noticed at the watcher's next reading, up to 30 minutes later.
-The terms of your ChatGPT plan apply to the accounts you use. MAL failed on `codex-cli 0.166.0-alpha.5.1`
-(2026-11-01): a sign-out made with `codex logout` reached the running app, but the `codex login` after it did not,
-and only a full restart of the app brought it up signed in - hence the restart. Restart closes the Codex app, and if
-Windows' request is not enough its process is ended as Task Manager would end it: anything unsaved in Codex's window,
-such as a message you were typing, may be lost. Until MALR - that sign-in, then this restart, brings Codex up with the
-new account - has passed on the Codex in force, the card offers no button: it says to sign out in Codex (Settings >
-Account) and sign in there with the other account, and a change is held for you all the same. Turned off, the digest and its key are deleted the next time the
-watcher runs.
-
-**Departs from** [B2](STANDARDS.md#b-what-it-reads-and-how) and [B3](STANDARDS.md#b-what-it-reads-and-how)
-(Switch to this account writes Codex's sign-in file), [B4](STANDARDS.md#b-what-it-reads-and-how) (`account/read`
-beyond core's calls), [B10](STANDARDS.md#b-what-it-reads-and-how) (an account's plan and address are read),
-[B11](STANDARDS.md#b-what-it-reads-and-how) (it starts Codex's own sign-in, which handles your credentials, and keeps
-encrypted copies of Codex's sign-in file for the accounts you save),
-[C4](STANDARDS.md#c-network) (it reads on a schedule), [C9](STANDARDS.md#c-network) (Codex is asked when no
-recovery is due), [D2](STANDARDS.md#d-privacy-and-the-data-it-keeps) (a digest of the account is kept),
-[E8](STANDARDS.md#e-failure-behaviour) (after you agree, it ends the Codex app's process to restart it,
-if Windows' request to close it was not enough),
-[F6](STANDARDS.md#f-footprint-on-the-machine) (`codex logout` and `codex login` are not listed processes) and
-[H7](STANDARDS.md#h-user-control) (a change of account holds recoveries for you). It keeps
-[A12](STANDARDS.md#a-what-it-may-send-to-codex-and-when): a recovery you let continue still reads live usage.
-
-**Ceilings.** None come into play: it sends nothing to Codex. **Measurements MA: passed** on
-`codex-cli 0.162.0-alpha.17.2`; **MAL: failed** on `codex-cli 0.166.0-alpha.5.1` (2026-11-01, partial: the
-sign-out reached the running app, the sign-in did not), kept as the record of the plain route; **MALR: passed** on
-`codex-cli 0.166.0-alpha.5.1` (2026-11-02: after the same sign-out and sign-in, Windows asked Codex to quit, it did, and
-it came back signed in). MA without a pass on the version in force is a warning; MALR without one only hides the button - and, failed,
-it is hidden because its measurement failed - and never turns the switch off.
-
-### Switch to another saved account at a usage limit
-
-**Offered, off until you turn it on.** It was hidden until MPROFILE and MSWAP passed; both did on `codex-cli
-0.166.0-alpha.6` (2026-11-06). On any other Codex it shows the unmeasured warning. It needs Switch the Codex account on.
-
-**What it does.** You save your own other Codex accounts on its card: **Add an account...** runs Codex's own
-`codex login` in a private folder under the product's home, and you sign in in your browser on OpenAI's page - the
-product never sees a password; **Save the account in use** keeps the one signed in now. Each is a copy of Codex's
-sign-in file, encrypted with Windows' data protection for your Windows user (`<home>\accounts\`), never in the
-settings, a log, the journal, diagnostics or a report; the card shows a masked address and the plan. Under each account
-it shows two meters, the 5-hour and the weekly usage as last read - each a bar as full as what is left of that window
-and its share left beside it, both in the warning colour with 10% or less left - by the switch itself, or by **Read usage** at the
-card's top right, which reads every saved account but the one in use in a private folder, one at a time, at most once
-every 10 minutes, and sends nothing and switches nothing; the account in use shows the usage the watcher already read -
-and under the rows when they were read and the account the switch would pick next. When a recovery
-has waited for a usage limit for 5 minutes, no turn runs, nothing is queued in Codex, no other recovery waits or runs,
-and nobody has used the PC for 2 minutes, the watcher reads each other saved account's usage in a private folder (never
-the account in use, whose tokens a second reader could rotate), closes the Codex app as Switch the Codex account's
-Restart does, saves the sign-in in use back into its copy (refresh tokens rotate), puts the account with the most room
-in its place in one rename, starts Codex and reads the account. Only if it is that account are the waiting recoveries
-looked at at once - live usage is still read before anything is sent; anything else puts the previous file back once.
-A change of account it made holds no recovery, while a change a person made is held as before. At most 10 switches a
-day, one try for each set of waiting recoveries, never back to an account still at its limit; all at their limit, the
-recoveries wait for the reset as usual. **Switch to this account**, on each saved account's row but the one in use -
-on this card and on Switch the Codex account's - makes this same switch at once to the account you pick, after one
-question (Cancel the default): it is your own action, so it does not count toward the 10 a day, and it is refused, with
-nothing changed, while a turn runs, something is queued or a recovery is being sent, while another switch or Read usage
-holds the saved accounts, while another Codex engine runs, or where Codex keeps its sign-in outside a file.
-
-**When it helps.** You have more than one Codex account of your own and want work to go on at a limit with no hands.
-
-**What it risks.** OpenAI's Terms of Use forbid using its services to "circumvent any rate limits or restrictions", and OpenAI can suspend or end an account for breaking them. Whether moving between your own accounts at a usage limit counts is OpenAI's decision, not this product's. Use it only with accounts that are your own. A sign-in Codex keeps outside a file (`cli_auth_credentials_store` keyring,
-auto or ephemeral) is never switched. A copy left unused long enough can stop working and is set aside until you add the
-account again. Closing the Codex app may lose what you had not sent. Anyone who can sign in as your Windows user can open
-the copies.
-
-**Departs from** A12 (a waiting recovery is looked at before its reset), B2 (Codex's sign-in file is written), B3
-(Codex's sign-in changes outside its listed interfaces), B4 (`account/read` on private folders too), B10 (each saved
-account's address and plan are kept, encrypted), B11 (it reads and keeps Codex's sign-in file - the only feature that
-does; nothing asks Codex for a token), C4 (it acts on its own), C9 (usage of accounts no recovery is due on is read), D2
-(encrypted sign-in copies are kept), E8 (it ends the Codex app's process if Windows' request is not enough) and F6
-(`codex login` is not a listed process).
-
-**Ceilings.** Those of the early look at P7 (24 a day, 5 in one conversation), beside its own 10 switches a day.
-**Measurements MPROFILE and MSWAP: passed** on `codex-cli 0.166.0-alpha.6` (2026-11-06) - a second saved account read
-on a scratch home left the real sign-in, the app and its account as they were (MPROFILE); the app came up as the other
-saved account and back, each with no sign-in page and no other Codex engine running (MSWAP, completed by the maintainer).
-
-### Run on another Python version
-
-**Retired from v0.6.27.** The product is no longer a Python program, so there is no Python to choose: the card is
-not offered, no choice is recorded, and its requests are refused as for a capability that is not on. An update from a
-version that had another Python chosen removes that downloaded Python (the `runtimes` folder in the program's folder) and
-says so. Back on v0.6.26 through *Install another version...*, the watcher runs on the Python v0.6.26 came with, and
-that version's card can download yours again.
-
-### Compatibility report
-
-**What it does.** Writes a compatibility report from this PC's own records, as codex-compat-reporter
-does - counts, states and times for the version of Codex in use, with no conversation text, id or
-path - and shows the whole file in the Dashboard, with its SHA-256. Watched, that is all: the file
-can be read and saved wherever you choose. On, it also asks GitHub what sending would write, through
-gh, the GitHub CLI you installed, signed in as you; it shows every write, and sends only after you
-type `send`: it forks the project, adds the file on a branch and opens a public pull request.
-Without gh, or with gh signed in as someone else, it shows the four steps to send it on the web. It
-is an action: it answers at no point of a recovery, sends nothing to Codex and spends nothing, and a
-report grants nothing - it counts towards the Reported grade beside its version of Codex and nothing
-else ([G13](STANDARDS.md#g-the-compatibility-registrys-authority)).
-
-**When it helps.** When you want to tell the project how recovery went with your Codex without a
-second program. The standard edition sends nothing for a report; codex-compat-reporter, a separate
-program, writes and sends the same report from the same records. Both editions' Dashboards also
-write each version's part of it for every version of Codex on this PC, with one code, under
-Diagnostics > Compatibility report from this PC... - shown and exported, never sent.
-
-**What it risks.** The pull request, the fork and your GitHub login are public, and a pull request
-cannot be unpublished; the report's times are published to the second. A send cut off part way -
-the window closed, the network lost - can leave a fork or a branch behind: checking again shows what
-is on GitHub, and sending again is safe. Whatever gh.exe is first in a full folder on PATH is trusted
-to be the GitHub CLI. While recovery is paused nothing is checked or sent ([K5](STANDARDS.md#k-the-advanced-editions-own-rules)),
-and one check or send runs at a time for an installation, whichever Dashboard window started it.
-
-**Departs from** [B11](STANDARDS.md#b-what-it-reads-and-how) (gh reads your GitHub sign-in on the
-product's behalf), [C1, C2, C3 and C8](STANDARDS.md#c-network) (network work by delegation, from a
-second shipped file, to GitHub addresses beyond the two lists of releases, as your GitHub account
-with gh's own User-Agent), [D1](STANDARDS.md#d-privacy-and-the-data-it-keeps) (the report's counts
-go to the project), [E8](STANDARDS.md#e-failure-behaviour) (a gh that has not answered in two
-minutes, or is still running when the Dashboard's service ends, is ended),
-[F3 and F6](STANDARDS.md#f-footprint-on-the-machine) (the file saved where you choose; gh is not one
-of the listed processes).
-
-**Ceilings.** None of its own: it sends nothing to Codex. Each send needs its own typed `send` for
-exactly the file and the writes shown, and the project takes one report per GitHub login for each
-version of Codex.
-
-**No measurement.** It rests on no route of Codex's, so nothing about your version of Codex is
-measured for it, and a failing Codex - when a report matters most - never holds it back.
-
-## Choosing an edition
-
-- **Standard**, if you want every promise in [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md)
-  to hold in the code itself, not in a setting. It is what the plugin in Codex installs.
-- **Advanced**, if you want one of the capabilities above and accept what its statement says. Until
-  you turn one on or have one watched, it behaves as the standard edition.
-
-Two editions installed side by side are not supported: one installation is one edition.
-
-## Switching
-
-Changing edition is a reinstall, never an update. Run the other edition's setup program, or its
-archive's `Install.cmd`: the installer says which edition is installed, what the change keeps and
-what it changes, and asks before it replaces anything: the setup program in its window, where *Change the
-edition* has to be chosen before it will start, and `Install.cmd` with `Change the edition? [y/N]`, where
-anything but yes changes nothing. With `-Silent` nobody can be asked, so nothing is changed and it ends with
-exit code 14. From a command line, `scripts/bootstrap.ps1 -Edition Standard` or `-Edition
-Advanced` chooses the edition, and over the other edition it needs `-Force` as well. The change keeps
-your settings, your pause, everything waiting to resume and the sign-in choice, and every advanced
-capability starts off (K2). An uninstall that keeps your data notes which edition it removed: the same
-edition installed again afterwards is no change, and like an update it keeps what you turned on, what you
-kept on and every choice; the advanced edition installed after the standard one was removed is a change,
-and every advanced capability starts off. Codex's own copy of the plugin can stay the old edition's until Codex
-lets it be replaced; the installer and the Dashboard's Diagnostics page say so while it is.
-
-The Dashboard has a way too: **Install another version...** on the Diagnostics page lists every
-version of both editions from v0.6.2 on (the advanced edition's from v0.6.11-alpha), and a row of
-the other edition is a change of edition. Its confirmation says what the change means, as the
-installer does - to the standard edition the advanced features go, and their code with them; to the
-advanced edition every advanced feature starts off - and it passes the change to that version's own
-installer only after the archive passed its checks. From the advanced edition, a standard version
-before v0.6.11-alpha is greyed: its installer predates editions and cannot change one. The [guide](GUIDE.md#installing-another-version)
-says what else it asks and keeps.
-
-## Updates and pre-releases
-
-An update stays in the edition you have. **Check for updates** fetches the installed edition's
-archive, and an archive of the other edition is refused. Like every download, the archive is checked
-against the digest pinned for that edition and version in the installed copy's `scripts/release.json`
-where there is one, and otherwise against the `.sha256` published beside it, as the [guide](GUIDE.md)
-explains. A pre-release never has a pinned digest, so it is checked against its published checksum;
-finals are pinned for both editions from v0.6.11 on. A pre-release it offers is your edition's too, and is installed only if you
-say yes (C5, I12, K2). *Install another version...* offers the pre-releases of either edition as it
-offers releases, and installs one only after you confirm it; an older one, or one of the other
-edition, takes `-Force`, which the confirmation passes (I12, amended by the maintainer on 2026-10-03).
-
-## Verifying
-
-Each release publishes four files to install from - each edition's archive and setup program - each
-with its `.sha256` beside it, and one build attestation names all four. `scripts/release.json` keeps
-a table of pinned digests for each edition; the advanced edition's starts with v0.6.11.
-[VERIFY.md](VERIFY.md) says how to check them, and how to rebuild either edition yourself.
-
-## What comes next
-
-v0.6.12 added two things people asked for. One is a way to install another version or edition from
-the Dashboard - any release or pre-release of either edition - which says first what the change
-means, as the installer does when you switch (a change of edition turns every advanced capability
-off), and checks what it downloads as every install does. It was planned for v0.6.11 and not
-finished in time; it was built for v0.6.12 and is described [above](#switching). The
-other is a power action - sleep, hibernate or shut down - once every recovery waiting for a usage
-limit to reset has ended. It keeps every standard (H14 and F15 in [STANDARDS.md](STANDARDS.md), with
-A28 amended by the maintainer for its stop button), so it is in the standard edition, off until a person
-turns it on in the Dashboard.
-
-Then, after v0.6.13's fix of how Codex's engine is found, v0.6.14 brought the first part of the rest
-of the advanced edition: the six capabilities [above](#todays-capabilities) that follow the goal
-continuation, and with them Once more when unsure, Send now, Keep it on, the compatibility report
-and the three for a usage reset you pick. It was to be the first of several pre-releases and was
-published as a final instead (maintainer, 2026-10-10). v0.6.15 was a fix alone (maintainer, 2026-10-13), so the
-rest went to v0.6.16, which came in four pre-releases and is out: its first, v0.6.16-beta, built the
-six capabilities of stage 3c, and the next three a route of its own, other kinds of session and the
-usage capabilities. v0.6.18 then took two small capabilities of stage 5, Open Codex on a notice and the weekly
-update check, and published them as a final (maintainer, 2026-10-21). v0.6.19 then came in four pre-releases and is out (maintainer, 2026-10-26): its first, v0.6.19-beta, carried the chat inside the Dashboard, the restart of the watcher and the wake for a reset, and the others the rest of what it built. What was left of stage 5 was v0.6.20 (maintainer, 2026-10-26), which published each part as a pre-release as it was finished and is out; its local API and web view, remote control and view of other PCs moved on to v0.6.21 (maintainer, 2026-10-31) and from there to v0.6.22 (maintainer, 2026-11-04, when v0.6.21 became a hotfix). Each new capability is the advanced edition's alone, off until you
-turn it on, with a statement that names the standards it departs from. This is a direction, not a
-promise; [ROADMAP.md](ROADMAP.md) has the whole list: the two additions in its v0.6.12 section, what
-is built in its v0.6.14, v0.6.16, v0.6.18, v0.6.19 and v0.6.20 sections, and the rest in its v0.6.22 section, under the same
-headings as the last four bullets below.
-
-- **Recovery through the channels already in use** - several conversations at once,
-  empty-response recovery, an unloaded conversation through a queue that waits for it, a subagent
-  through its parent, keep going after a normal completion, and a prompt queue and recurring
-  wakes - all six built in v0.6.16's first pre-release, v0.6.16-beta (published first as v0.6.15-beta), and described
-  [above](#todays-capabilities).
-- **A route of its own, and other kinds of session** - a conversation nothing holds, run through
-  Codex's app server; CLI, TUI and IDE sessions; a full context compacted, then continued; another
-  model at capacity; a continuation with no words - all built in v0.6.16-beta.4, described
-  [above](#todays-capabilities); and a continuation inside the turn through a Codex Stop hook, built in v0.6.20 and
-  hidden because its measurement M4 failed (`codex-cli 0.162.0-alpha.17.2`, 2026-10-10, and `codex-cli 0.166.0-alpha.5.1`,
-  2026-10-31: Codex does not run the hook after a failed turn). (Codex's own retry settings stay in the product, hidden.
-  Their first route failed its measurement MB: Codex refuses the write under `model_providers.openai`
-  (`config/value/write`, -32600) on `codex-cli 0.162.0-alpha.17.2` (2026-10-16) and again on `codex-cli
-  0.166.0-alpha.5.1` (2026-10-31), by design - its built-in provider cannot be overridden. Their new route copies that
-  provider, with the retries set, into a provider of the product's own, given only to the Codex server the product
-  starts for its own turns and written nowhere in Codex's configuration; it is offered only once a Codex passes its
-  measurement MB2, which failed on `codex-cli 0.166.0-alpha.6` (2026-11-06): Codex refuses to resume (`thread/resume`,
-  -32600) a conversation made under its built-in provider under a provider of the product's own
-  (`modelProviderMismatch`), so they stay hidden because their measurement failed.)
-- **Around recovery** - usage analytics (the live usage meter and the wrap-up near a limit are built,
-  described [above](#todays-capabilities)); a provider status feed and push notifications through one courier process, the advanced edition's only
-  outbound network code; a local API and web view, remote control over Telegram and a read-only view
-  of other PCs; switching the Codex account on your command. *Open Codex* on a notice and a weekly update check while idle are
-  built in v0.6.18, and crash supervision and a wake timer for a reset in v0.6.19-beta, described
-  [above](#todays-capabilities).
-- **The chat inside the Dashboard** - chatting with a Codex conversation inside the Dashboard, reading it and
-  sending it a message: advanced only, off by default, on this PC only and never through a remote channel, with
-  "in progress" while a turn runs and the result once it ends, and approvals still answered in Codex. Built in
-  v0.6.19-beta, described [above](#todays-capabilities).
-- **Compatibility data for the advanced edition** - verdicts for each Codex engine in a file of its own, which
-  installed advanced editions fetch, and the compatibility reporter counting the advanced edition's outcomes as
-  "reported" without ever raising a verdict.
-- **Also moved here** - a continuation inside the turn through a Codex Stop hook (built, and hidden because its
-  measurement M4 failed on 2026-10-31), and Arabic and Hebrew (offered from
-  v0.6.20, every surface mirrored for them). Watching
-  several Codex homes, which the standard edition gains, was built in v0.6.16-beta, and the winget manifests for both
-  editions in v0.6.16 ([WINGET.md](WINGET.md)).
+# 두 판
+
+v0.6.11부터 Codex Auto Resume은 한 저장소에서, 같은 버전으로, 같은 때에 두 판으로 만들어 냅니다.
+**표준판**과 **고급판**입니다. 이 문서는 두 판이 각각 무엇인지, 고급판의 기능 하나하나가 무엇을 하고 무엇을
+감수하는지, 판을 고르고 바꾸는 방법, 그리고 다음에 올 것을 적습니다. 두 판이 지키는 기준은
+[STANDARDS.md](STANDARDS.md)에 id별로 있고, 이 문서가 기준을 id로 부를 때는 그것이 무엇인지 몇 마디로
+함께 적습니다.
+
+## 표준판
+
+표준판은 지금 있는 그대로의 제품에, 0군과 A~J군의 기준을 모두 지키는 것만 더한 것입니다
+([0.1](STANDARDS.md#0-두-판의-경계)). 릴리스가 표준판에 더하는 것도 그 기준을 지킵니다. 더한 것은 사용자가
+바꾸기 전까지 꺼져 있거나 그 앞 릴리스가 하던 대로 하며, 이미 하던 일은 어느 것도 느슨해지지 않습니다(0.2).
+표준판이 지키는 것 가운데 몇 가지는 이렇습니다.
+
+- 이어서 하기 메시지는 Codex 자신의 `codex queue`라는 한 경로로만, 정확한 id로 지정한 대화 하나에 보내며,
+  끝에 마커를 달아 그 마커로 전달을 증명합니다(A2, A3, A4).
+- 첫 이어서 하기 메시지가 이미 전달되었을 수 있으면 다시 보내지 않습니다(A6).
+- Codex 앱이 그 대화를 열어 두고 있을 때만 보냅니다(A11).
+- 스스로 아무것도 시작하지 않으며, Codex가 시작할 때도 그렇습니다(C4, F14).
+- Codex의 목표를 바꾸지 않고, 이름 붙일 수 없는 실패를 재시도하지 않고, 앱이 열어 두지 않은 대화를 깨우지
+  않습니다(0.5, A14).
+
+표준판에는 고급판의 코드가 하나도 없습니다. 표준판의 압축 파일과 설치 마법사는 `advanced/`를 넣지 않은
+트리들로 만들고, `build/edition_audit.py`가 릴리스를 빌드할 때마다 그 파일들의 바이트를 직접 읽어 고급판의
+어떤 것도 들어 있지 않음을 증명합니다([K1](STANDARDS.md#k-고급판-자체의-기준)). [안내서](GUIDE.md)가
+설명하는 것은 모두 표준판이며, GitHub에서 Codex에 추가한 플러그인도 표준판을 설치합니다.
+
+## 고급판
+
+고급판은 표준판에, 저마다 그 기준 가운데 적어도 하나를 일부러 벗어나고 어느 기준인지 밝히는 기능들을 더한
+것입니다(K4). 모든 기준을 지키는 기능이라면 표준판에 들어가야 합니다. 기능을 하나도 켜거나 지켜보게 하지
+않았다면 고급판은 표준판과 똑같이 동작하며, Codex에 보이는 플러그인 이름에 *Advanced*라는 낱말이 붙습니다.
+
+**켜기 전까지는 모두 꺼져 있고, 켜는 것은 대시보드에서 하나씩입니다.** 모든 기능은 꺼진 채 시작하며, 이 판을
+설치하거나 이 판으로 바꾸면 모두 꺼집니다. 다만 이 판을 제거하며 남겨 둔 것 위에 다시 설치하면, 업데이트처럼
+모든 선택이 그대로 남습니다(K2). 이 판의 대시보드에는 페이지가 하나 더 있습니다. 설정 다음의 마지막
+탭인 **고급 기능**입니다. 거기서 기능을 고르면 그 설명을 읽을 수 있습니다. 무엇을 하는지, 표준판은 대신
+무엇을 하는지, 어느 기준을 벗어나는지, 무엇이 잘못될 수 있고 어떻게 멈추는지, 그리고 지금 붙어 있는
+경고입니다. **켜기**를 누르면 설명과 모든 경고를 다시 보여 주며 한 번 더 묻고, '예'라고 답하는 것이 보여 준
+Codex 버전에 대해 그것들을 확인하는 것입니다. 그 확인 창에는 *켜 둔 채로 두기* 체크박스도 있으며, 체크를 풀지 않으면
+체크되어 있습니다(아래). **먼저 지켜보기**를 고르면 기능은 동작할 자리마다 질문을 받고
+무엇을 했을지 기록하지만, 실제로는 아무것도 하지 않습니다. 무엇을 했을지는 그 기능의 페이지에서 다른 카드들
+아래에 최근 30일 동안 세어 보여 줍니다. 답마다 말로, 그 기능이 동작했을 복구마다 한 번씩, 몇 번이었고 마지막이
+언제였는지입니다. 사용자가 요청한 진단 내보내기에도 같은 내용이 들어갑니다. 사용자가 정해 둔 것에 따라 동작하는 기능
+- 재설정 때의 메시지나 크레딧, 계속 이어 가는 대화, 대기열의 메시지 - 은 지켜보는 동안에도 정해 둘 수 있습니다. 무엇을
+언제 보냈을지는 그곳에서 세며, 그것을 위해 보내거나 쓰거나 읽는 것은 없고, 켜면 정해 둔 것이 그대로 남습니다
+(v0.6.16-beta.3부터). 읽는 동안 무언가 바뀌었으면 페이지가 다시 읽고,
+지금 상태로 다시 묻습니다(K3). 다시 읽을 수 없거나 관리자의 정책이 이제 그 기능을 거부하면, 아무것도 켜지
+않았다는 것과 그 까닭을 알려 줍니다. 페이지는 거기서 무엇을 하든 그 뒤에, 그리고 이곳이든 다른 곳이든 기능이
+켜지거나 꺼졌다고 워처가 알려 올 때마다 목록을 다시 읽습니다.
+
+**필요한 기능은 함께 켜집니다.** 한 기능이 다른 기능을 필요로 할 수 있습니다. 한도 근처에서 마무리하기와 한도
+근처에서 멈추기는 둘 다 사용량 미터가 필요합니다. 필요한 기능이 꺼진 상태에서 켜면, 관련된 설명을 모두 - 그 기능의
+설명, 그다음 필요한 기능 하나하나의 설명 - 보여 주며 한 번만 묻고, 그 '예' 한 번으로 모두 켜집니다. 관리자의 정책이 그중
+하나라도 거부하거나 어느 설명이든 바뀌었으면 아무것도 켜지지 않습니다. 기능의 페이지에는 무엇이 필요한지 적혀 있습니다.
+필요한 기능을 끄면 그것을 필요로 하는 기능이 먼저 꺼지고, 페이지는 그 기능들의 이름을 먼저 말합니다. 필요한 기능이 더는
+켜져 있지 않은 기능 - 꺼졌거나, 지켜보는 중이거나, 정책이 거부하거나, 이 PC에서 실패한 - 은 스스로 꺼지고 그 까닭을
+말합니다(K3, 2026-10-15 관리자가 고침).
+
+**다른 곳에서는 끄기만 됩니다.** 그 밖의 어느 곳 - Codex 안의 패널, 알림 영역 아이콘, 카드 - 에서도 기능을
+켤 수 없습니다. Codex의 도구(MCP)는 기능 목록을 보고 기능 하나나 모두를 끌 수 있으며, 클라이언트가 무엇을
+보내든 기능을 켜는 MCP 도구는 없습니다(K3). 페이지의 **고급 기능 모두 끄기**는 한 번에 모두 끕니다.
+
+**일시 정지는 모든 것을 멈춥니다.** 자동 복구가 일시 정지된 동안에는 어떤 기능도 Codex로 보내거나 Codex를 시작하지 않으며, Codex에 아무것도 보내지 않는 상태 서버와 Telegram 제어만 일시 정지를 확인하거나 풀 수 있도록 계속 답하고, 사용자가
+끈 대화나 취소한 복구는 기능에 넘기지 않으며, 보내기 직전에 들어온 일시 정지도 마지막 순간에 전송을 멈춥니다.
+전송이 거치는 모든 확인, 선점했다는 기록, 전송 직전의 마지막 확인은 여전히 표준판의 것입니다(K5).
+
+**상한.** 기능마다 하루에 보낼 수 있는 횟수가 전체와 대화 하나에 대해 따로 있고, 전송을 선점할 때 셉니다. 그
+위에 모든 기능을 합친 상한 하나가 한 시간에 전송 24번으로 서 있고 - 한 번의 전송은 몇 기능이 답했든 한 번으로 셉니다 -, 페이지에서 한 시간에 한 번까지 낮출 수는
+있어도 24번 위로 올릴 수는 없습니다. 기능 자신의 상한은 페이지에서 설명 옆에 보입니다. 모든 전송은 그 대화에 대한 표준판 자신의 한도에도 셈에 듭니다. 24시간 안에 다섯 번, 적어도 15분
+간격입니다(A20). 다만 A20을 벗어난다고 밝히는 기능은 다릅니다. Codex가 붐빌 때 짧은 재시도의 전송은 그 대신
+프로그램 자신의 용량 한도에 셈합니다. 하루 96번, 1분 간격입니다. 지금 보내기는 고른 복구 하나에 대해 15분
+간격을 건너뛰며, 그래도 하루 다섯 번 안에서입니다.
+
+**기능 둘, 전송 하나.** 두 기능이 같은 전송에 Codex가 함께 실을 수 없는 방식으로 답할 수 있습니다. 그러면 나중에 물은 쪽이 그 전송에서
+비켜 서며 - 이미 받아들인 쪽은 절대 아닙니다 - 기록이 전송을 실행한 것으로 적는 대신, 비켜 선 기능이 누구에게 왜 비켰는지를 적은 줄로 그렇다고
+말합니다. 각 기능은 자기 경우를 계속 맡으며, 아래 어떤 기능의 항목이 둘이 함께 적용된다고 말하는 곳에서는 둘 다 적용됩니다.
+
+**거절이 아니라 경고입니다.** 기능이 기대는 측정이 실패했거나 지금 쓰는 Codex 버전에서 한 적이 없는 것, 호환성
+등급이 이 PC에서 실패, 호환되지 않음, 알 수 없음인 것, 아직 모르는 Codex 버전은 설명에 경고로 나옵니다. 경고가
+있어도 켤 수 있으며, 켜는 것이 그 경고를 읽었다고 확인하는 것입니다(K6).
+
+**자동으로 검사함.** 쓰고 있는 Codex가 바뀌면 워처가 그 Codex에 버전과 자체 호출 목록(직접 만든 앱 서버 스키마), 기능
+목록을 한 번 묻고 그 밖에는 아무것도 묻지 않습니다. 로그인하지 않은 빈 임시 Codex 홈에서 창 없이 실행하고 그 홈은 지우며,
+앱 서버, 턴, 로그인은 시작하지 않습니다. 답을 얻지 못한 실행은 여섯 시간을 기다리며 한 빌드에 세 번까지 시도합니다. 이것은 측정이 아니며 그렇게 말합니다. 사람이 이전 Codex에서 측정한 기능이고 그 경로가 고급판 자체 서버에
+대한 자체 호출이면, 통과는 *호환됨: 이 Codex에서 자동으로 검사했고*로 시작해 자동 검사로는 Codex가 어떻게 동작하는지 볼 수
+없다고 말하고, 사람이 마지막으로 측정한 Codex를 알려 줍니다. *호환됨: 사람이 이 Codex에서 측정했습니다*는 다른 줄입니다. 이렇게
+읽힐 수 있는 기능은 다섯 가지입니다. 여기서 실행하는 턴, 용량이 찼을 때 다른 모델, 고른 한도에서 재설정 크레딧 쓰기, 재설정 때 내 메시지 보내기,
+사용량 미터입니다. 측정이 묻는 것의 대부분은 앱, 사용량 한도, 로그인, 실제 대화, 사람의 눈만 답할 수 있으므로 그런 것은 경고와
+함께 그대로 둡니다. 호출이 모두 그대로 있으면 그것만으로는 알 수 없다는 줄이 붙습니다. 자동 통과는 실패한 측정을 통과로 바꾸지
+않고(그렇다는 줄이 붙습니다), 측정이 좁힌 경로를 넓히지 않으며, 숨겨진 기능을 꺼내지 않습니다. 스키마에서 호출이 사라지면 그
+호출을 쓰는 모든 기능에 바로 경고가 나오고, 경로가 거기에 기대는 기능은 그런 경고가 늘 그렇듯 스스로 꺼집니다.
+
+**스스로 꺼지는 경우.** 설명이 개정되었을 때, 확인하지 않은 경고가 기능이 기대는 것이 잘못되었다고 말할 때,
+기능의 한 부분이 실패했을 때, 기능이 보낸 것이 전달을 증명할 수 없는 전송이 되었을 때, 그리고 켜져 있는 동안
+Codex가 업데이트되었을 때 기능은 스스로 꺼집니다. 페이지는 기능의 상태 아래에 그렇다는 것과 그 까닭을
+알려 줍니다. 그때 읽히는 설명으로 다시 켤 수 있습니다(K7). 한 번 더 보낸 이어서 하기 메시지가 그 뒤 두 번
+발견되면 그것을 다시 보낸 쪽이 꺼집니다. 불확실하면 한 번 더 보내기 자신이거나, 켜 둔 채로 둔 기능의 *불확실하면
+다시 보내기도*입니다.
+
+**켜 둔 채로 두기.** 기능을 켜면 따로 고르지 않는 한 켜 둔 채로 둡니다. **켜기**가 여는 확인 창의 글 아래에
+*켜 둔 채로 두기* 체크박스가 있어 체크를 풀지 않으면 체크되어 있고, 기능과 함께 켜지는 필요한 기능도 같은 선택을 따릅니다.
+체크를 풀면 기능만 켜지고 위에서처럼 스스로 꺼집니다. 이 PC에서 그 기능의 호환성 검사가 실패했으면 체크박스는
+체크가 풀린 채 움직일 수 없고, 기능은 그것 없이 켜집니다. 기능의 카드에서는 *켜 둔 채로 두기...*가 켜져 있지만 켜 둔
+채로 두지 않은 기능을 켜 둔 채로 두거나, 기능을 켜는 확인 한 번으로 - 그 자체의 경고, 그다음 설명과 필요한 기능 - 기능도 함께 켜고, 켜기가 거절되는 경우와 이 PC에서 그 기능의
+호환성 검사가 실패한 경우에는 거절됩니다. 켜 둔 채로 둔 기능은 켜져 있는 기능입니다. 목록과 페이지는 그 기능을
+*켜 둔 채로 두기*라고 보여 주고, 지켜보기로 바꾸면 켜 둔 채로 두기가 풀립니다. 켜 둔 채로 두면 위의 어느 경우에도, 새 Codex 버전에도 스스로 꺼지지 않습니다. 페이지는 그 가운데 가장 심각한 것을
+다시 켤 때까지 기능의 상태 아래에 적어 두고, 기능의 한 부분이 실패하면 그 복구 하나만 건너뛰며, 전달을 증명할 수
+없게 된 전송은 표준판이 그런 전송을 붙들어 두듯 붙들어 둡니다. 읽을 수 없는 Codex 버전이나 호환성 등급은 여전히
+기능을 멈춰 두고, 상한은 그대로이며, 여기서든 Codex에서든 고급 기능을 한꺼번에 모두 꺼서든 끄는 것은 언제나 되고
+다시 스스로 꺼지게 됩니다. 함께 그 자체의 경고를 본 뒤 *불확실하면 다시 보내기도*를 고를 수 있습니다. 그러면 그런
+전송은 아래의 불확실하면 한 번 더 보내기 규칙에 따라 한 번 더 보내지므로, 그 기능은 그 기능이 벗어나는 기준에서도
+벗어나며, 관리자의 정책이 불확실하면 한 번 더 보내기도 허용할 때만 됩니다. 다시 보낸 이어서 하기 메시지가 두 번
+발견되면 이 선택이 꺼지고 기능은 켜진 채로 남습니다. 호환성 보고서는 Codex에 아무것도 보내지 않으므로 이
+선택이 없습니다. 모든 기능에 켜 둔 채로 두기가 있으며, 언제나 사람이 고릅니다. 켤 때의 체크박스로, 또는 그
+기능의 카드에서 고릅니다. 켜 둔 채로 두지 않고 이미 켜져 있던 기능은 업데이트 뒤에도 그대로이며, 직접 고를
+때까지 켜 둔 채로 두지 않습니다. 정책은 켜 둔 채로 둔 기능도 다른 기능처럼 그 기능 자체의 id로
+낮춰 읽으며, 켜 둔 채로 두기에만 닿는 정책 값은 없습니다(K8).
+
+**관리자의 정책.** `HKEY_LOCAL_MACHINE`이나 `HKEY_CURRENT_USER`의 `Software\Policies\CodexAutoResume` 아래 세
+값으로, 읽기만 하고 쓰지 않습니다. `ForbidAdvanced`(아무것도 켜거나 지켜볼 수 없음), `AllowedCapabilities`(적힌
+id만 가능), `ForceShadow`(지켜보기만, 켜기는 안 됨)입니다. 두 곳이 모두 셈에 들고 둘을 합치면 더 엄격한 쪽이
+되며, 읽을 수 없는 값은 가장 엄격하게 봅니다. 그중 하나가 적용되면 페이지가 그렇다고 알려 줍니다. 표준판의 정책
+키처럼, 협조하는 설치본이 따르는 것이지 잠금이 아닙니다(K6).
+
+고급판이 기억하는 것은 따로 둡니다. 어느 기능이 켜져 있는지, 저마다 얼마나 썼는지, 무엇을 했는지, 기능마다
+사용자가 고른 선택, 사용자가 쓴 규칙, 어느 기능이 어느 중단을 맡았는지, 분류하지 못한 실패의 표본, 재설정 규칙과 사용량 구간에서 센 것, 그리고 보내거나 취소하거나 끝날 때까지는 재설정 때 보내려고 쓴 메시지의 글은
+`config/advanced/advanced.sqlite`에 정해진 낱말과 id와 숫자, Codex 자체의 오류 코드로만 두며 - 오류나 대화의
+글은 한 글자도 두지 않으며, 사용자의 글은 보내기를 기다리는 메시지(재설정용, 대기열, 채팅에 입력한 것)의 글, 기록을 위해 30일 동안 두는 조종한 줄, 대기열의 메시지와 함께 보내는 그림의 사본뿐입니다 - 그 어느 것도 표준판의 상태에 쓰지 않습니다. 고급판의 네트워크 코드는 쿠리어 하나뿐이며, *휴대폰이나 메일로 알림 보내기*, *이 PC의 상태를 브라우저나 스크립트로 읽기*, *Telegram으로 복구 제어하기*, *OpenAI 서비스 상태 보기*가 켜져 있을 때만 돕니다(아래). GitHub에 닿는 기능은 둘입니다. 호환성 보고서는 사용자가 설치한 GitHub CLI인 gh에게
+GitHub에 닿아 달라고 하며, 그것도 사용자가 대시보드에서 시작할 때뿐입니다(아래). *일주일에 한 번 업데이트 확인*은 설치된
+`bootstrap.ps1 -CheckOnly`를 일주일에 한 번 돌립니다(아래). 고급판의 압축 파일에는 기능의 경로가 어떤 Codex 버전에서
+동작하는지 이 프로젝트가 재 보는 측정 도구도 들어 있습니다. 사람이 요청하지 않으면 아무것도 그것을 돌리지
+않으며, 무엇을 하는지는 [SECURITY.md](SECURITY.md)에 있습니다.
+
+비밀을 저장하는 기능은 둘입니다. *휴대폰이나 메일로 알림 보내기*는 사용자가 입력한 주소, 토큰, 비밀번호를, *이 PC의 상태를 브라우저나 스크립트로 읽기*는 자기가 만든 토큰을 Windows 자격
+증명 관리자에 그 기능 자신의 이름으로 두며, 데이터베이스나 설정 파일이나 로그에는 결코 두지 않습니다. 계정 바꾸기의 저장된 계정이 또 하나의 비밀입니다. Codex 로그인 파일의 사본을 Windows 데이터 보호로 봉인해 제품 자신의 폴더에 둡니다(B11).
+
+## 지금의 기능
+
+이전 버전이 설치된 프로그램에 주던 *다른 Python 버전으로 실행*은 없어졌습니다. 제품이 더는 Python 프로그램이 아니어서
+고를 Python이 없기 때문입니다([아래](#다른-python-버전으로-실행)).
+
+쉰 가지입니다. 스물세 가지는 복구하는 방식, 복구하는 대화, 또는 턴 다음에 오는 일을 바꾸고, 두 가지는 다른 곳에서
+알려 주며 - 휴대폰이나 메일로 보내는 알림과, 개요에 보이는 OpenAI 서비스 상태 - 세 가지는 사용자의 브라우저나 스크립트가
+이 PC의 상태를 읽고, 일시 중지와 취소를 하고, 네트워크에서 닿게 하며, 두 가지는 연결한 Telegram 대화에서 명령을 받고, 한 가지는 사용량과 토큰이 어디에 쓰이는지
+보여 주고, 세 가지는
+사용자가 고른 때에 보내며 - 사용량 재설정 때의 두 가지와 대기열의 메시지 - 한 가지는 지금 실행 중인 턴에 한 줄을
+더하고(Codex 앱은 그 줄을 실행 중인 턴 안에 내 메시지로 보여 주며 기록에도 남습니다) 세 가지는 사용량 한도에 닿기 전에 동작하고
+- 사용량 미터와, 그것이 필요한 마무리와 강제 중단 - 한 가지는 쉬고 있는 5시간 창을 일찍 시작하고(v0.6.20), 한 가지는 Codex 계정을 바꾸고, 한 가지는 사용량 한도에서 저장한 다른 계정으로 바꾸고, 한 가지는 기다리는 대화를 Codex에서 열어 보낼 수 있게 하고, 한 가지는 일주일에 한 번 업데이트를 확인하고, 한 가지는 고른 작업이 끝나면 이 PC를 절전하거나 끄고, 두 가지는 워처와 PC를 돌봅니다 - 워처가 예기치 않게 멈추면 다시 시작하기와,
+재설정 때 이 PC 깨우기 - 그리고 네 가지는 동작입니다. 더 긴 메시지는 메시지를 더 길게 해 줄
+뿐이고, 알림에서 Codex 열기는 알림을 누르면 대화를 보여 줄 뿐이며, 대시보드에서 대화와 채팅하기는 사용자의 메시지를 보내고,
+호환성 보고서는 사용자만 시작합니다. 다섯 가지는 저마다 이미 한 측정 하나에 기대고 - 앞의 세 가지, 대화를 열 때
+실행되도록 대기열에 넣기, 그리고 `codex-cli 0.165.0-alpha.1.2`에서 한 MOPEN에 기대는 기다리는 대화를 Codex에서 열기 - v0.6.16-beta.4에서 더한 다섯 가지(여기서 대화 실행하기, 다른 세션 대화 복구하기, 가득 찬 대화 압축하기, 용량이 찼을 때 다른 모델, 말 없이 이어서 하기)는
+모두 이미 한 측정에 기대고, 네 가지(재설정 크레딧, 재설정 메시지, 사용량 미터, 강제 중단)는 `codex-cli 0.162.0-alpha.17.2`에서 한 측정에 기대며 강제 중단은 더 새 버전에서도 다시 했습니다.
+여섯 가지는 나중에 한 측정에 기대며 - 재설정 때 PC 깨우기(MWAKE)와 사용량과 토큰 분석(MTOK)은 새로 더해졌다가 2026-11-08에 `codex-cli 0.167.0-alpha.3.2`에서 했습니다: MWAKE는 실패, MTOK는 통과 - Codex 계정 바꾸기는 통과한 MA에, 그 단추는 `codex-cli 0.166.0-alpha.5.1`에서 2026-11-02에 통과한 MALR(로그인한 뒤 제품이 Codex를 다시 시작하는 것)에 기대고(로그인만 보는 MAL은 같은 버전에서 2026-11-01에 실패했습니다), 채팅은 아래 그 절이 말하듯 이미 한 M7, MC1, MC2에 기대고, 5시간 창 일찍 시작은 `codex-cli 0.165.0-alpha.1.2`에서 2026-10-29에 한 MANCHOR에 기대고, 실행 중인 턴에 한 줄 더하기는 같은 날 `codex-cli 0.165.0-alpha.1.2`에서는 실패하고 2026-11-08에 `codex-cli 0.167.0-alpha.3.2`에서 통과한 MSTEER2에 기대며, 나머지 열일곱 가지는 측정에 기대지 않습니다. 이미 한 측정은 모두 프로젝트 관리자의 PC에서
+손으로, 처음에는 `codex-cli 0.158.0-alpha.2.1`로, 다시 `codex-cli 0.162.0-alpha.17.2`로, 이번 릴리스의 기능이 기대는 것은
+`codex-cli 0.163.0-alpha.10.2`(2026-10-17)로 한 번 더 했으며 - 마커 없는 이어서 하기, 여러 대화 동시에, 목표 이어서 하기가 대화를 열 때를 위한
+대기열 옆에서 어떻게 놓이는지를 정하는 MQO, MQP, MQG는 같은 버전으로 2026-10-20에 했으며 - 2026-11-08에는 고급판 재측정이 로그인, 크레딧, IDE 입력 없이 할 수 있는 읽기를 모두 `codex-cli 0.167.0-alpha.3.2`에서 다시 했으며(아래 절들은 각 측정을 처음 한 버전을 적고, 가장 새 버전은 기록에 있습니다) - 기록은
+[`docs/evidence/live/`](evidence/live/)에 있습니다.
+다른 Codex 버전에서는, 그리고 아직 하지 않은 측정에는, 기능의 설명에 그 버전에서 측정한 적이 없다는 경고가 붙습니다.
+
+### Codex와 함께 시작
+
+**하는 일.** Codex가 플러그인의 서버를 시작할 때, 자동 복구가 일시 정지되지 않았고, 워처가 돌고 있지 않고,
+설치가 진행 중이 아니면, Windows의 WMI를 통해 Codex가 종료하며 닫는 작업 개체(job) 바깥에서 워처를 시작합니다.
+그래서 Codex를 닫아도 워처는 계속 돕니다. 이 설치본 자신의 실행기만 시작하고, 두 번째 워처는 시작하지 않으며,
+스스로는 아무것도 보내지 않습니다. Codex는 대화를 열 때 플러그인의 서버를 시작합니다. Windows가 시작된 뒤
+트레이에서 기다리는 Codex 앱은 플러그인을 시작하지 않으므로, 대화를 열 때까지는 아무것도 워처를 시작하지
+않습니다. 로그인 직후부터 워처가 돌게 하려면 *Windows 로그인 시 실행* 설정도 함께 켜 두세요. 둘 다 켜도 두
+번째 워처는 시작되지 않습니다.
+
+**도움이 될 때.** 로그인할 때 워처가 시작되게 두지 않았고, Codex에서 작업할 때는 늘 워처도 돌기를 바랄 때입니다.
+표준판은 여기서 아무것도 시작하지 않습니다. Codex 안에서 시작한 워처는 Codex가 닫힐 때 끝나므로, 그렇다고
+적고 사용자가 직접 워처를 시작하기를 기다립니다(F14).
+
+**감수하는 것.** 이 기능의 목적은 Codex가 자기 플러그인에 일부러 건 제한을 벗어나는 것 하나뿐입니다. WMI가
+꺼져 있거나 정책이 WMI를 통한 프로세스 시작을 막으면 아무것도 시작되지 않고 그 이유가 로그에 남습니다. 그
+정책을 바꾸라고 요청하는 일은 없습니다.
+
+**벗어나는 기준.** [C4](STANDARDS.md#c-네트워크)(아무것도 저절로 일어나지 않으며, 시작할 때도 그렇다)와
+[F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(제품이 시작하는 프로세스는 정해진 목록이고, WMI를 거치는 경로는
+거기에 없다).
+
+**상한.** 스스로 아무것도 보내지 않으므로 적용될 일이 없습니다.
+
+**측정 MW: 통과.** Codex가 플러그인에 만들어 주는 것과 같은 작업 개체 안에서 WMI를 통해 시작한 프로세스가 그
+작업 개체 바깥에 놓였고, 작업 개체를 닫은 뒤에도 돌고 있었습니다. 이렇게 시작한 워처가 Codex 자체보다 오래
+사는 것을 사람이 지켜본 적은 아직 없으며, [LIVE_ACCEPTANCE.md](LIVE_ACCEPTANCE.md)가 그 확인을 요구합니다.
+
+### 워처가 예기치 않게 멈추면 다시 시작
+
+**하는 일.** 워처의 실행기가 워처의 부모로서 그 곁에 계속 실행됩니다. 워처가 예기치 않게 멈추면 - 사용자가
+멈춘 것도, 업데이트나 제거 프로그램이 멈춘 것도, 메모리 보호가 멈춘 것도, 이 설치에 다른 워처가 이미 돌고
+있어서 멈춘 것도 아니면 - 실행기가 5초 뒤에 다시 시작합니다. 한 시간에 최대 세 번입니다. 한 시간에 세 번째로
+다시 시작한 뒤에는 멈춘 채로 둡니다. 대시보드는 표준판과 같이 *예기치 않게 멈춤*이라고 표시하고, 알림
+하나(*워처가 멈춘 채로 있습니다*)가 그렇게 알립니다. 이 알림은 **클릭할 때까지 화면에 두기**에서 따로
+고를 수 있는 종류입니다. 다시 시작된 워처는 모든 워처가 시작할 때처럼, 무엇이든 보내기 전에 하던 일을
+먼저 확인합니다.
+
+**도움이 될 때.** 자리를 비운 동안에도, 무언가 때문에 워처가 비정상 종료하더라도 복구가 계속되기를 바랄
+때입니다.
+
+**감수하는 것.** 시작할 때마다 다시 실패하는 워처는 멈춘 채로 두기 전까지 한 시간에 세 번 시작되므로, 같은
+문제가 세 번 일어날 수 있습니다. 실행기는 워처가 도는 동안 작은 크기로 메모리에 남아 있습니다. 실행기
+스스로 무언가를 끝내는 일은 없으며, 끝난 것을 다시 시작할 뿐입니다. 다시 시작할 때마다 종료 코드와 함께
+고급 상태에 7일 동안 남습니다.
+
+**벗어나는 기준.** [F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(제품이 시작하는 프로세스는 정해진 목록이고,
+워처 곁에 남는 실행기인 제품 자신의 두 번째 `CodexAutoResume.exe`는 거기에 없다)와
+[F8](STANDARDS.md#f-컴퓨터에-남기는-흔적)(상주하는 도우미가 없다. 실행기가 워처의 부모로 남는다).
+
+**상한.** Codex에 아무것도 보내지 않으므로 적용될 일이 없습니다. 측정에 기대지 않습니다.
+
+### 재설정 시각에 이 PC 깨우기
+
+**하는 일.** 사용량 한도, 재설정 크레딧, 또는 직접 쓴 메시지가 재설정을 기다리면, 그 시각에서 고른 분만큼
+앞선 때로 깨우기 타이머를 맞춥니다(**재설정 몇 분 전에 깨울지**: 1, 2, 5분, 기본 2분). 그래서 잠자던 PC가
+깨어나고 워처가 곧바로 확인합니다. 지금 쓰는 전원에서 Windows의 **절전 모드 해제 타이머 허용**이 이미
+허용되어 있을 때만 그렇게 합니다(제어판 > 전원 옵션 > 설정 변경 > 고급 전원 관리 옵션 설정 변경 > 절전 >
+절전 모드 해제 타이머 허용). 제품은 그 설정을 읽기만 하고 절대 바꾸지 않습니다. 시각이 바뀌면 타이머를
+옮기고, 기다리는 것이 없거나, 복구가 일시 정지되었거나, 기능을 끄거나, 워처가 멈추면 거둡니다. 타이머는
+워처의 프로세스에 속하므로 워처가 끝나면 Windows가 함께 없앱니다. 깨우는 것 말고는 바뀌는 것이 없으며,
+모든 복구는 전과 같이 확인됩니다.
+
+**도움이 될 때.** 사용량 한도가 재설정을 기다리는 동안 이 PC가 잠들고, 다음에 PC를 깨울 때가 아니라
+재설정 시각에 작업이 이어지기를 바랄 때입니다.
+
+**감수하는 것.** 노트북이 가방 안이나 덮개를 닫은 채로 깨어날 수 있습니다. Windows가 배터리에서도 해제
+타이머를 허용하면 배터리로도 깨어나며, 자체 설정에 따라 다시 잠들 때까지 깨어 있습니다. 최신 방식으로
+잠드는(모던 스탠바이) 일부 PC는 이런 타이머로 아예 깨어나지 않습니다. 그런 PC에서는 표준판의 **작업이
+기다리는 동안 이 PC를 깨어 있게 하기**가 방법입니다.
+
+**벗어나는 기준.** [C4](STANDARDS.md#c-네트워크)(스스로, 일정에 따라 일어나는 일은 없다. 이 기능은 스스로
+정한 시각에 PC를 깨운다)와 [B16](STANDARDS.md#b-무엇을-어떻게-읽는가)(Windows에는 정해진 질문만 묻는다. 전원
+계획의 절전 모드 해제 타이머 허용 값도 묻는다). 컴퓨터 전체에 걸친 설정은 아무것도 바꾸지 않습니다(F1 유지).
+
+**상한.** Codex에 아무것도 보내지 않으므로 적용될 일이 없습니다. **측정 MWAKE: 실패** (`codex-cli 0.167.0-alpha.3.2`, 2026-11-08) - 모던 스탠바이로 절전하는
+노트북에서 180초 타이머가 울렸지만 PC는 약 6분 뒤 마우스를 움직였을 때에야 스탠바이에서 나왔습니다. 설명서는 이를 켤 때
+확인하는 경고로 보여 줍니다.
+
+### 마커 없는 이어서 하기
+
+**하는 일.** 표준판이 끝에 붙이는 마커 없이 이어서 하기 메시지를 보냅니다. 메시지는 Codex 자신의 앱 서버를
+통해(`thread/queue/add`), 중단에서 만든 id를 달고 대화의 큐에 들어가며, Codex가 메시지에 보관하는 그 id가
+도착을 증명합니다. 상한을 넘으면 이어서 하기 메시지는 표준판처럼 마커를 달고 갑니다.
+
+글이 붙은 전송은 모두 이것이 맡습니다. 대화를 열 때를 위해 대기열에 넣는 이어서 하기 메시지도 사용 중인 Codex에서
+측정 MQO가 통과했다면 마커 없이 자기 id를 달고 실어 보내며, 대화를 열면 그 id로 대화의 기록에서 메시지가 발견됩니다. MQO가 통과하지 않은
+곳과 다른 Codex 세션이 붙든 대화로 가는 이어서 하기에서는 비켜 서고, 평소의 전송이 마커를 달고 갑니다. 여러 대화 동시에의 전송은 MQP가
+통과한 곳에서는 함께 응답을 기다리고, 아니면 하나씩 갑니다. 말 없이 이어서 하기 옆에서는, 그쪽이 글 없이 가는 경로를 맡고 이쪽은 글이 붙은 전송을 맡습니다.
+
+**도움이 될 때.** 이어서 하기 메시지가 끝에 `[codex-auto-resume:…]` 없이, 대화 속의 평범한 글로 읽히기를 바랄
+때입니다.
+
+**감수하는 것.** Codex의 한 버전에서 측정한 앱 서버 요청 하나에 기대고 있어서, 다른 버전은 그 요청을 거부하거나
+id를 더 이상 보관하지 않을 수 있습니다. 도착을 증명할 수 없으면 - 앱 서버가 거부하거나 답하지 않거나, 메시지가
+끝내 나타나지 않으면 - 그 이어서 하기는 표준판이 그러듯 불확실한 것으로 다룹니다. 다시 보내지 않으며, 기능은
+스스로 꺼집니다. 모든 확인과 한도는 그대로입니다.
+
+**벗어나는 기준.** [A2](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(보내는 경로는 `codex queue` 하나뿐이다),
+A4(이어서 하기 메시지마다 마커를 달고, 그 마커가 발견될 때만 전달된 것으로 본다),
+[B3](STANDARDS.md#b-무엇을-어떻게-읽는가)(Codex의 상태는 큐, 큐에 넣은 메시지의 회수, 플러그인 명령으로만
+바뀐다), B4(앱 서버에는 사용량 조회와 큐에 넣은 메시지의 회수만 요청한다).
+
+**상한.** 하루 48번, 대화 하나에 5번입니다. 5번은 표준판 자신의 대화당 한도입니다.
+
+**측정 M7: 통과.** 앱 서버가 그런 id를 달고 넣은 메시지를 받아들였고, `/compact`라는 글을 명령으로 실행하지 않고
+평범한 글로 전달했습니다. **MQO: 통과** (`codex-cli 0.163.0-alpha.10.2`): 대화를 아무도 붙들지 않은 동안 열 때를 위해 대기열에 넣은
+그런 메시지가 대화를 열자 본인의 메시지로 한 번 실행되었고 id로 발견되었습니다. **MQP: 통과**(같은 버전): 둘을 동시에, 각각 자기 세션에서
+넣었더니 각각 자기 대화에만 들어갔습니다. 다른 버전에서는 큐가 마커를 달고 메시지를 싣고 전송은 하나씩 갑니다.
+
+### 턴 안에서 이어서 하기
+
+**측정이 실패해서 숨겨져 있습니다.** 제품 안에 만들어진 채로 숨겨 둡니다. 측정 M4가 `codex-cli 0.166.0-alpha.5.1`(2026-10-31)에서
+실패했습니다. Codex는 끝난 턴 뒤에는 플러그인의 Stop 훅을 실행하지만 실패한 턴 뒤에는 실행하지 않는데, 이 기능에 필요한 것이 바로 그 경우입니다.
+`codex-cli 0.162.0-alpha.17.2`(2026-10-10)에서도 실행할 플러그인 Stop 훅이 아직 없어 실패했습니다. Codex가 실패한 턴 뒤에도 Stop 훅을 실행하고
+사용 중인 Codex에서 측정 세 가지 - MHK(Codex가 플러그인의 Stop 훅을 선언받는 형식), M4(실패한 턴 뒤에 Codex가 플러그인의 Stop 훅을 실행한다),
+M4B(Codex가 훅의 답을 따른다 - 턴이 콘솔 창 없이 이어진다) - 가 통과해야 내놓습니다. 그때까지 행도, 설명도, 스위치도 보이지 않습니다.
+
+**하는 일.** 턴이 짧은 일시적 실패(연결 끊김, 시간 초과, 서버 오류, 스트림 중단 가운데 재시도 시간의 첫 대기가 1분
+이하인 것)로 멈추면, 턴이 끝날 때 Codex가 시작하는 이 제품의 작은 프로그램인 Stop 훅이, 워처가 기다렸다가 새 메시지를
+보내는 대신 표준 이어서 하기 메시지와 그 마커로 Codex에 그 턴 안에서 바로 계속하라고 요청합니다. Codex가 훅을
+신뢰할지 한 번 묻습니다. Codex에서 예라고 답하세요. Codex가 넘겨주는 것에서는 대화와 턴의 id만 읽고, 마지막 턴은
+Codex의 기록에서 읽기만 합니다. 훅은 워처 자신의 파일에서 워처의 점유와 같은 잠금 아래 이어서 하기를 점유하므로,
+둘이 한 실패를 함께 이어 가는 일은 없습니다. 워처가 먼저면 훅이 비켜 서고, 훅이 먼저면 워처가 그 복구를 15분 동안
+붙들어 두었다가 대화가 이미 나아간 것을 확인합니다. 한 턴은 이렇게 한 번만 이어집니다. 몇 시간을 기다리는 사용량 한도와
+정상적으로 끝난 턴(대화 계속 이어 가기)은 훅이 맡지 않습니다. 켜져 있는 동안에는 그 선언이 이 제품의 플러그인 사본 -
+설치본의 것과 Codex가 보관하는 사본 - 에 쓰이고, 끄면, 고급 기능을 모두 끄면, 판을 바꾸면 지워집니다.
+
+**도움이 될 때.** 짧은 실패가 첫 대기와 새 메시지가 아니라 몇 초로 끝나기를 바랄 때입니다.
+
+**감수하는 것.** Codex의 훅 방식은 이 제품이 쓰는 어떤 부분보다 자주 바뀝니다. 새 Codex 버전은 훅을 더 실행하지 않거나,
+답을 무시하거나, 선언을 다르게 읽을 수 있습니다. Codex가 계속하지 않으면 워처가 붙들어 둔 뒤 평소처럼 대화를
+복구합니다. 2초 안에 판단하지 못한 훅은 턴이 원래대로 끝나게 둡니다. 훅을 신뢰할지 묻는 것은 Codex 자신의 확인이며,
+결코 건너뛰지 않습니다.
+
+**벗어나는 기준.** [A2](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(보내는 경로는 `codex queue` 하나뿐이다),
+A5(보낼지는 워처 자신의 점유만이 정한다), A26(이어서 하기는 대화의 대기열에 더하는 메시지다),
+[B3](STANDARDS.md#b-무엇을-어떻게-읽는가)(Codex의 상태는 대기열 명령과 플러그인 명령으로만 바뀐다 - 여기서는
+플러그인 사본의 훅 선언), [F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(Codex가 정해진 목록에 없는 훅 프로그램을 시작한다).
+
+**상한.** 하루 48번, 대화 하나에 5번입니다. 훅의 이어서 하기는 하나하나가 표준판의 하루 5번, 15분 간격에 점유로 세어지고,
+워처의 것도 훅 쪽에 똑같이 세어집니다. **측정 MHK는 통과했고 M4는 실패했으며 M4B는 아직 측정하지 않음** - M4는 실행할 플러그인 Stop 훅이 없던
+`codex-cli 0.162.0-alpha.17.2`(2026-10-10)에서 실패했고, 끝난 턴 뒤에는 훅을 실행하지만 실패한 턴 뒤에는 실행하지 않은
+`codex-cli 0.166.0-alpha.5.1`(2026-10-31)과 `codex-cli 0.167.0-alpha.3.2`(2026-11-07)에서 다시 실패했습니다. 측정이 실패해서 숨겨져 있으며, 셋이 모두 통과할 때까지 그렇습니다.
+
+### 목표 이어서 하기
+
+**하는 일.** 사용량 한도에만 해당합니다. 한도 때문에 대화의 Codex 목표가 멈췄고, Codex 앱이 그 대화를 열어 두지
+않은 동안 이어서 할 차례가 되면, Codex 자신의 앱 서버를 통해(`thread/goal/set`) 이미 있는 그 목표를 다시
+활성으로 돌립니다. 그러면 앱이 다음에 그 대화를 열 때 Codex가 목표를 이어 갑니다. 목표를 새로 만들지 않고,
+목표의 글은 읽지도 바꾸지도 않습니다. 앱이 대화를 열어 두고 있으면 이어서 하기 메시지는 표준판처럼 Codex의
+큐로 갑니다. 다만 지금 쓰는 Codex 버전에서 측정 M2b가 통과했다면 - 지금까지는 `codex-cli 0.167.0-alpha.3.2` -
+M2b가 한 그대로 멈춘 목표를 먼저 활성으로 돌린 뒤 이어서 하기 메시지를 그 대화의 큐에 넣습니다. 이 기능이 활성으로
+돌린 목표가 대화를 이어 가는 동안 표준 이어서 하기는 최대
+10분까지 기다리므로, 둘이 함께 돌지 않습니다. 다른 Codex 세션이 붙든 대화는 이 기능이 깨울 대화가 아니며, 그 이어서 하기는 이 기능이 없을 때처럼 그
+세션으로 갑니다.
+
+**도움이 될 때.** 목표를 두고 하던 작업이 사용량 한도로 멈췄고 그 대화를 열어 두지 않을 때입니다. 표준판에서는
+그 목표가 사용자가 직접 재개할 때까지 멈춘 채로 남습니다.
+
+**감수하는 것.** 측정 M2에서, 이렇게 활성으로 돌린 목표는 앱이 대화를 열어 두는 동안에는 이어지지 않았습니다.
+그래서 지금 쓰는 Codex 버전에서 M2b가 통과하지 않았다면 앱이 열어 두지 않은 대화에서만 동작하고, M2b가 통과한
+곳에서는 목표를 활성으로 돌린 뒤 이어서 하기 메시지를 큐에 넣어 그런 대화에서도 동작합니다. 같은 측정에서 앱이 대화를 다시 불러오자, 설명이 말하듯
+목표는 다시 살아 있었습니다. 다만 [`docs/evidence/live/`](evidence/live/)의 기록에는 실패 판정만 남아 있고,
+앱이 대화를 열 때 Codex가 그 목표를 스스로 이어 가는 것을 끝까지 따라가 본 사람은 아직 없습니다. 다른 Codex
+버전은 목표를 다르게 다룰 수 있습니다. 결과를 확인할 수 없으면 - Codex가 답하지 않거나, 목표가 활성으로 읽히지
+않으면 - 그 중단은 다시 시도하지 않으며 기능은 스스로 꺼집니다. 기능을 꺼도 이미 활성으로 돌린 목표는
+그대로이니, 멈추려면 Codex에서 목표를 일시 정지하세요.
+
+**벗어나는 기준.** [0.5](STANDARDS.md#0-두-판의-경계)(목표의 상태는 바꾸지 않는다), A2(보내는 경로는 하나뿐이다),
+A11(앱이 열어 두지 않은 대화에는 아무것도 하지 않는다), A20(이어서 하기 메시지는 대화 하나에 24시간 동안 최대 5개), B3, B4, [H2](STANDARDS.md#h-사용자의-제어)(무엇도
+프로그램이 고정한 한도를 옮길 수 없음. A20의 한도는 엔진의 것이다).
+
+**상한.** 하루 24번, 대화 하나에 5번입니다. 워처가 확인한 사용량 한도 재설정 - 중단이 사용량 한도였고, 예상 재설정
+시각이 지났으며, 보내기 전에 잰 사용량에 여유가 있음 - 에서의 이어서 하기는 대화 하나의 5번에도, 표준판의 하루 5번에도
+세지 않으므로, 재설정마다 멈추는 목표는 재설정마다 다시 활성이 됩니다. 두 이어서 하기 사이의 15분, 하루 24번, 모든
+고급 기능을 합한 시간당 상한, 모든 복구 확인은 그대로이고, 확인된 재설정에 답하지 않는 이어서 하기 - 실패한 턴 뒤의
+것이나 재설정 시각이 없는 것 - 는 전처럼 5번에 셉니다.
+
+**측정 M2: 실패.** 앱이 대화를 열어 두고 있을 때에 대한 것이며(`codex-cli 0.167.0-alpha.3.2`에서도 다시: 목표는 Codex 저장소에는 활성으로 읽혔지만 앱은 계속 일시 중지로 보여 주고 턴을 돌리지 않았습니다), 설명에 경고로 나옵니다. **측정 M2b: 통과.**
+`codex-cli 0.167.0-alpha.3.2`에서, 큐에 넣은 턴과 함께 활성으로 돌린 목표가 앱이 대화를 열어 두고 있는 동안에도
+이어 갔습니다. 그래서 그 버전에서는 그런 대화에서도 동작하고, 다른 버전에서는 앱이 열어 둔 대화에 표준 이어서 하기만
+갑니다.
+
+목표 이어서 하기와 마커 없는 이어서 하기가 둘 다 켜져 있고 목표가 해당되면, 전송은 목표 이어서 하기가 맡습니다.
+
+### Codex가 붐빌 때 짧은 재시도
+
+**하는 일.** Codex가 용량이 찼다고 하면 - Codex 자체의 오류 코드 `serverOverloaded`, 표준판이 이미 복구하는
+서버 오류 - 더 빨리, 더 자주 다시 시도합니다. 실패 뒤 약 1분, 이어서 2분, 4분, 5분이며, 각각 최대 5분의
+1만큼 늘어나고, 적어도 1분 간격으로, 한 대화에 하루 최대 96번입니다. 페이지에서 고른 시간 동안 - 1시간에서
+24시간까지, 기본은 2시간 - 작업의 첫 실패부터 시계로 재어 이렇게 합니다. 그 뒤에는 표준판의 대기와 한도가
+다시 적용되며, 그 때문에 작업이 끝날 수 있습니다. 시도마다 Codex의 큐로 가는 평범한 이어서 하기 메시지이며,
+마커가 붙습니다. 다른 서버 오류, 요청 제한, 사용량 한도는 표준판의 대기를 그대로 따릅니다.
+
+**도움이 될 때.** Codex가 한동안 붐비고, 표준판의 재시도 간격대로 기다렸다가 네 번 시도한 뒤 멈추기보다
+계속 시도하기를 바랄 때입니다.
+
+**감수하는 것.** 붐비는 서비스에 자주 다시 시도하면 부하가 늘고, 다시 실패할 수 있는 이어서 하기 메시지에
+사용량을 쓰며, 시도마다 대화에 보이는 메시지가 됩니다. 모든 기능을 합친 상한에 닿아 있는 동안에는 용량
+오류를 표준판과 똑같이 다룹니다. 이 기능이 얼마나 오래 답하든, 프로그램 자체는 한 작업을 시계로 24시간보다
+오래, 하루 96번보다 많이, 1분보다 짧은 간격으로 다시 시도하지 않습니다.
+
+**벗어나는 기준.** [A20](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(한 대화에 24시간마다 이어서 하기
+메시지 5개, 15분 간격), A21(시도, 진전 없음, 이어서 하기 예산), A22(대기는 사용자가 고른 재시도 간격에서만
+나온다), [B9](STANDARDS.md#b-무엇을-어떻게-읽는가)(실패에서는 종류만 남긴다. 이 기능은 Codex 자체의 오류
+코드도 읽지만, 그 글은 읽지 않는다), [H2](STANDARDS.md#h-사용자의-제어)(무엇도 프로그램이 고정한 한도를
+옮길 수 없음. A20의 한도는 엔진의 것이다).
+
+**상한.** 하루 96번, 대화 하나에 96번입니다. A20을 벗어나므로, 대화당 상한이 표준판의 5번보다 높은 유일한
+기능입니다.
+
+### 가득 찬 대화를 압축한 뒤 이어서 하기
+
+**하는 일.** 대화가 모델의 컨텍스트 창보다 길어져 턴이 실패하면, 대화를 압축한 뒤 한 번 이어갑니다. Codex 앱이 그 대화를 열어 두었다면 복구는 Codex에서 직접 `/compact`를 실행할 때까지
+기다리며(대기 중 페이지에는 '재시도 예약됨'으로 보입니다), 실행하고 나면 평소의 이어서 하기 메시지가 뒤따릅니다. 아무도 열어 두지 않았고 Codex가 닫혀 있다면 Codex 자체의
+앱 서버에서 여기서 압축하고, Codex가 닫혀 있을 때 여기서 대화 실행하기가 하듯이 여기서 이어갑니다. Codex 자체의 자동 압축이 먼저이며, 이 기능은 그것이
+일어나지 않았을 때를 위한 것입니다. 프로그램이 `/compact`를 직접 보내는 일은 없습니다. 큐에 넣은 `/compact`는 Codex에 평범한 글로 도착합니다.
+
+**도움이 될 때.** 대화가 너무 길어졌는데 Codex 자체의 압축이 구하지 못했고, 멈춰 두기보다 압축해서 이어 가길 바랄 때입니다.
+
+**감수하는 것.** 압축하면 앞선 대화의 세부가 사라집니다. 압축이 실패하거나 10분 안에 끝나지 않거나 하루 안에 이루어지지 않으면, 그 복구는 실패 그대로 끝납니다.
+압축이 여기서(MX), 그리고 사용자가 직접 한 `/compact` 뒤에(MXA) 제대로 동작하는지는 측정했지만, 모든 Codex 버전에서 한 것은 아닙니다.
+
+**벗어나는 기준.** [0.5](STANDARDS.md#0-두-판의-경계), A2, A11, B3, B4, E8, F8(Codex가 닫혀 있을 때 여기서 대화 실행하기와 같다), A13과 A14(컨텍스트 길이
+실패를 다룬다), A16(이어서 하기 메시지가 압축 턴 뒤에 오므로 그 실패는 더 이상 마지막 턴이 아니다), A17(압축 턴은 그 기록을 대체하지 않는다), A26(표준판이
+복구하지 않는 실패에 쓰는 이어서 하기 메시지의 문구).
+
+**상한.** 하루 12번, 대화 하나에 4번 - 압축의 것과 그 이어서 하기의 것. **측정 M7: 함** (큐에 넣은 `/compact`는 Codex에 평범한 글로 도착한다), **MX: 통과** (`codex-cli 0.163.0-alpha.10.2`), **MXA: 통과**
+(`codex-cli 0.162.0-alpha.17.2`). 다른 버전에서는 각각 경고입니다.
+
+### 모델이 붐빌 때 Codex 기본 모델 쓰기
+
+**하는 일.** 모델이 용량이 차서 턴이 계속 실패하면, 고른 횟수만큼 시도한 뒤(1~5번, 기본 2번), 그리고 Codex가 닫혀 있고 아무도 그 대화를 열어 두지 않았으면,
+다음 턴을 여기서 Codex의 기본 모델로 실행하고 그 뒤 대화 자체의 모델을 되돌려 놓습니다. 대화가 기본 모델이 아닌 다른 모델일 때만 하며, 사용량, 요청 제한, 로그인,
+결제 실패에는 절대 하지 않습니다.
+
+**도움이 될 때.** 모델이 계속 용량이 찬 채이고, 기다리기보다 다른 모델로라도 대화가 이어지길 바랄 때입니다.
+
+**감수하는 것.** 턴이 다른 모델에서 실행되므로 답이 다를 수 있습니다. Codex가 대화의 모델을 되돌리는 것을 거절하면 대기 중과 기록 페이지가 그렇게 말하고, Codex에서
+직접 되돌립니다. `thread/settings/update`로 되돌리고 다시 읽어 확인하는 것은 측정했습니다(MF).
+
+**벗어나는 기준.** [0.5](STANDARDS.md#0-두-판의-경계)(모델 설정을 바꾸고 다시 돌리며 자체 턴을 실행한다), A2, A11, B3, B4, E8, F8(Codex가 닫혀 있을 때 여기서
+대화 실행하기와 같다), [B9](STANDARDS.md#b-무엇을-어떻게-읽는가)(종류만이 아니라 Codex의 오류 코드를 읽는다).
+
+**상한.** 하루 12번, 대화 하나에 4번. **측정 MF: 통과** (`codex-cli 0.163.0-alpha.10.2`). 다른 버전에서는 경고입니다.
+
+### Codex 오류 코드 규칙
+
+**하는 일.** 페이지에서 규칙을 최대 10개까지 쓸 수 있습니다. 규칙마다 Codex 자체의 오류 코드 하나와, 원하면
+상태 번호의 범위, 그리고 어떤 종류의 일시적 실패로 다룰지 - 끊긴 연결, 시간 초과, 요청 제한, 서버 오류, 끊긴
+스트림 - 를 적습니다. 규칙은 프로그램이 분류하지 못한 실패에만 적용되며, 그러면 그 실패는 재시도 간격에서 그
+종류가 기다리는 만큼 기다리고, 그 종류의 예산에 셈하고, 설정에서 그 종류의 스위치를 따릅니다. 프로그램이 이미
+아는 코드는 규칙이 될 수 없고, 이름이 정책, 예산, 할당량, 권한, 승인, 로그인, 취소를 말하는 코드도 그렇습니다.
+어떤 규칙도 실패를 사용량 한도로 만들지 않습니다. 규칙은 코드를 읽고, 오류의 글은 결코 읽지 않습니다. 페이지는
+규칙마다 최근 30일 동안 맡은 실패 수를 보여 주고, 아래의 표본에서 본 코드를 골라 쓸 수 있게 합니다.
+
+**도움이 될 때.** Codex가 보내는 코드 가운데 이 프로그램이 아직 모르는 것이 일시적이라는 것을 알 때입니다.
+
+**감수하는 것.** 규칙은 어떤 코드가 일시적이라는 사용자의 판단입니다. 잘못된 규칙은 다시 시도해도 고쳐지지
+않는 실패를 그 종류의 예산이 다할 때까지 다시 시도하며, Codex는 다른 버전에서 코드 이름을 바꾸거나 다른 뜻으로
+쓸 수 있습니다. 규칙을 지우면 그 규칙이 맡았고 아직 보내지 않은 복구는 끝납니다.
+
+**벗어나는 기준.** [0.5](STANDARDS.md#0-두-판의-경계)(분류하지 못한 실패는 다시 시도하지 않는다), A13(분류된
+종류만 복구한다), A14(분류되지 않은 것은 다시 시도하지 않는다), A26(이어서 하기 문구는 복구하는 종류에만), B9,
+[H2](STANDARDS.md#h-사용자의-제어)(무엇도 알 수 없는 실패를 다시 시도할 수 없음. 규칙은 사용자의 설정이다).
+
+**상한.** 하루 48번, 대화 하나에 5번입니다.
+
+### 이름 붙일 수 없는 실패 다시 시도
+
+**하는 일.** 턴이 프로그램이 분류하지 못한 Codex의 오류 코드로 실패하면, 그래도 따로 정한 예산 안에서 대화를
+이어 갑니다. 작업마다 1번에서 5번까지 페이지에서 고르며(기본은 1번), 처음은 실패 10분 뒤, 이어서 15분, 30분
+뒤입니다. 코드 없이 온 실패, 이름이 정책, 예산, 할당량, 권한, 승인, 로그인, 취소를 말하는 코드는 맡지 않으며,
+그 코드를 적은 규칙이 있으면 규칙이 먼저입니다. 맡은 실패마다 표본을 하나 남깁니다. Codex의 오류 코드, 상태
+번호, 오류의 형태, 턴이 남긴 항목 종류별 개수, 분 단위로 내린 시각, 턴이 돈 시간이며, 오류나 대화나 답의 글은
+한 글자도 남기지 않습니다. 페이지는 최근 30일의 표본을 보여 주고, 사용자가 요청한 진단 내보내기에도
+들어갑니다. 아무것도 표본을 보내지 않습니다.
+
+**도움이 될 때.** Codex가 아직 아무도 분류하지 않은 방식으로 실패하고, 대화가 사용자를 기다리기보다 다시
+시도하기를 바랄 때입니다.
+
+**감수하는 것.** 아무도 분류하지 않은 실패는 다시 시도해도 소용없는 실패이거나, 다시 시도하면 사람이 정했어야
+할 일을 되풀이하는 실패일 수 있습니다. 표본은 Codex가 고른 코드를 남기며, 그 코드는 프로그램 자신의 낱말보다
+많은 것을 말할 수 있습니다. 표본은 최대 90일 동안 둡니다.
+
+**벗어나는 기준.** 0.5, A13, A14, A26, B9, [D2](STANDARDS.md#d-개인정보와-보관하는-데이터)(상태에는
+프로그램 자신의 정해진 낱말만 두고, Codex가 고른 코드는 두지 않는다), [H2](STANDARDS.md#h-사용자의-제어)(무엇도
+알 수 없는 실패를 다시 시도할 수 없음).
+
+**상한.** 하루 24번, 대화 하나에 5번입니다.
+
+### Codex가 포기했을 때 다시 시도
+
+**하는 일.** Codex가 자체 재시도에 실패한 뒤 턴을 끝냈고(오류 코드 `responseTooManyFailedAttempts`), 마지막으로
+받은 응답이 서버 오류였거나 아예 없었다면, Codex가 회복할 시간을 둔 뒤 대화를 이어 갑니다. 실패 10분 뒤,
+이어서 15분 뒤이며, 작업마다 최대 2번입니다. 마지막 응답이 요청 제한이었다면 표준판이 이미 다시 시도합니다.
+
+**도움이 될 때.** 지금은 지나간 장애 동안 Codex가 포기했을 때입니다.
+
+**감수하는 것.** Codex가 이미 여러 번 시도했으므로 다시 시도하는 것은 새로운 시도가 아닙니다. 같은 식으로
+실패하고 사용량을 쓸 수 있습니다.
+
+**벗어나는 기준.** A14(429 없이 Codex가 포기한 경우는 다시 시도하지 않는다), A26, B9.
+
+**상한.** 하루 24번, 대화 하나에 4번입니다.
+
+### 확인되면 로그인 실패 다시 시도
+
+**하는 일.** Codex가 로그인되어 있지 않아 턴이 실패하면(오류 코드 `unauthorized`, 또는 상태 401), 적어도 10분을
+기다린 뒤 대화를 한 번 이어 갑니다. 그것도 모든 이어서 하기 메시지가 원래 필요로 하는 사용량 조회에서 Codex가
+다시 로그인되어 있다고 나올 때만입니다. 작업마다 1번, 모두 합쳐 하루 4번이며, 이어서 하기 메시지가 다시
+로그인에서 실패하면 거기서 멈추고, 사용량 조회가 하루 동안 한 번도 되지 않으면 포기합니다. Codex의 로그인,
+`auth.json`, 어떤 토큰도 읽거나 바꾸지 않으며, Codex에 로그인이나 로그아웃을 요청하지도 않습니다. 권한
+거부(403)는 다시 시도하지 않습니다.
+
+**도움이 될 때.** Codex의 로그인이 풀렸다가 다시 로그인했고, 직접 이어 가기보다 대화가 스스로 이어지기를 바랄
+때입니다.
+
+**감수하는 것.** 사용량 조회로 알 수 있는 것은 Codex가 사용자의 계정에 닿는다는 것이지, 모든 요청이 받아들여진다는
+것이 아니므로, 이어서 하기 메시지가 다시 실패할 수 있습니다. 다른 계정으로 로그인했다면 대화는 그 계정으로
+이어집니다.
+
+**벗어나는 기준.** 0.5(로그인 실패는 다시 시도하지 않는다), A14(401과 403은 다시 시도하지 않는다), A26.
+
+**상한.** 하루 4번, 대화 하나에 2번입니다.
+
+### 사용량 한도가 일찍 풀리면 알아차리기
+
+**하는 일.** 대화가 사용량 한도의 재설정을 기다리는 동안, 5분마다 Codex에 사용량을 쓸 수 있는지 묻습니다(기다리는
+모든 대화에 대해 한 번의 질문). 적어도 5분 간격을 둔 두 번의 답이 모두 쓸 수 있다고 하면, Codex가 알려 준 재설정
+시각보다 먼저, 그때 기다리던 대화를 이어 갑니다. 미루기와 조용한 시간은 그대로 지키며, 사용량이 없다고
+나온 확인은 대화에 아무것도 바꾸지 않습니다. 대화는 상태와 다음 확인 시각을 그대로 둡니다. 읽기만 하며, 사용량
+구간을 시작하거나 열어 두려고 무언가를 보내는 일은 없습니다. 켜 두면 사용량 한도를 기다리는 대화에 대해 대기 중
+페이지의 **기다리는 이유**에, 다른 사용량 읽기 아래로 마지막으로 물은 시각, 그 답, 이어 간 것이 있는지가 나옵니다.
+대기 중 페이지에 따로 줄이나 버튼을 두지 않습니다(예전 베타의 지금 확인과 이른 재설정 설정 버튼은 없어졌습니다).
+거기서 **지금 다시 확인**이나 **다시 살펴보기**를 누르면 그 자리에서 사용량을 읽고, 이 기능이 켜져 있으면 그 읽기를
+기다리는 모든 대화에 대한 이 기능의 물음 한 번으로 셉니다. 다음 물음은 그로부터 적어도 5분 뒤입니다. 그 읽기가 사용량을
+쓸 수 있다고 하면, 요청한 대화는 이 기능이 없을 때와 같이 모든 확인을 거쳐 이어집니다. 다른 확인은 모두 그대로
+거칩니다. 켜고 끄는 것은 고급 기능 페이지에서만 합니다.
+
+**도움이 될 때.** Codex가 알려 준 시각보다 먼저 한도를 풀 때입니다.
+
+**감수하는 것.** 질문할 때마다 Codex를 통해 OpenAI에 요청이 한 번 갑니다. 쓸 수 있다고 읽힌 사용량이 대화가
+쓰는 것과 다른 모델이나 요금제의 것일 수 있으며, 이어서 하기 메시지가 다시 한도에 걸릴 수 있습니다. 모든 이어서
+하기 메시지가 하는 사용량 확인은 그대로 적용됩니다.
+
+**벗어나는 기준.** [A12](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(실제 재설정 시각보다 먼저는 아니다),
+[C9](STANDARDS.md#c-네트워크)(Codex에 사용량을 묻는 것은 복구할 때가 되었을 때만).
+
+**상한.** 하루 24번, 대화 하나에 5번입니다.
+
+### 불확실하면 한 번 더 보내기
+
+**하는 일.** 이어서 하기 메시지가 도착했는지 증명할 수 없을 때 - 대기열 명령의 답을 잃었거나 받았다는 확인이 오지
+않았을 때 - 같은 방식으로 만든 문구와 같은 마커로, 처음 보낸 지 15분에서 6시간 사이에 한 번 더 보냅니다. Codex의
+대기열에 그 메시지가 있는 것이 한 번도 보이지 않았고, Codex의 기록에도 대기열에도 마커가 없고, 그 뒤로 살펴볼
+때마다 기록이 최신이었고, 대화에 뒤이은 턴도 대기 중인 것도 없고, 시도 횟수가 다 쓰이지 않았으며, 보내기 전에
+거치는 모든 확인을 그대로 통과할 때만입니다. 다시 보내는 것은 많아야 한 번이며, 일시 정지나 지켜보기만으로 거둬들인
+메시지는 다시 보내지 않고, 워처가 다시 시작된 뒤에는 아무것도 다시 보내지 않습니다. 다른 고급 기능이 제 경로나
+채널로 보낸 이어서 하기 메시지는 이 기능이 다시 보내지 않습니다.
+
+**도움이 될 때.** 이어서 하기 메시지가 Codex에 닿지 않았는데 아무것도 그렇다고 말해 줄 수 없었을 때입니다.
+
+**감수하는 것.** 처음 보낸 메시지가 늦게라도 도착했다면 대화는 같은 이어서 하기 메시지를 두 번 받고, Codex가 같은
+작업을 두 번 할 수 있습니다. 그 뒤 마커가 두 번 발견되면 스스로 꺼집니다. 문구는 그때의 설정으로 다시 만들어집니다.
+
+**벗어나는 기준.** [0.2](STANDARDS.md#0-두-판의-경계)(처음 보낸 것이 이미 전달되었을 수 있으면 다시 보내지 않음), [A6](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(불확실한 전달은
+절대 다시 보내지 않음), [E2](STANDARDS.md#e-실패했을-때의-동작)(두 번 이어 가느니 한 번 놓치는 편이 나음), [H2](STANDARDS.md#h-사용자의-제어)(무엇도 불확실한 제출을 다시
+보낼 수 없음).
+
+**상한.** 하루 12번, 대화 하나에 4번입니다.
+
+### 지금 보내기
+
+**하는 일.** 켜져 있는 동안 페이지는 지금 기다리는 복구를 저마다 *지금 보내기...*와 함께 보여 줍니다. 고른 복구에
+대해 워처는 일정이 말하는 때가 아니라 다음에 살펴볼 때 이어서 하기 메시지를 보냅니다. 다음 시도 전의 기다림,
+미루기, 첫 전송 전의 몇 분, 한 대화에서 두 이어서 하기 메시지 사이의 15분, 직접 정한 시도 한도를 다 쓴 것은
+넘어가지만, 관리자가 정한 한도는 절대 넘지 않습니다. 같은 복구에 일찍 보기 - 재설정 크레딧이 재설정 시각 전에 허용하는 확인 - 도 답할 수
+있으면, 지금 보내기가 보낼 수 있는 곳에서는 요청이 이기고, 지금 보내기가 절대 넘지 않는 사용량 재설정 전에는 일찍 보기가 보냅니다. 다른 확인은 모두 그대로 거칩니다. 15분 안에 쓰이지 않은 요청은
+사라지며, 끄거나 지켜보기로 바꾸면 아직 쓰이지 않은 요청은 없어집니다.
+
+**도움이 될 때.** 실패의 원인이 사라졌고 일정을 기다리고 싶지 않을 때입니다.
+
+**감수하는 것.** 더 일찍 보낸 이어서 하기 메시지는 같은 실패를 다시 만날 수 있고, 일정이라면 나중을 위해 남겨 두었을
+시도 하나를 쓸 수 있습니다. 사용량 한도가 재설정되기 전, 조용한 시간, 관리자가 정한 시도 한도를 넘어, 한 대화에서
+하루 다섯 번을 넘어, 복구가 일시 정지되었거나 대화가 꺼져 있을 때, 앱이 대화를 열기 전, 다른 것이 대기 중일 때,
+사용량이 없을 때에는 절대 보내지 않습니다.
+
+**벗어나는 기준.** [A8](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(전송을 맡을 때 일정과 한도를 다시 확인하며 아무것도 넘어가지 않음), [A20](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(한
+대화에서 두 이어서 하기 메시지 사이는 적어도 15분), [A21](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(시도 한도가 복구를 멈춤), [H2](STANDARDS.md#h-사용자의-제어)(무엇도 전송을
+강제할 수 없음).
+
+**상한.** 하루 48번, 대화 하나에 5번입니다.
+
+여덟 가지 모두 측정에 기대지 않습니다. 저마다 보내는 것은 표준판이 보내는 이어서 하기 메시지입니다. 표준판이
+사용자에게 맡기는 실패를 맡는 네 가지는 저마다 최근 6시간 안의 실패만, 그리고 켜거나 지켜보기로 두기 전의
+실패는 맡지 않습니다. 끄거나 지켜보기로 바꾸면 맡았고 아직 보내지 않은 복구는 끝나며, 그렇지 않아도 프로그램은
+그런 복구를 실패한 때부터 시계로 하루가 지나면 보내지 않은 채 끝냅니다.
+
+### 알림에서 Codex 열기
+
+**하는 일.** 켜져 있는 동안 대화 하나에 관한 모든 알림 - 사용량 한도를 찾았을 때, 이어서 하기 메시지를 보낼 때,
+복구가 어떻게 끝났는지 - 을 누르면 Codex가 열립니다. 프로그램의 카드와 Windows 자체 알림 모두 같습니다(버튼은 더하지
+않습니다. 버튼은 그대로이고, 대시보드의 한 페이지를 열던 클릭이 대신 Codex를 엽니다). 누르면 Codex 자체의 그 대화 링크를
+통해 Codex 앱에서 그 대화를 보여 줍니다. 실행 중이거나 최소화된 앱은 그 대화로 앞에 나오고, 닫힌 앱은 그 대화에서
+시작합니다(Codex 앱 26.1007에서 측정). 대시보드의 채팅 카드에서 그 대화의 채팅으로 보내기로 한 클릭은 그대로 채팅으로
+갑니다. Windows에 `codex:` 링크를 열 프로그램이 등록된 곳에서만 적용되며, 그 등록은 읽기만 하고 절대 쓰지 않습니다. 어느 한 대화에 관한 것이
+아닌 알림 - 한도 근처 경고, 메모리 보호, 전원 동작 - 에는 나타나지 않습니다.
+
+**도움이 될 때.** 알림이 어떤 대화에 대해 말할 때 그 대화를 바로 보고 싶을 때입니다.
+
+**감수하는 것.** 링크는 이 프로그램이 아니라 Codex의 것입니다. 링크를 바꾼 Codex 앱 버전에서는 그 대화 없이 열리거나
+아예 열리지 않을 수 있습니다. 아무것도 보내지 않으며 대화의 어떤 것도 바뀌지 않습니다.
+
+**벗어나는 기준.** [A28](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(알림의 버튼은 중단 하나를 취소하거나
+대시보드의 한 페이지를 열 뿐), [B16](STANDARDS.md#b-무엇을-어떻게-읽는가)(Windows에는 목록에 있는 질문만 함.
+Codex 링크에 무언가 등록되어 있는지도 읽음), [F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(Codex 링크를 Windows에 넘기려고
+explorer.exe를 시작하는 것은 목록에 있는 용도, 곧 로그 폴더를 보여 주는 일이 아님).
+
+**상한.** 없습니다. 동작이며 아무것도 보내지 않습니다. 따로 기대는 측정도 없습니다.
+
+### 휴대폰이나 메일로 알림 보내기
+
+**하는 일.** 워처가 카드에서 고른 알림 - 사용량 한도 감지, 복구 완료 또는 실패, 사용자가 필요한 대화, 워처의 예기치
+않은 중지 또는 재시작, 업데이트 제안 - 을 보여 줄 때, 거기서 설정한 서비스로 짧은 메시지도 보냅니다: ntfy 토픽, 웹훅,
+Telegram 봇(봇에게 보내는 여섯 자리 일회용 코드로 사용자의 채팅과 연결), 또는 465나 587 포트의 SMTP로 보내는 이메일 주소.
+메시지에는 무슨 일이 있었는지, 대기 중 목록에서 작업의 위치(`task 3`), 실패 종류 단어와 시각, 판 이름만 담기며, 대화의
+제목이나 내용, 프로젝트, 경로, ID, 오류 문구, 계정은 담기지 않습니다. 별도의 쿠리어 프로세스가 보냅니다. 워처가 1분에
+최대 한 번 시작하며, 창이 없고, 워처와 함께 끝나며, 보내고 나면 끝납니다. 모든 채널을 합쳐 한 시간에 최대 30개이고,
+각각 최대 세 번 시도하며 7일 뒤에는 버립니다. 채널마다 있는 **테스트 보내기**는 정해진 테스트 메시지를 보내고 갔는지
+알려 줍니다. 주소, 토큰, 비밀번호는 카드에 한 번 입력하면 Windows 자격 증명 관리자에 보관되며, 다시 표시되지 않고 파일에도
+두지 않습니다. **잊기**로 지웁니다.
+
+**도움이 될 때.** PC를 떠나 있을 때 한도에 닿았는지, 작업이 이어졌는지, 무언가 사용자가 필요한지 알고 싶을 때입니다.
+
+**감수하는 것.** 사용자가 고른 서비스를 운영하는 쪽과 토픽, 웹훅, 채팅을 읽을 수 있는 누구나 복구가 언제 일어나는지 봅니다.
+각 서비스는 이 PC의 주소와 쿠리어의 이름을 봅니다. ntfy 토픽은 이름을 아는 누구나 읽을 수 있습니다. 모든 요청은 인증서를
+확인하는 HTTPS이고 리디렉션을 따르지 않습니다. 다른 방식의 로그인을 요구하는 서버나 보안 연결을 검사하는 네트워크는
+메시지를 거부하며, 그러면 다시 시도한 뒤 버릴 뿐 다른 방법으로 보내지 않습니다. 한 채널이 하루에 20번 거부되면 그 채널이
+꺼지고 카드에 그렇게 표시됩니다. 복구가 일시 중지된 동안에는 아무것도 기록하거나 보내지 않습니다.
+
+**벗어나는 기준.** [C1](STANDARDS.md#c-네트워크)과 [C2](STANDARDS.md#c-네트워크)(네트워크 코드 없음, 네트워크에
+닿는 배포 파일은 하나. 쿠리어가 두 번째), [C3](STANDARDS.md#c-네트워크)(목록에 있는 호스트만. 여기서는 사용자가 입력한
+호스트와 api.telegram.org도), [C8](STANDARDS.md#c-네트워크)(각 서비스가 이 PC의 주소와 쿠리어의 이름을 봄),
+[D1](STANDARDS.md#d-개인정보와-보관하는-데이터)(이벤트, 그 종류와 시각이 사용자가 고른 서비스로 PC를 떠남),
+[D6](STANDARDS.md#d-개인정보와-보관하는-데이터)(알림은 Windows 알림뿐), [F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(쿠리어는
+목록에 있는 프로세스 밖의 자체 프로세스), [F8](STANDARDS.md#f-컴퓨터에-남기는-흔적)(보내는 동안 두 번째 프로세스).
+
+**상한.** 적용되지 않습니다. Codex에 아무것도 보내지 않습니다. 자체 한계는 한 시간에 30개, 세 번 시도, 7일입니다. 기대는
+측정은 없습니다.
+
+### OpenAI 서비스 상태 보기
+
+**하는 일.** 복구가 사용량 한도나 연결 실패로 기다리는 동안, 쿠리어가 OpenAI의 공개 상태 페이지(status.openai.com)를
+10분, 30분 또는 60분마다(선택) 그리고 대시보드가 열릴 때 한 번 읽습니다. 페이지가 서비스 전체나 Codex의 성능 저하 또는
+장애를 알리는 동안 개요의 **지금** 아래에 한 줄로 표시합니다. 단어 두 개와 사고 수만 보관하고 그 밖에는 아무것도 보관하지 않으며, 이
+값은 무엇도 결정하지 않습니다. 그 줄은 기다림을 설명할 뿐입니다.
+
+**도움이 될 때.** 복구가 기다리는데 문제가 OpenAI 쪽인지 궁금할 때입니다.
+
+**감수하는 것.** 상태 페이지를 운영하는 쪽은 이 PC의 주소와 읽은 시각을 봅니다. 페이지는 늦거나 틀릴 수 있고, 형식이
+바뀌면 그 줄은 비어 있게 됩니다. 복구가 일시 중지된 동안에는 아무것도 읽지 않습니다.
+
+**벗어나는 기준.** [C1](STANDARDS.md#c-네트워크)과 [C2](STANDARDS.md#c-네트워크)(네트워크 코드 없음, 네트워크에
+닿는 배포 파일은 하나. 쿠리어가 두 번째), [C3](STANDARDS.md#c-네트워크)(목록에 있는 호스트만. status.openai.com이 하나
+더), [C4](STANDARDS.md#c-네트워크)(저절로 일어나는 일 없음. 일정에 따라 읽음), [C8](STANDARDS.md#c-네트워크)(상태
+페이지가 이 PC의 주소와 쿠리어의 이름을 봄).
+
+**상한.** 적용되지 않습니다. Codex에 아무것도 보내지 않습니다. 기대는 측정은 없습니다.
+
+### 다른 PC 보기
+
+**하는 일.** 이 PC는 5분마다 상태를 PC 이름으로 된 작은 파일 하나로, 직접 고르고 직접 쓰는 동기화 도구(OneDrive, Syncthing
+등 이미 쓰는 것)로 맞추는 폴더에 씁니다. 개요에는 **다른 PC** 목록이 생겨 다른 PC들이 그 폴더에 둔 파일을 보여 줍니다. 각
+PC의 이름, 워처 실행 여부, 기다리는 복구 수, 다음 확인, 쓴 시각입니다. 줄에는 누를 것이 없습니다. 읽기만 합니다. 이
+프로그램은 다른 PC에 연결하지 않으며 이 기능에 네트워크 코드는 없습니다. 파일을 옮기는 것은 사용자의 도구입니다. 폴더는
+네트워크 공유(`\\server\share\...`, 또는 공유에 연결한 드라이브 문자)여도 됩니다. 그곳에 닿는 것은 Windows이고, 이
+프로그램은 그곳의 파일을 열기만 합니다. 파일에는 다른 도구용 상태 파일과 같은 상태(정해진 상태별 수, 마지막으로 읽은 사용량,
+버전, 엔진 단어)와 이 PC에 준 이름만 들어가고, 대화 ID나 제목, 경로, 사용자 이름, 계정은 들어가지 않습니다.
+
+**도움이 될 때.** 여러 PC에서 Codex를 쓰면서, 다른 PC가 기다리는 중인지 멈췄는지 한 곳에서 보고 싶을 때입니다.
+
+**감수하는 것.** 폴더를 읽을 수 있는 사람은, 동기화 서비스를 포함해, 이 PC의 이름, 수치, 사용량, 쓴 시각을 봅니다. 다른 PC나
+프로그램이 둔 파일은 이 프로그램이 쓰는 형식과 정확히 같지 않으면 무시하고 저널에 셉니다. 16 KiB 이하의 파일을 최대 16개만
+읽고, 창에 보이기 전에 모든 단어와 숫자를 검사합니다. 복구를 일시 중지한 동안에는 쓰지 않으므로 다른 PC에서는 이 PC가 오래된
+것으로 보입니다. 일주일이 넘은 파일은 회색으로 *마지막으로 본 때*와 함께 보이고, 다른 PC의 시계가 틀리면 믿지 않고 그렇다고
+표시합니다. 네트워크 공유라면 그 공유를 읽을 수 있는 사람은 누구나 각 PC가 그곳에 쓴 내용, 즉 어떤 대화도 드러내지 않는
+상태와 마지막으로 읽은 사용량을 읽을 수 있습니다. 폴더가 사라지거나 동기화 도구가 파일을 잡고 있으면 기다리면서 그렇다고
+알리고 5분 뒤에 다시 시도합니다. 5초 안에 응답하지 않는 공유도 같은 식으로 건너뛰며(*공유 폴더가 제때 응답하지 않았습니다*),
+워처는 그 공유를 기다리지 않습니다. 이 프로그램이나 Codex의 폴더 안, 링크나 정션, 장치 경로(`\\?\`, `\\.\`)는
+거부하고, 자신이 쓴 파일만 덮어씁니다. 끄면 이 PC의 파일은 폴더에
+남아, 사라지는 대신 다른 PC에서 회색으로 보입니다. 없애려면 그 폴더에서 직접 지우세요.
+
+**벗어나는 기준.** [C4](STANDARDS.md#c-네트워크)(저절로 일어나는 일 없음. 일정에 따라 씀),
+[D1](STANDARDS.md#d-개인정보와-보관하는-데이터)(이 PC의 상태가 동기화 도구를 통해 밖으로 나감. 개발자에게는 가지 않음),
+[D2](STANDARDS.md#d-개인정보와-보관하는-데이터)(상태에 폴더 경로와 이 PC의 이름을 보관),
+[F3](STANDARDS.md#f-컴퓨터에-남기는-흔적)(자기 폴더 밖의 파일).
+
+**상한.** 적용되지 않습니다. Codex에 아무것도 보내지 않습니다. 기대는 측정은 없습니다.
+
+### 이 PC의 상태를 브라우저나 스크립트로 읽기
+
+**하는 일.** 켜져 있는 동안 작은 서버가 워처 곁에서 이 PC에서만 돕니다: 127.0.0.1, 포트 47615 또는 사용자가 고른 포트.
+물을 수 있는 것은 네 가지입니다. `GET /status.json`은 [상태 파일](GUIDE.md)이 담는 것만 답합니다: 워처가 도는지, 복구가
+켜져 있는지, 몇 개의 복구가 어떤 상태로 기다리는지, 다음 확인 시각, 마지막으로 읽은 사용량. `GET /metrics`는 같은 내용을
+Prometheus 텍스트로 답합니다. `GET /pending`은 기다리는 복구를 이름 없이 `task 1`, `task 2`로 상태와 다음 확인 시각과 함께
+답합니다. `GET /`는 이것들을 보여 주는 작은 페이지입니다. 페이지 말고는 모든 요청에 `Authorization: Bearer <token>`이
+필요합니다. 토큰은 카드의 **새 토큰...** 으로 만들어 Windows 자격 증명 관리자에 보관하며, **주소 복사**는 토큰을 `#` 뒤에 담은
+주소를 복사합니다. 그 부분은 브라우저가 보내지 않습니다. 페이지가 거기서 읽어 헤더에 넣습니다.
+
+**도움이 될 때.** 상태 표시줄, Prometheus 수집, 또는 같은 PC의 브라우저가 대시보드를 열지 않고 복구 상황을 알고 싶을 때입니다.
+
+**감수하는 것.** 토큰을 가진 이 PC의 프로그램은 복구 상황을 읽을 수 있고, 주소에 토큰이 들어 있으므로 복사하고 열면 Windows의 클립보드 기록과 브라우저 기록에 남습니다. 주소 복사는 서버가 돌 때만 보입니다. 스크린샷이나 공유 메모에
+넣지 마세요. 보이는 것은 상태와 개수뿐이며 대화의 제목, 경로, 내용은 없습니다. 서버는 프로세스와 포트를 하나씩 더 씁니다. 다른
+프로그램이 그 포트를 쓰고 있으면 시작되지 못하며 카드가 그렇게 알려 줍니다.
+
+**지키는 방법.** 다른 호스트 이름으로 부르는 요청은 거부합니다(421). 그래서 웹 페이지가 이름을 바꿔치기해 닿을 수 없습니다.
+토큰은 일정한 시간에 비교하고(아니면 401), 1분에 10번 틀리면 서버가 5분 동안 닫힙니다(503). 없는 경로는 404, 다른 메서드는
+405, 1 KiB를 넘는 본문은 413입니다. 어떤 응답에도 CORS 헤더나 쿠키가 없고, 페이지의 Content-Security-Policy는 아무것도
+불러오지 않고 자기 자신에게만 연결하며, 쿼리 문자열은 읽지 않고, 아무것도 로그에 남기지 않습니다. 여기서는 Codex로 보내거나,
+채팅하거나, 설정을 바꾸거나, 기능을 켤 수 없습니다. 워처는 서버를 한 시간에 최대 세 번 다시 시작하며, 그 뒤에는 카드가 멈췄다고
+알려 줍니다. **새 토큰...** 은 이전 주소를 곧바로 쓸모없게 만듭니다.
+
+**벗어나는 기준.** [C1](STANDARDS.md#c-네트워크)과 [C2](STANDARDS.md#c-네트워크)(서버의 파일이 네트워킹
+모듈을 import함. 쿠리어의 파일 곁에 네트워크에 닿는 배포 파일이 하나 더), [B14](STANDARDS.md#b-무엇을-어떻게-읽는가)(수신 소켓과 localhost 서버),
+[F8](STANDARDS.md#f-컴퓨터에-남기는-흔적)(켜져 있는 동안 두 번째 프로세스),
+[F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(목록에 있는 프로세스 말고 자체 프로세스),
+[D1](STANDARDS.md#d-개인정보와-보관하는-데이터)(토큰을 가진 로컬 프로그램이 상태를 읽음),
+[C12](STANDARDS.md#c-네트워크)(페이지가 이 서버에 숫자를 물음).
+
+**상한.** 적용되지 않습니다. Codex에 아무것도 보내지 않습니다. 기대는 측정은 없습니다.
+
+### 토큰을 가진 사람이 일시 중지와 취소를 할 수 있게 하기
+
+**하는 일.** 이 기능과 상태 서버가 켜져 있는 동안, 토큰을 가진 쪽은 복구를 일시 중지하고(`POST /pause`, 또는 같은 일시 중지인
+`POST /resume-off`. 밖에서 재개하는 길은 없습니다) 기다리는 복구 하나를 목록의 위치로 취소할 수 있습니다(`POST /cancel/1`, 본문에
+목록의 `snapshot`). 읽은 뒤 목록이 바뀌었으면 409를 답하고 아무것도 취소하지 않습니다. 꺼져 있으면 각각 403을 답합니다.
+
+**도움이 될 때.** 다른 일을 시작할 때 복구를 멈추는 사용자의 스크립트가 있을 때입니다.
+
+**감수하는 것.** 토큰을 가진 프로그램이 복구를 일시 중지하고 기다리는 복구를 취소할 수 있으므로, 알아차릴 때까지 사용량 한도에서
+복구되지 않을 수 있습니다. 취소한 복구는 돌아오지 않습니다. 줄이는 일만 할 수 있습니다. 여기서는 보내거나, 재개하거나, 시도 횟수를
+돌려주거나, 설정을 바꿀 수 없습니다.
+
+**벗어나는 기준.** [H3](STANDARDS.md#h-사용자의-제어)(상태를 바꾸는 세 표면 말고 하나 더),
+[H8](STANDARDS.md#h-사용자의-제어)(주소에는 경고를 달 수 없음). *이 PC의 상태를 브라우저나 스크립트로 읽기*가 켜져 있어야 합니다.
+
+**상한.** 없습니다. 동작이며 아무것도 보내지 않습니다. 기대는 측정은 없습니다.
+
+### 상태 서버를 로컬 네트워크에 열기
+
+**하는 일.** 이 기능과 상태 서버가 켜져 있는 동안, 서버는 이 PC가 있는 모든 네트워크에서 답합니다. 그래서 다른 기기가 이 PC의 IP
+주소와 포트로, 토큰을 가지고 읽을 수 있습니다. 요청은 서버를 IP 주소나 localhost로 불러야 하며 다른 이름은 거부합니다. Windows가 처음에
+방화벽을 묻습니다. 이 제품은 방화벽 규칙을 바꾸지 않으므로, 허용한 규칙은 이 기능을 끈 뒤에도, 제거한 뒤에도 남습니다. Windows 보안, 방화벽 및
+네트워크 보호, 방화벽을 통해 앱 허용에서 이 제품의 codex-auto-resume.exe(서버가 그 안에서 돕니다) 항목을 지우세요.
+
+**도움이 될 때.** 집의 휴대폰이나 다른 PC에서 이 PC의 상황을 보고 싶을 때입니다.
+
+**감수하는 것.** 연결은 암호화되지 않습니다. 네트워크를 지켜볼 수 있는 사람은 지나가는 상태와 토큰을 읽을 수 있고, 그 토큰으로 같은
+것을 물을 수 있으며, 일시 중지와 취소도 켜져 있다면 그것도 할 수 있습니다. 믿을 수 있는 네트워크에서만 쓰고, 공용 네트워크에서는
+쓰지 마세요.
+
+**벗어나는 기준.** [B14](STANDARDS.md#b-무엇을-어떻게-읽는가)(다른 기기가 닿는 수신 소켓),
+[F8](STANDARDS.md#f-컴퓨터에-남기는-흔적)(서버의 프로세스),
+[D1](STANDARDS.md#d-개인정보와-보관하는-데이터)(토큰을 가진 네트워크의 누군가에게 상태가 닿을 수 있음).
+*이 PC의 상태를 브라우저나 스크립트로 읽기*가 켜져 있어야 합니다.
+
+**상한.** 없습니다. 동작이며 아무것도 보내지 않습니다. 기대는 측정은 없습니다.
+
+### Telegram으로 복구 제어하기
+
+**하는 일.** 알림용으로 연결한 Telegram 봇이 그 대화 하나에서만 명령도 받습니다. `/status`는 워처가 도는지, 복구가 켜져 있는지, 몇
+개의 복구가 기다리는지 말합니다. `/list`는 기다리는 복구를 `task 1`, `task 2`로 상태와 다음 확인 시각과 함께 보여 줍니다.
+`/cancel task 1`은 마지막으로 보낸 목록 기준으로 하나를 취소하며, 목록이 바뀌었으면 다시 목록을 받으라고 합니다. `/pause`는 복구를
+일시 중지합니다. 그 밖의 말에는 명령 목록으로 답하고, 다른 대화의 메시지에는 전혀 답하지 않습니다. 봇을 읽으려고 프로세스 하나가 워처
+곁에서 계속 돌며, 한 시간에 최대 세 번 다시 시작하고 그 뒤에는 카드가 멈췄다고 알려 줍니다.
+
+**도움이 될 때.** PC를 떠나 있을 때 알림을 받고, 휴대폰에서 상황을 보거나 멈추고 싶을 때입니다.
+
+**감수하는 것.** Telegram 계정이나 연결한 대화를 가진 사람은 - 그룹이면 모든 구성원이 - 복구를 일시 중지하고 기다리는 복구를 취소할 수
+있습니다. Telegram 서버는 봇의 토큰과 모든 명령과 답을 봅니다. 복구가 일시 중지된 동안에도 계속 답합니다. `/status`가 그래서 있습니다.
+
+**지키는 방법.** 어떤 명령도 Codex로 보내거나, 채팅하거나, 설정을 바꾸거나, 기능을 켤 수 없고, 메시지의 어떤 말도 대화에 닿지 않습니다.
+답에는 작업 번호와 상태 단어만 담깁니다. 이 PC가 꺼져 있는 동안 보낸, 5분이 넘은 명령은 무시하고, 명령은 최대 한 번만 실행합니다.
+연결 중에 틀린 코드가 다섯 번 오면 켜 두기 여부와 상관없이 꺼집니다. 누군가 명령을 듣는 대화를 알아내려 한다는 뜻이기 때문입니다.
+
+**벗어나는 기준.** [C1](STANDARDS.md#c-네트워크)과 [C2](STANDARDS.md#c-네트워크)(네트워크 코드 없음, 네트워크에 닿는 배포 파일은
+하나. 이것은 api.telegram.org도 읽음), [C3](STANDARDS.md#c-네트워크)(목록에 있는 호스트만. api.telegram.org가 하나 더),
+[C8](STANDARDS.md#c-네트워크)(Telegram이 이 PC의 주소와 쿠리어의 이름을 봄),
+[D1](STANDARDS.md#d-개인정보와-보관하는-데이터)(복구 상황이 Telegram으로 감),
+[F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(목록에 있는 프로세스 말고 자체 프로세스),
+[F8](STANDARDS.md#f-컴퓨터에-남기는-흔적)(계속 도는 프로세스). 봇과 연결을 함께 쓰는 *휴대폰이나 메일로 알림 보내기*가 켜져 있어야 합니다.
+
+**상한.** 적용되지 않습니다. Codex에 아무것도 보내지 않습니다. 기대는 측정은 없습니다.
+
+### Telegram으로 보류된 복구를 계속하고 일시 중지를 해제하기
+
+**하는 일.** 이 기능과 *Telegram으로 복구 제어하기*가 켜져 있는 동안, 연결한 대화는 `/continue task 1`(사용자를 위해 보류된 복구 하나를
+이어 가게 함)과 `/recovery-on`(일시 중지를 풂)도 보낼 수 있습니다. 둘 다 직접 보내지는 않습니다. 워처가 보내기 전에 모든 것을 그대로
+확인하며, 관리자의 정책은 일시 중지를 계속 붙듭니다.
+
+**도움이 될 때.** 휴대폰에서 일시 중지했거나 대화가 먼저 묻게 되어 있을 때, PC로 돌아가지 않고 이어 가고 싶을 때입니다.
+
+**감수하는 것.** 연결한 대화를 가진 사람은 일부러 건 일시 중지를 풀고 보류해 둔 복구를 이어 가게 할 수 있습니다. 그러면 복구는 평소처럼
+이어 가기 메시지를 보냅니다. 이 기능이 켜져 있는 동안 일시 중지는 사용자만의 것이 아닙니다.
+
+**벗어나는 기준.** [H4](STANDARDS.md#h-사용자의-제어)(일시 중지는 이 PC에서의 비상 스위치인데, 여기서는 밖에서 풀 수 있음).
+*Telegram으로 복구 제어하기*가 켜져 있어야 합니다.
+
+**상한.** 없습니다. 동작이며 아무것도 보내지 않습니다. 기대는 측정은 없습니다.
+
+### 고른 한도에서 재설정 크레딧 쓰기
+
+**하는 일.** 페이지에서 사용량 한도를 미리 고릅니다. 다음에 5시간 한도에 도달할 때, 지금부터 아홉 번째까지의 더
+나중 도달, 또는 다음 주간 한도이며, 한 번만인지 도달할 때마다인지, 먼저 물을지도 고릅니다. 복구가 사용량을 기다리는
+동안 그 한도에 도달하면 재설정 크레딧 하나를 써서 복구가 이어지게 합니다. 규칙이 기다리는 동안 15분마다, 5분에 한
+번을 넘지 않게 사용량을 읽고, 규칙을 추가한 뒤 첫 읽기부터 한도마다 도달과 재설정을 직접 셉니다. 추가할 때 이미
+도달해 있는 한도는 다음 번에 들어가지 않습니다. 크레딧을 쓰기 전에는 사용량을 다시 읽습니다. 한도가 여전히 가득
+차 있어야 하고, 복구가 여전히 사용량을 기다리고 있어야 하며, 크레딧이 몇 개인지와 가장 빠른 만료가 언제인지를
+둘 다 읽을 수 있어야 합니다. 쓰는 Codex 버전에서 측정 MR이 통과하지도 실패하지도 않았다면, 그 버전의 첫 크레딧은
+고른 한도에서 같은 상한 안에서 앱이 직접 써 보고(먼저 묻기를 고르지 않았을 때) 확인합니다. 쓴 바로 뒤에 사용량을 읽고,
+한도가 아직 바뀌지 않았으면 30초 뒤에 한 번 더 읽습니다. 한도가 재설정되고 크레딧이 정확히 하나 줄었다면 그 뒤로는
+그 버전에서 알아서 씁니다. 그렇지 않거나 결과를 알 수 없으면, 누른 사용이 제대로 된 것이 확인될 때까지 그 버전에서는
+*지금 재설정 크레딧 쓰기...*를 누를 때마다 하나씩 쓰며(페이지는 한도에 도달해 있을 때마다 이 버튼도 보여 줍니다),
+결과를 알 수 없는 사용을 Codex에 다시 요청하지 않습니다. 시도의 결과가 아직 없는 동안에는 다른 것도 알아서 쓰지
+않습니다. 쓰는 버전에서 MR이 실패했다면 누를 때마다 하나씩만 씁니다. 카드가 이것을 새로 말하므로, 이 기능을 켜 두었던
+사람은 다시 켜겠느냐는 확인을 받습니다.
+페이지에는 크레딧이 몇 개인지, 가장 빠른 만료가 언제인지, 마지막으로 언제 썼는지가 나오고, 대기 중 페이지의
+목록에는 아직 기다리는 규칙이 저마다 한 줄로 취소 버튼과 함께 나옵니다.
+
+**도움이 될 때.** 계정에 재설정 크레딧이 있고, 다가올 것을 아는 한도를 지켜보지 않고도 기다리기보다 크레딧을 쓰고
+싶을 때입니다.
+
+**감수하는 것.** 쓴 크레딧은 되돌릴 수 없고, 한도가 곧 재설정될 무렵에 쓰일 수도 있습니다. Codex의 `/usage`에서
+한 한도 안에 직접 크레딧 두 개를 쓰면 세는 것이 한 번 늦어질 수 있습니다. 이 PC가 한도 기간보다 오래 꺼져
+있거나 복구가 그만큼 일시 정지되어 있으면, 추측하지 않고 *계속 세기*를 누르거나 취소할 때까지 규칙을 보류합니다.
+한도가 한 번 찰 때 크레딧을 두 개 이상, 하루에 두 개, 한 주에 일곱 개를 넘게 쓰지 않습니다. 복구가 일시 정지되었거나,
+'지켜보기만'이 켜져 있거나, 조용한 시간이거나, 기다리는 복구가 없을 때, 그리고 개수나 만료를 읽을 수 없을 때에는 절대 쓰지
+않습니다. 결과를 알 수 없는 사용은 이 기능을 끕니다.
+
+**벗어나는 기준.** [A12](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(크레딧이 한도를 재설정한 뒤 실제 재설정
+시각 전에 살펴봄), [B3과 B4](STANDARDS.md#b-무엇을-어떻게-읽는가)(앱 서버의 세 요청을 넘어서는 Codex의
+`account/rateLimitResetCredit/consume`으로 계정을 바꿈), [B10](STANDARDS.md#b-무엇을-어떻게-읽는가)(크레딧이 몇
+개인지와 가장 빠른 만료를 보관함), [C4](STANDARDS.md#c-네트워크)(고른 때에 알아서 사용량을 읽고 크레딧을 씀),
+[C9](STANDARDS.md#c-네트워크)(복구할 때가 아니어도 사용량을 읽음).
+
+**상한.** 하루 24번, 대화 하나에 5번입니다. 그리고 한도가 한 번 찰 때 크레딧 하나, 하루 두 개, 한 주 일곱 개를 넘지
+않습니다. 규칙은 한꺼번에 네 개까지 기다릴 수 있습니다.
+
+**측정 MU, MN, MR: 통과**(codex-cli 0.162.0-alpha.17.2, 2026-10-10, [`docs/evidence/live/`](evidence/live/)). MU는 이 기능이
+읽는 방식대로, 곧 크레딧 개수와 함께, 그리고 크레딧 세부 정보 없이 사용량을 읽고, 한도의 재설정 시각이 얼마나 그대로인지를
+봅니다. MN은 크레딧이 없는 계정에서 크레딧을 요청해 아무것도 쓰이지 않는지 확인합니다. MR은 실제 한도에서, 그리고 사용자가
+직접 두 번째로 승낙했을 때만 크레딧을 정확히 하나 썼고, 그것으로 한도가 풀렸으며, 같은 키로 다시 요청해도 두 번째 크레딧은
+쓰이지 않았습니다. 그 Codex 버전에서는 설명이 이것들을 경고로 보여 주지 않으며, *먼저 묻기*를 고르지 않았다면 고른 한도에서
+크레딧을 알아서 씁니다. 다른 버전에서는 그곳에서 측정하기 전까지 저마다가 경고이고, 그 버전의 첫 크레딧은 위와 같이
+앱이 직접 써 보고 확인합니다. MR은 먼저 묻지 않고 크레딧을 쓸지만 정하므로, 실패해도 기능을 끄지 않고 먼저 묻습니다.
+
+### 한도가 재설정될 때 직접 쓴 메시지 보내기
+
+**하는 일.** 페이지에서 켜져 있는 대화 하나에 보낼 메시지를 2,000자까지 직접 쓰고, 언제 보낼지 고릅니다. 5시간
+한도가 다음에 재설정될 때, 지금부터 아홉 번째까지의 더 나중 재설정, 또는 주간 한도의 다음 재설정입니다. 페이지에서 고를 수 있는 대화는 대기 중과 기록 페이지에 나온 적이 있는 대화 가운데 켜져 있는 것이며, 둘 중 어디에도 나온 적이 없는 대화는 아직 고를 수 없습니다. 그 재설정
+때 워처는 메시지를 쓴 그대로 한 번, 빈 줄 뒤에 마커를 붙여 보내며, 이어서 하기 메시지가 거치는 확인을 모두
+거칩니다. 앱에서 대화가 열려 있어야 하고, 거기에 다른 것이 대기 중이지 않아야 하며, 사용량이 있어야 합니다. 그
+대화에서 같은 재설정을 기다리는 복구는 자기 대신 이 메시지를 보내며, 한도가 재설정되는 바로 그 순간에도 그렇습니다.
+복구는 재설정 뒤 30분까지 메시지를 기다리고, 그다음에는 계속 진행합니다. 메시지를 추가한 뒤 첫 읽기부터 세므로 그때 열려 있는 한도가 첫 번째로 재설정됩니다. 아직
+쓰지 않은 한도는 쓰기 시작한 뒤부터 셉니다. 메시지가 기다리는 동안 15분마다, 5분에 한 번을 넘지 않게 사용량을
+읽습니다. 대화 하나에 메시지 하나, 모두 합쳐 쉰 개까지 기다릴 수 있습니다. 페이지는 저마다를 그 내용과 함께 보여
+주고, 대기 중 페이지의 목록은 저마다를 한 줄로 취소 버튼과 함께 보여 주지만, 거기에는 내용을 절대 보여 주지 않습니다.
+
+**도움이 될 때.** 한도가 풀리면 대화가 무엇을 해야 하는지, 예를 들어 "릴리스 노트를 이어서 써 줘"나 "테스트를 다시
+돌려 줘"를 알고 있고, 그 말을 직접 쓴 대로 되도록 빨리 하고 싶을 때입니다.
+
+**감수하는 것.** 더 이상 원하지 않을 때 메시지가 도착할 수 있습니다. 대화가 어떻게 바뀌었든 쓴 그대로 갑니다. 한
+한도 안에 직접 크레딧 두 개를 쓰면 한 번 늦게 갈 수 있습니다. 이 PC가 한도 기간보다 오래 꺼져 있거나 복구가 그만큼
+일시 정지되어 있으면 *계속 세기*를 누를 때까지 기다립니다. 두 번 보내지 않으며, 보낸 지 하루가 지나도 도착했음을
+증명할 수 없으면 이 기능을 끕니다. 쓴 내용은 보내거나 취소하거나 끝날 때까지 고급판의 상태에 보관되고, 그 뒤 지워집니다.
+
+**벗어나는 기준.** [A8](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(메시지는 자기에게 해당하는 확인만 거치며,
+복구의 한도와 실패 확인은 거치지 않음), [A17](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(뒤에 온 턴이 메시지를
+거두지 않음), [A26](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(템플릿이 아닌 직접 쓴 말이며 어떤 실패도 복구하지
+않음), [C4](STANDARDS.md#c-네트워크)(고른 때에 보냄), [C9](STANDARDS.md#c-네트워크)(복구할 때가 아니어도
+사용량을 읽음), [D2](STANDARDS.md#d-개인정보와-보관하는-데이터)(쓴 내용을 보낼 때까지 보관함),
+[H4](STANDARDS.md#h-사용자의-제어)(일시 정지가 Codex에 이미 들어간 메시지를 도로 꺼내 대기로 되돌리지 않고
+취소함. 개정 2, v0.6.16-beta부터, 처음에는 v0.6.15-beta로 공개),
+[H6](STANDARDS.md#h-사용자의-제어)(보내는 중인 메시지에는 취소가 닿지 않음). A27은 지킵니다. 더 긴 메시지가
+켜져 있지 않으면, 메시지는 직접 입력 메시지처럼 2,000자까지입니다. 대화를 끄면 그 메시지는 취소됩니다(H5).
+
+**상한.** 하루 20번, 대화 하나에 4번입니다.
+
+**측정 MU: 통과**(codex-cli 0.162.0-alpha.17.2, 2026-10-10). 재설정 크레딧과 같은 사용량 읽기로 재설정을 세므로 MU에
+기댑니다. 다른 Codex 버전에서는 그곳에서 MU를 하기 전까지 설명이 이를 경고로 보여 줍니다.
+
+### 더 긴 메시지
+
+**하는 일.** 동작입니다. 아무것도 보내지 않고 복구의 어느 지점에서도 답하지 않습니다. 켜져 있는 동안 재설정 때 보낼
+메시지와, v0.6.16-beta(개정 2)부터는 대기열에 넣은 메시지도 2,000자가 아니라 이어서 하기 메시지 하나가 담을 수 있는
+최대인 29,962자까지 쓸 수 있습니다. 보통 글이면 그대로이지만, 메시지는 Windows의 명령줄로 가고 거기서는 큰따옴표
+하나와 이모지 하나가 각각 두 글자를 차지하므로, 그런 것이 많은 긴 메시지는 쓸 때 거절됩니다. 끄면 기다리는
+메시지 가운데 2,000자보다 긴 것은 모두 취소됩니다.
+
+**도움이 될 때.** 재설정 뒤에 대화가 할 일을 말하는 데 2,000자보다 많이 필요할 때입니다.
+
+**감수하는 것.** 긴 메시지는 짧은 메시지보다 그 메시지가 시작하는 한도를 더 많이 씁니다.
+
+**벗어나는 기준.** [A27](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(사람이 쓰는 메시지는 2,000자까지)뿐이며,
+그 밖에는 없습니다. 이것만으로는 아무것도 하지 않습니다.
+
+**상한.** 아무것도 보내지 않으므로 자기 상한이 없습니다. **측정 없음.**
+
+### 여러 대화 동시에
+
+**하는 일.** 표준판은 이어서 하기 메시지를 하나씩 보내며, 다음 것을 보기 전에 Codex의 응답을 최대 45초 기다립니다. 이 기능을 켜면
+이어서 하기 메시지 둘에서 여덟이 각자 다른 대화에서 동시에 Codex의 응답을 기다립니다 - 한 대화에 두 개가 함께 가는 일은 여전히 없습니다 -
+그리고 모든 확인, 모든 선점, 보내기 직전의 마지막 확인은 여전히 하나씩 차례로 합니다. 몇 개를 동시에 할지 고르며(기본 2개), 고른
+개수를 바로 씁니다. 사용 중인 Codex 버전에서 MQ가 실패한 경우에만 2개를 넘지 않습니다.
+
+**도움이 될 때.** 여러 대화가 같은 사용량 한도에 걸려, 한도가 풀리자마자 모두 이어 가야 할 때입니다.
+
+**감수하는 것.** Codex 대기열 프로세스 여러 개가 거의 동시에 시작되므로, 바쁜 Codex는 늦게 응답할 수 있습니다. 도착을 입증할 수 없는 이어서 하기
+메시지는 다시 보내지 않으며, 이 기능은 스스로 꺼집니다.
+
+**벗어나는 기준.** [0.5](STANDARDS.md#0-두-판의-경계)(복구는 한 번에 하나씩 보낸다)와
+[A19](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(이어서 하기 메시지는 한 잠금 아래에서 차례로 보낸다). 한 대화에 이어서 하기 메시지 하나만
+진행 중이라는 A19의 내용은 지킵니다.
+
+마커 없는 이어서 하기의 전송은 사용 중인 Codex에서 MQP가 통과했다면 나머지와 함께 처리하고, 아니면 하나씩 가며 기록이 그렇다고 말합니다.
+
+**상한.** 하루 96번, 대화 하나에 표준판 자신의 5번. **측정 MQ: 아직 하지 않음; MQP: 통과** (`codex-cli 0.163.0-alpha.10.2`).
+MQ가 실패해도 작업자를 2개로 묶을 뿐 기능을 끄지 않습니다.
+
+### 대화를 열 때 실행되도록 대기열에 넣기
+
+**하는 일.** Codex 앱이 열어 두지 않은 대화에서 사용량 한도가 재설정되면, 평소의 이어서 하기 메시지 - 프로그램 자체의 문장과 마커, 모든
+확인을 거친 것(마커 없는 이어서 하기가 켜져 있고 사용 중인 Codex에서 MQO가 통과했다면 마커 없이 자기 id를 달고) - 를 그대로 보내 Codex 대기열에 넣어 두므로, 대화를 열면 Codex가 실행합니다. 고른 일수(기본 3일, 최대 30일) 동안 그대로
+두며, 무엇을 듣든 30일 1시간이 지나면, 그리고 이 기능을 끄면 바로 도로 꺼냅니다. 한 번의 중단은 이렇게 한 번만 넣으며, 도로 꺼낸 뒤에는
+평소처럼 앱을 기다립니다. 사용량 한도로 멈춘 대화만 받으며 다른 것은 받지 않습니다. 가득 찬 컨텍스트 창은 압축을 기다리고, 네트워크나 서버
+실패는 앱을 기다립니다. 목표 이어서 하기 옆에서는 사용 중인 Codex에서 MQG가 통과했다면 - 큐에 넣은 메시지가 대화를 열 때 한 번 실행되고
+그 뒤에 목표가 이어 갔다면 - 둘 다 적용되고, 아니면 목표가 활성인 대화는 목표 이어서 하기에만 맡겨 이어서 하기 메시지는 하나뿐이며,
+기록이 그 이유를 말합니다.
+
+**도움이 될 때.** 나중에 대화로 돌아올 생각이고, 여는 순간 이어 가길 바랄 때입니다.
+
+**감수하는 것.** 메시지가 Codex에서 며칠 기다릴 수 있고, 그동안 그 복구는 열린 것으로 계산되므로 모든 복구가 끝난 뒤로 설정한 동작도 함께
+기다립니다. 대화를 열고 5분 안에 실행되지 않으면 도로 꺼내 평소 방식으로 보내고, 이 기능은 스스로 꺼집니다.
+
+**벗어나는 기준.** [A11](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(대화가 열릴지도 모른다는 기대로 아무것도 대기열에 넣지
+않는다). A17, H4, H6은 지킵니다. 모든 회수는 여전히 즉시 이루어집니다.
+
+**상한.** 하루 24번, 대화 하나에 5번. **측정 M1: 함** (`codex-cli 0.163.0-alpha.10.2`). 다른 버전에서는 경고입니다. **MQO와 MQG: 통과**
+(같은 버전; MQO는 마커 없는 이어서 하기 항목에 설명).
+
+### 기다리는 대화를 Codex에서 열기
+
+**하는 일.** 복구나 예약한 메시지가 보낼 때가 되었는데 Codex 앱이 그 대화를 열어 두지 않았다는 이유만으로 기다리고 있으면, Codex 자체
+링크(`codex://threads/<id>`, 알림의 Codex 열기가 쓰는 것)로 바로 그 대화를 한 번 엽니다. 다음 평소 확인이 대화가 로드된 것을 찾으면
+평소처럼 보냅니다 - 여는 것을 로드된 증거로 여기지 않습니다. 앱이 그 대화를 열어 두지 않았다고 알려진 경우에만 열고 알 수 없으면 열지
+않으며, 이 PC가 고른 시간(2, 5, 15분; 기본 5분 - 열면 Codex가 앞으로 나옵니다) 동안 쓰이지 않았을 때만, `codex:` 링크 처리기가 등록되어
+있을 때만, 그리고 Codex가 실행 중일 때만 엽니다. 다만 **닫혀 있으면 Codex도 시작**이 켜져 있으면(기본은 꺼짐) 예외입니다. 일시 정지,
+관찰만 하기, 조용한 시간에는 열지 않습니다. 대화를 열 때 실행되도록 대기열에 넣기 옆에서는 여는 것으로 그 기능이 넣어 둔 것이
+전달되며 두 번 보내지 않습니다. 다른 세션이 붙잡은 대화는 열지 않습니다.
+
+**도움이 될 때.** 자리를 비웠고, 복구나 예약한 메시지와 Codex 사이에 남은 것이 아무도 그 대화를 열지 않았다는 것뿐일 때입니다.
+
+**감수하는 것.** 대화를 열면 Codex가 앞으로 나옵니다 - 그래서 PC가 쓰이지 않을 때까지 기다립니다. 열어도 대화가 로드되지 않으면 아무것도
+보내지 않고 나중에 다시 시도하며, 한 메시지에 최대 세 번입니다.
+
+**벗어나는 기준.** [0.5](STANDARDS.md#0-두-판의-경계)(앱이 열어 두지 않은 대화를 앱 자체 링크로 깨움),
+[B16](STANDARDS.md#b-무엇을-어떻게-읽는가)(이 PC를 마지막으로 쓴 시각을 Windows에 묻고 - 시각뿐이며 입력한 내용은 아님 -
+`codex:` 처리기가 등록되어 있는지 읽음), [C4](STANDARDS.md#c-네트워크)(스스로 동작함),
+[F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(Windows가 링크를 엶). B13은 지킵니다 - 입력을 흉내 내거나 창을 조작하지 않습니다. A11도
+지킵니다 - 평소의 확인이 대화가 로드된 것을 찾기 전에는 아무것도 보내지 않습니다.
+
+**상한.** 어떤 두 번의 열기 사이에도 10분, 한 대화의 두 번 사이에 한 시간, 한 메시지에 세 번, 하루 24번 - 디스크에 보관하므로 다시
+시작한 뒤에도 지켜집니다. **측정 MOPEN: 통과** (`codex-cli 0.165.0-alpha.1.2`) - 앱이 열지 않은 대화를 링크로 열자
+Codex가 앞으로 나오고 10초 안에 앱이 그 대화를 잡았습니다(허용 30초). 다른 버전에서는 경고입니다.
+
+### Codex가 닫혀 있을 때 여기서 대화 실행하기
+
+**하는 일.** 아무것도 열어 두지 않은 대화에서 복구할 때가 되면 - Codex 앱이 닫혀 있고 터미널이나 VS Code 세션도 그 대화를 쥐고 있지 않을 때 -
+그 턴 하나를 여기서, 이 PC의 Codex 자체 앱 서버에서 실행합니다. 프로그램의 평소 이어서 하기 메시지(마커 포함)와, Codex가 그 대화에 저장해 둔
+설정 그대로 씁니다. 턴이 요구하는 승인은 모두 거절됩니다. 승인하려면 Codex에서 그 대화를 여세요. 턴은 고른 시간 동안만, 1시간에서 6시간까지, 또는 8시간이나 12시간(기본 1시간)
+실행되고, Codex 앱이 시작되면 바로 멈춥니다. 실행 중인 턴은 대시보드(고급 기능 페이지)에서 멈출 수 있으며, Codex의 도구(MCP)로는 멈출 수 없습니다.
+
+**도움이 될 때.** Codex가 닫혀 있는 동안 한도가 재설정되거나 요청이 실패했을 때, 앱을 열지 않고도 대화가 이어지길 바랄 때입니다.
+
+**감수하는 것.** 아무도 지켜보지 않는 동안 일이 이루어지며, 그 대화 자체에 저장된 권한 안에서 이루어집니다. 그 설정이 허용하는 명령은 실행될 수 있습니다.
+전체 접근으로 저장된 대화, 바깥 샌드박스를 쓰는 대화, 승인이 사용자 아닌 다른 쪽으로 가도록 저장된 대화는 아무것도 시작하기 전에 거절됩니다. 턴이
+실행되는 동안 그 대화는 Codex에게는 바쁜 상태입니다. 대화 자체의 설정으로 한 턴이 제대로 동작하는지는 측정했습니다(M6B).
+
+**벗어나는 기준.** [0.5](STANDARDS.md#0-두-판의-경계)(대화를 깨워 자체 턴을 실행한다), A2(`codex queue` 말고 Codex로 가는 길),
+[A11](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(앱이 쥐고 있지 않은 대화를 위해 무언가를 한다),
+[B3, B4](STANDARDS.md#b-무엇을-어떻게-읽는가)(Codex 앱 서버를 더 쓴다),
+[E8, F8](STANDARDS.md#e-실패했을-때의-동작)(턴이 도는 동안 사는 Codex 도우미 프로세스를 이 프로그램이 끝낸다).
+A4는 지킵니다. 이어서 하기 메시지는 마커를 달고, 그 마커로 도착을 증명합니다.
+
+**상한.** 하루 24번, 대화 하나에 5번. **측정 M6: 함** (`codex-cli 0.163.0-alpha.10.2`). **M6B: 통과** (같은 버전). 다른 버전에서는 경고입니다.
+
+### CLI, TUI, VS Code 대화 복구하기
+
+**하는 일.** 터미널(Codex CLI와 TUI)이나 VS Code 확장에서 실행하는 대화의 실패도 찾아, Codex 앱의 대화와 똑같이 복구합니다. 다른 Codex 세션이 그런
+대화를 쥐고 있는 동안에는 이어서 하기 메시지를 `codex queue`로 보내 그 세션이 가져가게 하고, 그 세션이 먼저 끝나면 메시지를 도로 꺼내 다시 기다립니다.
+Codex가 닫혀 있을 때 여기서 대화 실행하기도 켜져 있으면, 아무도 쥐고 있지 않은 대화는 여기서 실행합니다.
+
+**도움이 될 때.** 터미널이나 VS Code에서 작업하며, 사용량 한도나 실패 뒤에 그 대화도 앱의 대화처럼 이어지길 바랄 때입니다. 표준판은 앱의 대화만 보며, 다른
+세션이 쥐고 있는 대화는 그 나름의 이유를 달고 기다립니다.
+
+**감수하는 것.** Codex가 이런 대화를 구별하는 데 쓰는 말(MO)은 `codex-cli 0.163.0-alpha.10.2`에서 측정했고 다른 Codex 버전에서는 다를 수 있습니다. 틀린 말은 아무것도 찾지 못할 뿐, 엉뚱한 대화를
+찾지는 않습니다. 이어서 하기 메시지가 큐에 남은 채 끝나는 세션은 그것을 도로 꺼내게 두며, 도로 꺼낼 수 없는 메시지는 두 번 보내지 않습니다. 세션이
+큐에 넣은 메시지를 5분 안에 가져가지 않으면 이 기능이 꺼집니다. 켜 둔 채로 두면 켜진 채로 남고 페이지가 그 일을 적어 두며,
+메시지는 그래도 도로 꺼내져 다시 기다립니다.
+
+**벗어나는 기준.** [A15](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(데스크톱 앱의 대화만 감지한다), A11(앱이 아닌 다른 Codex 세션이 쥐고
+있는 대화에 보낸다), B6(그런 대화의 첫 줄에서 그것을 쓴 Codex 버전을 읽고, 그 버전이 여기 있는 Codex보다 새것인 동안은 기다린다). A2, A3, A4, A17, H4, H6은 지킵니다. 길은 하나, 정확한 대화, 마커, 더 새 작업이 우선, 그리고 일시 정지와 취소는 큐에 있는 이어서 하기
+메시지를 도로 꺼냅니다.
+
+**상한.** 하루 48번, 대화 하나에 5번. **측정 M5: 함** (`codex-cli 0.163.0-alpha.10.2`). **MO: 통과** (같은 버전). 다른 버전에서는 경고입니다.
+
+### 응답 없이 끝난 턴 이어가기
+
+**하는 일.** 사용자 대화의 턴이 응답 없이 끝났을 때 - Codex가 완료한 턴에 사용자의 메시지와 Codex의 추론만 있을 때. 판단은 이것만으로 하고 내용은
+절대 읽지 않습니다 - 짧은 자체 이어서 하기 메시지를 한 번 보냅니다: "지난 턴이 응답 없이 끝났습니다. 멈춘 곳에서 이어서 진행해 주세요."
+결정하기 전에 30초 간격으로 두 번 확인하며, Codex가 목표를 계속 진행 중이거나 멈춘 대화는 그대로 둡니다. 이런 턴마다 한 번만 답하고,
+연달아 일어나도 최대 두 번입니다.
+
+**도움이 될 때.** Codex가 가끔 아무 말 없이 턴을 멈추는데, 계속 진행하길 바랄 때입니다.
+
+**감수하는 것.** Codex가 일부러 조용히 턴을 끝냈을 수 있습니다. 그 턴이 아직 대화의 최신 턴일 때만 보내며, 한 턴에 두 번 보내는 일은 없습니다.
+
+**벗어나는 기준.** [0.5](STANDARDS.md#0-두-판의-경계)(실패한 턴만 복구한다),
+[A13](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(제품이 분류할 수 있는 실패만),
+[A26](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(이어서 하기 메시지는 고정 템플릿이나 직접 입력 메시지뿐이다).
+
+**상한.** 하루 24번, 대화 하나에 4번. **측정 ME: 아직 하지 않음.**
+
+### 상위 대화에 멈춘 하위 에이전트 알리기
+
+**하는 일.** 사용자 대화의 하위 에이전트가 실패로 멈추면, 상위 대화에 고정된 문장으로 하위 에이전트마다 한 줄, 최대 다섯 줄로 알립니다:
+"하위 에이전트(<ID>)가 멈췄습니다: <이유>. 아직 필요할 때만 재개하거나 다시 만드세요." 상위 대화도 실패했다면 프로그램이 어차피 보내는
+이어서 하기 메시지에 이 줄을 덧붙이고, 정상적으로 끝났다면 이 줄을 담은 이어서 하기 메시지를 하나 보냅니다 - 사용 중인 Codex에서 MS가
+통과한 뒤에만. 하위 에이전트에는 아무것도 쓰지 않으며, 각 멈춤은 한 번만 알립니다.
+
+**도움이 될 때.** 상위 대화가 맡긴 일이 멈춘 줄 모르고 계속 진행할 때입니다.
+
+**감수하는 것.** 상위 대화가 버리려던 작업을 재개하거나 다시 만들 수 있습니다. 알리는 것은 하위 에이전트의 ID와 멈춘 이유를 나타내는 고정된
+단어뿐이며, 그것이 한 말은 절대 전하지 않습니다.
+
+**벗어나는 기준.** [0.5](STANDARDS.md#0-두-판의-경계), [A15](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(하위 에이전트
+대화는 감지하거나 복구하지 않는다), [A26](STANDARDS.md#a-codex에-무엇을-언제-보내는가).
+
+**상한.** 하루 24번, 대화 하나에 5번. **측정 MS: 아직 하지 않음.** - 하기 전에는 정상적으로 끝난 상위 대화에는 아무것도 알리지
+않습니다. MS가 실패해도 마찬가지이며 기능을 끄지 않습니다.
+
+### 대화 계속 이어가기
+
+**하는 일.** 페이지에서 고른 대화 - 대기 중과 기록 페이지에 나온 대화 가운데 켜져 있는 것 - 에 1~10의 횟수를 정하면: 최신 턴이 잘 끝나고 1분 동안 유휴 상태일 때, 고른 횟수까지 자체 이어서 하기
+메시지를 하나씩 보냅니다 - "계획의 다음 단계를 이어서 진행하세요." 턴이 아무 진척도 없을 때, 계획의 모든 단계가 완료됐을 때, 계획을
+읽을 수 없을 때, Codex 자체 목표가 대화를 이어가고 있을 때, 턴이 실패하거나 중단됐을 때, 또는 횟수를 다 썼을 때 멈춥니다. 턴이 남긴
+항목의 종류와 각 계획 단계의 상태만 읽고, 그 내용은 절대 읽지 않습니다. 사용 중인 Codex에서 MK가 통과하기 전에는 최대 3번만 보냅니다.
+
+**도움이 될 때.** 자리를 비운 동안 긴 계획이 한 단계씩 진행되길 바랄 때입니다. 먼저 Codex 자체 목표(`/goal`)를 써 보세요. Codex 자체 한도
+안에서 대화를 이어 갑니다.
+
+**감수하는 것.** 멈추기를 바랐을 때도 작업이 계속될 수 있습니다. 페이지에서 멈추거나 대화를 끄세요. 모든 복구처럼 속도가 제한됩니다.
+
+**벗어나는 기준.** [A13](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(실패만 복구한다),
+[A26](STANDARDS.md#a-codex에-무엇을-언제-보내는가), [B9](STANDARDS.md#b-무엇을-어떻게-읽는가)(대화 항목의 내용에서 아무것도
+읽지 않는다).
+
+**상한.** 하루 48번, 대화 하나에 표준판 자신의 5번. **측정 MK: 아직 하지 않음.**
+통과하기 전이나 실패했을 때는 3번까지만 보내며, 실패해도 기능을 끄지 않습니다.
+
+### 나중에 보낼 메시지 대기열
+
+**하는 일.** 한 대화 - 대기 중과 기록 페이지에 나온 대화 가운데 켜져 있는 것 - 에 보낼 사용자의 메시지를 대기열에 넣습니다: 지금 진행 중인 턴 다음, 고른 시각, 또는 정한 시각부터 매일이나 매주 - 최대
+30번까지, 고른 횟수만큼입니다(이전 판에서 쓴 시리즈는 30일 기한을 그대로 지킵니다). 넣은 순서대로, 한 번씩, 쓴 그대로 보내며, 앞의 메시지가 도착할 때까지 기다리게 할 수도 있습니다. 시각을 정한
+메시지나 반복 메시지는 그 대화에서 턴이 진행 중일 때 어떻게 할지 고릅니다: **끝날 때까지 기다리기**(권장, 따로 고르지 않으면 새 메시지는
+이렇게 합니다) 또는 **지금 Codex 대기열에 넣기**(그 턴이 끝난 뒤 Codex가 실행)입니다. 이 선택이 생기기 전에 넣은 메시지는 늘 그랬듯
+Codex 대기열로 들어갑니다. 모든 복구처럼 한 대화에서 15분 간격, 하루 5번으로 속도가 제한됩니다. Codex 자체 자동화가 작업을 예약하는
+공식 방법이며, 이것은 사용량을 기다렸다가 정확히 한 대화로 보냅니다.
+
+메시지는 **예약...**으로 예약합니다. 고급 기능 페이지의 이 기능 카드에도 있고, 대기 중 페이지 목록 아래에도 있습니다. 대기 중 페이지에서는 어느
+줄을 고르든 모두 취소와 다시 살펴보기 다음 한 자리에 있으며, 둘 다 같은 편집 창을 엽니다. 그다음부터는 대기 중 페이지에서 관리합니다. 그 목록 하나에 아직 보낼 메시지와 아직 동작할 재설정 규칙이 복구 다음 줄로 모두
+나옵니다(예전 베타에는 이것들을 위한 예약됨 탭이 따로 있었습니다). 탭 줄은 없고 목록은 평평한 그대로이며, **종류** 열이 복구, 예약 메시지(턴이
+진행 중일 때 어떻게 하는지와 함께), 재설정 규칙을 구분합니다. 줄에는 대화, 상태, 언제 가는지가 나오고 내용은 보이지 않습니다. 목록 아래 버튼은
+고른 줄을 따릅니다: 복구라면 지금 다시 확인, 취소, 진행 기록, 이 대화는 끄기, 메시지라면 **편집...**(아직 기다리는 동안), **계속**, **취소**,
+규칙이라면 **계속**과 **취소**입니다. 나머지는 숨고, 모두 취소와 다시 살펴보기는 자리가
+바뀌지 않으며, 버튼 줄은 어느 언어에서도 한 줄에 놓입니다. 기다리는 메시지를 두 번 누르면 편집 창이 열립니다. 편집 창은 내용을 창의 다른 글자보다 크게 보여 주고, 권장 방식을 표시해 새
+메시지에 미리 골라 두며, **저장하고 돌아가기**가 있습니다. 저장하면 창이 닫히고 저장한 줄이 선택됩니다. 거절되면 입력한 칸은 모두 그대로
+남고 이유가 버튼 위에 나옵니다. 편집은 아직 기다리는 메시지에만 닿으며, 목록을 읽은 뒤 무엇이든 바뀌었으면 거절됩니다. 재설정 규칙의 줄은
+상태를 한 단어로 말하고, 기다리는 이유가 전부를 말합니다. 끝난 메시지는 기록입니다: 기록 페이지가 지난 30일 동안 전달된 메시지를 복구와 같은
+형식의 시각으로 보여 주고, 하나뿐인 **기록 지우기**가 끝난 복구와 함께 그것들도 지웁니다. 먼저 각각 몇 개인지 말하며 묻고, 복구는 늘 그랬듯
+숨기며, 보이는 완료 메시지 가운데 그 뒤로 바뀌지 않은 것만 지우고, 몇 개를 지웠고 바뀌어서 몇 개를 남겼는지 알려 줍니다. 기다리는 것, 보류된
+것, 취소된 것, 실패한 메시지와 Codex의 어떤 것도 건드리지 않습니다. 기록 페이지에서 전달된 메시지를 고르면 **끝까지 따라가기...**가
+나옵니다(그 줄을 두 번 눌러도 같습니다). 메시지가 시작한 작업이 그 뒤에 어떻게 되었는지 보여 줍니다: 보낸 때와 전달된 때, 그 턴을 끊은
+한도와 그때, 복구가 기다리는 재설정, 그 복구가 기록 페이지의 말로 어디쯤인지, 복구 턴이 다시 끊길 때마다의 다음 끊김, 그리고 어떻게
+끝났는지(아직 진행 중, 끊기지 않고 끝남, 기다리는 중, 복구됨, 복구되지 못하고 끝남). 한 줄이 턴을 메시지와 어떻게 이었는지 말합니다:
+Codex 기록의 그 턴에 메시지 자신의 표식이 있으면 정확히, 표식을 찾지 못했고 보낸 때와 전달된 때 사이에 시작된 끊김이 하나뿐이면
+**시간으로 연결됨** - 그 메시지의 턴이 아닐 수도 있습니다 - , 아니면 연결하지 않고 그 이유를 말합니다. 당신이 직접 시작한 턴은 메시지의
+턴으로 따라가지 않습니다. 읽기만 하고 아무것도 바꾸거나 보내지 않으며, 반복 메시지는 마지막 회차를 따라갑니다. 고급 기능 페이지의 이 기능 카드에는 스위치와 상한, 그리고 **예약...**이 있고,
+메시지는 거기나 대기 중 페이지에서 예약하며 관리는 대기 중 페이지에서 한다고 알려 줍니다.
+
+**도움이 될 때.** Codex가 받을 수 있게 되자마자 다음 지시가 거기 있길 바랄 때입니다.
+
+**감수하는 것.** 더는 원하지 않을 때 대기열의 메시지가 나갈 수 있습니다. 취소하세요. Codex에 이미 들어간 메시지는 Codex 대기열에서 도로
+꺼냅니다. Codex가 돌려주지 않으면 그 줄에 그렇게 표시하고 다시는 보내지 않습니다. 턴이 진행 중일 때 Codex 대기열에 넣은 메시지는
+거기서 기다리며 언제 실행할지는 Codex가 정하고, 진행 중인 턴을 기다리는 메시지는 턴이 진행 중인지 읽을 수 없는 동안 계속 기다립니다. 둘
+다 메시지가 거치는 모든 확인을 그대로 거칩니다. 사용자가 쓴 말은 도착하거나, 취소하거나, 끝날 때까지
+고급판 상태에 보관했다가 지웁니다. Codex에 들어가 있는 동안에도 보관해서, 일시 정지 뒤 계속하면 다시 보낼 수 있습니다.
+
+메시지에는 그림을 10장까지, 장당 20 MB까지 담을 수 있고, 전달될 때까지 제품 자신의 사본으로 보관합니다.
+
+**벗어나는 기준.** [A2](STANDARDS.md#a-codex에-무엇을-언제-보내는가), [B3](STANDARDS.md#b-무엇을-어떻게-읽는가), [B4](STANDARDS.md#b-무엇을-어떻게-읽는가)(그림이 든 메시지는 `thread/queue/add`로 추가함), [A4](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(그 메시지에는 마커가 없고 id로 증명함), [A8](STANDARDS.md#a-codex에-무엇을-언제-보내는가),
+[A17](STANDARDS.md#a-codex에-무엇을-언제-보내는가), [A26](STANDARDS.md#a-codex에-무엇을-언제-보내는가),
+[A27](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(더 긴 메시지가 켜져 있으면 2,000자보다 길 수 있음),
+[C4](STANDARDS.md#c-네트워크), [D2](STANDARDS.md#d-개인정보와-보관하는-데이터),
+[H4](STANDARDS.md#h-사용자의-제어)(일시 정지가 Codex에 이미 들어간 메시지를 도로 꺼내 계속하거나 취소하도록 보류함),
+[H6](STANDARDS.md#h-사용자의-제어)(보내는 중인 메시지에는 취소가 닿지 않음). A20은 지킵니다.
+
+**상한.** 하루 60번, 대화 하나에 표준판 자신의 5번. **측정 MT: 아직 하지 않음.** - 하기 전에는 "이 턴 다음"이 입증되지 않았다고
+표시하고, 실패한 곳에서는 그 선택이 실패했다고 말합니다. 실패해도 기능을 끄지 않습니다. 보내는 방식이 생기면서 설명서가 개정 2가 되었으므로, 켜 두었다면 새 설명서를 한 번 읽고 다시 켭니다.
+
+### 실행 중인 턴 조정
+
+> **조정한 줄은 되돌릴 수 없습니다.** `codex-cli 0.167.0-alpha.3.2`에서 Codex 앱은 그 줄을 실행 중인 턴 안에 내 메시지로 보여 줍니다(2026-11-08에
+> 측정, `codex-cli 0.165.0-alpha.1.2`에서는 어디에도 보이지 않았습니다). 이 제품의 **기록**도 무엇을 보냈는지 보여 줍니다 -
+> 보낸 말, 언제, 어느 대화에, 그리고 결과가 어땠는지.
+
+**하는 일.** 직접 쓴 한 줄을 Codex 앱이 열어 둔 대화에서 지금 실행 중인 턴에 더합니다. 턴이 끝난 뒤가 아니라 곧바로,
+Codex 앱 자체의 연결(앱 창들이 쓰는 파이프)로 보냅니다. 메시지 대기열의 편집기(**예약...**)에서 **언제**를 **지금, 실행
+중인 턴에(조정)**로 골라 씁니다. 시각, 횟수, 앞 메시지 기다리기는 묻지 않고, 편집기에는 위 안내가 빨간색으로 나오며,
+버튼은 **지금 조정**이 됩니다. 워처만 한 번 보냅니다. Codex 기록이 그 대화의 마지막 턴이 실행 중이라고 하고 앱이 그
+대화를 열어 두었을 때만(잠금 파일을 누가 쥐고 있는지, 그다음 모든 복구가 거치는 같은 로드 확인), 보내기가 거치는 같은
+가드 안에서 보냅니다 - 일시 정지, 지켜보기만, 관리자의 DisableAutoResume, 조용한 시간이 막습니다. 쓰기 전에 먼저
+점유하므로 두 번 쓰는 일이 없습니다. 그 대화에서 실행 중인 턴이 없을 때 요청하면 곧바로 거절되고 아무것도 기다리지 않으며,
+2분 안에 보내지 못한 조정은 거절됩니다. 편집기가 있는 **나중에 보낼 메시지 대기열**이 필요해서, 켜면 그것도 함께 켜집니다.
+
+**기록에 나오는 것.** 조정마다 기록에 한 줄이 생깁니다 - 대화, **수락됨**, **전달됐을 수 있음** 또는 **거절됨**, 조정,
+요청한 때와 결과가 정해진 때. 줄을 고르면 목록 아래 안내에 보낸 말과 결과의 뜻이 나옵니다. 수락됨은 Codex 앱이 실행 중인
+턴에 받아들였다는 뜻, 전달됐을 수 있음은 썼지만 답이 오지 않았고 다시 보내지 않았다는 뜻, 거절됨은 이유(실행 중인 턴
+없음, 앱이 대화를 열어 두지 않음, 앱의 연결이 없음, 앱이 거절함, 복구 일시 정지나 조용한 시간, 2분 안에 못 보냄, 대화나
+이 기능이 꺼짐)와 아무것도 보내지 않았다는 뜻입니다. 대화에서 보였는지는 말하지 않습니다. 앱이 무엇을 보여 주는지는 이 제품이
+확인하지 않기 때문입니다. 보낸 말은 기록을 위해 고급판 상태에 30일 동안 보관하며, 기록 지우기는 이것을 건드리지 않습니다.
+
+**도움이 될 때.** 긴 턴이 엉뚱한 쪽으로 가는데 멈추지 않고 바로잡고 싶을 때입니다.
+
+**감수하는 것.** 앱이 그 줄을 보여 줬는지, 모델이 그 줄을 썼는지는 여기서 확인하지 않으며, Codex가 그 줄을 보여 주지 않는
+경우에는 기록이 유일한 흔적입니다. 이
+파이프는 Codex가 문서화하지 않았으므로 앱 업데이트가 거절하거나 동작을 바꿀 수 있습니다. 확인과 쓰기 사이에 턴이 끝나면
+그 줄이 받아들여지지 않을 수 있습니다. 한 번 쓰면 되돌릴 수 없습니다.
+
+**벗어나는 기준.** [A4](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(그 줄에는 이 제품의 표식이 없음: 앱이 실행 중인 턴 안에 내
+메시지로 보여 주지만 여기서는 그것을 확인하지 않음), [A2](STANDARDS.md#a-codex에-무엇을-언제-보내는가)와
+[B3](STANDARDS.md#b-무엇을-어떻게-읽는가)(문서화되지 않은 경로: `codex queue`가 아니라 Codex 앱 자체의 IPC 파이프),
+[A1](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(단 하나의 디스패치가 아니라 워처의 자체 단계가 넘김),
+[A8](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(13개 게이트 대신 자체 확인),
+[A17](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(실행 중인 턴에 끼어듦),
+[A20](STANDARDS.md#a-codex에-무엇을-언제-보내는가), [A26](STANDARDS.md#a-codex에-무엇을-언제-보내는가),
+[D2](STANDARDS.md#d-개인정보와-보관하는-데이터)(기록을 위해 보낸 뒤에도 말을 보관함),
+[H2](STANDARDS.md#h-사용자의-제어)(엔진의 상한이 아닌 자체 상한),
+[H6](STANDARDS.md#h-사용자의-제어)(쓴 줄은 되돌릴 수 없음). A3, A6, B13은 지킵니다.
+
+**상한.** 대화 하나에 60번, 하루 120번. **측정 MSTEER2: 통과** (`codex-cli 0.167.0-alpha.3.2`, 2026-11-08) - 그 줄은 실행 중인 턴에
+한 번 들어가 새 턴 없이 내 메시지로 나타났고 모델이 따랐습니다. `codex-cli 0.165.0-alpha.1.2`에서는 앱이 끝내 보여 주지 않아 실패했습니다.
+MIPC(강제 중단이 쓰는 파이프)도 `codex-cli 0.167.0-alpha.3.2`에서 통과했습니다. 이 제품 자체의 Codex 연결로 보낸 같은 조정(MSTEER)은
+다시 거절되었습니다. 다른 버전에서는 경고입니다.
+
+### 대시보드에서 대화와 채팅하기
+
+**하는 일.** 이 기능이 켜져 있는 동안에만 **고급 기능** 옆에 있는 **채팅** 탭이 따로 있는 **채팅** 페이지를 열고,
+그 페이지가 화면에 있는 동안 선택된 탭으로 표시됩니다(예전 베타의 탭은 고급 기능 페이지의 카드로 갔습니다). 고급 기능
+페이지의 이 기능 카드에는 스위치와 상한과 설명이 남고, 채팅을 여는 버튼이 있습니다. 대화의 채팅으로 가는 알림을 클릭하면
+그 대화에서 채팅 페이지가 열립니다. 대기 중과 기록 페이지에 나온 대화 가운데 켜져 있는 대화, 또는 알림이 채팅을 연 대화를 고르고, 그 대화의 최근 스무 턴 - 당신의 메시지와 Codex의 답, 채팅이 열려 있는 동안
+이 PC의 Codex 기록에서 읽으며, 턴의 명령과 파일 변경은 개수로만 보입니다 - 을 읽고, 2,000자까지의 메시지를
+보냅니다. 메시지는 입력한 그대로, 마커 없이, Codex 자체의 대기열(`thread/queue/add`)을 거쳐 대화에 들어가고
+그곳에 당신의 메시지로 나타납니다. 그 턴이 실행되는 동안 채팅은 "진행 중"이라고 하고, 턴이 끝나면 답이 나옵니다.
+승인은 여전히 Codex에서 답합니다. 사용 한도가 찬 동안 쓴 메시지는 - 모든 보내기가 기다리는 바로 그 사용량
+확인에서, 자체 예약 없이 - 기다렸다가 한도가 초기화되면 보내집니다. 켜져 있는 동안에는 알림을 클릭했을 때 갈
+곳도 고릅니다. 그 페이지, 여기서 그 대화의 채팅, 또는 Codex에서 그 대화입니다.
+
+**도움이 될 때.** Codex로 옮겨 가지 않고 대화에 다음 할 일을 말하고 싶을 때, 또는 한도가 초기화될 때를 위해
+다음 지시를 남겨 두고 싶을 때입니다.
+
+**감수하는 것.** 메시지와 답은 이 PC에서 읽고 보여 줄 뿐, 보관하거나 기록하거나 다른 곳으로 보내지 않습니다.
+당신의 말은 메시지가 보내질 때까지만 고급판의 상태에 보관되고 그때 지워집니다. Codex가 3분 안에 받지 않은
+메시지는 도로 꺼내며 저절로 다시 보내지 않습니다. Codex 앱이 그 대화를 열어 둔 곳에서만 동작하고 - Codex가
+닫혀 있으면 아무것도 보내지 않습니다 - 이 PC에서만 동작합니다.
+
+**벗어나는 기준.** [A2](STANDARDS.md#a-codex에-무엇을-언제-보내는가), [A4](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(마커 없음: ID로 증명합니다), [A8](STANDARDS.md#a-codex에-무엇을-언제-보내는가), [A17](STANDARDS.md#a-codex에-무엇을-언제-보내는가),
+[A20](STANDARDS.md#a-codex에-무엇을-언제-보내는가)과 [H2](STANDARDS.md#h-사용자의-제어)(자체 속도), [A26](STANDARDS.md#a-codex에-무엇을-언제-보내는가), [A27](STANDARDS.md#a-codex에-무엇을-언제-보내는가), [B3](STANDARDS.md#b-무엇을-어떻게-읽는가)과 [B4](STANDARDS.md#b-무엇을-어떻게-읽는가)(앱 서버의 대기열),
+[B7](STANDARDS.md#b-무엇을-어떻게-읽는가)(메시지와 답을 읽습니다), [D2](STANDARDS.md#d-개인정보와-보관하는-데이터), [H4](STANDARDS.md#h-사용자의-제어), [H6](STANDARDS.md#h-사용자의-제어).
+
+**상한.** 하루 60번, 대화 하나에 30번, 한 대화에 한 번에 하나씩입니다. 코어의 15분, 하루 다섯 번이 아닌 자체
+속도입니다. **측정 M7, MC1, MC2.** MC1(메시지가 당신의 것으로 보이고 턴을 시작함)은
+`codex-cli 0.162.0-alpha.17.2`에서 통과했습니다. MC2(턴의 진행을 어디서 읽는가)는 턴이 시작되고 끝난 것을
+기록이 먼저 말하지만 승인을 기다리는 것은 보이지 않음을 확인했고, 그래서 채팅은 "진행 중"이라고만 합니다.
+실패로 기록되었으며, 이것이 모든 Codex에서 설명에 붙는 경고입니다. 그 밖의 버전에서는 MC1도 측정되지 않은
+것입니다.
+
+### Codex 자체 대화를 뺀 모든 대화 복구하기
+
+**하는 일.** Codex 앱의 모든 대화에서 실패한 턴을 이어받되, Codex가 자체적으로 만드는 대화는 제외합니다: 하위
+에이전트(상위 대화에 멈춘 하위 에이전트 알리기가 맡습니다), 리뷰(`guardian_review`), 메모리 정리(`memory_consolidation`),
+에이전트가 만든 대화(`agent_created_thread`). 다만 에이전트가 만든 대화라도 사용자가 입력창에서 직접 시작한 턴이 실패한 경우는
+사용자의 대화이므로 이 스위치와 상관없이 두 판 모두 이어받습니다(Codex가 대기열로 시작한 턴, 목표의 턴, 시작 방식이 기록되지 않은
+턴은 아닙니다). Codex가 나중에 추가하는 라벨이 붙은 대화도 그대로 두지 않고 이어받습니다. Codex 앱이 자기 대화로 기록한 대화는
+첫 줄이 어떤 프로그램을 적었든 이어받습니다. `codex exec` 실행에서 갈라 온 대화나 Codex가 나중에 추가하는 프로그램의 대화도
+마찬가지이며, VS Code 확장의 대화만 빠집니다. 표준판은 아는 프로그램이 쓴 대화만 이어받습니다: 앱 자신, 앱이 넘겨받거나 갈라 온
+터미널의 Codex, `codex exec` 실행에서 갈라 온 대화. 보관된 대화, 다른 Codex 홈의 대화, 터미널이나 VS Code의 대화, 홀로 도는
+`codex exec` 실행은 여전히 이어받지 않습니다.
+
+**도움이 될 때.** 사용자의 대화에 표준판이 모르는 라벨이 붙어 있어서 그 실패가 그대로 남겨질 때입니다.
+
+**감수하는 것.** Codex가 새 라벨로 자체 용도에 쓰는 대화가 이어질 수 있고, 그러면 사용량이 들거나 원하지 않은 곳에 메시지가
+더해질 수 있습니다. 다른 프로그램이 앱의 기록으로 쓰는 대화도 같은 방식으로 이어질 수 있습니다. 모든 복구 관문은 그대로입니다. 무엇이든 보내기 전에 그 대화가 켜져 있고 앱에서 열려 있어야 합니다.
+
+**벗어나는 기준.** [A15](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(데스크톱 앱 자체의 사용자 대화만 감지한다).
+
+**상한.** 자체 상한은 쓰이지 않습니다. 이어받은 것은 표준 한도 안에서 복구됩니다. 측정에 기대지 않습니다.
+
+### 사용량 미터
+
+**하는 일.** Codex 앱이 실행되는 동안, 사용자가 고르거나 직접 입력한 대로 5~60분마다 - 기본 15분 - Codex 사용량을
+스스로 읽어서 아이콘의 도구 설명과 팝업에 보여 줍니다. 창이 경고로 정한 백분율(기본 85%, 창마다 따로)에 이르면 그 창에
+대해 한 번 알림을 보여 줍니다. 5시간 창과 주간 창은 각각 따로 끌 수 있습니다(*5시간 한도에서 작동*, *주간 한도에서 작동*).
+끈 창도 읽고 보여 주지만, 그 창으로는 경고를 띄우지 않습니다. 이 두 스위치는 경고만 정합니다. 한도 근처에서
+마무리하기와 한도 근처에서 멈추기에는 각자의 스위치 한 쌍이 따로 있습니다. 페이지의 켜고 끄는 선택은 모두 스위치이고,
+페이지의 모든 수치는 선택지 옆에 *직접 입력...*이 있어 설정 페이지에서처럼 작은 창에서 값을 직접 정하고, 저장하기 전에 검사합니다 -
+1~100의 정수 백분율, 5~60분 간격 - 그리고 창마다 경고는 마무리 이하, 마무리는 문구가 요청하는 중단보다 낮아야 합니다. 읽은 값은 보여 주기만 합니다. 복구를 보내도 되는지는 여전히 복구할 때가 되었을 때
+프로그램이 읽는 값으로 정합니다.
+
+**도움이 될 때.** 한도에 닿기 전에 얼마나 가까운지 보고 싶을 때입니다.
+
+**감수하는 것.** 읽을 때마다 복구 때처럼 Codex 자체 앱 서버에 짧은 요청을 하나 보냅니다. 읽을 수 없는 값은 아무것도
+보여 주지 않고 아무것도 경고하지 않습니다.
+
+**벗어나는 기준.** [C4](STANDARDS.md#c-네트워크)(스스로, 정해진 때에 아무것도 하지 않는다)와
+[C9](STANDARDS.md#c-네트워크)(사용량은 복구할 때가 되었을 때만 읽는다).
+
+**상한.** 쓰이지 않습니다. 아무것도 보내지 않습니다. **측정 MU: 통과**(codex-cli 0.162.0-alpha.17.2,
+2026-10-10).
+
+### 한도 근처에서 마무리하기
+
+**하는 일.** 사용량 미터가 필요하며, 함께 켜집니다. 어느 창에서 작동할지는 자기 스위치인 *5시간 한도에서 작동*과
+*주간 한도에서 작동*(둘 다 기본 켜짐)이 정합니다 - 경고만 정하는 사용량 미터의 스위치와는 따로입니다. 둘 다 끄면 어느
+창에서도 작동하지 않고, 페이지가 그렇다고 알려 줍니다. 작동하도록 둔 창이 정한 백분율(기본 90%, 창마다 따로)에 이르면,
+켜져 있고 턴이 진행 중인 대화마다 그 창에 대해 한 번, 고른 문구로 메시지를 하나 보냅니다: *기본* "현재 단계를 마무리한 뒤
+멈추세요.", *짧게* "지금 멈추세요.", *자세히* "아직 커밋하지 않은 변경을 커밋하고, 지금 어디까지 했고 무엇이 남았는지 적어 둔 뒤
+멈추세요.", *수치 포함* "5시간 한도의 90%를 사용했습니다. 안전하게 멈출 준비를 하고, 95%에 이르면 멈추세요."(요청하는
+중단은 한도 근처에서 멈추기와 별개인 자기 수치입니다), 또는 창마다 직접 쓴 문구 - {percent}, {window}, {stop_at},
+{reset}을 넣을 수 있고 직접 입력한 이어서 하기 메시지처럼 검사합니다. *재설정 시각 넣기*(기본 켜짐)는 그 창이 재설정되는
+때를 덧붙입니다. 페이지는 선택 아래에 창마다 보내질 문구를 이어서 하기 언어로 그대로 보여 줍니다. 모든 이어서 하기
+메시지처럼 Codex 대기열로 가므로, Codex는 현재 턴이 끝날 때 전달합니다. *재설정 뒤 이어 가기*(기본 켜짐)를 켜 두면, 그 뒤
+잘 끝난 대화에 창이 재설정되면 이어 가기를 한 번 보냅니다 - 그 뒤 새로운 일이 없고 앱이 그 대화를 열어 둔 동안에만.
+
+**도움이 될 때.** 긴 턴이 한도에 부딪히기보다 알맞은 곳에서 멈추길 바랄 때입니다.
+
+**감수하는 것.** 메시지는 현재 턴이 끝나야 도착하므로 한도에 닿은 뒤일 수 있습니다. 턴을 중간에 멈출 수는 없습니다 -
+한도 근처에서 멈추기는 할 수 있습니다. 메시지가 가기 전에 끝난 턴에는 아무것도 가지 않습니다. 직접 쓴 문구는 수치만
+채워 쓴 그대로 보냅니다.
+
+**벗어나는 기준.** [A13](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(실패만 복구한다)과
+[A26](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(자체 문구).
+
+**상한.** 하루 24번, 대화 하나에 4번 - 5시간 창과 주간 창 것. **측정 MT: 아직 하지 않음.**
+
+### 한도 근처에서 멈추기
+
+**하는 일.** 사용량 미터가 필요하며, 함께 켜집니다. (v0.6.16-beta.4 전에는 이름이 한도 근처에서 일시 정지였습니다.) 어느 창에서 작동할지는 마무리하기처럼 자기 스위치인 *5시간 한도에서
+작동*과 *주간 한도에서 작동*(둘 다 기본 켜짐)이 정합니다. 둘 다 끄면 어느 창에서도 작동하지 않고, 페이지가 그렇다고 알려
+줍니다. 이전 버전에서 사용량 미터의 선택으로 꺼 둔 창은, 업데이트 뒤 프로그램이 처음 상태를 열 때 한 번, 여기와 한도
+근처에서 마무리하기에서도 꺼집니다 - 꺼 두었던 창에서 무엇이든 새로 작동하기 시작하지 않도록. 작동하도록 둔 창이 정한
+중단 백분율(기본 97%, 창마다 따로)에
+이르면, 켜져 있고 턴이 진행 중인 대화를 Codex 앱의 중지 버튼처럼 멈추고 - 앱 자체의 내부 채널인 `\\.\pipe\codex-ipc`
+파이프로, 그 창에 한 번 - 그 창이 재설정될 때까지 프로그램은 이어서 하기 메시지를 더 보내지 않습니다. 복구는 기다리고,
+고급판 자체의 이어서 하기 메시지는 붙들어 둡니다. 그 창에 쓴 재설정 크레딧(직접 쓴 것이든 규칙이 쓴 것이든)은 창을 비우므로 붙들어 둠을 풉니다. Codex가
+아직 답하지 않은 크레딧, 아무것도 재설정하지 못한 크레딧, 다른 창의 크레딧은 그대로 둡니다. Codex 앱이 열어 둔 대화에서만 됩니다. 턴을 멈추지 못하면 - 앱이 대화를
+열어 두지 않았거나, 실행 중이 아니거나, 앱 빌드가 측정한 대로 응답하지 않으면 - 붙들어 두기만 하고 알림으로 턴을 멈추지
+못했다고 알립니다. 멈춘 대화의 대기열은 Codex가 일시 정지하며, 앱을 다시 시작해도 그대로이다가 재설정 뒤 시작하는 턴이 풀어
+줍니다. 재설정 뒤 이어 가기가 꺼져 있으면 알림이 Codex에서 다시 시작을 누르라고 안내합니다. 창이 재설정되면 멈춘 대화를 한 번 이어 갑니다(*재설정 뒤 이어 가기*, 한도 근처에서 마무리하기의
+선택, 기본 켜짐). 같은 채널로 시작하는 턴으로 - 멈춘 대기열을 거치지 않고 - 그 뒤 새로운 일이 없고 앱이 대화를 열어 둔
+경우에만 이어 가며, 아니면 기다리고 알림으로 Codex에서 열어 달라고 알립니다. 직접 대기열에 넣은 메시지와 Codex에서 직접
+입력하는 것은 건드리지 않습니다. 이 세 가지 알림과 사용량 미터의 경고는 *클릭할 때까지 화면에 두기*(설정 > 일반 > 알림)에서
+각각 따로 고를 수 있으며, 알림을 클릭하면 대시보드가 열립니다.
+
+**도움이 될 때.** 턴이 한도에 부딪히기보다 그 전에 멈추길 바랄 때입니다.
+
+**감수하는 것.** 멈춘 턴은 작업을 중간에 남길 수 있습니다. 마무리 문구가 먼저 Codex에게 안전하게 멈추라고 요청합니다.
+앱의 내부 채널은 공개된 인터페이스가 아니므로 새 Codex 앱이 바꿀 수 있고, 그러면 아무것도 멈추지 않습니다. 남은
+사용량으로 더 돌 수 있었던 작업이 기다릴 수 있고, 오래되었거나 틀린 값 때문에 턴을 너무 일찍 멈추거나 복구를 너무
+일찍 붙들어 둘 수 있습니다.
+
+**벗어나는 기준.** [A2](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(재설정 뒤 이어 가기는 `codex queue`가 아니라 앱의
+채널로 시작하는 턴), [B3](STANDARDS.md#b-무엇을-어떻게-읽는가)(그 채널로 Codex의 상태를 바꾼다),
+[C9](STANDARDS.md#c-네트워크)(사용량 미터가 읽은 값으로 정한다), [H6](STANDARDS.md#h-사용자의-제어)(진행 중인 턴을
+멈춘다).
+
+**상한.** 대화마다 창마다 중단 한 번과 이어 가기 한 번. **측정 MIPC: 통과**(codex-cli 0.162.0-alpha.17.2, 앱
+26.1007.9446.0; 0.163.0-alpha.10.2, 앱 26.1013.3656.0에서 턴을 지정하는 중단으로 다시 - measure-20261017의 f16c9ca2); **MU: 통과**
+(codex-cli 0.162.0-alpha.17.2, 2026-10-10).
+
+### 사용량과 토큰 분석
+
+**하는 일.** 사용량 미터가 필요하며, 함께 켜집니다. 복구가 일시 정지되지 않은 동안 많아야 10분마다, 지난번에 본 뒤로
+Codex가 대화의 롤아웃 파일(감시하는 Codex 홈마다 `sessions` 폴더 아래)에 덧붙인 것을 읽습니다. 모델 호출마다의 토큰
+수(입력, 캐시된 입력, 출력, 추론)와 각 턴이 시작된 때만 읽고 어느 줄의 다른 내용도 읽지 않으며, 한 파일에서 많아야
+2 MiB, 한 번에 많아야 8 MiB를 읽어 프로젝트마다 날짜별로 합칩니다. 켜져 있는 동안에는 사용량 미터의 읽은 값도 하나하나
+보관합니다. 고급 기능 페이지의 카드는 5시간 창과 주간 창마다 얼마나 남았는지, 최근 1시간 동안 얼마나 썼는지,
+그리고 - 15분 이상에 걸친 읽은 값이 셋 이상이고 창이 재설정되기 전에 가득 찰 때만 - 그 속도로 언제쯤 다 쓰게 될지를
+재설정 시각과 함께 보여 줍니다. 평평한 목록은 최근 7일, 30일 또는 90일(**보여 줄 기간(일)**, 기본 7일) 동안 프로젝트마다의 입력, 캐시된 입력,
+출력, 추론, 턴 수와 합계 줄을 보여 주고, 원하면 프로젝트의 대화도 보여 줍니다. 프로젝트 이름은 Codex가 붙인 이름, 없으면
+폴더 이름이며, 페이지를 보여 줄 때 읽고 보관하지 않습니다. **CSV로 저장...**은 날짜, 프로젝트, 다섯 가지 수, 그리고
+누적 값만 알 때는 그 값을 저장 대화 상자에서 고른 파일에 씁니다. 롤아웃 파일에서 아무것도 얻지 못한 대화는 Codex가 보관한
+전체 누적 값을 보여 줍니다. 사용 중인 Codex에서 이 수치의 측정(MTOK)이 실패했다면 롤아웃 파일은 전혀 읽지 않고, 대신
+대화마다의 전체 누적 값을 보여 줍니다.
+
+**도움이 될 때.** 어느 프로젝트가 토큰을 쓰는지, 지금 속도라면 창이 얼마나 빨리 차는지 보고 싶을 때입니다.
+
+**감수하는 것.** 긴 기록을 처음 볼 때는 여러 번에 걸쳐 읽으며, 더 오래된 대화를 아직 읽는 동안에는 카드가 그렇다고
+알려 줍니다. Codex가 롤아웃 파일에 담는 내용을 바꿀 수 있고, 그러면 수치가 더는 늘지 않습니다. 속도는 추정일 뿐
+약속이 아닙니다. 보관하는 것 - 프로젝트 키와 파일 경로의 다이제스트 아래 날짜별 수, 그리고 미터의 읽은 값 - 은 고급
+상태에 90일 동안 남습니다. 무엇을 언제 복구하는지는 바뀌지 않고, 어떤 관문도 이것을 읽지 않으며, 아무것도 이 PC 밖으로
+나가지 않습니다.
+
+**벗어나는 기준.** [B6](STANDARDS.md#b-무엇을-어떻게-읽는가)(롤아웃 파일은 첫 줄과, 사용량 한도 뒤라면 재설정 시각만
+읽는다), [C4](STANDARDS.md#c-네트워크)(스스로, 일정에 따라 일어나는 일은 없다), [C9](STANDARDS.md#c-네트워크)(사용량은
+복구 시점에만 읽는다), [D2](STANDARDS.md#d-개인정보와-보관하는-데이터)(상태에는 토큰 수를 두지 않는다),
+[F3](STANDARDS.md#f-컴퓨터에-남기는-흔적)(파일은 제품 자신의 폴더에만 쓴다. CSV는 고른 곳에 저장된다).
+
+**상한.** 적용될 일이 없습니다. Codex에 아무것도 보내지 않습니다. **측정 MTOK: 통과** (`codex-cli 0.167.0-alpha.3.2`, 2026-11-08, 첫 기록, 읽기만 함: 한 대화의 롤아웃과
+Codex 자신의 열이 토큰 수에서 일치함). 다른 Codex에서는 설명에 그곳에서 측정하지 않았다는 경고가 붙고, 실패하면 위의 좁은 경로로 갈 뿐 기능을 끄지 않습니다.
+미터의 읽은 값에 대해서는 **MU: 통과**(codex-cli 0.162.0-alpha.17.2, 2026-10-10).
+
+### 고른 작업이 끝나면 절전하거나 끄기
+
+**하는 일.** 고급 기능 페이지의 카드에 지금 턴이 진행 중인 내 대화가 나옵니다. 하나 이상 고르고, **그다음**(절전, 최대
+절전, 시스템 종료 - 설정의 전원 동작이 이 PC에서 제공하는 것)과 **먼저 알려 줄 시간**(2-30분, 기본 5분)을 고르고, **실패**하거나
+**중단**된 작업도 끝난 것으로 칠지 정한 뒤(완료는 언제나 칩니다) **켜기...**를 누르면, 먼저 묻습니다. 설정의 바로 그 전원
+동작을 한 번 켭니다. 고른 작업이 모두 치기로 한 방식으로 끝나고, - 복구 뒤 전원 동작과 마찬가지로 - 어디서도 기다리거나
+진행 중인 복구가 없고, Codex가 기록을 마쳤고, 어느 대화에서도 턴이 진행 중이지 않고, 대기열에 입력이 없고, 2분 동안 아무도
+이 PC를 쓰지 않았고, 알림의 카운트다운이 멈춤 없이 끝나면, 이 PC가 고른 동작을 합니다. 알림은 고른 작업을 위한 것이라고
+말하고, 이번 한 번을 멈추는 같은 버튼이 있습니다. 사용량 한도로 끊긴 작업은 평소처럼 복구되고, 전원 동작은 복구 뒤 그
+작업이 실제로 끝날 때까지 기다립니다. 켜져 있는 동안 카드는 작업마다 어떻게 되고 있는지와 **끄기**를 보여 주며, 설정,
+알림 영역 아이콘, 알림에서도 끌 수 있습니다. 작업마다 턴의 상태와 그에 대한 코어의 기록 - ID와 상태만, 대화 내용은
+결코 아님 - 을 읽고, Codex에는 아무것도 보내지 않습니다.
+
+**도움이 될 때.** 긴 작업을 돌려 두고, 중간에 사용량 한도가 오든 안 오든 끝나면 PC가 꺼지기를 바랄 때입니다.
+
+**감수하는 것.** 이 Codex 홈의 Codex만 확인합니다. 다른 프로그램, 다운로드, 저장하지 않은 작업은 확인하지 않으며, 시스템
+종료는 모든 프로그램을 닫습니다. 충돌로 진행 중인 채 남은 작업처럼 끝나지 않는 작업이 있으면 끌 때까지 기다립니다.
+읽지 못하는 것이 있으면 기다립니다.
+
+**벗어나는 기준.** [H14](STANDARDS.md#h-사용자의-제어)(전원 동작을 이 페이지에서 내가 시작한 작업에 대해 켜고, 사용량
+한도 복구만이 아니라 그 작업이 어떻게 끝났는지로 정한다). H14의 나머지는 지켜집니다: 켜기 전에는 꺼져 있고, 멈춤이 먼저이며,
+어디서든 끌 수 있고, 읽지 못하는 것이 있으면 움직이지 않고, 아무것도 보내지 않습니다.
+
+**상한.** 적용될 일이 없습니다. Codex에 아무것도 보내지 않습니다. 측정에 기대지 않습니다. 읽는 턴 상태는 모든 복구가 이미
+읽는 그것입니다.
+
+### 5시간 창 일찍 시작
+
+**하는 일.** Codex의 5시간 창은 처음 쓸 때 시작되므로, 늦게 쓰기 시작하면 재설정도 늦어집니다. 창이 쉬고 있을 때 - 쓴
+것이 없고 재설정 시각이 줄어들지 않을 때 - 워처가 Codex에 아주 작은 요청 하나를 보내 창이 지금 시작되고 재설정 시각이
+다섯 시간 뒤로 정해지게 합니다: 고른 시각에(**시작 시각 (1)**, **(2)**, **(3)**: 끔 또는 아무 시각, 목록에는 30분마다, 사용자 지정...으로는
+아무 분이든; 기본은 없음), 본 재설정 직후에(**재설정 직후에 시작**, 스위치, 기본 켜짐), 또는 둘 다. 쉬고 있는 창도 다섯 시간 뒤의
+재설정 시각을 알려 주므로, 20초 간격으로 사용량을 두 번 읽어 0%이고 그 재설정 시각이 시계와 함께 앞으로 움직였을 때만 쉬고
+있다고 봅니다. 요청은
+`codex exec -c notify=[] --disable hooks --disable plugins --disable apps --skip-git-repo-check --ephemeral --json -s read-only -c model_reasoning_effort="low" "Reply with OK"`이며
+(Codex 홈의 `config.toml`이 MCP 서버를 선언했으면 그것들을 모두 끄는 `-c`가 하나 더 붙습니다),
+전용 빈 폴더에서 창 없이, 워처가 다루는 Codex와 그 홈으로 실행합니다. 종료 코드와 토큰 수만 읽고, 출력한 내용은 읽지 않습니다.
+그다음 사용량을 다시 읽어, 정해진 재설정 시각을 카드에(**다음 재설정 시각이 ...로 정해졌습니다**) 보여 주고 워처 로그에
+남깁니다. 창마다 시작은 한 번까지이며, 창이 돌고 있을 때, 주간 한도에 닿았을 때, 복구가 일시 정지되었거나 관찰만 할 때,
+Codex에 로그인되어 있지 않을 때는 시작하지 않습니다. 재설정 직후에 시작은 본 재설정에만 - 읽은 진행 중인 창의 재설정 시각이나
+자신이 시작해서 정한 재설정 시각에만 - 동작하므로, 한 번 시작하면 창이 끊김 없이 이어집니다. 시작과 건너뜀은 모두 기록에
+낱말로 남습니다.
+
+**도움이 될 때.** 하루 늦게 작업을 시작하면서 창이 더 일찍 시작되었기를 바랄 때입니다 - 예를 들어 07:00에 시작해 오후 중간이
+아니라 12:00에 재설정되도록.
+
+**감수하는 것.** 시작할 때마다 사용량을 조금 씁니다: 입력 토큰 약 24,000개(그중 절반은 캐시)와 출력 토큰 다섯 개로, 측정 때
+5시간 창의 1% 미만이었고 주간 창에도 반영됩니다. 일찍 시작한 창은 일찍 끝나므로, 창 안에서 늦게 시작하면 남은 양이
+적습니다. Codex가 쉬는 창을 알리는 방식을 바꿀 수 있으며, 그때는 아무것도 시작하지 않고 기록에 이유를 남깁니다. v0.6.24부터 요청은 사용자의 프로그램을 하나도 시작하지 않습니다: MCP 서버, 훅, 플러그인, 앱,
+`notify` 프로그램이 그 요청 때문에 실행되지 않습니다. Codex가 그 스위치를 거절하는 곳에서만 요청을 v0.6.24 전처럼 한 번 더
+보내며 그때는 사용자의 프로그램이 실행되고, Codex 홈의 `config.toml`을 여기서 읽을 수 없는 곳에서는 끌 MCP 서버를 이름으로 댈 수 없어
+그 MCP 서버가 요청 때문에 실행될 수 있습니다. 어느 쪽이든 워처 로그가 그렇게 말합니다.
+
+**벗어나는 기준.** [A1과 A2](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(한 번의 전송 옆의 요청, `codex exec`로),
+[A13과 A26](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(실패한 것이 없고, 문구는 이어서 하기의 것이 아니다),
+[A25](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(사용량 창을 연다), [B3과 B4](STANDARDS.md#b-무엇을-어떻게-읽는가)(계정의
+사용량을 바꾸고, 계정 로그인 여부를 묻는다), [C4와 C9](STANDARDS.md#c-네트워크)(정해진 시각에 동작하고, 복구할 때가 아닐 때도
+사용량을 읽는다), [F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(`codex exec`는 제품이 시작하는 프로세스가 아니다).
+
+**상한.** 하루 다섯 번, 창마다 한 번. **측정 MANCHOR: 통과**(`codex-cli 0.165.0-alpha.1.2`, 2026-10-29, 그리고 사용자의 프로그램을 막는 스위치와 함께 `codex-cli 0.167.0-alpha.4.1`에서 다시): 쉬고 있는 창에서
+요청이 재설정 시각을 요청 다섯 시간 뒤로 정했고, 대화도 롤아웃도 기록 줄도 남기지 않았으며, 진행 중인 창에서 한 두 번째
+요청은 재설정 시각을 옮기지 않았습니다.
+
+### 말 없이 이어서 하기
+
+**하는 일.** Codex가 닫혀 있을 때 대화를 여기서 실행하면, 그 이어서 하기를 글 한 마디 없이 시작하므로 대화에 덧붙는 것이 없습니다. 도착은 그 턴을 시작한 id로
+증명합니다. 이 기능은 스스로 아무것도 이어 가지 않습니다. Codex가 닫혀 있을 때 여기서 대화 실행하기나 압축한 대화의 이어서 하기가 턴을 시작하는 방식만 바꿉니다.
+Codex가 글 없는 턴을 거절하면 그 턴은 평소의 글로 시작하고, 이 기능은 스스로 꺼집니다. 이어서 하기가 프로그램 자신의 틀 밖의 글 - 다른 기능의 글이나
+이번에 쓴 메시지 - 을 담고 있으면 비켜 서며, 그 이어서 하기는 마커를 달고 가고 쓴 글은 가져가거나 잃지 않습니다. 마커 없는 이어서 하기 옆에서는
+이쪽이 경로를, 저쪽이 글이 붙은 전송을 맡습니다.
+
+**도움이 될 때.** 프로그램의 문장이 대화에 나타나지 않기를 바랄 때입니다.
+
+**감수하는 것.** Codex가 글 없는 턴을 시작하고 끝내는 것은 측정했습니다(M3B). Codex가 거절하면 그 Codex 버전에서는 이 기능이 더는 답하지
+않습니다. 켜 둔 채로 두면 그렇게 거절된 뒤에도 켜진 채로 남고 페이지가 그 일을 적어 두며, 다음 이어서 하기는 그래도 글을 답니다.
+
+**벗어나는 기준.** [A4](STANDARDS.md#a-codex에-무엇을-언제-보내는가)(마커 없음: 턴은 그 id로 증명한다)와 A26(글이 전혀 없다).
+
+**상한.** 하루 48번, 대화 하나에 5번. **측정 M3B: 통과** (`codex-cli 0.163.0-alpha.10.2`). 다른 버전에서는 경고입니다.
+
+### 일주일에 한 번 업데이트 확인
+
+**하는 일.** 기다리거나 보내는 중이거나 지켜보는 복구가 없을 때, 길어도 일주일에 한 번 워처가 대시보드의
+**업데이트 확인**과 똑같은 확인을 실행합니다. 설치본의 `scripts/bootstrap.ps1 -CheckOnly` 그대로이며, 제한 시간도
+똑같이 2분이고 창은 띄우지 않습니다. 새 릴리스나, 직접 시작한 확인이라면 제안했을 새 사전 릴리스를 찾으면 *새 버전이
+있습니다* 알림을 하나 띄우고, 그 **대시보드 열기** 버튼은 진단 페이지를 엽니다. 설치는 늘 하던 대로 그 페이지에서
+합니다. 스스로 무언가를 내려받거나 설치하는 일은 없습니다. 이 알림은 **클릭할 때까지 화면에 두기**에서 따로 고를 수
+있는 종류입니다. 복구가 일시 정지되어 있거나 `DisableUpdateCheck`가 설정되어 있으면 확인하지 않습니다.
+
+**도움이 될 때.** 직접 찾아보는 것을 잊지 않으려 하기보다 새 버전 소식을 듣고 싶을 때입니다.
+
+**감수하는 것.** 확인할 때마다 직접 시작한 확인과 같은 요청을 보냅니다. github.com, GitHub에 있는 이 프로젝트의
+릴리스 목록, 그리고 Codex 호환성 데이터로 보내므로 GitHub는 일주일에 한 번 이 PC의 주소와 시각을 봅니다. 실패한
+확인, GitHub가 거절한 확인, 시간 안에 끝나지 않은 확인은 아무것도 알리지 않고 다음 주를 기다립니다. 마지막으로
+확인한 시각은 고급판 상태에 남으므로, 껐다 다시 켜도 더 일찍 확인하지 않습니다. 찾은 버전도 그곳에 남아, 그 버전이
+설치되거나, 나중의 확인이 더 새로운 것이 없다고 하거나, 기능을 끌 때까지 워처가 시작할 때마다 다시 보여 줍니다.
+
+**벗어나는 기준.** [C4](STANDARDS.md#c-네트워크)(스스로, 정해진 때에 아무것도 하지 않는다),
+[C5](STANDARDS.md#c-네트워크)(업데이트 확인은 버튼을 눌렀을 때 한다),
+[C7](STANDARDS.md#c-네트워크)(호환성 데이터는 요청할 때만 새로 고치며 워처는 절대 새로 고치지 않는다).
+
+**상한.** 쓰이지 않습니다. Codex에 아무것도 보내지 않습니다. 기대는 측정도 없습니다.
+
+### Codex 계정 바꾸기
+
+**하는 일.** 고급 기능 페이지의 카드에 이 PC가 어느 Codex 계정으로 로그인되어 있는지 보여 줍니다. 요금제와
+`s•••@e•••.com`처럼 가린 이메일 주소로, 카드가 열려 있는 동안 Codex에서(`account/read`) 읽고 저장하지 않습니다.
+**로그아웃하고 다른 계정으로 로그인...**은 먼저 묻고 나서 Codex 자체의 `codex logout`과 `codex login`을 창 없이
+실행합니다. 브라우저에 Codex 자체의 로그인 페이지가 열리고, 거기서 로그인하면 카드가 어떻게 끝났는지 알려 줍니다.
+로그인됨, 취소됨, 10분 안에 끝나지 않음, 실패 중 하나입니다. 실행 중인 Codex 앱은 다시 시작해야 새 계정을 쓰므로,
+로그인이 끝나면 카드가 **새 계정을 쓰도록 지금 Codex를 다시 시작할까요?**라고 묻습니다. **Codex 다시 시작**은 어느
+대화에서도 턴이 실행 중이지 않고, 기다리거나 실행 중인 복구가 없고, Codex에 대기 중인 것이 없을 때까지 기다립니다. 그때까지
+카드는 Codex가 바쁘다고 알리고, 모두 비면 다시 제안합니다. 그런 다음 Windows에 Codex 앱을 닫아 달라고 요청하고(설치
+프로그램이 하는 것과 같은 Restart Manager의 요청), 30초 뒤에도 실행 중일 때만 그 주 프로세스를 끝내며, 가장 최근 대화로
+앱 자체의 `codex:` 링크를 열어 다시 시작하고, 계정을 새로 읽습니다. **나중에**는 새 계정으로 로그인된 채 두고, 카드에
+Codex가 새 계정을 쓰려면 다시 시작해야 한다고 남깁니다. 제품은 자체 경로로 Codex에 로그인이나 로그아웃을
+요청하지 않고, Codex에 토큰이나 쿠키를 묻지 않으며, 스스로 계정을 고르지 않습니다. 카드에는 저장한 계정도 보입니다.
+[사용량 한도에서 저장한 다른 계정으로 바꾸기](#사용량-한도에서-저장한-다른-계정으로-바꾸기)와 한 저장소의 같은 계정이며,
+미터, **계정 추가...**, **사용 중인 계정 저장**, **사용량 읽기**, **삭제**, **모두 삭제**, **이 계정으로 바꾸기**는 거기에
+설명되어 있습니다. 어느 카드에서 추가·저장·삭제한 계정이든 두 카드 모두에서 그렇게 되며, 사본은 삭제할 때까지 암호화되어
+보관됩니다. 켜져
+있는 동안 감시자는 시작할 때와 30분마다 어느 계정으로 로그인되어 있는지 읽고, 그 키 지정 다이제스트만 보관합니다
+(HMAC-SHA256, 키는 Windows 자격 증명 관리자에). 다른 계정으로 로그인되면 사용량 한도를 기다리던 복구는 모두 당신을
+기다립니다. 대기 중에는 *멈춘 뒤 다른 Codex 계정으로 로그인되어* 기다린다고 나오고 **이어 가도록 허용**과 **취소**가
+있습니다. 세고 있던 초기화 규칙은 **계속 세기**를 누를 때까지 보류되며, **클릭할 때까지 화면에 두기**에서 따로 고를
+수 있는 종류의 알림 하나가 몇 개가 기다리는지 알려 줍니다. 요금제만 바뀐 것은 같은 계정이며, 실패한 읽기나 아무도
+로그인되어 있지 않다는 읽기는 아무것도 바꾸지 않습니다.
+
+**도움이 될 때.** Codex에서 ChatGPT 계정을 둘 이상 쓰고, 한도에 닿으면 계정을 바꿀 때.
+
+**감수하는 것.** `codex login`은 Codex 자체의 로그인입니다. 기본 브라우저를 열고 이 PC에서 응답을 기다립니다.
+거기서 취소하면 Codex는 로그아웃된 채로 남고, Codex에서 로그인할 때까지 복구는 기다립니다(사용량을 읽을 수 없으므로).
+계정이 바뀐 것은 감시자의 다음 읽기, 최대 30분 뒤에 알아차립니다. 사용하는 계정에는 ChatGPT 요금제 약관이 적용됩니다.
+MAL은 `codex-cli 0.166.0-alpha.5.1`에서 실패했습니다(2026-11-01). `codex logout`으로 한 로그아웃은 실행 중인 앱에
+닿았지만 그 뒤의 `codex login`은 닿지 않았고, 앱을 완전히 다시 시작해야 로그인된 채로 올라왔습니다. 그래서 다시 시작이
+있습니다. 다시 시작은 Codex 앱을 닫고, Windows의 요청으로 모자라면 작업 관리자처럼 그 프로세스를 끝냅니다. 그러면
+입력하던 메시지처럼 Codex 창에서 저장하지 않은 것은 사라질 수 있습니다. 그 로그인 뒤 이 다시 시작으로 Codex가 새 계정으로
+올라오는지 보는 MALR이 사용 중인 Codex에서 통과하기 전까지 카드는 버튼을 내놓지 않습니다. 대신 Codex에서(설정 > 계정)
+로그아웃하고 거기서 다른 계정으로 로그인하라고 알려 주며, 계정이 바뀌면 그때도 똑같이 보류합니다. 끄면 다이제스트와 그 키는 감시자가 다음에 실행될 때
+지워집니다.
+
+**벗어나는 기준.** [B2](STANDARDS.md#b-무엇을-어떻게-읽는가)와 [B3](STANDARDS.md#b-무엇을-어떻게-읽는가)
+('이 계정으로 바꾸기'가 Codex의 로그인 파일을 쓴다), [B4](STANDARDS.md#b-무엇을-어떻게-읽는가)(코어의 호출 밖의
+`account/read`), [B10](STANDARDS.md#b-무엇을-어떻게-읽는가)(계정의 요금제와 주소를 읽는다),
+[B11](STANDARDS.md#b-무엇을-어떻게-읽는가)(자격 증명을 다루는 Codex 자체의 로그인을 시작하고, 저장한 계정의 Codex
+로그인 파일을 암호화한 사본으로 보관한다),
+[C4](STANDARDS.md#c-네트워크)(정해진 때에 읽는다), [C9](STANDARDS.md#c-네트워크)(예정된 복구가 없을 때도
+Codex에 묻는다), [D2](STANDARDS.md#d-개인정보와-보관하는-데이터)(계정의 다이제스트를 보관한다),
+[E8](STANDARDS.md#e-실패했을-때의-동작)(당신이 동의하면, Windows의 닫기 요청으로 모자랄 때 다시 시작하려고 Codex 앱의
+프로세스를 끝낸다),
+[F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(`codex logout`과 `codex login`은 목록에 있는 프로세스가 아니다),
+[H7](STANDARDS.md#h-사용자의-제어)(계정이 바뀌면 복구를 당신을 위해 보류한다).
+[A12](STANDARDS.md#a-codex에-무엇을-언제-보내는가)는 지킵니다. 이어 가도록 허용한 복구도 현재 사용량을 읽습니다.
+
+**상한.** 쓰이지 않습니다. Codex에 아무것도 보내지 않습니다. **측정 MA는** `codex-cli 0.162.0-alpha.17.2`에서
+**통과했고**, **MAL은** `codex-cli 0.166.0-alpha.5.1`에서 **실패했으며**(2026-11-01, 부분: 로그아웃은 실행 중인 앱에 닿고
+로그인은 닿지 않음) 그대로의 경로의 기록으로 남습니다. **MALR은** `codex-cli 0.166.0-alpha.5.1`에서 **통과했습니다**(2026-11-02: 같은
+로그아웃과 로그인 뒤 Windows가 Codex에 종료를 요청하자 Codex가 종료했고, 다시 로그인된 채로 올라왔습니다). MA가 사용 중인 버전에서 통과하지
+않았으면 경고가 붙습니다. MALR이 통과하지 않았으면 버튼만 숨기고(실패했으면 측정이 실패해서 숨겼다고 알리고), 이 기능
+자체를 끄지는 않습니다.
+
+### 사용량 한도에서 저장한 다른 계정으로 바꾸기
+
+**내놓되, 켜기 전에는 꺼져 있습니다.** MPROFILE과 MSWAP이 통과할 때까지 숨겨 두었고, 둘 다 `codex-cli
+0.166.0-alpha.6`(2026-11-06)에서 통과했습니다. 다른 Codex에서는 측정하지 않았다는 경고를 보입니다. 'Codex 계정 바꾸기'가 켜져 있어야 합니다.
+
+**하는 일.** 카드에 당신의 다른 Codex 계정을 저장합니다. **계정 추가...**는 제품 폴더 아래의 별도 폴더에서 Codex 자체의
+`codex login`을 실행하고, 당신은 브라우저의 OpenAI 페이지에서 로그인합니다. 제품은 비밀번호를 보지 않습니다. **사용 중인
+계정 저장**은 지금 로그인된 계정을 보관합니다. 각 계정은 Codex 로그인 파일의 사본으로, 당신의 Windows 사용자용 Windows
+데이터 보호로 암호화되며(`<home>\accounts\`), 설정, 로그, 저널, 진단, 보고서에는 들어가지 않습니다. 카드에는 가린 주소와
+요금제가 보입니다. 각 계정 아래에는 마지막으로 읽은 5시간·주간 사용량 미터 두 개가 보입니다. 미터마다 그 창의 남은 양만큼
+찬 막대와 남은 비율이 있고, 10% 이하로 남으면 둘 다 경고 색입니다. 바꾸기가 직접 읽었거나 카드
+오른쪽 위의 **사용량 읽기**로 읽은 것이며, **사용량 읽기**는 사용 중인 계정을 뺀 저장한 계정을 별도 폴더에서 한 번에 하나씩,
+10분에 한 번까지만 읽고 아무것도 보내지 않고 아무것도 바꾸지 않습니다. 사용 중인 계정에는 워처가 이미 읽은 사용량이
+보이고, 목록 아래에는 언제 읽었는지와 다음에 바꿀 계정이 보입니다. 복구가 사용량 한도로 5분 동안 기다렸고, 진행 중인 턴도, Codex 대기열의 항목도, 기다리거나 진행 중인
+다른 복구도 없고, 2분 동안 아무도 PC를 쓰지 않았다면, 워처가 저장한 다른 계정의 사용량을 별도 폴더에서 읽고(사용 중인
+계정은 읽지 않습니다. 두 번째로 읽는 쪽이 토큰을 바꿔 버릴 수 있으니까요), 'Codex 계정 바꾸기'의 다시 시작처럼 Codex 앱을
+닫고, 사용 중인 로그인을 그 사본에 다시 저장한 뒤(갱신 토큰은 바뀝니다), 여유가 가장 많은 계정을 이름 바꾸기 한 번으로 그
+자리에 넣고, Codex를 시작해 계정을 읽습니다. 그 계정일 때만 기다리던 복구를 바로 살펴보며, 보내기 전에 사용량을 여전히
+실시간으로 읽습니다. 다른 결과면 이전 파일을 한 번 되돌려 놓습니다. 이 기능이 바꾼 계정 변경은 복구를 붙잡지 않고, 사람이
+바꾼 계정 변경은 전처럼 붙잡습니다. 하루 최대 10번, 기다리는 복구 묶음마다 한 번만 시도하고, 아직 한도에 걸린 계정으로는
+되돌아가지 않습니다. 모두 한도에 걸렸으면 복구는 평소처럼 초기화를 기다립니다. 사용 중인 계정을 뺀 각 저장한 계정의
+줄에 있는 **이 계정으로 바꾸기**는 이 카드에서도 'Codex 계정 바꾸기'의 카드에서도, 한 번 묻고(기본은 취소) 고른 계정으로
+같은 전환을 바로 합니다. 당신이 직접 하는 일이므로 하루 10번에 세지 않으며, 턴이 실행 중이거나 대기열에 무언가 있거나 복구를
+보내는 중일 때, 다른 전환이나 사용량 읽기가 저장한 계정을 쓰고 있을 때, 다른 Codex 엔진이 실행 중일 때, Codex가 로그인을
+파일 밖에 보관할 때는 아무것도 바꾸지 않고 거절합니다.
+
+**도움이 될 때.** 당신 소유의 Codex 계정이 여러 개이고, 한도에서도 손대지 않고 작업이 이어지기를 바랄 때.
+
+**감수하는 것.** OpenAI 이용약관은 서비스의 "요금 한도 또는 제한을 회피"하는 행위를 금지하며, OpenAI는 약관을 위반한 계정을 정지하거나 해지할 수 있습니다. 본인 계정 사이를 사용량 한도에서 옮기는 것이 여기에 해당하는지는 이 제품이 아니라 OpenAI가 판단합니다. 본인 소유의 계정에만 쓰세요. Codex가 로그인을 파일 밖에 보관하면(`cli_auth_credentials_store`가 keyring, auto
+또는 ephemeral) 바꾸지 않습니다. 오래 쓰지 않은 사본은 작동하지 않을 수 있으며, 그 계정을 다시 추가할 때까지 제외됩니다.
+Codex 앱을 닫으면 보내지 않은 내용이 사라질 수 있습니다. 당신의 Windows 사용자로 로그인할 수 있는 사람은 누구나 사본을
+열 수 있습니다.
+
+**벗어나는 표준** A12(기다리는 복구를 초기화 전에 살펴봅니다), B2(Codex의 로그인 파일을 씁니다), B3(Codex의 로그인이 나열된
+인터페이스 밖에서 바뀝니다), B4(별도 폴더에서도 `account/read`를 묻습니다), B10(저장한 각 계정의 주소와 요금제를 암호화해
+보관합니다), B11(Codex의 로그인 파일을 읽고 보관합니다. 이렇게 하는 기능은 이것뿐이며, Codex에 토큰을 묻는 일은 없습니다),
+C4(스스로 동작합니다), C9(예정된 복구가 없는 계정의 사용량을 읽습니다), D2(암호화한 로그인 사본을 보관합니다), E8(Windows의
+요청으로 충분하지 않으면 Codex 앱의 프로세스를 끝냅니다), F6(`codex login`은 나열된 프로세스가 아닙니다).
+
+**상한.** P7의 이른 살펴보기 상한(하루 24번, 한 대화에서 5번)과 이 기능 자체의 하루 10번 바꾸기. **측정 MPROFILE과 MSWAP은
+통과했습니다**(`codex-cli 0.166.0-alpha.6`, 2026-11-06). 저장한 두 번째 계정을 별도 홈에서 읽어도 실제 로그인, 앱과 그 계정은
+그대로였고(MPROFILE), 앱이 저장한 다른 계정으로 떴다가 돌아왔으며 두 번 모두 로그인 화면도, 다른 Codex 엔진도 없었습니다(MSWAP,
+관리자가 마무리).
+
+### 다른 Python 버전으로 실행
+
+**이번 릴리스에서 없어졌습니다.** 제품이 더는 Python 프로그램이 아니어서 고를 Python이 없습니다. 카드는 나오지 않고,
+선택은 기록되지 않으며, 이 기능에 대한 요청은 켜지지 않은 기능에 대한 요청처럼 거부됩니다. 다른 Python을 골라 두었던 버전에서
+업데이트하면 그 내려받은 Python(프로그램 폴더 안의 `runtimes` 폴더)을 지우고 그렇게 알려 줍니다. *다른 버전 설치...*로 v0.6.26에
+돌아가면 워처는 v0.6.26이 함께 가져온 Python으로 돌고, 그 버전의 카드로 원하는 Python을 다시 내려받을 수 있습니다.
+
+### 호환성 보고서
+
+**하는 일.** 이 PC의 기록만으로 codex-compat-reporter와 같은 방식으로 호환성 보고서를 씁니다. 지금 쓰는 Codex
+버전에 대한 횟수, 상태, 시각만 담고, 대화 내용, ID, 경로는 담지 않습니다. 파일 전체를 SHA-256과 함께 대시보드에
+보여 줍니다. 지켜보는 중이면 그것이 전부이며, 파일을 읽고 원하는 곳에 저장할 수 있습니다. 켜져 있으면, 사용자가
+설치하고 사용자로 로그인한 GitHub CLI인 gh를 통해 보내기가 무엇을 쓸지도 GitHub에 묻고, 쓰는 일을 하나하나
+보여 주며, 사용자가 `send`를 입력한 뒤에만 보냅니다. 보낼 때는 프로젝트를 포크하고, 브랜치에 파일을 추가하고,
+공개 풀 리퀘스트를 엽니다. gh가 없거나 gh가 다른 사람으로 로그인되어 있으면 웹에서 보내는 네 단계를 보여
+줍니다. 이 기능은 동작입니다. 복구의 어느 지점에서도 답하지 않고, Codex에 아무것도 보내지 않으며,
+아무것도 쓰지 않습니다. 보고서는 아무 권한도 주지 않습니다. 그 Codex 버전 옆의 *보고됨* 등급에만
+셈해지고 그 밖의 어디에도 셈해지지 않습니다([G13](STANDARDS.md#g-호환성-레지스트리의-권한)).
+
+**도움이 될 때.** 두 번째 프로그램 없이, 사용자의 Codex에서 복구가 어떻게 되었는지 프로젝트에 알리고 싶을 때입니다.
+표준판은 보고서를 위해 아무것도 보내지 않습니다. 별도 프로그램인 codex-compat-reporter가 같은 기록으로 같은
+보고서를 쓰고 보냅니다. 두 판의 대시보드는 진단 > 이 PC의 호환성 보고서...에서 같은 코드로 이 PC의 모든 Codex
+버전에 대해 그 버전 부분을 쓰기도 합니다. 보여 주고 내보내기만 하며, 보내지는 않습니다.
+
+**감수하는 것.** 풀 리퀘스트, 포크, GitHub 로그인 이름은 공개되며, 풀 리퀘스트는 공개를 취소할 수 없습니다.
+보고서의 시각은 초 단위까지 공개됩니다. 창이 닫히거나 네트워크가 끊겨 보내기가 중간에 끊기면 포크나 브랜치가
+남을 수 있습니다. 다시 확인하면 GitHub에 무엇이 있는지 보여 주며, 다시 보내도 안전합니다. PATH의 완전한 경로
+폴더 가운데 처음 나오는 gh.exe를 GitHub CLI로 믿습니다. 복구가 일시 정지된 동안에는 아무것도 확인하거나 보내지
+않으며([K5](STANDARDS.md#k-고급판-자체의-기준)), 어느 대시보드 창에서 시작했든 설치본 하나에서는 확인이나
+보내기가 한 번에 하나만 돕니다.
+
+**벗어나는 기준.** [B11](STANDARDS.md#b-무엇을-어떻게-읽는가)(gh가 제품을 대신해 GitHub 로그인 정보를
+읽는다), [C1, C2, C3, C8](STANDARDS.md#c-네트워크)(위임을 통한 네트워크 작업, 두 번째로 배포되는 파일에서,
+두 릴리스 목록 밖의 GitHub 주소로, 사용자의 GitHub 계정과 gh 자체의 User-Agent로),
+[D1](STANDARDS.md#d-개인정보와-보관하는-데이터)(보고서의 횟수가 프로젝트로 간다),
+[E8](STANDARDS.md#e-실패했을-때의-동작)(2분 동안 응답하지 않거나 대시보드의 서비스가 끝날 때 아직 실행 중인
+gh는 종료한다), [F3, F6](STANDARDS.md#f-컴퓨터에-남기는-흔적)(원하는 곳에 저장하는 파일, 그리고 정해진
+프로세스 목록에 없는 gh).
+
+**상한.** 자체 상한은 없습니다. Codex에 아무것도 보내지 않기 때문입니다. 보내기마다 보여 준 파일과 쓰기에
+대해 따로 `send`를 입력해야 하며, 프로젝트는 Codex 버전마다 GitHub 로그인 이름 하나당 보고서 하나를 받습니다.
+
+**측정 없음.** Codex의 어떤 경로에도 기대지 않으므로, 이 기능을 위해 Codex 버전을 측정하는 일은 없고,
+보고서가 가장 필요한 때인 Codex가 실패하는 때에도 이 기능을 막지 않습니다.
+
+## 판 고르기
+
+- **표준판**: [PRIVACY.md](PRIVACY.md)와 [SECURITY.md](SECURITY.md)의 약속이 설정이 아니라 코드 자체에서
+  지켜지기를 바란다면. Codex의 플러그인이 설치하는 것도 표준판입니다.
+- **고급판**: 위의 기능 가운데 하나가 필요하고, 그 설명이 말하는 것을 받아들인다면. 기능을 하나도 켜거나
+  지켜보게 하지 않았다면 표준판처럼 동작합니다.
+
+두 판을 나란히 설치하는 것은 지원하지 않습니다. 설치본 하나는 한 판입니다.
+
+## 판 바꾸기
+
+판을 바꾸는 것은 업데이트가 아니라 재설치입니다. 다른 판의 설치 마법사나, 그 압축 파일의 `Install.cmd`를
+실행하세요. 설치 프로그램이 지금 설치된 판, 바꾸면 그대로 두는 것과 바뀌는 것을 말하고, 무엇이든 바꾸기 전에
+묻습니다. 설치 마법사는 자기 창에서 묻고, 거기서 *판 변경*을 골라야 시작하며, `Install.cmd`는
+`Change the edition? [y/N]`로 묻고 'y' 말고 다른 답은 아무것도 바꾸지 않습니다. `-Silent`로는 아무도 답할 수 없으므로
+아무것도 바꾸지 않고 종료 코드 14로 끝납니다. 명령줄에서는
+`scripts/bootstrap.ps1 -Edition Standard`나 `-Edition Advanced`로 판을 고르며, 다른 판이 설치되어 있으면 `-Force`도
+함께 줘야 합니다. 판을 바꿔도 설정, 일시 정지, 재개를 기다리는 모든 것, 로그인 때 시작하는 선택은 그대로이며,
+고급 기능은 모두 꺼진 채 시작합니다(K2). 데이터를 남기는 제거는 어느 판을 지웠는지 적어 둡니다. 그 뒤에 같은 판을
+다시 설치하면 판을 바꾸는 것이 아니며, 업데이트처럼 켜 둔 기능, 켜 둔 채로 두기, 모든 선택을 그대로 둡니다. 표준판을
+지운 뒤 고급판을 설치하면 판을 바꾸는 것이므로 고급 기능은 모두 꺼진 채 시작합니다. Codex가 가진 플러그인 사본은 Codex가 바꿀 수 있게 될 때까지 이전 판의
+것으로 남을 수 있고, 그동안은 설치 프로그램과 대시보드의 진단 페이지가 그렇다고 알려 줍니다.
+
+대시보드에서도 바꿀 수 있습니다. 진단 페이지의 **다른 버전 설치...**는 v0.6.2부터의 두 판의 모든 버전(고급판은
+v0.6.11-alpha부터)을 보여 주며, 다른 판의 행을 고르면 판을 바꾸는 것입니다. 확인 창은 설치 프로그램이 하듯 그
+변경이 무슨 뜻인지 말하고(표준판으로 바꾸면 고급 기능과 그 코드가 사라지고, 고급판으로 바꾸면 고급 기능이 모두
+꺼진 채 시작합니다), 압축 파일이 확인을 통과한 뒤에야 그 버전 자신의 설치 프로그램에 판 변경을 넘깁니다.
+고급판에서는 v0.6.11-alpha보다 이전의 표준판 버전이 흐리게 표시됩니다. 그 설치 프로그램은 판보다 먼저 나와서
+판을 바꿀 수 없기 때문입니다. 그 밖에 무엇을 묻고 무엇을 그대로 두는지는 [안내서](GUIDE.md#다른-버전-설치)에
+있습니다.
+
+## 업데이트와 사전 릴리스
+
+업데이트는 지금 쓰는 판 안에 머뭅니다. **업데이트 확인**은 설치된 판의 압축 파일을 가져오며, 다른 판의 압축
+파일은 거부합니다. 모든 다운로드처럼, 설치본의 `scripts/release.json`에 그 판과 그 버전의 다이제스트가
+고정되어 있으면 그것과, 없으면 옆에 공개된 `.sha256`과 비교합니다. [안내서](GUIDE.md)가 이를 설명합니다.
+사전 릴리스에는 고정된 다이제스트가 없으므로 공개된 체크섬과 비교하며, 정식 릴리스는 v0.6.11부터 두 판 모두 고정됩니다.
+업데이트 확인이 권하는 사전 릴리스도 지금 쓰는 판의 것이며, '예'라고 답할 때만 설치합니다(C5, I12, K2).
+*다른 버전 설치...*는 릴리스를 제공하듯 두 판의 사전 릴리스도 제공하며, 확인한 뒤에만 설치합니다. 더 오래된
+것이나 다른 판의 것에는 `-Force`가 필요하고, 그 확인이 그것을 넘깁니다(I12, 2026-10-03 관리자가 고침).
+
+## 확인하기
+
+릴리스마다 설치할 수 있는 파일 네 개 - 판마다 압축 파일과 설치 마법사 - 를 공개하며, 저마다 옆에 `.sha256`이
+있고, 빌드 출처 증명 하나가 네 파일을 모두 밝힙니다. `scripts/release.json`에는 판마다 고정된 다이제스트의
+표가 따로 있으며, 고급판의 표는 v0.6.11부터 시작합니다. 확인하는 방법과 어느 판이든 직접 다시 빌드하는 방법은
+[VERIFY.md](VERIFY.md)에 있습니다.
+
+## 다음에 올 것
+
+v0.6.12가 사람들이 요청한 두 가지를 더했습니다. 하나는 대시보드에서 다른 버전이나 판을 설치하는
+방법입니다. 두 판의 어느 릴리스나 사전 릴리스든 고를 수 있고, 판을 바꿀 때 설치
+프로그램이 하듯 그 변경이 무슨 뜻인지 먼저 말하며(판을 바꾸면 고급 기능이 모두 꺼집니다), 받은 것은 모든 설치가
+하듯 확인합니다. v0.6.11에 넣을 계획이었지만 제때 끝나지 않아 v0.6.12에서 만들었고, [위](#판-바꾸기)에서 설명합니다.
+다른 하나는 사용량 한도가 풀리기를 기다리던 복구가 모두 끝나면 PC를 절전, 최대 절전, 종료하는 전원 동작이며,
+모든 기준을 지키므로([STANDARDS.md](STANDARDS.md)의 H14와 F15, 멈춤 단추를 위해 관리자가 고친 A28)
+표준판에 들어가고, 사람이 대시보드에서 켜기 전까지 꺼져 있습니다.
+
+그 뒤, v0.6.13이 Codex의 엔진을 찾는 방법을 고친 다음 v0.6.14가 고급판의 나머지 가운데 첫 부분을 가져왔습니다.
+[위](#지금의-기능)에서 목표 이어서 하기 다음에 적은 여섯 기능과, 불확실하면 한 번 더 보내기, 지금 보내기, 켜 둔
+채로 두기, 호환성 보고서, 그리고 사용자가 고른 사용량 재설정 때의 세 가지입니다. 여러 사전 릴리스의 첫 번째로
+계획했지만 최종판으로 냈습니다(관리자, 2026-10-10). v0.6.15는 수정 하나만 담았고(관리자, 2026-10-13), 나머지는
+v0.6.16이 네 번의 사전 릴리스를 거쳐 냈으며 이미 나와 있습니다. 첫 사전 릴리스 v0.6.16-beta가 3c단계의 여섯 기능을, 다음 세 번이 제 경로, 다른 종류의 세션, 사용량 기능을 만들었습니다. 5단계의 작은 기능 둘, 곧 알림에서 Codex 열기와 쉬는 동안 한 주에 한 번 하는 업데이트 확인은 v0.6.18에서 최종판으로 냈습니다
+(관리자, 2026-10-21). v0.6.19는 네 번의 사전 릴리스를 거쳐 나왔고, 그 첫 사전 릴리스가 대시보드 안의 채팅과 워처 다시 시작과 재설정 때 깨우기를 담았으며 나머지는 뒤의 사전 릴리스가 담았습니다. 남은 5단계는 그다음 릴리스의 것이었고(관리자, 2026-10-26), 한 부분이 끝날 때마다 사전 릴리스로 냈으며 이미 나와 있습니다. 그 가운데 로컬 API와 웹 화면, 원격 제어, 다른 PC 보기는 뒤의 릴리스로 옮겼습니다(관리자, 2026-10-31, 그리고 한 번 더 2026-11-04). 새 기능은 저마다 고급판에만 있고, 켜기 전까지 꺼져 있으며, 벗어나는 기준을 밝히는 설명이
+붙습니다. 약속이 아니라 방향이며, 전체 목록은 [ROADMAP.md](ROADMAP.md)에 있습니다. 두 가지는 v0.6.12 절에, 만든 것은
+v0.6.14, v0.6.16, v0.6.18, v0.6.19, v0.6.20 절에, 나머지는 v0.6.22 절에서 아래의 마지막 네 항목과 같은
+제목 아래 있습니다.
+
+- **이미 쓰는 경로로 하는 복구** - 여러 대화 동시에, 빈 응답 복구, 열릴 때까지 기다리는 큐를 통한 열려 있지
+  않은 대화, 부모를 거친 하위 에이전트, 정상 완료 뒤 계속하기, 프롬프트 큐와 반복 깨우기. 이 여섯은 v0.6.16의 첫 사전
+  릴리스 v0.6.16-beta(처음에는 v0.6.15-beta로 공개)에서 만들었고 [위](#지금의-기능)에 설명이 있습니다.
+- **제 경로, 그리고 다른 종류의 세션** - 아무도 잡고 있지 않은 대화를 Codex의 앱 서버로 실행하기, CLI·TUI·IDE
+  세션, 가득 찬 컨텍스트 창을 압축한 뒤 이어 가기, 용량을 넘었을 때 다른 모델, 말 없이 이어서 하기는 모두
+  v0.6.16-beta.4에서 만들었고 [위](#지금의-기능)에 설명이 있습니다. Codex Stop 훅을 거쳐 턴 안에서 이어 가기는
+  v0.6.20에서 만들었지만 측정 M4가 실패해서 숨겨져 있습니다(`codex-cli 0.162.0-alpha.17.2`, 2026-10-10과 `codex-cli 0.166.0-alpha.5.1`,
+  2026-10-31: Codex는 실패한 턴 뒤에 훅을 실행하지 않습니다). (Codex 자신의 재시도 설정도 제품 안에 두되 숨겨져 있습니다.
+  첫 경로는 측정 MB가 실패했습니다. Codex가 `model_providers.openai` 아래의 쓰기(`config/value/write`, -32600)를
+  `codex-cli 0.162.0-alpha.17.2`(2026-10-16)에서도, `codex-cli 0.166.0-alpha.5.1`(2026-10-31)에서도 설계대로 거절했습니다.
+  내장 제공자는 덮어쓸 수 없습니다. 새 경로는 그 제공자를 재시도 횟수만 바꿔 제품 자신의 제공자로 옮겨 적고, 제품이 자기 턴을 위해
+  띄우는 Codex 서버에만 주며 Codex 설정에는 아무것도 쓰지 않습니다. 측정 MB2를 Codex가 통과해야 내놓는데, MB2는
+  `codex-cli 0.166.0-alpha.6`(2026-11-06)에서 실패했습니다. 내장 제공자로 만든 대화를 제품 자신의 제공자로 이어 가는 것(`thread/resume`)을
+  Codex가 거절했습니다(-32600, `modelProviderMismatch`). 그래서 측정이 실패해서 숨겨져 있습니다.)
+- **복구 둘레의 기능** - 사용량 분석(실시간 사용량 미터와 한도 가까이에서의 마무리는 만들었고 [위](#지금의-기능)에 있습니다), 서비스
+  상태 피드와 배달 프로세스 하나를 거치는 푸시 알림(고급판에서 바깥으로 나가는 유일한 네트워크 코드), 로컬
+  API와 웹 화면, Telegram을 통한 원격 제어, 다른 PC 읽기 전용 보기, 사람의 명령에 따른 Codex 계정 전환. 알림의 *Codex 열기*와 쉬는 동안 한 주에 한 번 하는 업데이트 확인은 v0.6.18에서 만들었고, 충돌 감독과
+  한도 재설정 때의 깨우기 타이머는 v0.6.19-beta에서 만들었으며 [위](#지금의-기능)에 설명이 있습니다.
+- **대시보드 안의 채팅** - 대시보드 안에서 Codex 대화를 읽고 그 대화에 메시지를 보내는 채팅. 고급판에만 있고, 기본으로 꺼져 있으며,
+  이 PC에서만 쓰고 원격 채널로는 쓰지 않으며, 턴이 도는 동안은 "진행 중"만, 끝나면 결과를 보여 주고, 승인은 여전히 Codex에서 합니다. v0.6.19-beta에서 만들었고 [위](#지금의-기능)에 설명이 있습니다.
+- **고급판의 호환성 데이터** - Codex 엔진마다의 판정을 따로 둔 파일에 담아 설치된 고급판이 받아 가게 하고, 호환성 보고 도구가 고급판의 결과를
+  "보고됨"으로 세되 판정은 결코 올리지 않습니다.
+- **이리 함께 옮긴 것** - Codex Stop 훅을 거쳐 턴 안에서 이어 가기(만들었지만 측정 M4가 2026-10-31에 실패해서 숨겨져 있음), 아랍어와 히브리어(v0.6.20부터 제공하며, 모든 화면이
+  좌우를 뒤집어 그려짐). 표준판이 얻는 여러 Codex 홈 지켜보기는 v0.6.16-beta(처음에는 v0.6.15-beta로 공개)에서,
+  두 판의 winget 매니페스트는 v0.6.16에서 만들었습니다([WINGET.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/WINGET.md)).

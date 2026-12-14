@@ -1,1861 +1,1704 @@
-# Codex Auto Resume roadmap: v0.6.3 → v0.6.29
+# Codex Auto Resume 로드맵: v0.6.3부터 v0.6.29까지
 
-This is the current development direction for Codex Auto Resume from v0.6.3.
+> 🌐 한국어 문서입니다. English version: [`main` 브랜치의 docs/ROADMAP.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/ROADMAP.md)
 
-This is a **planned roadmap, not a promise**. Details may change as Codex evolves or as testing
-reveals better or safer implementation paths.
+v0.6.3부터 Codex Auto Resume가 나아가려는 개발 방향입니다.
 
-The overall direction is:
+이 문서는 **계획한 로드맵이지 약속이 아닙니다**. Codex가 달라지거나, 테스트하다가 더 낫거나 더
+안전한 구현 방법이 보이면 세부 사항은 바뀔 수 있습니다.
 
-**finish the UI → add compatibility intelligence → fix the window's lag → clean up Python → add
-advanced features, more than any program like this, in two editions → stabilize Python → replace the
-core with Rust and make it Rust-native → stabilize Rust**
+전체 방향은 다음과 같습니다.
 
-The default recovery behavior stays as conservative as it has always been, through every release
-here: what v0.6.11, v0.6.12, v0.6.14, v0.6.16, v0.6.18, v0.6.19, v0.6.20 and v0.6.22 add to it is there for a person to turn on, never
-on by itself - except fixes: v0.6.15's detection of the conversations Codex hands over, and v0.6.18's judgment of a
-cut-off recovery turn, are on by themselves.
+**UI 마무리 → 호환성 판단 추가 → 창의 렉 개선 → Python 정리 → 비슷한 어떤 프로그램보다 많은 고급 기능을
+두 판으로 추가 → Python 안정화 → 코어를 Rust로 교체하고 Rust다운 구조로 재편 → Rust 안정화**
 
----
-
-## v0.6.3 — Released ✅
-
-v0.6.3 was the major feature and UX expansion release.
-
-It added, among other things:
-
-- nine interface languages,
-- separate interface and continuation-message languages,
-- reason-aware continuation messages,
-- Minimal / Standard / Detailed / Custom message styles,
-- global and per-reason Custom messages,
-- richer Dashboard and Tray controls,
-- improved notifications,
-- broader Python CI coverage.
-
-The recovery safety model remained deliberately conservative.
+기본 복구 동작은 여기의 모든 릴리스 내내 늘 그랬듯 보수적으로 유지합니다. v0.6.11, v0.6.12, v0.6.14, v0.6.16, v0.6.18, v0.6.19, v0.6.20, v0.6.22가 여기에
+더하는 것은 사람이 켜는 것이고, 스스로 켜지는 일은 없습니다. 다만 수정은 예외입니다. v0.6.15의 ChatGPT가 넘긴 대화 감지와
+v0.6.18의 끊긴 복구 턴 판정은 저절로 켜져 있습니다.
 
 ---
 
-## v0.6.4 — Design consistency, neumorphic refinement, and responsiveness ✅
+## v0.6.3 — 공개됨 ✅
 
-**Released.**
+v0.6.3은 기능과 사용 경험을 크게 넓힌 릴리스였습니다.
 
-v0.6.4 finished the UI introduced in v0.6.3 rather than expanding the recovery engine:
+무엇보다 다음을 더했습니다.
 
-- one neumorphic design across the Dashboard and Settings window, the notification-area popup
-  and the panel in Codex, taken from the panel,
-- light and dark themes that follow Windows by default, with a choice in Settings,
-- a window that opens at 1000 × 632 with a first screen that never scrolls,
-- soft scroll bars in place of Windows' own,
-- switches for things that run, check boxes for picking items from a list,
-- language and theme changes applied at once, with the window reopening itself where it has to,
-- page switches from about 100 ms to about 22 ms, and a usable window about 3 seconds sooner,
-- the status light back in its pre-v0.6.3 colour, with a gentle glow.
+- 아홉 개의 화면 언어
+- 화면 언어와 이어서 하기 메시지 언어의 분리
+- 중단 이유에 맞춘 이어서 하기 메시지
+- 간단히 / 기본 / 자세히 / 직접 입력 메시지 스타일
+- 모든 이유에 쓰는 직접 입력 메시지와 이유별 직접 입력 메시지
+- 더 풍부해진 대시보드와 알림 영역 컨트롤
+- 나아진 알림
+- 더 넓어진 Python CI 범위
 
-Recovery decides exactly what it decided in v0.6.3.
-
-### Screenshots
-
-#### Dashboard — Overview
-
-<img src="images/dashboard-overview.png" alt="The Dashboard's Overview page" width="680">
-
-#### Dashboard — Pending
-
-<img src="images/dashboard-pending.png" alt="The Dashboard's Pending page" width="680">
-
-#### Notification-area popup
-
-<img src="images/tray-popup.png" alt="The notification-area popup" width="360">
-
-#### Settings — Korean
-
-<img src="images/settings-window-ko.png" alt="The Dashboard's Settings page in Korean" width="680">
+복구의 안전 모델은 일부러 보수적으로 두었습니다.
 
 ---
 
-## v0.6.5 — Codex Compatibility Registry, interface polish, and groundwork for the split ✅
+## v0.6.4 — 디자인 일관성, 뉴모피즘 다듬기, 반응성 ✅
 
-**Released.**
+**공개되었습니다.**
 
-v0.6.5 carries the Codex Compatibility Registry and the interface work that came out of using
-v0.6.4, and lays the groundwork for splitting the Python implementation, which moved to v0.6.10's alpha.
+v0.6.4는 복구 엔진을 넓히기보다 v0.6.3에서 선보인 UI를 마무리했습니다.
 
-### Codex Compatibility Registry
+- 대시보드와 설정 창, 알림 영역 팝업, Codex 안의 패널이 패널에서 가져온 하나의 뉴모피즘 디자인을
+  씁니다.
+- 기본으로 Windows를 따르고 설정에서 고를 수 있는 밝은 테마와 어두운 테마가 생겼습니다.
+- 창이 1000 × 632로 열리고, 첫 화면은 스크롤되지 않습니다.
+- Windows의 스크롤 막대 대신 부드러운 막대를 씁니다.
+- 켜고 끄는 것은 스위치, 목록에서 고르는 것은 체크박스입니다.
+- 언어와 테마를 바꾸면 곧바로 적용되고, 필요하면 창이 스스로 다시 열립니다.
+- 페이지 전환이 약 100ms에서 약 22ms로, 쓸 수 있는 화면이 약 3초 빨라졌습니다.
+- 상태 불빛이 v0.6.3 이전의 색으로 돌아와 은은하게 빛납니다.
 
-This release is also planned to introduce explicit Codex compatibility states:
+복구가 내리는 결정은 v0.6.3과 똑같습니다.
 
-- **VERIFIED** — maintainer-tested
-- **COMPATIBLE** — local structural checks pass, but not yet formally verified
-- **INCOMPATIBLE** — known unsafe or incompatible
-- **UNKNOWN** — compatibility cannot be established
+### 스크린샷
 
-Where useful, compatibility should be tracked per capability rather than only per whole Codex
-version.
+#### 대시보드 — 개요
 
-For example:
+<img src="images/dashboard-overview-ko.png" alt="대시보드의 개요 페이지" width="680">
+
+#### 대시보드 — 대기 중
+
+<img src="images/dashboard-pending-ko.png" alt="대시보드의 대기 중 페이지" width="680">
+
+#### 알림 영역 팝업
+
+<img src="images/tray-popup-ko.png" alt="알림 영역 팝업" width="360">
+
+#### 설정 — 한국어
+
+<img src="images/settings-window-ko.png" alt="한국어로 본 대시보드의 설정 페이지" width="680">
+
+---
+
+## v0.6.5 — Codex 호환성 레지스트리, 화면 다듬기, 구조 정리의 기반 ✅
+
+**공개되었습니다.**
+
+v0.6.5에는 Codex 호환성 레지스트리와 v0.6.4를 써 보며 나온 화면 작업이 들어가고, Python 구현을
+나누기 위한 기반을 마련합니다. 실제로 나누는 작업은 v0.6.10의 알파로 옮겼습니다.
+
+### Codex 호환성 레지스트리
+
+이 릴리스에서는 Codex 호환성 상태도 명시적으로 도입할 계획입니다.
+
+- **VERIFIED** — 관리자가 직접 테스트함
+- **COMPATIBLE** — 로컬 구조 검사는 통과했지만 아직 정식으로 검증하지 않음
+- **INCOMPATIBLE** — 안전하지 않거나 호환되지 않는다고 알려짐
+- **UNKNOWN** — 호환성을 확인할 수 없음
+
+쓸모가 있는 곳에서는 호환성을 Codex 버전 전체 단위로만 따지지 않고 기능 단위로도 추적합니다.
+
+예를 들면 다음과 같습니다.
 
 ```text
 Codex x.y.z
 
-Usage-limit detection   ✓ Verified
-Exact-thread recovery   ✓ Verified
-Recovery-turn tracking  ✓ Verified
-Empty-response recovery ? Unverified
-notLoaded recovery      — Unsupported
+사용량 한도 감지        ✓ 검증됨
+정확한 스레드 복구      ✓ 검증됨
+복구 턴 추적            ✓ 검증됨
+빈 응답 복구            ? 미검증
+notLoaded 복구          — 지원 안 함
 ```
 
-Remote compatibility data must **never override failed local safety checks**.
+원격 호환성 데이터는 **실패한 로컬 안전 검사를 절대 뒤집지 못합니다**.
 
-If the registry cannot be reached, the intended fallback is:
+레지스트리에 연결할 수 없을 때 의도한 대체 순서는 다음과 같습니다.
 
 ```text
-validated cache
+검증된 캐시
     ↓
-local structural checks
+로컬 구조 검사
     ↓
-UNKNOWN / fail closed if still uncertain
+그래도 불확실하면 UNKNOWN / 보내지 않고 멈춤(fail closed)
 ```
 
-No telemetry is required for this system.
+이 체계에는 텔레메트리가 필요하지 않습니다.
 
-The Compatibility Registry's data ships inside each release and is refreshed only when you ask -
-from Diagnostics, or when you check for updates. There is no background traffic. The first
-release that carries it lists no capability as VERIFIED: that state needs recorded evidence.
+호환성 레지스트리의 데이터는 릴리스마다 함께 들어가고, 요청할 때만 새로 받습니다. 진단 화면에서
+새로 고치거나 업데이트를 확인할 때입니다. 평소에 오가는 통신은 없습니다. 이 기능이 처음 들어가는
+릴리스에서는 VERIFIED로 표시되는 기능이 하나도 없습니다. 그 상태에는 기록된 증거가 필요하기
+때문입니다.
 
-### Interface
+### 화면
 
-Interface work that came out of using v0.6.4:
+v0.6.4를 써 보며 나온 화면 작업입니다.
 
-- a status light you can actually see breathing,
-- motion on the notification-area icon itself: a slow breathe with an occasional slow turn while
-  watching, and a turning arc while a recovery is being sent,
-- a notification card in the product's own design, with a silent copy in Action Center, and
-  Windows' own notification wherever a card must not appear (a locked session, a full-screen
-  app, Do Not Disturb, a running screen reader),
-- real depth inside the notification-area popup,
-- the first screen's card buttons back at the bottom-left, with its proportions redone,
-- drop-down lists drawn in the same neumorphic material as the cards, in the window and in the panel,
-- switches that glide when they change,
-- lists that never overflow sideways.
+- 숨 쉬는 것이 실제로 보이는 상태 불빛
+- 알림 영역 아이콘 자체의 움직임: 감시하는 동안에는 천천히 숨 쉬다 가끔 천천히 한 바퀴 돌고,
+  복구를 보내는 동안에는 호가 돕니다
+- 제품의 디자인으로 그린 알림 카드. 같은 알림이 알림 센터에 조용히 남고, 카드를 띄우면 안 되는
+  때(잠긴 화면, 전체 화면 앱, 방해 금지, 화면 낭독기 사용 중)에는 Windows의 알림이 대신 뜹니다
+- 알림 영역 팝업 안쪽의 입체감
+- 첫 화면 카드 버튼을 다시 왼쪽 아래로, 그에 맞춘 비율
+- 카드와 같은 뉴모피즘 재질로 그린 선택 목록(창과 패널 모두)
+- 켜고 끌 때 미끄러지듯 움직이는 스위치
+- 옆으로 넘치지 않는 목록
 
-### Fixes and groundwork for the split
+### 수정과 구조 정리의 기반
 
-- three fixes found while planning the refactor,
-- tests that keep every safety check reading the whole package, so that moving code can never
-  quietly take it out of a check's sight,
-- screenshot checks keyed on what the window is shown rather than on which files changed.
-
----
-
-## v0.6.6 — The ordinary breath, a taskbar button that moves where it is installed, and the last native controls ✅
-
-**Released.**
-
-What a day of real use turned up. Nothing about recovery changed.
-
-The status light is the ordinary breath now: one symmetric cosine over 4.4 seconds, taken in
-light and drawn through the screen's gamma, with a deep swing and a glow that rides the
-brightness and reaches a share of the dot rather than a count of pixels. One table serves the
-window, the notification-area popup, the panel in Codex and the notification card, so all four
-breathe alike, and the icon's own breath and sweep read the same rhythm.
-
-v0.6.5 moved the mark on the window's taskbar button, and it never moved on an installed one: an
-installed window is resolved to the application the installer registered, and such a button wears
-the icon that identity carries rather than the window's own. The window now takes a taskbar
-identity of its own, and the button moves where people actually have it.
-
-And the controls that were still Windows' or the browser's are the product's: every scroll bar,
-on either axis and wherever one appears, with its track coloured against the ground it runs over;
-and the message box, which is now a dialog in the window's own material whose buttons say what
-will happen rather than Yes and No. The documentation's pictures move, and they no longer carry
-the black frame `PrintWindow` never drew - they are cut to the window and the corners Windows
-rounds are rounded in them.
-
-The panel in Codex gets a theme of its own, Theme in Codex, right under the Theme: Same as Theme,
-which is the default and what every panel did before, Codex's theme, Light or Dark. The window,
-the popup and the notification card keep the Theme.
+- 구조 정리를 계획하며 찾은 수정 세 가지
+- 코드를 옮겨도 안전 검사가 모르는 사이에 그 코드를 놓치지 않도록, 패키지 전체를 읽는 테스트
+- 어떤 파일이 바뀌었는지가 아니라 창에 무엇이 전달되는지로 확인하는 스크린샷 검사
 
 ---
 
-## v0.6.7 — Compatibility in tiers, Failed here, and a notification card that breathes ✅
+## v0.6.6 — 정석대로의 숨쉬기, 설치된 곳에서도 움직이는 작업 표시줄 단추, 그리고 마지막 기본 컨트롤들 ✅
 
-**Released.**
+**공개되었습니다.**
 
-The Compatibility Registry learns to say how much stands behind its word, and the notification
-card's light joins the others. For a Codex version the data says nothing about, recovery decides
-exactly what it decided in v0.6.6.
+하루 써 보고 드러난 것들입니다. 복구에 대한 것은 아무것도 바뀌지 않았습니다.
 
-Each capability, on each exact Codex version, now resolves to one of six states, in this order:
+상태 불빛은 이제 보통의 숨쉬기입니다. 4.4초에 걸친 대칭 코사인 하나를 빛에서 그려 화면의 감마로
+변환하고, 진폭은 깊게 두며, 번짐은 밝기를 따라가고 픽셀 수가 아니라 점 크기의 일정 비율까지
+퍼집니다. 창과 알림 영역 팝업, Codex 안의 패널, 알림 카드가 표 하나를 함께 읽으므로 네 곳이 같이
+숨 쉬고, 같은 리듬을 읽는 아이콘의 숨쉬기와 회전도 그에 맞춥니다.
 
-- **VERIFIED** — a real recovery on this exact version exercised it, and none failed
-- **CHECKED** — new: the maintainer's local checks passed on this exact version, and nothing
-  confirmed more
-- **COMPATIBLE** — the data makes no claim, and the checks on this computer pass
-- **FAILED_HERE** — new: the data checked or verified this exact version, but a check on this
-  computer failed, so the cause is most likely this computer rather than the Codex version
-- **INCOMPATIBLE** — a check on this computer failed on a version nobody checked, or the data says
-  it does not work
-- **UNKNOWN** — compatibility cannot be established
+v0.6.5는 창의 작업 표시줄 단추에서 마크를 움직이게 했지만, 설치된 창에서는 한 번도 움직이지
+않았습니다. 설치된 창은 설치 프로그램이 등록한 애플리케이션으로 인식되고, 그런 단추는 창 자신의
+아이콘이 아니라 그 정체성이 지닌 아이콘을 입기 때문입니다. 이제 창이 자기만의 작업 표시줄 정체성을
+가지므로, 실제로 쓰는 자리에서 단추가 움직입니다.
 
-The rules stay as they were: a failed local check always wins, and is now INCOMPATIBLE or
-FAILED_HERE; data can only restrict, or raise a local pass - to CHECKED or VERIFIED - for an exact
-version. CHECKED sends exactly as COMPATIBLE and VERIFIED do; like VERIFIED, it needs recorded
-evidence and expires with the fetched data. FAILED_HERE blocks every send exactly as INCOMPATIBLE
-does, and says so: a recovery it holds says *Codex checks failed on this computer*, and the
-notification-area popup and its icon ask for attention. The advanced tier planned then stayed
-VERIFIED-only; v0.6.11's own plan, below, lifts that for what it adds.
+그리고 아직 Windows나 브라우저의 것이던 컨트롤이 제품의 것이 되었습니다. 어디에 생기든, 가로든
+세로든 모든 스크롤바가 그러하며, 홈 색은 그것이 놓인 바닥에 맞춰 정해집니다. 메시지 상자도 창 자신의
+재질로 된 대화창이 되어, 예/아니요 대신 무슨 일이 일어날지를 단추에 적습니다. 문서의 그림은
+움직이고, `PrintWindow`가 그리지 않던 검은 창틀도 더는 달고 있지 않습니다. 창에 맞춰 잘라내고,
+Windows가 둥글리는 모서리도 그림에서 둥급니다.
 
-The data on main is fetched by every installed release, so each must take the newest whole, with
-its own validator: v0.6.5 and v0.6.6 skip CHECKED, a state they do not know, and nothing they decide
-moves. And new data can be published between releases without turning main red: the behaviour
-tests and the pictures read a frozen copy of v0.6.6's data, while the live file is still held to its
-evidence rules.
-
-The notification card's status light breathes on the same table as the window, the popup and the
-panel in Codex, where v0.6.6 drew it lit and still on purpose. Reduce motion and High Contrast keep
-it still.
+Codex 안의 패널은 테마 바로 아래에 자기 테마인 Codex 안의 테마를 갖습니다. 기본값이자 지금까지 모든
+패널이 하던 테마와 같게, Codex 테마 따르기, 밝게, 어둡게 가운데 고릅니다. 창, 팝업, 알림 카드는 테마를
+그대로 따릅니다.
 
 ---
 
-## v0.6.8 — A tray icon without its badge, and lights that never stop ✅
+## v0.6.7 — 단계로 나눈 호환성, 이 PC에서 실패, 그리고 숨 쉬는 알림 카드 ✅
 
-**Released.**
+**공개되었습니다.**
 
-The notification-area icon wore a small status dot in its corner that the window's taskbar button
-never had, so during a recovery the tray showed a second light the taskbar did not. The dot is gone:
-the head of the mark says the state on its own, and the tray icon and the taskbar button are one
-picture.
+호환성 레지스트리가 자기 말 뒤에 근거가 얼마나 있는지를 말하게 되고, 알림 카드의 불빛도 다른 곳들과
+함께 숨 쉽니다. 데이터가 아무 말도 하지 않는 Codex 버전에서는 복구가 v0.6.6과 똑같이 결정합니다.
 
-Needing attention and a failure pulsed once and then held still. Now neither stops for as long as
-it lasts: attention's amber light breathes slowly, every 5.6 seconds - slower than monitoring's
-4.4 - and a failure's red light quickly, every 1.2 seconds. The tray icon and the taskbar button,
-which nothing put in the failed state before, now turn red when a recovery fails, their head
-sweeping along the ring twice as quickly as a recovery's and blinking as it goes, and stay red until
-you have seen it.
-Reduce motion and High Contrast still hold every light still.
+이제 기능마다, 정확한 Codex 버전마다 여섯 상태 가운데 하나로 정해집니다. 순서는 다음과 같습니다.
 
----
+- **VERIFIED**(검증됨) — 바로 이 버전에서 실제 복구가 그 기능을 거쳤고, 실패한 것이 없음
+- **CHECKED**(점검됨) — 새 상태. 바로 이 버전에서 관리자의 로컬 검사가 통과했고, 그 이상
+  확인된 것은 없음
+- **COMPATIBLE**(호환됨) — 데이터에 아무 주장이 없고, 이 컴퓨터의 검사가 통과함
+- **FAILED_HERE**(이 PC에서 실패) — 새 상태. 데이터는 바로 이 버전을 점검했거나 검증했지만 이
+  컴퓨터에서 검사가 실패함. 원인은 Codex 버전보다 이 컴퓨터일 가능성이 큼
+- **INCOMPATIBLE**(호환되지 않음) — 아무도 점검하지 않은 버전에서 이 컴퓨터의 검사가 실패했거나,
+  데이터에 작동하지 않는다고 되어 있음
+- **UNKNOWN**(알 수 없음) — 호환성을 확인할 수 없음
 
-## v0.6.9 — The window's lag, and starting with Codex ✅
+규칙은 그대로입니다. 실패한 로컬 검사가 언제나 이기며, 그 결과는 이제 INCOMPATIBLE 또는
+FAILED_HERE입니다. 데이터는 제한하거나, 정확한 버전에 한해 로컬 통과를 CHECKED나 VERIFIED로 올릴
+수만 있습니다. CHECKED는 COMPATIBLE, VERIFIED와 똑같이 보냅니다. VERIFIED처럼 기록된 증거가 필요하고,
+받아 온 데이터와 함께 만료됩니다. FAILED_HERE는 INCOMPATIBLE과 똑같이 모든 보내기를 막고, 그렇다고
+알립니다. 그 상태가 붙잡은 복구에는 *이 PC에서 Codex 검사 실패*라고 나오고, 알림 영역 팝업과 그
+아이콘은 확인이 필요하다고 알립니다. 그때 계획한 고급 단계는 VERIFIED에만 열렸고, 아래 v0.6.11의 계획이 새로 더하는 것에 대해서는 그것을 풉니다.
 
-**Released.**
+main의 데이터는 설치된 모든 릴리스가 받아 가므로, 각 릴리스는 가장 새 데이터를 자기 검증기로 통째로
+받아들여야 합니다. v0.6.5와 v0.6.6은 자기가 모르는 상태인 CHECKED를 건너뛰고, 그 릴리스들이 내리는
+결정은 하나도 움직이지 않습니다. 그리고 새 데이터를 릴리스 사이에 공개해도 main이 빨갛게 되지
+않습니다. 동작 테스트와 그림은 v0.6.6 데이터의 고정된 사본을 읽고, 실제 파일은 여전히 증거 규칙에
+붙잡혀 있습니다.
 
-First, and on its own terms: the window's responsiveness - the lag it still has, worst on some pages,
-and the loading that feels slower in every language but English (reported with v0.6.8). Each is
-measured where it happens, its cause found and fixed, and the measurement kept as a test. Before the
-split rather than after it: the split's golden copies then hold the faster window, and the split
-carries it, instead of the fix being made again on code that has just moved. It changes how fast the
-window is, and that is worth a release of its own, so it is one.
-
-### v0.6.9-alpha ✅ — starting with Codex, measured (a pre-release)
-
-Two facts about starting with Codex cannot be read out of any source: when Codex starts a plugin's
-MCP server, and what becomes of a watcher that server started when Codex closes. Both are answers
-only a machine running the real thing can give, so the switch and the measurement it needs were
-built first and published as **v0.6.9-alpha**, a pre-release, for exactly that: it is a stage the
-work had to be split into, not a release of its own. Nothing is served it - `releases/latest` never
-answers with a pre-release - and it is not on main, so the plugin's own route never offers it. It
-also carries the lights and the pictures below, which arrived with it.
-
-### Starting with Codex: measured, and not shipped
-
-Today the watcher starts when you sign in to Windows. The other choice - start it when Codex starts -
-was built for v0.6.9-alpha and measured on a real machine, because two facts about it cannot be read
-out of any source. Both now have answers, from Codex 26.915 on 2026-09-23:
-
-- **When does Codex start a plugin's MCP server?** About 22 seconds after the app opens, several
-  times, and it cancels each one a few seconds after it has listed its tools.
-- **What becomes of a watcher that server starts?** It is killed with the server. Codex runs each
-  MCP server in a Windows job object with `KILL_ON_JOB_CLOSE` and without `BREAKAWAY_OK`, so a
-  process started there cannot leave the job and dies when the job closes. Six starts were measured;
-  six watchers, each gone within about six seconds.
-
-A watcher killed a few seconds after it starts, over and over, is the opposite of what this product
-is: one that is stopped mid-tick cannot prove whether it sent a continuation. So the switch is not
-offered. `Control.start_for_codex` refuses where the job would end the watcher and writes what the
-job said to `logs/codex-start.log`, so the next Codex is one line away from being measured again, and
-the advanced edition builds it properly in v0.6.11 - starting a process outside the host's job is
-exactly the kind of thing that edition exists to let a person turn on.
-
-### A shorter README
-
-The README had grown to a thousand lines. It becomes the short version - what the product does, how
-to install it, the one limitation to know, where everything else is - and the full text moves, as it
-was, to [the guide](GUIDE.md), in both languages.
+알림 카드의 상태 불빛이 창, 팝업, Codex 안의 패널과 같은 표로 숨 쉽니다. v0.6.6에서는 일부러 켜진 채
+멈춰 그렸습니다. 움직임 줄이기와 고대비에서는 멈춰 있습니다.
 
 ---
 
-## v0.6.10 — Python modularization, then the design settled and a grade for what others report ✅
+## v0.6.8 — 배지 없는 알림 영역 아이콘, 그리고 멈추지 않는 불빛 ✅
 
-**Released.**
+**공개되었습니다.**
 
+알림 영역 아이콘은 창의 작업 표시줄 단추에는 없는 작은 상태 점을 모서리에 달고 있어서, 복구 중에는
+알림 영역에만 불빛이 하나 더 보였습니다. 그 점을 없앴습니다. 이제 마크의 머리 혼자 상태를 말하고, 알림 영역
+아이콘과 작업 표시줄 단추는 같은 그림입니다.
 
-v0.6.10 arrives in two stages: **v0.6.10-alpha**, a pre-release, is the modularization and nothing
-else; the final **v0.6.10** is the design audit, the choice of appearance and the new Reported grade,
-built on the boundaries the alpha leaves. A pre-release is for a stage the work has to be split into that is not a release on
-its own, and the modularization is that: it changes nothing anybody could see, so it is not worth a
-release by itself, and it has to be finished and published before what is built on it. The design is
-the opposite - it changes what everything looks like - so it is a release.
-
-### v0.6.10-alpha ✅ — Python modularization (a pre-release)
-
-The alpha is the major structural cleanup of the Python implementation. It was the main part of
-v0.6.5 in the earlier plan, and then of v0.6.8 and v0.6.9; v0.6.5 shipped its groundwork, and the
-split itself is here. The line ceilings hold again from the alpha on, and no module is over them.
-
-Before anything moves:
-
-- golden copies of the replies the window and the panel in Codex receive, so a split that changes
-  a single byte of them fails,
-- one implementation of rules that were written more than once, shared identifiers and
-  vocabularies, and typed contracts between the layers.
-
-Main goals:
-
-- split oversized modules,
-- separate responsibilities more clearly,
-- clarify boundaries between engine, state, store, adapters, and control layers,
-- remove duplication,
-- strengthen typed contracts,
-- isolate more pure/testable logic,
-- prepare clean boundaries for the later Rust migration.
-
-The window's largest C# files may be split the same way, behind the same kind of safety net.
-
-The repository's landing page on GitHub is tidied in the same stage, while paths are moving
-anyway, so that fewer files sit at its root.
-
-Bugs discovered during this refactor will be fixed with regression tests, but the alpha is
-**not intended to be the full repository-wide bug hunt**; v0.6.23 is, in two rounds, and v0.6.26 checks it once more. It is the modularization and
-nothing else: no feature, and no change anybody could see.
-
-What it carries: the modules that were over their ceiling are packages in the plan's layout -
-`codex/`, `win/`, `domain/`, `runtime/`, `commands/`, `compat/` and `ui/card/` among them - each old
-module kept as a front that still answers every name it had, and no import cycle is left. The
-replies the window and the panel receive are written down as types and held to the golden copies
-both ways. The window's three hand-written C# files are eighteen, grouped by half in
-`gui/window.sources`, and the contributor documents moved into `docs/`. `tests/test_stack.py` names
-the Rust part every module becomes, and fails when a placement stops being true.
-
-
-### v0.6.10 ✅ — The design audit, and a choice of appearance
-
-The final v0.6.10 is the design, settled, and the one new word that comes with it - Reported, below.
-It is a release of its own because it is worth one: it changes what every surface looks like, which is exactly what a person sees. It sits
-here and not elsewhere for four reasons. After the alpha, because four looks in light and dark are
-only safe to build once the drawing lives in modules. Before the two editions, so both inherit one
-settled design instead of being audited twice. Before Rust, so the port copies a finished look. And
-the audit before the choice, because the other looks are derived from today's, so today's has to be
-right first.
-
-- a design audit of the panel in Codex, the app, the notification-area popup and the notification
-  card, side by side in light and dark, fixing everything that does not yet look like one product -
-  among them every light that says a state and does not move: the panel's 8 px dot on the Automatic
-  recovery tile is still while the status light above it breathes, and the user's rule is that a
-  light which says the product is running does not sit still. The pictures follow: the generator
-  animates one light per picture today, and will animate every light a surface moves,
-- a choice of appearance: today's design, the same without motion, v0.6.2's plainer look (with
-  today's status light), and a fully plain one - each in light and dark,
-- then the advanced features and the two editions below.
+확인 필요와 실패는 한 번 맥박친 뒤 멈춰 있었습니다. 이제 둘 다 그 상태가 이어지는 동안 멈추지 않습니다.
+확인 필요의 주황 불빛은 감시 중의 4.4초보다 느린 5.6초마다 천천히, 실패의 빨간 불빛은 1.2초마다 빠르게
+숨 쉽니다. 전에는 무엇도 실패 상태로 바꾸지 않던 알림 영역 아이콘과 작업 표시줄 단추가, 이제 복구가 실패하면
+빨개져 머리가 복구 중보다 두 배 빠르게 고리를 따라 쓸고 가면서 깜빡이고, 사용자가 볼 때까지 그대로 있습니다. 움직임 줄이기와 고대비에서는 여전히 모든 불빛이 멈춰 있습니다.
 
 ---
 
-### Compatibility reports from others
+## v0.6.9 — 창의 렉, 그리고 Codex와 함께 시작하기 ✅
 
-The two programs that carry this now exist, outside the product and outside its releases: the
-maintainer's own management program, and
-[codex-compat-reporter](https://github.com/songyb111-gachon/codex-compat-reporter), which anyone can
-run on their own machine to write one report and send it. What is left for v0.6.10 is this
-repository's side of it - the check that reads such a pull request as data, and showing what arrives
-beside a version. None of it can be made up without it showing:
+**공개되었습니다.**
 
-- **A report is what the program measured, not what a person typed.** The program runs the checks on
-  the contributor's own machine and writes the report itself: the Codex version the product read from
-  the engine, the fingerprint of the setup that measured it, each check it ran and its result. The
-  fields a person might be tempted to choose - which tier a version earns, whether a check counts as
-  exercised - are derived from the measurements, and the repository derives them again when the
-  report arrives, so a hand-edited conclusion does not survive.
-- **A report arrives as a pull request, and is checked as data.** A check that runs on every such pull
-  request reads the files without running anything in them, accepts only new files under the
-  contributor's own GitHub name (the one who opened it), rejects a report whose version, fingerprint
-  or dates are not plausible, and refuses a duplicate. A report found to be wrong can be withdrawn,
-  in the open. v0.6.10 still had a maintainer merge each one; since it was released, one that passes
-  is filed with no step by the maintainer, by the rules below.
+먼저, 따로 다룰 만큼의 무게로: 창의 반응성, 곧 창에 아직 남아 있는 렉(몇몇 쪽에서 특히 심합니다)과 영어가
+아닌 모든 언어에서 더 느리게 느껴지는 로딩(v0.6.8 때 알려졌습니다)입니다. 일어나는 곳에서 재고, 원인을 찾아
+고치고, 잰 것은 테스트로 남깁니다. 나누기 뒤가 아니라 앞에 하는 까닭은, 그래야 나누기의 기준 사본이 빨라진
+창을 붙잡고 나누기가 그것을 그대로 옮기기 때문입니다. 뒤에 하면 막 옮긴 코드에서 다시 고쳐야 합니다. 창이
+얼마나 빠른지를 바꾸고, 그것만으로도 릴리스로 낼 만합니다.
 
-  The fingerprint is the setup that measured: the product's own version, the reporting program's and
-  Windows'. Each has to be one that could have written the report - a Codex version the product
-  itself names engines by, a product version that is one of this repository's releases and was out
-  before the report was written, a plain release of the reporting program (three numbers, nothing
-  after them) from 1.0.0 on, Windows 10 or later - and the times have to be ones the machine could
-  have recorded: none before the project existed, none after the report was written, and each
-  record's delivery and outcome after its detection. It names the setup, not the binary. A digest of
-  codex.exe itself, the same on every machine with that build and naming nobody, would tie a report
-  to the exact binary; the report format carries none yet, and adding one needs a new format in both
-  programs, which is this check's next step. The product's own digest is of codex.exe's path, which
-  holds the Windows user name, so it never leaves the machine. A duplicate is a second report for the
-  same GitHub name and Codex version, or a copy: a report with at least one record whose records -
-  their times and states, in order - are those of a report already filed for the same version. A
-  report with no records has nothing to copy and is never refused as one.
-- **What others report is shown, and changes nothing.** It has a grade of its own, *Reported*, which
-  stands beside the ladder of Verified, Checked, Compatible and Failed here and never becomes one of
-  them. It is listed beside the version, with the number of reports that said the same thing - one
-  per GitHub name per Codex version, so a number of reports and not of machines: N reported it
-  working, M reported a failure, K reported nothing either way. A report is counted as worked when at
-  least one of its records was delivered and ended in the state `recovered`; as failed when at least
-  one delivered record ended in `recovery_turn_failed`, `failed` or `terminal_failure`; and as
-  neither when no delivered record ended in either, which includes a report with nothing delivered at
-  all. One report can be counted in both columns when different records say different things, and
-  that is shown rather than resolved, so worked, failed and neither, less the reports counted twice,
-  add up to the reports. Only a filed report counts - one still waiting in a pull request counts
-  nowhere - and a report's own levels and verdict never do. Reported never raises a
-  version to Verified or Checked - a version whose own evidence says nothing stays Compatible however
-  many reports arrive - and it never changes what the product lets itself do: those tiers stay the
-  maintainer's own, earned the way they are today.
+### v0.6.9-alpha ✅ — Codex와 함께 시작하기, 직접 재기 (사전 릴리스)
 
-The reports stay in their own folder, `docs/evidence/community/`, and never enter the compatibility
-data. Only their counts travel, in a file of their own that each release carries beside the
-compatibility data and never inside it: the product reads it to show the counts, and nothing that
-decides reads it at all. No request fetches it - the refresh a person asks for still fetches the
-compatibility data and nothing else - so a count newer than the installed release waits for the next
-one.
+Codex와 함께 시작하기에는 어떤 소스 코드에서도 읽어 낼 수 없는 사실이 두 가지 있습니다. Codex가 플러그인의
+MCP 서버를 언제 시작하는지, 그리고 그 서버가 시작한 워처가 Codex가 닫힐 때 어떻게 되는지입니다. 둘 다 실제
+제품이 도는 컴퓨터만 답할 수 있어서, 스위치와 그것을 재는 장치를 먼저 만들어 **v0.6.9-alpha** 사전 릴리스로
+냈습니다. 그것만으로 릴리스로 낼 만한 단계가 아니라, 개발을 나누어야 해서 생긴 단계입니다. 아무에게도 배달되지
+않습니다. `releases/latest`는 사전 릴리스를 답하지 않고, main에도 없으므로 플러그인 경로로도 오지 않습니다.
+아래의 불빛과 그림 수정도 함께 들어 있습니다.
 
-This is honest about its limit: nothing can prove a report was not fabricated on the contributor's
-own machine. So what others report informs, and only the maintainer's own evidence decides.
+### Codex와 함께 시작하기: 재어 보았고, 내지 않습니다
 
-Filing needs no maintainer. After v0.6.10 was released the repository took over the last step a
-person was taking: `.github/workflows/community-file.yml` files what the check accepts, judged
-again against `main` as it is by then, as `main`'s own regeneration of the report, and tells the
-sender in one comment. The judgement a maintainer applied is written down as rules instead - how
-old the sending account is, one open report per account, how many reports per account and per
-Codex version in a week, how many Codex versions the project's data does not name, a failure on a
-verified version held for the maintainer - and every number they count comes from `main`'s own
-history. It is the repository's work, not a release's: the counts still reach a machine only with
-the next release.
+지금은 Windows에 로그인할 때 워처가 시작됩니다. 다른 선택지, 곧 Codex가 시작될 때 함께 시작하는 것은
+v0.6.9-alpha로 만들어 실제 기계에서 재었습니다. 어떤 소스 코드에서도 읽어 낼 수 없는 사실이 두 가지 있었기
+때문입니다. 2026-09-23, Codex 26.915에서 둘 다 답이 나왔습니다.
 
-The management program stays a program of its own, and its features also come into the advanced
-edition, so a person using that edition can record and submit a report without a second tool. The
-standard edition sends nothing and gains nothing here: a report goes to GitHub only when its author
-opens the pull request.
+- **Codex는 플러그인의 MCP 서버를 언제 시작하는가?** 앱이 열린 뒤 약 22초, 여러 번이고, 도구 목록을 읽은 뒤
+  몇 초 만에 각각을 취소합니다.
+- **그 서버가 시작한 워처는 어떻게 되는가?** 서버와 함께 죽습니다. Codex는 MCP 서버를 `KILL_ON_JOB_CLOSE`가
+  걸려 있고 `BREAKAWAY_OK`는 없는 Windows 작업 개체 안에서 돌립니다. 그래서 거기서 시작된 프로세스는 작업
+  개체를 떠날 수 없고, 작업 개체가 닫힐 때 함께 끝납니다. 여섯 번 시작했고, 여섯 워처 모두 약 6초 안에
+  사라졌습니다.
+
+시작한 지 몇 초 만에 죽는 워처가 계속 되풀이되는 것은 이 제품이 지향하는 것의 정반대입니다. 한 틱 중간에 멈춘
+워처는 이어서 하기 메시지를 보냈는지 증명할 수 없기 때문입니다. 그래서 이 스위치는 제공하지 않습니다.
+`Control.start_for_codex`는 작업 개체가 워처를 끝낼 상황이면 시작하지 않고, 작업 개체가 무엇이라고 했는지를
+`logs/codex-start.log`에 적습니다. 다음 Codex는 그 한 줄로 다시 잴 수 있고, 고급판은 v0.6.11에서 이것을 제대로
+만듭니다. 호스트의 작업 개체 밖에서 프로세스를 시작하는 일이야말로 그 판이 사람에게 켜게 해 주려는 것입니다.
+
+### 더 짧은 README
+
+README가 천 줄 가까이 길어졌습니다. README는 짧은 안내 - 이 제품이 하는 일, 설치 방법, 알아야 할 제한 하나,
+나머지가 있는 곳 - 가 되고, 전체 내용은 그대로 [안내서](GUIDE.md)로 옮깁니다. 두 언어 모두 그렇습니다.
 
 ---
 
-## v0.6.11 — Two editions, and the advanced edition's first capabilities ✅
+## v0.6.10 — Python 모듈화, 매듭지은 디자인, 그리고 남의 보고를 위한 등급 ✅
 
-**Released, after four pre-releases.**
+**공개되었습니다.**
 
 
-v0.6.11 arrives in stages. **v0.6.11-alpha**, a pre-release, is the ground both editions stand on
-and nothing else: the two editions built, audited and published together, updates that stay in
-their edition, the places where core asks, and the advanced edition's own state, switches and
-measurements - with no capability yet to switch on. That is not a release on its own, and
-everything after it is built on it. **v0.6.11-beta**, a pre-release too, is everything v0.6.11 adds
-to the standard edition. **v0.6.11-beta.2**, a third, is all of the final but the page that turns
-its capabilities on. **v0.6.11-beta.3**, a fourth, adds that page. The final **v0.6.11** is the
-advanced edition's first capabilities, and what came with them.
+v0.6.10은 두 단계로 나옵니다. 사전 릴리스인 **v0.6.10-alpha**는 모듈화뿐이고, 최종 **v0.6.10**은 알파가
+남긴 경계 위에서 하는 디자인 점검과 모양 고르기, 그리고 새 등급 보고됨입니다. 사전 릴리스는 정식 버전으로 내기에는 애매하지만 개발을
+단계로 나누어야 할 때 씁니다. 모듈화가 그렇습니다. 누가 볼 수 있는 변화가 없어 그것만으로는 릴리스로 낼 만하지
+않지만, 그 위에 올릴 것보다 먼저 끝내고 내야 합니다. 디자인은 그 반대입니다. 모든 것의 생김새를 바꾸므로
+릴리스입니다.
 
-The plan had four more stages of capabilities after the first, each to be published as a numbered
-beta. On 2026-09-28 the maintainer judged that this left too many steps before a release, so v0.6.11
-goes out with what is finished, and the capabilities those stages held move, whole, to v0.6.15,
-below. They were v0.6.12's until 2026-10-04, when the maintainer gave v0.6.12 the version picker, the
-power action and an urgent fix alone, v0.6.13's until 2026-10-07, when the maintainer gave v0.6.13 a
-fix alone, and v0.6.14's until 2026-10-10, when the maintainer released v0.6.14 as a final with the
-stage built for its first beta.
+### v0.6.10-alpha ✅ — Python 모듈화 (사전 릴리스)
 
-### v0.6.11-alpha ✅ — The ground both editions stand on (a pre-release)
+알파는 Python 구현의 구조를 크게 정리하는 단계입니다. 앞선 계획에서는 v0.6.5의 중심이었고, 그다음에는
+v0.6.8과 v0.6.9의 중심이었습니다. v0.6.5에 그 기반이 들어갔고, 실제로 나누는 작업은 여기서 했습니다. 알파부터는
+다시 줄 수 한도를 지키며, 한도를 넘는 모듈은 없습니다.
 
-Published as a pre-release; what it carries is in [CHANGELOG.md](CHANGELOG.md). Its release asked
-the maintainer's machine two things no test can. An install from standard to advanced and back kept the
-state each way, and the measurements that decide which capabilities can be offered as built were
-taken; what they found is in v0.6.11-beta's entry. The two that needed the maintainer at the app, MA
-and MH, passed on 2026-09-28 (`docs/evidence/live/`).
+무엇이든 옮기기 전에:
 
-### v0.6.11-beta ✅ — The standard edition's additions (a pre-release)
+- 창과 Codex 안의 패널이 받는 응답의 기준 사본. 나누는 작업이 한 바이트라도 바꾸면 실패합니다
+- 여러 번 적혀 있던 규칙을 하나로 모으기, 공통 식별자와 용어, 계층 사이의 타입이 정해진 계약
 
-Published as a pre-release; what it carries is in [CHANGELOG.md](CHANGELOG.md). It is the second
-stage: what the standard edition gains, every setting of it off or doing what v0.6.10 did until a
-person changes it, so that at its defaults the standard edition behaves as v0.6.10 did. It is worth
-a release on its own, so it is a beta and not a second alpha; it is a pre-release because the maintainer
-asked for one, ahead of the final that brings the advanced edition's capabilities.
+주요 목표:
 
-### v0.6.11-beta.2 ✅ — The final, but for the Advanced features page (a pre-release)
+- 너무 커진 모듈 나누기
+- 책임을 더 분명하게 가르기
+- 엔진, 상태, 저장소, 어댑터, 제어 계층 사이의 경계 분명히 하기
+- 중복 없애기
+- 타입이 정해진 계약 강화하기
+- 순수하고 테스트하기 쉬운 로직을 더 많이 떼어 내기
+- 뒤에 올 Rust 이전을 위해 깔끔한 경계 마련하기
 
-Published as a pre-release; what it carries is in [CHANGELOG.md](CHANGELOG.md). The maintainer asked for
-it on 2026-10-01, carrying everything of the final's list below that was finished: the three
-capabilities, warnings in place of refusals, numbered pre-releases, the pre-release offer, a setup
-program per edition and the interface work. The Dashboard's **Advanced features** page was not
-finished, and it is the one place a capability is turned on, so in this pre-release the three are in
-the advanced edition's archive and none can be turned on from the window. The page came with
-v0.6.11-beta.3, below.
+창의 가장 큰 C# 파일들도 같은 방식의 안전망을 먼저 두고 나눌 수 있습니다.
 
-### v0.6.11-beta.3 ✅ — The Advanced features page (a pre-release)
+GitHub에서 저장소의 첫 화면도 같은 단계에서 정리합니다. 어차피 경로가 옮겨지는 때에, 최상위에 놓인
+파일을 줄입니다.
 
-Published as a pre-release; what it carries is in [CHANGELOG.md](CHANGELOG.md). It is v0.6.11-beta.2
-with the Dashboard's **Advanced features** page, the one place a capability is turned on, which the
-maintainer asked on 2026-10-02 to follow at once. With it, everything of the final's list below is done
-but the version and edition picker; the final comes after it.
+이 리팩터링 중에 발견한 버그는 회귀 테스트와 함께 고치지만, 알파는 **저장소 전체를 샅샅이
+뒤지는 버그 찾기를 목표로 하지 않습니다**. 그것은 v0.6.23이 두 라운드로 하고, v0.6.26이 한 번 더 확인합니다. 알파는 모듈화뿐이고, 기능도, 누가 볼 수
+있는 변화도 없습니다.
 
-### v0.6.11 ✅ — The final: the advanced edition's first capabilities
+알파에 들어간 것: 한도를 넘던 모듈은 계획한 배치의 패키지가 되었습니다. `codex/`, `win/`, `domain/`,
+`runtime/`, `commands/`, `compat/`, `ui/card/` 등이며, 옛 모듈은 앞면으로 남아 가지고 있던 이름을 모두 그대로
+내보내고, 남은 import 순환은 없습니다. 창과 패널이 받는 응답은 타입으로 적어 두고 기준 사본과 양쪽으로 맞춰
+봅니다. 창의 손으로 쓴 C# 파일 세 개는 열여덟 개가 되어 `gui/window.sources`에 반쪽별로 묶였고, 기여 문서는
+`docs/`로 옮겼습니다. `tests/test_stack.py`는 모든 모듈이 어느 Rust 부분이 되는지 적어 두고, 그 자리가 더는
+맞지 않으면 실패합니다.
 
-What it carries for a person coming from v0.6.10 is its entry in [CHANGELOG.md](CHANGELOG.md). The
-version and edition picker was not finished in time, and is the first thing v0.6.12 adds, below. What
-the final adds to v0.6.11-alpha and v0.6.11-beta - all of it already in v0.6.11-beta.3, the
-**Advanced features** page included:
 
-- **Three capabilities in the advanced edition**, each off until a person turns it on in the
-  Dashboard's **Advanced features** page, after reading what it does and which standards it departs
-  from (`advanced/src/codex_auto_resume_advanced/registry.py`):
-  - **Start with Codex, through WMI.** Codex ends what its plugins start (v0.6.9, above). A watcher
-    that WMI starts has WMI's own host for a parent, outside Codex's job, so closing Codex does not
-    end it (measurement MW).
-  - **A continuation with no marker.** The words go without the marker, through Codex's app server
-    (`thread/queue/add`) under a client id derived from the interruption, and delivery is proven by
-    that id alone (measurement M7). A send it cannot prove is held, never sent again.
-  - **Goal continuation.** For a usage limit in a conversation the app does not hold, the goal the
-    limit paused is set active again through the app server - an existing goal only, never its words
-    - so that Codex carries it on when the app next opens the conversation. M2 found that the app
-    does not take such a goal up while it holds the conversation, which is why it acts where the app
-    does not, and saw the goal live again once the app loaded the conversation; nobody has yet
-    followed Codex carrying such a goal on by itself.
-- **A warning, not a refusal.** A measurement a capability rests on that failed or was never made
-  for the Codex in force, or a compatibility grade of Failed here, Incompatible or Unknown, is a
-  warning in its statement that turning it on confirms. Only an administrator's policy still
-  refuses. What turns a capability off by itself stays: a new statement, a new Codex version, a
-  failure the person did not confirm, or a send it paid for whose delivery became uncertain.
-- **Numbered pre-releases**, `-alpha.2` and `-beta.2` and on, read by every check of a version, and a
-  rule for when a stage is an alpha and when a beta ([CONTRIBUTING.md](CONTRIBUTING.md)).
-- **The update check offers a pre-release.** *Check for updates* also reads this repository's list
-  of releases, and offers a pre-release newer than both the installed version and the latest
-  release, installed only if you say yes. The maintainer amended two of the project's standards for it:
-  C5, under which the update check asked for the latest release alone and took only a plain
-  version, and I12, under which an update never went to a pre-release.
-- **A setup program per edition.** Each release also carries `CodexAutoResume-Setup-v<version>.exe`
-  and `CodexAutoResume-Advanced-Setup-v<version>.exe`: one file holding its edition's archive, which
-  runs that archive's own `Install.cmd`, with nothing to unzip.
-- **Interface work.** The edition shown beside the version, the Careful style folded into Detailed,
-  and **Custom...** and **Unlimited** beside the presets. A version and edition picker in the
-  Dashboard was not finished in time, and moved to v0.6.12.
+### v0.6.10 ✅ — 디자인 점검과 모양 고르기
 
-v0.6.11, v0.6.14 and v0.6.15 go further than every release so far. Together they are planned to offer,
-aggressively, as many capabilities as any comparable program does, and more: before they were
-built, the tools that do anything like this were surveyed, and everything any of them offers went on
-the list.
+최종 v0.6.10은 디자인을 매듭짓는 일과, 그와 함께 오는 낱말 하나(아래의 보고됨)입니다. 릴리스로 낼 만하니 릴리스로 냅니다. 모든 화면의 생김새를
+바꾸는 일이고, 그것이야말로 사람이 보는 것이기 때문입니다. 여기에 두는 까닭은 넷입니다. 알파 뒤인 것은 네 가지
+모양을 밝게·어둡게 만드는 일이 그리기 코드가 모듈로 나뉜 뒤라야 안전해서입니다. 두 판보다 앞인 것은 두 판이
+하나의 매듭지어진 디자인을 물려받게 하기 위해서이고, 그래야 같은 점검을 두 번 하지 않습니다. Rust보다 앞인 것은
+이전이 완성된 모양을 그대로 옮기게 하기 위해서입니다. 그리고 점검이 고르기보다 먼저인 것은, 다른 모양들을 지금
+디자인에서 끌어내므로 지금 디자인이 먼저 옳아야 하기 때문입니다.
 
-Two rules, the user's own:
-
-- **Everything the product does today keeps today's constraints.** Nothing it already does is
-  loosened, and the default does not change - it never sends a continuation again when the first
-  may already have been delivered, as it never has.
-- **Everything those constraints made impossible is built, and only those who want it use it.** Each
-  such capability is off until a person turns it on, one by one, and says plainly what it does before
-  they do - sending again when the first may have been delivered included. The limits the earlier
-  plan put on what may be offered this way - only what is proven safe, availability for VERIFIED
-  Codex versions only, "candidates, not guaranteed" - no longer bind it.
-
-### Two editions, released together
-
-A switch that is off is still code that is there. If the new capabilities shipped inside the one
-product, what has set it apart from the start - that it never sends a continuation twice, that it
-reads and sends through exactly one conversation, that it fails closed - would hold only while a
-setting said so, not in the code. So from v0.6.11 there are two editions, built from one repository
-and released at the same time, with the same version:
-
-- **Standard** is the product as it is, plus only what keeps every one of its standards. The new
-  capabilities are not in it at all: their code is left out of its archive, and a test proves the
-  archive it builds holds none of it (`build/edition_audit.py`).
-- **Advanced** is everything, each new capability off until its user turns it on. A capability is
-  in it, and not in the standard edition, because it departs from at least one standard, and its
-  statement names which.
-
-Each has its own archive and pinned digest, and one build attestation names both. An installation
-updates within its edition only; moving between them is a deliberate reinstall, never an update.
-The Rust core carries both (v0.6.27).
+- Codex 안의 패널, 앱, 알림 영역 팝업, 알림 카드를 밝게·어둡게 나란히 놓고 하나의 제품처럼 보이지 않는
+  곳을 모두 고치는 디자인 점검. 상태를 말하면서 움직이지 않는 불빛도 여기에 들어갑니다. 패널의 자동 복구
+  타일에 있는 8px 점은 그 위의 상태 불빛이 숨 쉬는 동안 멈춰 있는데, 제품이 돌고 있다고 말하는 불빛은 가만히
+  있지 않는다는 것이 사용자의 규칙입니다. 그림도 따라갑니다. 생성기는 지금 한 화면에 불빛 하나만
+  움직이지만, 그 화면이 움직이는 모든 불빛을 움직이게 합니다
+- 모양 고르기: 지금 디자인, 같은 디자인에서 움직임 없이, v0.6.2의 단순한 모양(상태 불빛은 지금
+  방식), 완전히 단순한 모양. 모두 밝게와 어둡게 지원
+- 그다음에 아래의 고급 기능과 두 판
 
 ---
 
-## v0.6.12 — Another version, a power action after a usage limit, and recovery beside the Codex app's cloud-environment server ✅
+### 다른 사람의 호환성 보고
 
-**Released, after two pre-releases, v0.6.12-alpha and v0.6.12-alpha.2, and no beta.**
+이 일을 맡을 프로그램 두 개는 이미 있습니다. 제품 바깥, 릴리스 바깥입니다. 하나는 관리자 자신의 관리용
+프로그램이고, 다른 하나는 누구나 자기 컴퓨터에서 돌려 보고 하나를 쓰고 보낼 수 있는
+[codex-compat-reporter](https://github.com/songyb111-gachon/codex-compat-reporter)입니다. 이번 릴리스에 남은 것은
+이 저장소 쪽입니다. 그런 풀 리퀘스트를 데이터로만 읽는 검사와, 도착한 것을 버전 옆에 보여 주는 일입니다.
+어느 보고도 티 나지 않게 지어낼 수는 없습니다.
 
-v0.6.12 was planned as the rest of the advanced edition, in as many pre-releases as it needed. On
-2026-10-04 the maintainer made it smaller, so that it is released sooner: two pre-releases of upkeep for
-the people who build the project, then the final, with the two things people asked for first and an
-urgent fix. The beta that was to carry those two first is not published on its own: what it was
-built with ships in the final itself. The rest of the advanced edition moved, whole, to v0.6.13 -
-and, on 2026-10-07, to v0.6.14, and on 2026-10-10 what v0.6.14 had not built to v0.6.15, below - and
-every release planned after it moved one on each time.
+- **보고는 사람이 적은 것이 아니라 프로그램이 잰 것입니다.** 프로그램이 기여자의 컴퓨터에서 직접 점검을 돌리고
+  보고를 스스로 씁니다. 제품이 엔진에서 읽어 낸 Codex 버전, 그것을 잰 환경의 지문, 돌린 점검 하나하나와 그
+  결과입니다. 사람이 고르고 싶어질 만한 항목 - 그 버전이 어느 등급을 받는지, 점검이 실제로 실행된 것으로
+  치는지 - 은 측정에서 끌어내며, 보고가 도착하면 저장소가 그것을 다시 끌어내므로 손으로 고친 결론은 남지
+  않습니다.
+- **보고는 풀 리퀘스트로 오고, 데이터로만 검사합니다.** 그런 풀 리퀘스트마다 도는 검사는 파일 안의 어떤 것도
+  실행하지 않고 읽기만 하며, 기여자 자신의 GitHub 이름(풀 리퀘스트를 연 사람) 아래의 새 파일만 받고, 버전·지문·
+  날짜가 그럴듯하지 않은 보고와 중복된 보고는 거절합니다. 틀린 것으로 드러난 보고는 공개적으로 철회할 수
+  있습니다. v0.6.10까지는 관리자가 하나하나 합쳤고, 그 릴리스가 나온 뒤로는 통과한 보고를 관리자의 손 없이
+  아래 규칙대로 접수합니다.
 
-### v0.6.12-alpha ✅ — The tests in parts, and faster pictures (a pre-release)
+  지문은 잰 환경입니다. 제품 자신의 버전, 보고 프로그램의 버전, Windows의 버전입니다. 각각이 그 보고를 쓸 수
+  있었던 것이어야 합니다. Codex 버전은 제품이 엔진 이름을 붙일 때 쓰는 형식이어야 하고, 제품 버전은 이 저장소의
+  릴리스 가운데 하나이면서 보고를 쓰기 전에 나와 있었어야 하며, 보고 프로그램의 버전은 1.0.0 이상의 정식
+  릴리스 번호(숫자 셋, 뒤에 아무것도 붙지 않음)여야 하고, Windows는 10 이상이어야 합니다. 시각도 그
+  컴퓨터가 기록할 수 있었던 것이어야 합니다. 프로젝트가 생기기 전의 시각도, 보고를 쓴 뒤의 시각도 안 되며, 각
+  기록의 전달과 결과는 감지보다 뒤여야 합니다. 지문은 환경을 가리킬 뿐 실행 파일 자체를 가리키지는 않습니다.
+  codex.exe 자체의 다이제스트는 같은 빌드라면 어느 컴퓨터에서나 같고 누구도 가리키지 않으므로 보고를 바로 그
+  실행 파일에 묶어 줄 수 있지만, 보고 형식에는 아직 그것이 없고 넣으려면 두 프로그램 모두에 새 형식이 필요합니다.
+  그것이 이 검사의 다음 단계입니다. 제품이 스스로 만드는 다이제스트는 codex.exe 경로의 것이고, 경로에는 Windows
+  사용자 이름이 들어 있으므로 컴퓨터 밖으로 나가지 않습니다. 중복이란 같은 GitHub 이름과 같은 Codex 버전의 두 번째
+  보고이거나 복사본입니다. 복사본은 기록이 하나 이상 있고, 그 기록들 - 시각과 상태, 그 순서까지 - 이 같은 버전으로
+  이미 접수된 보고의 것과 같은 보고입니다. 기록이 없는 보고는 복사할 것이 없으므로 복사본으로 거절되지 않습니다.
+- **다른 사람의 보고는 보여 주기만 하고, 아무것도 바꾸지 않습니다.** 보고는 자기 등급인 *보고됨*을 가지며,
+  검증됨·점검됨·호환됨·이 PC에서 실패의 사다리 옆에 서고 어떤 경우에도 그중 하나가 되지 않습니다. 버전 옆에,
+  같은 말을 한 보고가 몇 건인지와 함께 놓입니다. 보고는 GitHub 이름 하나와 Codex 버전 하나마다 한 건이므로, 이
+  숫자는 컴퓨터의 수가 아니라 보고의 수입니다. N건이 동작을, M건이 실패를, K건이 어느 쪽도 보이지 않음을
+  보고했다는 식입니다. 보고 하나는 전달된 기록 가운데 하나라도 `recovered` 상태로 끝났으면 동작으로 세고,
+  전달된 기록 가운데 하나라도 `recovery_turn_failed`·`failed`·`terminal_failure`로 끝났으면 실패로 세며,
+  전달된 기록 가운데 그 어느 쪽으로도 끝난 것이 없으면 어느 쪽도 아님으로 셉니다. 아무것도 전달되지 않은 보고도
+  여기에 듭니다. 한 보고 안에서 기록들이 서로 다른 말을 하면 그 보고는 두 칸 모두에 셀 수 있고, 그것은 정리하지
+  않고 그대로 보여 줍니다. 그래서 동작·실패·어느 쪽도 아님을 더하고 두 번 센 보고를 빼면 보고의 수가 됩니다.
+  접수된 보고만 셉니다. 아직 풀 리퀘스트에서 기다리는 보고는 어디에도 세지 않고, 보고가 스스로 적은 등급과
+  판정도 세지 않습니다. 보고됨은 어떤 버전도 검증됨이나 점검됨으로 올리지 않고 - 그 버전의 자체 근거가 아무 말도
+  하지 않으면 보고가 몇 건 오든 호환됨으로 남습니다 - 제품이 스스로 할 수 있는 일도 바꾸지 않습니다. 그 등급은
+  지금처럼 관리자가 직접 얻은 근거로만 매깁니다.
 
-Published as a pre-release; what it carries is in [CHANGELOG.md](CHANGELOG.md). It is upkeep for the
-people who build the project, so it is an alpha, with nothing in it for a person to use, and nothing
-changes for one: the test suite runs in four parts in every CI lane, proven test by test to give a
-whole run's results, beside a lane that tests `dev` as `main` will hold it; and the pictures are
-taken when the window says it is ready, only the stale ones are drawn, and a window being
-photographed answers no pointer. The maintainer asked for it on 2026-09-30, as the first of v0.6.12's
-pre-releases.
+보고는 자기 폴더인 `docs/evidence/community/`에 머물고 호환성 데이터에는 들어가지 않습니다. 옮겨 가는 것은 그
+수뿐이며, 그것도 릴리스마다 들어 있는 별도의 파일로 호환성 데이터 옆에 있을 뿐 그 안에 있지 않습니다. 제품은 그
+수를 보여 주려고만 그 파일을 읽고, 무언가를 결정하는 부분은 전혀 읽지 않습니다. 그 파일을 가져오는 요청은
+없습니다. 사람이 요청하는 새로 고침은 여전히 호환성 데이터만 가져오므로, 설치된 릴리스보다 새로운 수는 다음
+릴리스를 기다립니다.
 
-### v0.6.12-alpha.2 ✅ — Every lane's test parts even (a pre-release)
+한계도 솔직하게 적습니다. 기여자 자신의 컴퓨터에서 보고를 지어내지 않았다는 것까지 증명할 방법은 없습니다.
+그래서 다른 사람의 보고는 참고가 되고, 결정은 관리자 자신의 근거만 합니다.
 
-Published as a pre-release; what it carries is in [CHANGELOG.md](CHANGELOG.md). It is v0.6.12-alpha
-with the test parts of every CI lane dealt by that lane's own times on GitHub's runners, where one
-table for every lane had left the advanced lane's four parts 21 to 41 minutes long. It is upkeep for
-the people who build the project too, so it is an alpha, and nothing changes for a person using it.
-The maintainer asked for it on 2026-10-03.
+접수에는 관리자가 필요 없습니다. v0.6.10이 나온 뒤 저장소가 사람이 하던 마지막 단계를 넘겨받았습니다.
+`.github/workflows/community-file.yml`이 확인을 통과한 것을 그때의 `main`을 기준으로 다시 판정해, `main`이
+스스로 다시 만든 보고서로 접수하고, 보낸 사람에게 댓글 하나로 알립니다. 관리자가 하던 판단은 대신 규칙으로
+적었습니다. 보낸 계정이 얼마나 오래되었는지, 계정마다 열린 보고 하나, 한 주에 계정마다와 Codex 버전마다 몇 건,
+프로젝트의 데이터가 이름을 대지 않는 Codex 버전이 몇 개인지, 그리고 검증된 버전의 실패는 관리자에게 맡기는
+것입니다. 이 규칙들이 세는 모든 수는 `main` 자신의 기록에서 나옵니다. 이것은 릴리스가 아니라 저장소의
+일이므로, 그 수가 컴퓨터에 닿는 것은 여전히 다음 릴리스와 함께입니다.
 
-### v0.6.12 ✅ — The final: another version, a power action after a usage limit, and recovery beside the Codex app's cloud-environment server
-
-What it carries for a person coming from v0.6.11 is its entry in [CHANGELOG.md](CHANGELOG.md). There
-was no separate beta: the beta stage's two things people asked for first shipped in the final itself,
-for both editions, and the final added an urgent fix.
-
-- **Install another version or edition from the Dashboard** - any release or pre-release of either
-  edition, from the list of releases the update check already reads. It says first what the change
-  means - a change of edition turns every advanced capability off, a pre-release is tested less, and
-  an older version has the state converted first, with a copy, as `downgrade-state` does - and checks
-  what it downloads as every install does. It was planned for v0.6.11 and not finished in time.
-  **Built for v0.6.12:** *Install another version...*, last in the Diagnostics page's Tools
-  card, lists every version from v0.6.2 on in both editions, greys each it cannot install with the
-  reason, and converts the state for a version from v0.6.2 to v0.6.11-alpha only after the archive
-  passed its checks. It offers pre-releases as it offers releases, older and newer, since the maintainer
-  amended I12 for it on 2026-10-03.
-- **A power action once a usage limit's recoveries are done**
-  ([discussion #22](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/22)):
-  sleep, hibernate or shut down the PC once every recovery waiting for a usage limit to reset has
-  ended - never while a recovery of a temporary error waits or runs, or while a turn runs or input is
-  queued in those conversations. A person arms it, for the next batch or always, and a grace period
-  with a way to cancel comes first. It keeps every standard, so it is in the standard edition: H14
-  and F15 are its rules, and the maintainer amended A28 for its stop button on 2026-10-03.
-- **The fix: recovery beside the Codex app's cloud-environment server.** With the Codex app from
-  26.930 on, which can run a cloud-environment server (`codex.exe exec-server`) beside its own app
-  server, no recovery was sent: the watcher took a `codex.exe` the app started as the app's own
-  server only when it was the only one. The final takes, among several, the one Windows' Restart
-  Manager names as holding Codex's queue or state database open, and waits as before when that is
-  unclear. It reads no command line and no process memory.
-
----
-
-## v0.6.13 — Codex's engine found again, wherever an update puts it ✅
-
-**Released, after one pre-release, v0.6.13-beta.**
-
-v0.6.13 was planned as the rest of the advanced edition. On 2026-10-07 an update of the Codex app
-moved Codex's engine and every recovery waited, so the maintainer made v0.6.13 that fix alone - published
-first as v0.6.13-beta, then improved further in the final - and the rest of the advanced edition
-moved, whole, to v0.6.14, below, and every release planned after it moved one on.
-
-### v0.6.13-beta ✅ — The watcher finds Codex's engine again after an update moves it (a pre-release)
-
-A fix alone, published before the rest (maintainer, 2026-10-07). The watcher found `codex.exe` once, when
-it started; an update of the Codex app that moved its engine to a new folder left it looking for the
-app's server at the old path, and every recovery waited until the watcher was restarted. The final
-v0.6.13 is that fix, improved further.
-
-### v0.6.13 ✅ — The final: the engine found again, wherever an update puts it
-
-What it carries for a person coming from v0.6.12 is its entry in [CHANGELOG.md](CHANGELOG.md): the
-beta's fix, and two cases it left open, for both editions.
-
-- **The app's server run from another build.** An update can start the ChatGPT app's Codex server
-  from a build in another folder and leave the old one on disk, where the beta looked again only
-  when the file it held was gone or replaced. The final looks again, with every engine check, when
-  the app runs its server from another official build too - once for each such change, so a build
-  that fails its checks is not tried over and over.
-- **Of two builds that pass, the one the app runs.** With the old folder kept beside the new one,
-  both builds can pass the engine checks, and that was refused as ambiguous until an engine was
-  named by hand. The final drives the one the ChatGPT app runs as its Codex server when exactly one
-  of them is, and refuses as before otherwise; an engine named by hand is used as named.
-- **Compatibility data 6 to 8**, which name codex-cli 0.159.0-alpha.12.1 and codex-cli 0.160.0,
-  verified.
+관리용 프로그램은 따로 된 프로그램으로 남고, 그 기능은 고급판에도 들어갑니다. 고급판을 쓰는 사람은 두 번째 도구
+없이 보고를 기록하고 낼 수 있습니다. 표준판은 여기서 보내는 것도 더해지는 것도 없습니다. 보고는 작성자가 풀
+리퀘스트를 열 때만 GitHub로 갑니다.
 
 ---
 
-## v0.6.14 — Eight more ways to recover, Keep it on, a compatibility report, actions at a usage reset you pick, a watch log and the panel beside the chat ✅
+## v0.6.11 — 두 판, 그리고 고급판의 첫 기능들 ✅
 
-**Released as a final, with no pre-release.**
+**사전 릴리스 네 번 뒤에 공개되었습니다.**
 
-v0.6.14 was planned as the rest of the advanced edition - what the plan put in v0.6.11's later
-stages, moved whole when v0.6.11 was cut short, to v0.6.12 first, on to v0.6.13 when the maintainer gave
-v0.6.12 the version picker, the power action and a fix alone, and on to v0.6.14 when the maintainer gave
-v0.6.13 a fix alone - in as many pre-releases as it needed, from v0.6.14-beta on. On 2026-10-10 the
-maintainer had v0.6.14 published as a final now, with what was built for that first beta: stage 3b, with
-the watch log, the reset actions, the panel beside the chat and no *Standard* label beside the
-version, and with them a fix for the window hanging. The beta is not published on its own: what it
-was built with ships in the final itself. What it carries for a person coming from v0.6.13 is its
-entry in [CHANGELOG.md](CHANGELOG.md). What this section still planned - stage 3c (several
-conversations at once, empty-response recovery, unloaded conversations, subagents, keep going, the
-prompt queue and recurring wakes, several Codex homes), stage 4, stage 5 and stage 6 - moved, whole,
-to v0.6.15, below, and every release planned after it moved one on.
 
-Every capability here is the advanced edition's alone, off until a person turns it on, with a
-statement that names the standards it departs from, as v0.6.11's are. Some rest on a measurement of the real Codex; one that fails narrows
-the route, or becomes a warning the person confirms, and does not drop the capability.
+v0.6.11은 단계로 나뉘어 나옵니다. 사전 릴리스인 **v0.6.11-alpha**는 두 판이 딛고 설 바탕이고 그
+밖의 것은 없습니다. 두 판을 함께 빌드하고 감사하고 공개하는 것, 업데이트가 제 판 안에 머무는 것, 코어가
+묻는 자리들, 그리고 고급판 자신의 상태와 스위치와 측정입니다. 아직 켤 수 있는 기능은 없습니다. 그 자체로는
+릴리스가 아니고, 그 뒤의 모든 것이 이 위에 지어집니다. 역시 사전 릴리스인 **v0.6.11-beta**는 v0.6.11이
+표준판에 더하는 것 전부입니다. 세 번째인 **v0.6.11-beta.2**는 기능을 켜는 페이지만 빼고 최종판의 모든
+것입니다. 네 번째인 **v0.6.11-beta.3**은 그 페이지를 더합니다. 최종 **v0.6.11**은 고급판의 첫 기능들과,
+그와 함께 온 것들입니다.
 
-### Recovery through the channels already in use
+계획에는 첫 기능 단계 뒤로 기능 단계가 넷 더 있었고, 저마다 번호 붙은 베타로 낼 예정이었습니다.
+2026-09-28 프로젝트 관리자는 릴리스까지 거칠 단계가 너무 많다고 보았고, 그래서 v0.6.11은 끝난 것으로
+내고, 그 단계들에 있던 기능은 통째로 아래의 v0.6.15로 옮깁니다. 2026-10-04까지는 v0.6.12의 것이었는데,
+그날 관리자가 v0.6.12에는 버전 고르기와 전원 동작과 급한 수정 하나만 남겼습니다. 2026-10-07까지는 v0.6.13의
+것이었는데, 그날 관리자가 v0.6.13에는 수정 하나만 남겼습니다. 2026-10-10까지는 v0.6.14의 것이었는데, 그날
+관리자가 첫 베타를 위해 만든 단계를 담아 v0.6.14를 최종판으로 냈습니다.
 
-- capacity errors retried at short intervals, under a wall-clock ceiling of at most 12 hours,
-- failures it cannot name, on a budget of their own, with a sampler that keeps no text, and at most
-  ten structured trigger rules over Codex's own error tags - never over error text,
-- a request Codex gave up on (`responseTooManyFailedAttempts` with a 5xx or no status),
-- a sign-in failure retried once, after a usage read proves the sign-in works,
-- a usage limit that resets early, noticed,
+### v0.6.11-alpha ✅ — 두 판이 딛고 설 바탕 (사전 릴리스)
 
-  **Built:** these first five, as six capabilities - the rules and the budget for
-  failures it cannot name are two - each described in [EDITIONS.md](EDITIONS.md#todays-capabilities).
-  A failure the standard edition leaves for the person is taken up only where the edition's plug
-  admits it, as a record of its true kind that the standard edition's checks still hold and that
-  ends unsent a day on the clock after it failed; capacity retries stop at twelve hours on the clock.
-- one resend when delivery is uncertain and neither Codex's history nor its queue holds the message,
-- *Send now*, from the Dashboard only, past the schedule and the budget but not past the checks
-  that make a send safe,
+사전 릴리스로 공개되었습니다. 무엇이 들어 있는지는 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 이
+릴리스는 어떤 테스트도 할 수 없는 두 가지를 관리자의 컴퓨터에서 확인했습니다. 표준판에서 고급판으로 갔다가
+돌아오는 설치는 어느 쪽으로든 상태를 지켰고, 어떤 기능을 만든 그대로 내놓을 수 있는지 정하는 측정도
+했습니다. 측정에서 알아낸 것은 v0.6.11-beta 항목에 있습니다. 관리자가 앱 앞에서 해야 했던 둘, MA와 MH는
+2026-09-28에 통과했습니다(`docs/evidence/live/`).
 
-  **Built:** these two, as Once more when unsure and Send now, and with them Keep it
-  on (the maintainer's K8): a capability on or watched may be kept from turning itself off, with *Also send
-  again when unsure* for what it sent - each described in [EDITIONS.md](EDITIONS.md#todays-capabilities).
-  A resend charges no attempt and goes at most once, proven nowhere in Codex first; Send now passes no
-  administrator's limit, a reset still ahead or quiet hours.
-- a message of the person's own at the next reset, the first part of a prompt queue,
+### v0.6.11-beta ✅ — 표준판에 더한 것들 (사전 릴리스)
 
-  **Built ahead:** as Send your own message when a limit resets (the maintainer, 2026-10-06): a message of
-  the person's own, for one conversation, sent once when the window they pick resets - at most 2,000
-  characters, or what one continuation carries with Longer reset messages on - described in
-  [EDITIONS.md](EDITIONS.md#todays-capabilities). A queue of several prompts and the recurring wakes
-  moved to v0.6.15.
-- recording and sending a compatibility report from the app, below.
+사전 릴리스로 공개되었습니다. 무엇이 들어 있는지는 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 두 번째
+단계로, 표준판이 얻는 것들입니다. 더한 설정은 모두 사람이 바꾸기 전까지 꺼져 있거나 v0.6.10이 하던 대로
+하므로, 기본값에서 표준판은 v0.6.10과 똑같이 동작합니다. 그 자체로 릴리스할 만한 단계라서 두 번째 알파가 아니라
+베타이고, 관리자가 원해서 고급판의 기능을 가져올 최종판보다 먼저 사전 릴리스로 나왔습니다.
 
-### Around recovery
+### v0.6.11-beta.2 ✅ — 고급 기능 페이지만 뺀 최종판 (사전 릴리스)
 
-- reset credits,
+사전 릴리스로 공개되었습니다. 무엇이 들어 있는지는 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 프로젝트
+관리자가 2026-10-01에, 아래에 최종판의 것으로 적은 것 가운데 끝난 것을 모두 담아 내 달라고 했습니다. 세 기능,
+거절 대신 경고, 번호 붙은 사전 릴리스, 사전 릴리스 권하기, 판마다 설치 프로그램 하나, 그리고 화면 작업입니다.
+대시보드의 **고급 기능** 페이지는 끝나지 않았는데, 기능을 켜는 곳은 그 페이지 하나뿐입니다. 그래서 이 사전
+릴리스에서 세 기능은 고급판의 압축 파일에 들어 있지만, 창에서는 어느 것도 켤 수 없습니다. 그 페이지는 아래의
+v0.6.11-beta.3과 함께 왔습니다.
 
-  **Built, and widened:** as Use a reset credit at the limit you pick - not only shown but used, once
-  a limit the person picked ahead of time is reached while a recovery waits for usage, asking first
-  until measurement MR has passed - described in [EDITIONS.md](EDITIONS.md#todays-capabilities).
-  The live usage meter, the wrap-up nudge and the analytics moved to v0.6.15.
+### v0.6.11-beta.3 ✅ — 고급 기능 페이지 (사전 릴리스)
 
-### Compatibility reports from others
+사전 릴리스로 공개되었습니다. 무엇이 들어 있는지는 [CHANGELOG.md](CHANGELOG.md)에 있습니다. v0.6.11-beta.2에
+기능을 켜는 유일한 곳인 대시보드의 **고급 기능** 페이지를 더한 것으로, 프로젝트 관리자가 2026-10-02에 바로 이어서
+내 달라고 했습니다. 이것으로 아래에 최종판의 것으로 적은 것은 버전과 판 고르기를 빼고 모두 끝났고, 최종판은 그
+뒤에 나옵니다.
 
-The grade itself, and everything this repository does with a report, is v0.6.10's, above.
-What belongs here is the advanced edition's own half of it: that edition records and sends a
-report without a second program, so a person using it needs no separate tool. The standard
-edition sends nothing and gains nothing here - a report goes to GitHub only when its author
-opens the pull request. **Built:** the compatibility report, an action of the
-advanced edition, writes the report codex-compat-reporter writes from this PC's own records, shows
-it whole, saves it, and - only while it is on, never while recovery is paused, and only after the
-person types `send` - opens the pull request through gh, the GitHub CLI they installed, or shows
-the web's steps without it. The project's check takes a report the product wrote itself
-(`reporter.tool` `codex-auto-resume`, from v0.6.14).
+### v0.6.11 ✅ — 최종판: 고급판의 첫 기능들
 
----
+v0.6.10에서 오는 사람에게 최종판이 무엇을 가져오는지는 [CHANGELOG.md](CHANGELOG.md)의 그 항목에 있습니다.
+버전과 판 고르기는 제때 끝나지 않았고, 아래 v0.6.12가 가장 먼저 더합니다. 최종판이 v0.6.11-alpha와
+v0.6.11-beta에 더하는 것. **고급 기능** 페이지까지 모두 v0.6.11-beta.3에 이미 들어 있습니다:
 
-## v0.6.15 — Conversations ChatGPT hands over, and the ones Codex labels not at all, are recovered ✅
+- **고급판의 세 기능.** 저마다 사람이 무엇을 하는지, 어떤 기준에서 벗어나는지를 읽고 대시보드의 **고급 기능**
+  페이지에서 켜기 전까지 꺼져 있습니다(`advanced/src/codex_auto_resume_advanced/registry.py`).
+  - **WMI를 통해 Codex와 함께 시작하기.** Codex는 플러그인이 시작한 것을 끝냅니다(위의 v0.6.9). WMI가 시작한
+    워처는 WMI 자신의 호스트를 부모로 두어 Codex의 작업 개체 바깥에 있으므로, Codex를 닫아도 끝나지 않습니다
+    (측정 MW).
+  - **마커 없는 이어서 하기.** 글은 마커 없이, Codex의 앱 서버(`thread/queue/add`)를 거쳐 중단에서 만든 클라이언트
+    ID를 달고 가며, 전달은 그 ID로만 증명합니다(측정 M7). 증명할 수 없는 전송은 붙들어 두고 다시 보내지 않습니다.
+  - **목표 이어서 하기.** 앱이 열어 두지 않은 대화의 사용량 한도에서는, 한도 때문에 멈춘 목표를 앱 서버를 거쳐 다시
+    활성으로 돌려놓습니다. 이미 있는 목표만 다루고 그 글에는 손대지 않으며, 앱이 다음에 그 대화를 열 때 Codex가
+    목표를 이어 가도록 합니다. M2는 앱이 대화를 열어 두고 있는 동안에는 그런 목표를 받아 가지 않는다는 것을
+    알아냈고, 그래서 앱이 열어 두지 않은 곳에서 움직입니다. 앱이 대화를 다시 불러오자 목표가 다시 살아 있는
+    것도 보았지만, Codex가 그런 목표를 스스로 이어 가는 것을 끝까지 따라가 본 사람은 아직 없습니다.
+- **거절이 아니라 경고.** 기능이 기대는 측정이 실패했거나 지금 쓰는 Codex에서 한 적이 없는 것, 또는 호환성
+  등급이 이 PC에서 실패, 호환되지 않음, 알 수 없음인 것은 그 기능의 설명에 들어가는 경고이고, 기능을 켜는 것이 그
+  경고를 확인하는 것입니다. 여전히 거절하는 것은 PC 관리자가 정한 정책뿐입니다. 기능을 스스로 끄는 것들은
+  그대로입니다. 새 설명, 새 Codex 버전, 사람이 확인하지 않은 실패, 그리고 그 기능이 값을 치른 전송의 전달이
+  불확실해진 경우입니다.
+- **번호 붙은 사전 릴리스.** `-alpha.2`, `-beta.2`와 그 뒤의 번호를 버전을 확인하는 모든 곳이 읽고, 어떤 단계가
+  알파이고 어떤 단계가 베타인지 정하는 규칙이 생겼습니다([CONTRIBUTING.md](CONTRIBUTING.md)).
+- **업데이트 확인이 사전 릴리스를 권합니다.** *업데이트 확인*은 이 저장소의 릴리스 목록도 읽어, 설치된 버전과
+  최신 릴리스보다 모두 새로운 사전 릴리스를 권하고, 예라고 답할 때만 설치합니다. 이를 위해 프로젝트 관리자가
+  기준 둘을 고쳤습니다. 업데이트 확인은 최신 릴리스 하나만 묻고 평범한 버전만 받는다던 C5와, 업데이트는 사전
+  릴리스로 가지 않는다던 I12입니다.
+- **판마다 설치 프로그램 하나.** 릴리스마다 `CodexAutoResume-Setup-v<version>.exe`와
+  `CodexAutoResume-Advanced-Setup-v<version>.exe`도 함께 나옵니다. 제 판의 압축 파일을 담은 파일 하나로, 그
+  압축 파일의 `Install.cmd`를 그대로 실행하므로 압축을 풀 필요가 없습니다.
+- **화면 작업.** 버전 옆에 보이는 판, 자세히 스타일에 합친 신중하게 스타일, 그리고 미리 정한 값 옆의
+  **직접 입력...**과 **무제한**입니다. 대시보드의 버전과 판 고르기는 제때 끝나지 않아 v0.6.12로
+  옮겼습니다.
 
-A fix alone, on v0.6.14 ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27),
-2026-10-13). Detection took up only conversations Codex labels `user`: a conversation ChatGPT hands
-over to the Codex app (`chatgpt_handoff`) and the many Codex labels not at all were left alone without
-a word and never recovered. The maintainer had it published as this final so that every v0.6.14 is
-offered it. What this roadmap planned as v0.6.15 is v0.6.16 from here, and every release after it
-moved one on; the published v0.6.15-beta is published again as v0.6.16-beta.
+v0.6.11, v0.6.14, v0.6.15는 지금까지의 어느 릴리스보다 멀리 갑니다. 셋이 함께, 비슷한 프로그램들이 제공하는 기능을
+모두, 그리고 그 이상을 공격적으로 제공할 계획입니다. 만들기 전에 이런 일을 하는 도구들을 살펴보았고, 그중 어느
+하나라도 제공하는 기능은 모두 목록에 올렸습니다.
 
-## v0.6.16 — Most of the advanced edition ✅
+사용자가 정한 두 원칙을 따릅니다.
 
-**Released, after four pre-releases: v0.6.16-beta (published first as v0.6.15-beta), the first, with stage 3c and
-watching several Codex homes; v0.6.16-beta.2, v0.6.15's fix on the beta line; v0.6.16-beta.3, words for this time
-in the standard edition with the other work that landed there; and v0.6.16-beta.4, a route of its own, other kinds
-of session, and the usage capabilities finished.** The final adds the work below, under *The final*. What it
-carries for a person coming from v0.6.15 is its entry in [CHANGELOG.md](CHANGELOG.md).
+- **지금까지의 기능은 지금의 제약을 그대로 지킵니다.** 이미 하고 있는 일은 하나도 느슨해지지 않고, 기본값도
+  바뀌지 않습니다. 처음 보낸 이어서 하기 메시지가 이미 전달됐을 수도 있으면 다시 보내지 않는 것도 늘 그랬듯 그대로입니다.
+- **지금의 제약에서는 만들 수 없었던 기능은 모두 만들되, 원하는 사용자만 씁니다.** 그런 기능은 사람이 하나씩
+  켜기 전까지 꺼져 있고, 켜기 전에 무엇을 하는지 분명히 말합니다. 이미 전달됐을 수도 있을 때 다시 보내는 것도
+  그렇게 켤 수 있습니다. 앞선 계획이 이렇게 제공할 수 있는 것에 두었던 제약 - 안전이 증명된 것만, VERIFIED인
+  Codex 버전에서만, "후보일 뿐 보장하지 않음" - 은 더 이상 이 릴리스를 묶지 않습니다.
 
-What v0.6.14 still planned when the maintainer released it as a final (2026-10-10), moved whole: stage 3c,
-then stages 4, 5 and 6. It was first in v0.6.11's later stages, then v0.6.12's, v0.6.13's and
-v0.6.14's. The maintainer moved stage 5 out of v0.6.16 on 2026-10-16 so that the v0.6.16 final comes sooner; it was v0.6.18 from
-here and is v0.6.19 since 2026-10-21, with what v0.6.19 did not build v0.6.20 since 2026-10-26 (see v0.6.17, v0.6.18 and
-v0.6.19). v0.6.16
-comes in as many pre-releases as it needs, from **v0.6.16-beta** on: each finished
-stage is published as a numbered beta while the next is built, and the final v0.6.16 follows the
-last. Every advanced capability here is the advanced edition's alone, off until a person turns it on, with a
-statement that names the standards it departs from, as v0.6.11's and v0.6.14's are. Some rest on a
-measurement of the real Codex; one that fails narrows the route, or becomes a warning the person
-confirms, and does not drop the capability.
+### 두 판을 함께 냅니다
 
-### v0.6.16-beta ✅ — Stage 3c
+꺼 둔 스위치도 코드는 거기 있습니다. 새 기능을 한 제품 안에 넣어 내면, 처음부터 이 제품을 다르게 만든 것 -
+이어서 하기 메시지를 두 번 보내지 않고, 정확히 한 대화로만 읽고 보내며, 실패하면 닫힌다는 것 - 이 코드가 아니라 설정 하나로만
+지켜지게 됩니다. 그래서 v0.6.11부터는 한 저장소에서 두 판을 만들어, 같은 버전으로 동시에 냅니다.
 
-### Recovery through the channels already in use
+- **표준판**은 지금의 제품 그대로이고, 더하는 것은 제품의 기준을 하나도 어기지 않는 것뿐입니다. 새 기능은 아예
+  들어 있지 않습니다. 그 코드는 이 판의 압축 파일에서 빠지고, 만들어진 압축 파일에 그것이 하나도 없음을 테스트가
+  증명합니다(`build/edition_audit.py`).
+- **고급판**에는 모두 들어 있고, 새 기능은 사용자가 하나씩 켜기 전까지 꺼져 있습니다. 어떤 기능이 표준판이 아니라
+  고급판에 있는 까닭은 기준을 적어도 하나 벗어나기 때문이고, 그 기능의 설명이 어느 기준인지 밝힙니다.
 
-- several conversations at once, still one send in flight in each,
-- empty-response recovery, recognised by the kinds of item a turn left and never by its words,
-- an unloaded conversation, through a queue that waits until it is opened (measurement M1),
-- a subagent recovered through its parent, never written to directly,
-- keep going after a normal completion, a set number of times,
-- a prompt queue and recurring wakes, carrying the person's own words only (its *at the next reset*
-  part is v0.6.14's Send your own message when a limit resets).
-
-  **Built for v0.6.16-beta (first published as v0.6.15-beta; stage 3c):** these six, as Several conversations at once, Queue for when a
-  conversation is opened, Continue a turn that ended with no reply, Tell a parent which of its subagents
-  stopped, Keep a conversation going and Queue messages for later - each described in
-  [EDITIONS.md](EDITIONS.md#todays-capabilities). The measurements they rest on that are new - MQ, ME, MS,
-  MK and MT - are not made yet, and each capability says so as a warning.
-
-### v0.6.16-beta.3 ✅ — Words for this time (standard edition)
-
-What the maintainer asked for on 2026-10-10: pick one waiting recovery on Pending and, this one time, when its
-limit lifts, send its usual continuation with words of the person's own after it. Standards A26 and A27 are
-amended at the maintainer's word to allow it. The words are a Custom message in every way - written only in the
-Dashboard, at most 2000 characters, sent exactly as typed, the same placeholders, checked again when read - kept
-in a file of their own beside the state (no state schema change, no setting), sent once and then deleted, and
-deleted when the recovery ends without a send. Adding them starts, speeds and skips nothing. v0.6.14's *Send your
-own message when a limit resets* stays as it is.
-
-Also in v0.6.16-beta.3: in both editions, a conversation whose turns Codex records under another id is followed
-there ([#30](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/30)); in the advanced edition,
-the first of the usage capabilities - a usage meter, a wrap-up near a limit that asks each running turn to
-finish its step, and a pause that holds our continuations until the reset
-([#29](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/29)). The
-[changelog](CHANGELOG.md) has the rest.
-
-### v0.6.16-beta.4 ✅ — A route of its own, and other kinds of session
-
-- a conversation nothing holds, run headless through Codex's app server with the settings Codex
-  saved for it,
-- CLI, TUI and IDE sessions,
-- a full context window compacted, then continued,
-- another model when one is at capacity, on the headless route only,
-- a continuation with no words, where Codex allows it (the app's queue refused an empty one:
-  measurement M3).
-
-Codex's own retry settings stay in the product, hidden, because their measurement failed: Codex refuses the write under
-`model_providers.openai` (`config/value/write`, -32600) in the built-in provider's retry settings, measured on 2026-10-16 (MB,
-`codex-cli 0.162.0-alpha.17.2`) and again on 2026-10-31 (`codex-cli 0.166.0-alpha.5.1`); they are offered only once a Codex passes MB.
-A continuation inside the turn, through a Codex Stop hook, and chatting with a
-Codex conversation inside the Dashboard were on this list; the chat went out in v0.6.19 and the Stop hook is v0.6.20's,
-built and hidden because its measurement M4 failed (see v0.6.20).
-
-#### The usage capabilities, finished
-
-What the maintainer added on 2026-10-16 to the usage meter, the wrap-up and the pause of v0.6.16-beta.3:
-
-- the wrap-up's words shown before they are sent, written by the person, and carrying the numbers and the
-  reset time, set for each window,
-- each usage window on or off,
-- every number with a Custom entry beside its presets,
-- three numbers for each window: where to warn, where to wrap up, and where to stop the running turn by force,
-  through the Codex app's own internal channel (measured on 2026-10-16) for a conversation the app has open,
-  and for any other our continuations held and a notice,
-- a continuation after the reset for a conversation that was wrapped up or stopped,
-- *Keep it on* turns a capability on.
-
-### v0.6.16 — The final
-
-Three things the maintainer asked for on 2026-10-16, for the v0.6.16 final:
-
-- a smoother motion of the tray icon while it is idle,
-- a smaller edition label,
-- a click on a popup's body opens its page.
-
-Also in the final, and what the maintainer asked for as the beta line went on:
-
-- **Notices that stay on screen until clicked**, chosen for each kind of notice - the advanced edition's
-  kinds too (the usage meter's warning and each of its three notices about a stop near a limit), set in the
-  Dashboard alone,
-- **an installer wizard**: the setup program is a window of its own in the Dashboard's design and the
-  product's sixteen languages, with *Repair* and *Remove* offered when the same version is already
-  installed, no console window, and `-Silent` as before; the installation is listed in Settings > Apps, and
-  its Uninstall button shows the same window,
-- **an update that explains itself**: a notes page before the update, from what version to what and what is
-  new, and an "updated" page after it; the watcher restarted on the new version where one ran, and any open
-  Dashboard closed and opened again where it was,
-- **release pages that start with direct download links**, the setup program recommended first - in the
-  README too, which is short now and shows the Dashboard in motion,
-- **Rescan and reconcile** on the Pending page, in both editions, reported by
-  [@weng-wen-jun](https://github.com/weng-wen-jun) in
-  [#39](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/39): it reads every waiting
-  recovery again and retires a wait only on positive proof that newer work in that conversation superseded
-  it; it sends nothing, writes nothing to Codex's files and resets no budget,
-- **switches on the Advanced features page** for every on/off choice, with Wrap up near a limit and Stop
-  near a limit each given their own five-hour and weekly switches,
-- **compatibility data 11**: codex-cli 0.163.0-alpha.10.2, verified in eight capabilities.
-
-### Also moved here
-
-- **Watching several Codex homes**, a standard-edition addition that waited on measurement MH, which
-  passed on 2026-09-28. Built for v0.6.16-beta (first published as v0.6.15-beta): up to three more homes, in the
-  [guide](GUIDE.md#several-codex-homes); MH passed again on codex-cli 0.162.0-alpha.17.2 on 2026-10-10.
-- **winget** manifests for both editions, pointing at each edition's setup program; submitting them is a
-  public pull request the maintainer makes.
+판마다 압축 파일과 고정된 해시가 따로 있고, 빌드 증명 하나가 둘을 함께 적습니다. 설치본은 같은 판 안에서만
+업데이트되고, 다른 판으로 옮기는 것은 업데이트가 아니라 일부러 하는 재설치입니다. Rust 코어도 두 판을 그대로
+이어받습니다(v0.6.27).
 
 ---
 
-## v0.6.17 — A final on v0.6.16: installs from inside another app, the update that keeps its uninstaller, and the capability pairs that kept each other from working ✅
+## v0.6.12 — 다른 버전, 사용량 한도 뒤의 전원 동작, 그리고 Codex 앱의 클라우드 환경 서버 옆에서의 복구 ✅
 
-A final on v0.6.16, with no pre-release of its own. It began on the maintainer's decision of 2026-10-19 as a quick hotfix, and
-the maintainer then put all ten findings of the capability-pair audit
-([#42](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/42) to [#47](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/47)) into it. What this roadmap planned as v0.6.17 -
-stage 5 and the chat inside the Dashboard, begun with a pre-release - was v0.6.18 from here, and is v0.6.19 since
-2026-10-21 (v0.6.20 for what v0.6.19 left, since 2026-10-26), and every release after it moved one on.
+**사전 릴리스 두 번, v0.6.12-alpha와 v0.6.12-alpha.2 뒤에 베타 없이 공개되었습니다.**
 
-In both editions:
+v0.6.12는 고급판의 나머지를 필요한 만큼의 사전 릴리스로 내는 릴리스로 계획했습니다. 2026-10-04 프로젝트
+관리자는 더 빨리 내도록 이것을 줄였습니다. 프로젝트를 만드는 사람들을 위한 정비인 사전 릴리스 둘, 그리고
+사람들이 먼저 요청한 두 가지와 급한 수정 하나를 담은 최종판입니다. 그 두 가지를 먼저 담으려던 베타는 따로
+공개하지 않으며, 그것으로 만든 것은 최종판에 그대로 들어갑니다. 고급판의 나머지는 통째로 v0.6.13으로, 그리고
+2026-10-07에는 다시 v0.6.14로, 2026-10-10에는 v0.6.14가 만들지 않은 것을 아래의 v0.6.15로 옮겼고, 그때마다
+그 뒤에 계획한 릴리스도 모두 하나씩 밀렸습니다.
 
-- **An install, update or repair started from inside another app's container** - the Codex app, Claude desktop:
-  Windows' MSIX apps - is moved outside it, so that the Apps entry, the sign-in start, the notification
-  identity, the link handler and the Start-menu entry land where Windows reads them; where that cannot be done,
-  the Dashboard refuses Repair, updates and Install another version and says why.
-- **An update made inside the Dashboard keeps the uninstaller again**, so the install gets its Settings > Apps and
-  winget entry back, and the update to v0.6.17 itself repairs an install that lost it
+### v0.6.12-alpha ✅ — 나눠서 돌리는 테스트, 그리고 더 빨라진 그림 (사전 릴리스)
+
+사전 릴리스로 공개되었습니다. 무엇이 들어 있는지는 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 프로젝트를
+만드는 사람들을 위한 정비라서 알파이고, 사람이 쓸 것은 들어 있지 않으며, 쓰는 사람에게 바뀌는 것도 없습니다.
+테스트 모음은 모든 CI 레인에서 네 부분으로 나뉘어 돌고, 통째로 돌린 결과와 같다는 것을 테스트 하나하나 증명했으며,
+`dev`를 `main`이 지닐 모습 그대로 테스트하는 레인이 곁에 섭니다. 그림은 창이 준비됐다고 말할 때 찍고, 오래된
+것만 다시 그리며, 찍히는 창은 마우스에 반응하지 않습니다. 프로젝트 관리자가 2026-09-30에 v0.6.12의 첫 사전
+릴리스로 정했습니다.
+
+### v0.6.12-alpha.2 ✅ — 모든 레인의 테스트 부분을 고르게 (사전 릴리스)
+
+사전 릴리스로 공개되었습니다. 무엇이 들어 있는지는 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 모든 CI
+레인의 테스트 부분을 GitHub 러너에서 그 레인이 걸린 시간으로 나누는 v0.6.12-alpha입니다. 모든 레인에 쓰던 표
+하나로는 고급 레인의 네 부분이 21~41분이었습니다. 이것도 프로젝트를 만드는 사람들을 위한 정비라서 알파이고,
+쓰는 사람에게 바뀌는 것은 없습니다. 프로젝트 관리자가 2026-10-03에 요청했습니다.
+
+### v0.6.12 ✅ — 최종판: 다른 버전, 사용량 한도 뒤의 전원 동작, 그리고 Codex 앱의 클라우드 환경 서버 옆에서의 복구
+
+v0.6.11에서 오는 사람에게 최종판이 무엇을 가져오는지는 [CHANGELOG.md](CHANGELOG.md)의 그 항목에 있습니다.
+따로 낸 베타는 없었습니다. 베타 단계에 담으려던, 사람들이 먼저 요청한 두 가지는 두 판 모두를 위한 최종판에
+그대로 들어갔고, 최종판은 급한 수정 하나를 더했습니다.
+
+- **대시보드에서 다른 버전이나 판 설치하기.** 두 판의 어느 릴리스나 사전 릴리스든, 업데이트 확인이 이미 읽는
+  릴리스 목록에서 고릅니다. 그 변경이 무슨 뜻인지 먼저 말합니다. 판을 바꾸면 고급 기능이 모두 꺼지고, 사전
+  릴리스는 덜 테스트되었으며, 더 오래된 버전은 `downgrade-state`가 하듯 사본을 뜬 뒤 상태를 먼저 바꿉니다.
+  그리고 받은 것은 모든 설치가 하듯 확인합니다. v0.6.11에 넣을 계획이었지만 제때 끝나지 않았습니다.
+  **v0.6.12에 들어가도록 만들었습니다.** 진단 페이지 도구 카드의 맨 끝에 있는 *다른 버전 설치...*는
+  v0.6.2부터의 모든 버전을 두 판으로 보여 주고, 설치할 수 없는 것은 까닭과 함께 흐리게 표시하며, v0.6.2부터
+  v0.6.11-alpha까지의 버전을 위해서는 압축 파일이 확인을 통과한 뒤에야 상태를 바꿉니다. 관리자가
+  2026-10-03에 I12를 고쳤으므로 사전 릴리스도 릴리스처럼, 오래된 것도 새로운 것도 제공합니다.
+- **사용량 한도의 복구가 끝나면 하는 전원 동작**
+  ([토론 #22](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/22)). 사용량 한도가
+  풀리기를 기다리던 복구가 모두 끝나면 PC를 절전, 최대 절전, 종료합니다. 일시적인 오류의 복구가 기다리거나
+  진행 중일 때, 그 대화들에서 턴이 진행 중이거나 입력이 대기열에 있을 때는 하지 않습니다. 사람이 다음 한 번이나
+  언제나로 켜 두며, 그 전에 취소할 수 있는 유예 시간이 먼저 옵니다. 모든 기준을 지키므로 표준판에 들어갑니다.
+  H14와 F15가 그 규칙이며, 관리자가 2026-10-03에 멈춤 단추를 위해 A28을 고쳤습니다.
+- **수정: Codex 앱의 클라우드 환경 서버 옆에서의 복구.** 26.930부터의 Codex 앱은 자기 앱 서버 옆에 클라우드 환경
+  서버(`codex.exe exec-server`)를 함께 띄울 수 있는데, 그러면 복구가 하나도 보내지지 않았습니다. 워처는 앱이 띄운
+  `codex.exe`가 하나뿐일 때만 그것을 앱의 서버로 받아들였기 때문입니다. 최종판은 여럿 가운데 Windows의 Restart
+  Manager가 Codex의 큐나 상태 데이터베이스를 열고 있다고 알려 주는 것을 받아들이고, 그것이 분명하지 않으면
+  예전처럼 기다립니다. 명령줄도 프로세스 메모리도 읽지 않습니다.
+
+---
+
+## v0.6.13 — 업데이트가 어디에 두든 다시 찾는 Codex의 엔진 ✅
+
+**사전 릴리스 한 번, v0.6.13-beta 뒤에 공개되었습니다.**
+
+v0.6.13은 고급판의 나머지를 담는 릴리스로 계획했습니다. 2026-10-07 Codex 앱의 업데이트가 Codex의 엔진을 옮기자
+복구가 모두 기다렸고, 그래서 관리자는 v0.6.13을 그 수정 하나로 정했습니다. 먼저 v0.6.13-beta로 냈고, 최종판에서
+더 다듬었습니다. 고급판의 나머지는 통째로 아래의 v0.6.14로 옮겼고, 그 뒤에 계획한 릴리스도 모두 하나씩 밀렸습니다.
+
+### v0.6.13-beta ✅ — 업데이트가 Codex의 엔진을 옮긴 뒤에도 워처가 다시 찾습니다 (사전 릴리스)
+
+나머지보다 먼저 낸 수정 하나입니다(관리자, 2026-10-07). 워처는 `codex.exe`를 시작할 때 한 번만 찾았습니다.
+Codex 앱의 업데이트가 엔진을 새 폴더로 옮기면 워처는 옛 경로에서 앱의 서버를 찾았고, 워처를 다시 시작할
+때까지 복구가 모두 기다렸습니다. 최종 v0.6.13은 그 수정을 더 다듬은 것입니다.
+
+### v0.6.13 ✅ — 최종판: 업데이트가 어디에 두든 다시 찾는 엔진
+
+v0.6.12에서 오는 사람에게 최종판이 무엇을 가져오는지는 [CHANGELOG.md](CHANGELOG.md)의 그 항목에 있습니다.
+두 판 모두를 위해, 베타의 수정과 베타가 놓쳤던 두 경우를 담습니다.
+
+- **앱이 다른 빌드에서 띄운 서버.** 업데이트는 ChatGPT 앱의 Codex 서버를 다른 폴더의 빌드로 띄우고 옛 빌드를
+  디스크에 남겨 둘 수 있는데, 베타는 붙잡은 파일이 없어지거나 바뀌었을 때만 다시 찾았습니다. 최종판은 앱이 다른
+  공식 빌드에서 서버를 띄울 때도 엔진 검사를 모두 포함해 다시 찾습니다. 그런 변화마다 한 번만 찾으므로, 검사에
+  실패한 빌드를 되풀이해 시도하지 않습니다.
+- **검사를 통과한 빌드가 둘이면, 앱이 띄운 것.** 옛 폴더가 새 폴더 곁에 남으면 두 빌드가 모두 엔진 검사를 통과할 수
+  있고, 그러면 엔진을 손으로 지정할 때까지 모호하다며 거절했습니다. 최종판은 ChatGPT 앱이 Codex 서버로 띄운 것이
+  그중 정확히 하나일 때 그것을 쓰고, 그렇지 않으면 예전처럼 거절합니다. 손으로 지정한 엔진은 지정한 그대로 씁니다.
+- **호환성 데이터 6~8.** codex-cli 0.159.0-alpha.12.1과 검증된 codex-cli 0.160.0을 담습니다.
+
+---
+
+## v0.6.14 — 복구하는 방법 여덟 가지 더, 켜 둔 채로 두기, 호환성 보고서, 고른 사용량 재설정 때의 동작, 지켜본 기록, 그리고 채팅 옆의 패널 ✅
+
+**사전 릴리스 없이 최종판으로 공개되었습니다.**
+
+v0.6.14는 고급판의 나머지를 v0.6.14-beta부터 필요한 만큼의 사전 릴리스로 내는 릴리스로 계획했습니다. 계획이
+v0.6.11의 뒤 단계들에 두었던 것으로, v0.6.11을 줄이면서 통째로 먼저 v0.6.12로 옮겼고, 관리자가 v0.6.12에 버전
+고르기와 전원 동작과 수정 하나만 남기면서 v0.6.13으로, 다시 v0.6.13에 수정 하나만 남기면서 v0.6.14로
+옮겼습니다. 2026-10-10 관리자는 그 첫 베타를 위해 만든 것을 담아 v0.6.14를 지금 최종판으로 내기로 했습니다.
+3b 단계와 지켜본 기록, 재설정 동작, 채팅 옆의 패널, 버전 옆에 *표준판*을 붙이지 않는 것, 그리고 함께 창이 멈추는
+문제의 수정입니다. 베타는 따로 공개하지 않으며, 그것으로 만든 것은 최종판에 그대로 들어갑니다. v0.6.13에서 오는
+사람에게 무엇을 가져오는지는 [CHANGELOG.md](CHANGELOG.md)의 그 항목에 있습니다. 이 절이 아직 계획하던 것,
+곧 3c 단계(여러 대화 동시에, 빈 응답 복구, 열려 있지 않은 대화, 하위 에이전트, 계속하기, 프롬프트 큐와 반복
+깨우기, 여러 Codex 홈)와 4, 5, 6단계는 통째로 아래의 v0.6.15로 옮겼고, 그 뒤에 계획한 릴리스도 모두 하나씩
+밀렸습니다.
+
+여기의 기능은 모두 고급판에만
+있고, 사람이 켜기 전까지 꺼져 있으며, v0.6.11의 기능처럼 어느 기준에서 벗어나는지 밝히는 설명이 붙습니다. 몇몇은
+실제 Codex에서 한 측정에 기댑니다. 측정이 실패하면 경로가 좁아지거나 사람이 확인하는 경고가 될 뿐, 기능이
+빠지지는 않습니다.
+
+### 이미 쓰는 경로로 하는 복구
+
+- 용량 오류를 짧은 간격으로 다시 시도하기. 벽시계 기준 최대 12시간의 상한 아래에서
+- 이름 붙일 수 없는 실패를 따로 된 예산으로 다루기. 글을 남기지 않는 표본기, 그리고 오류 글이 아니라 Codex 자신의
+  오류 태그에 거는 구조화된 규칙 최대 열 개와 함께
+- Codex가 포기한 요청(`responseTooManyFailedAttempts`에 5xx이거나 상태가 없는 것)
+- 로그인 실패를, 사용량 읽기로 로그인이 된다는 것을 증명한 뒤 한 번 다시 시도하기
+- 일찍 풀린 사용량 한도 알아차리기
+
+  **만든 것:** 이 앞의 다섯 가지를 기능 여섯 가지로 - 규칙과, 이름 붙일 수 없는 실패의 예산은
+  둘입니다 - 만들었으며, 저마다 [EDITIONS.md](EDITIONS.md#지금의-기능)에 설명이 있습니다. 표준판이 사람에게
+  맡기는 실패는 판의 플러그가 받아들일 때만 맡으며, 그 실패의 진짜 종류로 된 레코드가 되어 표준판의 확인을 여전히
+  거치고, 실패한 때부터 시계로 하루가 지나면 보내지 않은 채 끝납니다. 용량 재시도는 시계로 12시간에서 멈춥니다.
+- 전달이 불확실하고 Codex의 기록에도 큐에도 그 메시지가 없을 때 한 번 다시 보내기
+- *지금 보내기*. 대시보드에서만 되며, 일정과 예산은 건너뛰지만 전송을 안전하게 하는 확인은 건너뛰지 않음
+
+  **만든 것:** 이 두 가지를 불확실하면 한 번 더 보내기와 지금 보내기로, 그리고 함께 켜 둔 채로
+  두기(관리자의 K8)를 만들었습니다. 켜져 있거나 지켜보는 중인 기능이 스스로 꺼지지 않게 둘 수 있으며, 보낸 것에는
+  *불확실하면 다시 보내기도*를 고를 수 있습니다. 저마다 [EDITIONS.md](EDITIONS.md#지금의-기능)에 설명이
+  있습니다. 다시 보내기는 시도 횟수를 쓰지 않고, Codex 어디에도 없다는 것을 먼저 증명한 뒤 많아야 한 번 갑니다.
+  지금 보내기는 관리자의 한도, 아직 오지 않은 재설정, 조용한 시간은 넘지 않습니다.
+- 다음 재설정 때 보내는, 사람이 직접 쓴 메시지. 프롬프트 큐의 첫 부분
+
+  **앞당겨 만든 것:** 한도가 재설정될 때 직접 쓴 메시지 보내기로 만들었습니다(관리자, 2026-10-06). 사람이 직접
+  쓴 메시지를 대화 하나에, 고른 한도가 재설정될 때 한 번 보냅니다. 2,000자까지이며, 더 긴 메시지를 켜면
+  이어서 하기 메시지 하나가 담을 수 있는 만큼입니다. 설명은 [EDITIONS.md](EDITIONS.md#지금의-기능)에
+  있습니다. 여러 프롬프트의 큐와 반복 깨우기는 v0.6.15로 옮겼습니다.
+- 앱에서 호환성 보고를 기록하고 보내기(아래)
+
+### 복구 둘레의 기능
+
+- 재설정 크레딧
+
+  **넓혀 만든 것:** 고른 한도에서 재설정 크레딧 쓰기로 만들었습니다. 보여 주기만 하는 것이 아니라, 미리 고른
+  한도에 도달했을 때 복구가 사용량을 기다리고 있으면 씁니다. 측정 MR이 통과하기 전에는 먼저 묻습니다. 설명은
+  [EDITIONS.md](EDITIONS.md#지금의-기능)에 있습니다. 실시간 사용량 미터, 마무리 권유, 분석은 v0.6.15로
+  옮겼습니다.
+
+### 다른 사람의 호환성 보고
+
+등급 자체와, 이 저장소가 보고로 하는 일은 모두 위의 v0.6.10에 있습니다. 여기에 남는 것은 고급판의
+몫입니다. 고급판은 두 번째 프로그램 없이 스스로 보고를 기록하고 보내므로, 그 판을 쓰는 사람은 별도
+도구가 필요하지 않습니다. 표준판은 여기서 아무것도 보내지 않고 아무것도 얻지 않습니다. 보고는 그것을
+쓴 사람이 풀 리퀘스트를 열 때에만 GitHub로 갑니다. **만들어졌습니다.** 고급판의 동작인 호환성
+보고서가 이 PC의 기록만으로 codex-compat-reporter가 쓰는 보고서를 쓰고, 전체를 보여 주고, 저장하며, 켜져
+있는 동안, 복구가 일시 정지되지 않은 동안, 사람이 `send`를 입력한 뒤에만, 그 사람이 설치한 GitHub CLI인 gh를
+통해 풀 리퀘스트를 엽니다. gh가 없으면 웹에서 보내는 단계를 보여 줍니다. 프로젝트의 검사는 제품이 스스로 쓴
+보고서(`reporter.tool`이 `codex-auto-resume`, v0.6.14부터)도 받습니다.
+
+---
+
+## v0.6.15 — ChatGPT가 넘긴 대화와 Codex가 아무 표시도 하지 않은 대화도 복구됩니다 ✅
+
+v0.6.14에 수정 하나만 더한 릴리스입니다([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27), 2026-10-13). 감지는 Codex가 `user`로 표시한 대화만
+받아서, ChatGPT가 Codex 앱으로 넘긴 대화(`chatgpt_handoff`)와 Codex가 아무 표시도 하지 않은 많은 대화를 말없이
+그대로 두었고, 한 번도 복구하지 않았습니다. 모든 v0.6.14가 이것을 받도록 관리자가 이 최종판으로 내게
+했습니다. 이 로드맵이 v0.6.15로 계획했던 것은 이제 v0.6.16이고, 그 뒤의 릴리스도 모두 하나씩 밀렸습니다.
+공개된 v0.6.15-beta는 v0.6.16-beta로 다시 나옵니다.
+
+## v0.6.16 — 고급판의 대부분 ✅
+
+**사전 릴리스 넷을 거쳐 공개되었습니다. 첫 번째인 v0.6.16-beta(처음에는 v0.6.15-beta로 공개)는 3c 단계와 여러
+Codex 홈 지켜보기를, v0.6.16-beta.2는 v0.6.15의 수정을 베타 줄에 담았고, v0.6.16-beta.3은 표준판의 이번에만 덧붙일 말과
+그곳에 함께 들어간 다른 작업을, v0.6.16-beta.4는 제 경로, 다른 종류의 세션, 그리고 마무리한 사용량 기능을 담았습니다.**
+최종판은 *최종판*이라는 소제목 아래의 작업을 더합니다. v0.6.15에서 오는 사람에게 이것이 담은 내용은
+[CHANGELOG.md](CHANGELOG.md)의 항목에 있습니다.
+
+관리자가 v0.6.14를 최종판으로 낼 때(2026-10-10) 그것이 아직 계획하던 것을 통째로 옮겼습니다. 3c 단계, 그리고
+4, 5, 6단계입니다. 처음에는 v0.6.11의 뒤 단계들에 있었고, 그다음 v0.6.12, v0.6.13, v0.6.14의 것이었습니다.
+관리자가 2026-10-16에 5단계를 v0.6.16에서 빼서, v0.6.16 최종판이 더 일찍 나오게 했습니다. 5단계는 v0.6.18이었다가 2026-10-21부터 v0.6.19이고, v0.6.19가 만들지 않은 것은 2026-10-26부터 v0.6.20입니다
+(v0.6.17, v0.6.18, v0.6.19 참고). v0.6.16은
+**v0.6.16-beta**부터 필요한 만큼 사전 릴리스로 나옵니다. 단계 하나가 끝나면 다음 단계를 만드는 동안 그것을 번호
+붙은 베타로 내고, 마지막 베타 뒤에 최종 v0.6.16이 옵니다. 여기의 고급 기능은 모두 고급판에만 있고, 사람이 켜기
+전까지 꺼져 있으며, v0.6.11과 v0.6.14의 기능처럼 어느 기준에서 벗어나는지 밝히는 설명이 붙습니다. 몇몇은 실제
+Codex에서 한 측정에 기댑니다. 측정이 실패하면 경로가 좁아지거나 사람이 확인하는 경고가 될 뿐, 기능이 빠지지는
+않습니다.
+
+### v0.6.16-beta ✅ — 3c 단계
+
+### 이미 쓰는 경로로 하는 복구
+
+- 여러 대화 동시에. 대화마다 진행 중인 전송은 여전히 하나
+- 빈 응답 복구. 턴이 남긴 항목의 종류로만 알아보고 그 글은 읽지 않음
+- 열려 있지 않은 대화를, 대화가 열릴 때까지 기다리는 큐로 복구하기(측정 M1)
+- 하위 에이전트를 부모를 거쳐 복구하기. 하위 에이전트에 직접 쓰지는 않음
+- 정상 완료 뒤에도 정한 횟수만큼 계속하기
+- 프롬프트 큐와 반복 깨우기. 사람이 직접 쓴 글만 실어 보냄(그 *다음 재설정 때* 부분은 v0.6.14의 한도가 재설정될
+  때 직접 쓴 메시지 보내기입니다)
+
+  **v0.6.16-beta(처음에는 v0.6.15-beta로 공개, 3c 단계)에서 만든 것:** 이 여섯 가지를 여러 대화 동시에, 대화를 열 때 실행되도록 대기열에
+  넣기, 응답 없이 끝난 턴 이어가기, 상위 대화에 멈춘 하위 에이전트 알리기, 대화 계속 이어가기, 나중에 보낼 메시지
+  대기열로 만들었습니다. 저마다 [EDITIONS.md](EDITIONS.md#지금의-기능)에 설명이 있습니다. 이 기능들이 기대는
+  새 측정 - MQ, ME, MS, MK, MT - 은 아직 하지 않았으며, 기능마다 이를 경고로 밝힙니다.
+
+### v0.6.16-beta.3 ✅ — 이번에만 덧붙일 말(표준판)
+
+관리자가 2026-10-10에 바란 것입니다. 대기 중 페이지에서 기다리는 복구 하나를 골라, 이번 한 번만 한도가 풀렸을 때
+평소의 이어서 하기 메시지 뒤에 그 사람이 쓴 말을 덧붙여 보냅니다. 이를 위해 관리자의 말로 기준 A26과 A27을
+고쳤습니다. 그 말은 모든 면에서 직접 입력 메시지와 같습니다. 대시보드에서만 쓰고, 최대 2000자이며, 쓴 그대로
+보내고, 같은 자리표시자를 쓰며, 읽을 때 다시 확인합니다. 상태 옆의 따로 된 파일에 두고(상태 스키마도 설정도
+바꾸지 않습니다), 한 번 보낸 뒤 지우며, 보내지 않고 복구가 끝나도 지웁니다. 덧붙여도 무엇을 시작하거나
+앞당기거나 건너뛰지 않습니다. v0.6.14의 *한도가 재설정될 때 직접 쓴 메시지 보내기*는 그대로입니다.
+
+v0.6.16-beta.3에는 이것도 들어 있습니다. 두 판 모두에서, Codex가 한 대화의 턴을 다른 id로 기록해도 그곳까지
+따라갑니다([#30](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/30)). 고급판에서는 사용량
+기능의 첫 부분입니다. 사용량 미터, 각 실행 중인 턴에게 하던 단계를 마치라고 부탁하는 한도 가까이에서의
+마무리, 그리고 재설정 때까지 우리의 이어서 하기 메시지를 멈춰 두는 일시 정지입니다
+([#29](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/29)). 나머지는
+[변경 기록](CHANGELOG.md)에 있습니다.
+
+### v0.6.16-beta.4 ✅ — 제 경로, 그리고 다른 종류의 세션
+
+- 아무도 잡고 있지 않은 대화를 Codex의 앱 서버로 화면 없이 실행하기. Codex가 그 대화에 저장해 둔 설정으로
+- CLI, TUI, IDE 세션
+- 가득 찬 컨텍스트 창을 압축한 뒤 이어 가기
+- 한 모델이 용량을 넘었을 때 다른 모델로. 화면 없는 경로에서만
+- Codex가 허락하는 곳에서 말 없이 이어서 하기(앱의 큐는 빈 것을 거절했습니다: 측정 M3)
+
+Codex 자신의 재시도 설정은 제품 안에 두되 측정이 실패해서 숨겨 둡니다. Codex가 `model_providers.openai` 아래의 쓰기(`config/value/write`,
+-32600)를 거절했고, 2026-10-16(MB, `codex-cli 0.162.0-alpha.17.2`)과 2026-10-31(`codex-cli 0.166.0-alpha.5.1`) 두 번 측정했으며,
+Codex가 MB를 통과해야 내놓습니다. Codex Stop 훅을 거쳐 턴 안에서 이어 가기와 대시보드 안에서 Codex 대화와 이야기하기는 이 목록에
+있었는데, 대시보드 안의 채팅은 v0.6.19로 나갔고 Stop 훅 이어 가기는 이제 v0.6.20의 것이며, 만들어 두었지만 측정 M4가 실패해서 숨겨져 있습니다(v0.6.20 참고).
+
+#### 마무리한 사용량 기능
+
+관리자가 2026-10-16에 v0.6.16-beta.3의 사용량 미터, 마무리, 일시 정지에 더한 것입니다.
+
+- 마무리 말을 보내기 전에 보여 주기. 사람이 쓰고, 숫자와 재설정 시각을 담으며, 창마다 정함
+- 사용량 창마다 켜고 끄기
+- 모든 숫자에 미리 정해 둔 값 옆의 직접 입력 칸
+- 창마다 숫자 셋. 경고할 곳, 마무리할 곳, 실행 중인 턴을 강제로 멈출 곳입니다. 강제로 멈추는 일은 Codex 앱 자신의
+  내부 통로로 하며(2026-10-16에 측정했습니다) 앱이 열어 둔 대화에 쓰고, 그 밖의 대화는 우리의 이어서 하기 메시지를 멈춰 두고
+  알림을 띄웁니다
+- 마무리했거나 멈춘 대화를 재설정 뒤에 이어 가기
+- *켜 둔 채로 두기*가 기능을 켜 줌
+
+### v0.6.16 — 최종판
+
+관리자가 2026-10-16에 v0.6.16 최종판을 위해 요청한 세 가지입니다.
+
+- 쉬는 동안 알림 영역 아이콘의 움직임을 더 부드럽게
+- 판 이름표를 더 작게
+- 팝업 본문을 누르면 그 페이지가 열림
+
+최종판에는 베타 줄이 이어지는 동안 관리자가 더 바란 것도 들어갑니다.
+
+- **누를 때까지 화면에 남는 알림.** 알림 종류마다 고르며, 고급판의 종류도(사용량 미터의 경고와 한도 가까이에서의 멈춤에 대한
+  알림 셋) 대시보드에서만 정합니다
+- **설치 마법사.** 설치 마법사는 대시보드의 디자인과 제품의 16개 언어로 된 자기 창이고, 같은 버전이 이미 설치되어 있을 때
+  *복구*와 *제거*를 내밀며, 콘솔 창이 없고, `-Silent`는 전과 같습니다. 설치된 프로그램은 설정 > 앱에 나오고 그 제거 버튼도
+  같은 창을 보여 줍니다
+- **스스로 설명하는 업데이트.** 업데이트 전에 어느 버전에서 어느 버전으로 가는지와 무엇이 새로운지를 보여 주는 안내 페이지와 뒤에
+  보여 주는 "업데이트됨" 페이지, 워처가 돌고 있었다면 새 버전으로 다시 시작하고, 열려 있던 대시보드는 닫혔다가 있던 자리에 다시 열림
+- **내려받기 링크로 시작하는 릴리스 페이지.** 설치 마법사를 가장 먼저 권함. 이제 짧아진 README도 그렇고, 대시보드가 움직이는
+  모습을 보여 줍니다
+- **대기 중 페이지의 다시 살펴보고 정리.** 두 판 모두에, [@weng-wen-jun](https://github.com/weng-wen-jun)이
+  [#39](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/39)에서 신고했습니다. 기다리는 복구를 모두 다시
+  읽고, 그 대화의 더 새로운 작업이 대신했다는 확실한 증거가 있을 때만 기다림을 끝냅니다. 아무것도 보내지 않고 Codex의 파일에
+  아무것도 쓰지 않으며 어떤 예산도 되돌리지 않습니다
+- **고급 기능 페이지의 스위치.** 켜고 끄는 모든 선택이 스위치이고, 한도 근처에서 마무리하기와 한도 근처에서 멈추기는 각각 5시간
+  스위치와 주간 스위치를 따로 가집니다
+- **호환성 데이터 11.** codex-cli 0.163.0-alpha.10.2, 여덟 기능이 검증됨
+
+### 이리 함께 옮긴 것
+
+- **여러 Codex 홈 지켜보기.** 측정 MH를 기다리던 표준판 추가 기능이고, MH는 2026-09-28에 통과했습니다.
+  v0.6.16-beta(처음에는 v0.6.15-beta로 공개)에서 만들었습니다. 홈을 최대 세 개 더 둘 수 있으며 [안내서](GUIDE.md#여러-codex-홈)에 있습니다. MH는
+  2026-10-10에 codex-cli 0.162.0-alpha.17.2에서 다시 통과했습니다.
+- **winget.** 각 판의 설치 프로그램을 가리키는 두 판의 매니페스트입니다. 제출은 프로젝트 관리자가 여는 공개 풀
+  리퀘스트입니다.
+
+---
+
+## v0.6.17 — v0.6.16 위의 최종판: 다른 앱 안에서 시작한 설치, 제거 프로그램을 지키는 업데이트, 그리고 서로 동작을 막던 기능 짝들 ✅
+
+v0.6.16에 더하는 최종판으로, 자체 사전 릴리스는 없습니다. 관리자의 2026-10-19 결정으로 빠른 핫픽스로 시작했고, 그 뒤 관리자가 기능 짝
+감사의 발견 열 가지([#42](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/42)부터 [#47](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/47)까지)를 모두 이 버전에
+넣었습니다. 이 로드맵이 v0.6.17로 계획했던 것, 곧 5단계와 대시보드 안의 채팅(사전 릴리스로 시작)은 v0.6.18이었다가 2026-10-21부터 v0.6.19이며(v0.6.19가 남긴 것은 2026-10-26부터 v0.6.20),
+그 뒤의 릴리스도 모두 하나씩 밀렸습니다.
+
+두 판 모두에:
+
+- **다른 앱의 컨테이너(Codex 앱, Claude 데스크톱 - Windows의 MSIX 앱) 안에서 시작한 설치, 업데이트, 복구**를 그
+  바깥으로 옮겨서, 앱 항목, 로그인 시 시작, 알림 신원, 링크 처리기, 시작 메뉴 항목이 Windows가 읽는 자리에 놓이게
+  합니다. 바깥으로 나갈 수 없으면 대시보드가 설치 복구, 업데이트, 다른 버전 설치...를 거절하고 이유를 말합니다.
+- **대시보드 안에서 한 업데이트가 다시 제거 프로그램을 지킵니다.** 그래서 설치본이 설정 > 앱과 winget 항목을 되찾고,
+  v0.6.17로의 업데이트 자체가 그것을 잃은 설치본을 고칩니다
   ([#43](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/43)).
-- **Check for updates and Install another version say when pre-releases could not be checked**, and name a
-  GitHub rate limit with its reset time, reported by [@Kdevaulo](https://github.com/Kdevaulo) in
-  [#41](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/41).
+- **업데이트 확인과 다른 버전 설치가 사전 릴리스를 확인하지 못했을 때 그렇다고 알려 주고**, GitHub 요청 제한에 걸렸으면
+  그 사실과 풀리는 시각을 말합니다. [@Kdevaulo](https://github.com/Kdevaulo)가
+  [#41](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/41)에서 알려 주었습니다.
 
-In the advanced edition:
+고급판에:
 
-- the queue for a conversation you open and the continuation with no marker apply to the same message, and a
-  continuation for a conversation another Codex session holds goes to that session
-  ([#42](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/42)),
-- a reset credit spent for the window the usage pause holds lifts the pause
-  ([#44](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/44)), and the hourly number counts sends, not features
-  ([#45](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/45)),
-- Continue with no words never takes or loses the message you wrote for this time
-  ([#46](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/46)),
-- the other pairs that kept each other from working - the goal continuation beside other sessions and beside the
-  queue for open, usage-limited conversations only for the queue for open, Continue with no words beside the
-  continuation with no marker, several conversations at once beside it, and a person's Send now beside an early
-  look - each settled, with the journal naming the capability one stood aside for
-  ([#47](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/47)),
-- groundwork moved here from the pre-release that was to begin the last stage: the options table checks names in
-  code only, and the stored state says the oldest version that reads it safely.
+- 대화를 열 때를 위한 큐와 마커 없는 이어서 하기가 같은 메시지에 함께 적용되고, 다른 Codex 세션이 붙들고 있는 대화의 이어서 하기 메시지는 그
+  세션으로 갑니다([#42](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/42)).
+- 사용량 일시 정지가 붙들고 있는 한도 창에 쓴 재설정 크레딧이 그 일시 정지를 풉니다
+  ([#44](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/44)). 시간당 숫자는 기능이 아니라 전송을 셉니다
+  ([#45](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/45)).
+- 말 없이 이어서 하기는 이번에 쓴 메시지를 가져가거나 잃지 않습니다
+  ([#46](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/46)).
+- 서로 동작을 막던 나머지 짝 - 다른 세션 옆의 목표 이어서 하기와 열 때를 위한 큐 옆의 목표 이어서 하기, 열 때를 위한 큐는 사용량
+  한도 대화만, 마커 없는 이어서 하기 옆의 말 없이 이어서 하기, 그 옆의 여러 대화 동시에, 지금 보내기 옆의 일찍 보기 - 를
+  각각 정리했고, 한 기능이 다른 기능에 비켜 서면 기록이 그 기능의 이름을 말합니다
+  ([#47](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/47)).
+- 마지막 단계를 시작할 사전 릴리스에서 옮겨 온 바탕 작업: 선택 테이블은 이름을 코드에서만 검증하고, 저장된 상태는 그것을
+  안전하게 읽을 수 있는 가장 오래된 버전을 적어 둡니다.
 
-Small fixes: the Dashboard opens in front after a fresh install; the motion-picture build reads the compiler's
-messages in any Windows language; and a timing test measures the icon's own work, not a busy runner.
+작은 수정: 새로 설치한 뒤 대시보드가 맨 앞에 열립니다. 동영상 그림을 만드는 빌드가 컴파일러 메시지를 어느 Windows
+언어로든 읽습니다. 타이밍 테스트가 바쁜 실행기가 아니라 아이콘 자신의 작업을 잽니다.
 
 ---
 
-## v0.6.18 — A final on v0.6.17: a cut-off recovery turn that worked is recovered, a setup bar that fills by real counts, a streamed update download, and two small advanced capabilities ✅
+## v0.6.18 — v0.6.17 위의 최종판: 일하다가 끊긴 복구 턴의 복구, 실제로 센 작업만큼 차는 설치 막대, 스트리밍으로 받는 업데이트 다운로드, 그리고 작은 고급 기능 둘 ✅
 
-A final on v0.6.17, with no pre-release of its own. On 2026-10-21 the maintainer took the simple parts of what this roadmap
-had planned for v0.6.18 and put them into a release of their own now, with the fixes made meanwhile. The rest of that
-stage - the larger capabilities, the chat inside the Dashboard, the compatibility data, the Stop hook, Arabic and
-Hebrew - is v0.6.19 (v0.6.20 for what v0.6.19 left, since 2026-10-26), and every release after it moved one on.
+v0.6.17에 더하는 최종판으로, 자체 사전 릴리스는 없습니다. 관리자가 2026-10-21에 이 로드맵이 v0.6.18로 계획했던 것 가운데 간단한 부분을
+골라, 그동안 한 수정과 함께 지금 하나의 릴리스로 내기로 했습니다. 그 단계의 나머지 - 더 큰 기능들, 대시보드 안의 채팅, 호환성 데이터,
+Stop 훅, 아랍어와 히브리어 - 는 v0.6.19이고(v0.6.19가 남긴 것은 2026-10-26부터 v0.6.20), 그 뒤의 릴리스도 모두 하나씩 밀렸습니다.
 
-In both editions:
+두 판 모두에:
 
-- **A recovery turn that worked and was then cut off is recovered**: Codex closed, or the PC slept or restarted, in the
-  middle of it. It is judged as a failed turn is - progress makes it recovered, with the reason
-  `progress_then_turn_cut_off`; one that did nothing stays unverified - and it is noticed as soon as a later turn of the
-  conversation starts or the PC restarts, where it used to show as running until a later turn finished or a day passed.
-  The maintainer amended standard E6 for it on 2026-10-21; two recoveries on the maintainer's own PC were the report.
-- **The setup window's bar fills by real, counted work** - the files copied, the plugin's Codex commands, setup's steps,
-  the health check's checks, the entries removed - and glides only up to what is done; it reaches 100% only after a run
-  that ended well.
-- **The update's archive is downloaded by streaming it**: its real bytes on the bar, every redirect hop checked (https and
-  an allowed host) before it is asked, the answer checked before any byte is written, no partial file after any failure,
-  and a download cut short named and resumed. Nothing else about it changed - the same words, codes, proxy and TLS. The
-  installed version's own updater does the download, so the bytes show from the update after v0.6.18.
-- **The install picture in the README** shows the bar filling by those counts.
-- **Install another version... runs in the setup window**, headed as an install of another version, with the
-  download and the steps filling its bar, as an update does; where it installed, the new Dashboard opens.
+- **일을 하고 나서 끊긴 복구 턴은 복구로 인정합니다.** Codex가 닫히거나 PC가 절전·재시작된 사이에 끊긴 턴입니다. 실패한 턴과 같은 기준으로
+  판단하고(진행이 있었으면 복구됨이며 이유는 `progress_then_turn_cut_off`, 아무 일도 하지 않았으면 확인 불가로 남습니다),
+  그 대화의 나중 턴이 시작되거나 PC가 재시작되는 즉시 알아봅니다. 전에는 나중 턴이 끝나거나 하루가 지날 때까지 실행 중으로 보였습니다.
+  관리자가 이를 위해 2026-10-21에 표준 E6을 고쳤고, 관리자 자신의 PC에서 일어난 복구 두 건이 신고였습니다.
+- **설치 창의 막대가 실제로 센 작업** - 복사한 파일, 플러그인의 Codex 명령, 설치의 단계, 상태 점검의 검사, 지운 항목 - **만큼 차고**, 끝난
+  몫까지만 미끄러지듯 올라갑니다. 100%는 잘 끝난 실행 뒤에야 닿습니다.
+- **업데이트의 압축 파일을 스트리밍으로 받습니다.** 막대에는 실제 받은 바이트가 보이고, 리다이렉트 한 번마다 묻기 전에 확인하며(https와
+  허용된 호스트), 응답은 한 바이트를 쓰기 전에 확인하고, 어떤 실패 뒤에도 일부만 받은 파일이 남지 않으며, 중간에 끊긴 다운로드는 그렇다고
+  말하고 이어 받습니다. 그 밖의 것은 그대로입니다. 같은 문구, 종료 코드, 프록시, TLS입니다. 다운로드는 설치된 버전의 업데이트 프로그램이
+  하므로, 바이트가 막대에 보이는 것은 v0.6.18 다음 업데이트부터입니다.
+- **README의 설치 그림**이 그 세기에 따라 막대가 차는 모습을 보여 줍니다.
+- **다른 버전 설치...가 설치 창에서 실행됩니다.** 다른 버전을 설치한다는 머리글 아래, 업데이트처럼 내려받기와 단계로 막대가
+  차며, 설치되었으면 새 대시보드가 열립니다.
 
-In the advanced edition, each off until a person turns it on:
+고급판에, 각각 사람이 켜기 전까지 꺼져 있는 것으로:
 
-- **Open Codex on a notice**: a button beside *Open Dashboard* opens that conversation in the Codex app, where Windows
-  has a handler for `codex:` links.
-- **A weekly update check while idle**: at most once in seven days, only while nothing waits or runs, the Dashboard's own
-  check; a newer version is offered in a notice of its own, kept across restarts, and nothing is downloaded. Each
-  check writes one line in the watcher's log: nothing newer, the version it offered, or why it could not check.
+- **알림에서 Codex 열기**: *대시보드 열기* 옆의 단추가 그 대화를 Codex 앱에서 엽니다. Windows에 `codex:` 링크 처리기가 있는 곳에서입니다.
+- **쉬는 동안 한 주에 한 번 하는 업데이트 확인**: 많아야 이레에 한 번, 기다리거나 도는 것이 없을 때만, 대시보드 자신의 확인으로 합니다.
+  더 새로운 버전은 독자적인 알림으로 안내하고 재시작해도 남으며, 내려받는 것은 없습니다. 확인할 때마다 워처의 로그에
+  한 줄을 씁니다. 더 새로운 것이 없다, 알려 준 버전, 또는 확인하지 못한 이유입니다.
 
-For developers: `test_released_calls` records the four scenarios the maintainer amended, and the streamed download has a test
-seam of its own.
+개발자용: `test_released_calls`가 관리자가 고친 시나리오 넷을 기록하고, 스트리밍 다운로드에는 자신의 테스트용 이음매가 있습니다.
 
 ---
 
-## v0.6.19 — The advanced edition's last stage, as far as it was built ✅
+## v0.6.19 — 만든 데까지의 고급판 마지막 단계 ✅
 
-**Four pre-releases and a final that carries all of them. v0.6.19 carries the groundwork, the chat inside the Dashboard,
-the watcher's restart after an unexpected stop, the wake for a reset, a compatibility report from this PC, the usage
-checks of Retry now and Rescan, Python 3.14.9, one Pending list, Keep it on for every capability, the managed daemon's
-queue route and the fixed-word receipt diagnostics. The rest of the stage is v0.6.20.**
+**사전 릴리스 넷과, 그것들을 모두 담은 최종판입니다. v0.6.19는 기반 작업, 대시보드 안의 채팅, 예기치 않은 멈춤 뒤 워처 다시 시작, 재설정 때 깨우기,
+이 PC의 호환성 보고서, 지금 다시 확인과 다시 살펴보기의 사용량 확인, Python 3.14.9, 하나의 대기 중 목록, 모든 기능에 주는 켜 둔 채로 두기,
+관리되는 데몬으로 가는 대기열 경로, 정해진 말의 영수증 진단을 담았습니다. 단계의 나머지는 v0.6.20입니다.**
 
-Stage 5, moved out of v0.6.16 by the maintainer on 2026-10-16 so that the v0.6.16 final comes sooner, is a release
-of its own, and the maintainer moved the in-app chat here the same day. Two of its small capabilities - a weekly update
-check while idle and an *Open Codex* button on a notice - went out in v0.6.18 on 2026-10-21, and what is left is
-here. As in v0.6.16, every capability here is the advanced edition's alone, off until a person turns it
-on, with a statement that names the standards it departs from; some rest on a measurement of the real Codex,
-and one that fails narrows the route, or becomes a warning the person confirms, and does not drop the
-capability.
+관리자가 v0.6.16 최종판이 더 일찍 나오게 하려고 2026-10-16에 v0.6.16에서 뺀 5단계가 따로 한 릴리스가 되고, 같은 날
+관리자가 앱 안 채팅도 여기로 옮겼습니다. 그 가운데 작은 기능 둘 - 쉬는 동안 한 주에 한 번 하는 업데이트 확인과 알림의 *Codex 열기*
+단추 - 은 2026-10-21에 v0.6.18로 나갔고, 남은 것이 여기 있습니다.
+v0.6.16처럼 여기의 기능은 모두 고급판에만 있고, 사람이 켜기 전까지 꺼져 있으며, 어느 기준에서 벗어나는지 밝히는
+설명이 붙습니다. 몇몇은 실제 Codex에서 한 측정에 기대고, 측정이 실패하면 경로가 좁아지거나 사람이 확인하는 경고가
+될 뿐, 기능이 빠지지는 않습니다.
 
-On 2026-10-26 the maintainer decided to release v0.6.19 as a final with what was built, to carry what had been begun and what
-remained to the next version, and to number that version v0.6.20 and move every later release back by one. What v0.6.19
-did not build - usage analytics, the courier process, the loopback API and remote control, account switching, the
-Stop-hook continuation, Arabic and Hebrew, and the before and after examples with a *See an example* link for every
-advanced capability - is v0.6.20 below (the loopback API and remote control moved on to v0.6.21 on 2026-10-31 and to v0.6.22 on 2026-11-04).
+관리자가 2026-10-26에 v0.6.19를 만든 것까지 담은 최종판으로 내고, 시작했던 것과 남은 것은 다음 버전으로 넘기며, 그 버전을 v0.6.20으로 하고 그 뒤의
+릴리스를 모두 하나씩 미루기로 했습니다. v0.6.19가 만들지 않은 것 - 사용량 분석, 배달 프로세스, 루프백 API와 원격 제어, 계정 전환, Stop 훅으로 이어 가기,
+아랍어와 히브리어, 모든 고급 기능의 *예시 보기* 링크가 달린 전과 후 예시 - 은 아래의 v0.6.20입니다(루프백 API와 원격 제어는 2026-10-31에 v0.6.21로, 2026-11-04에 v0.6.22로 옮겼습니다).
 
-### v0.6.19-beta ✅ — The last stage's first visible parts (a pre-release)
+### v0.6.19-beta ✅ — 마지막 단계의 처음으로 눈에 보이는 부분(사전 릴리스)
 
-The two changes to how the advanced edition stores its choices and how state files are read, which the stage's first
-pre-release was to make first, are v0.6.17's now (the options table checks names in code only, and state files carry a
-"readable from" marker), so every capability below adds an option or a stored field without a rebuild. The maintainer chose
-a beta, with no alpha before it, for the first parts a person can see. It carries, in the advanced edition, the stored
-format of the whole stage (state version 8, readable from 7), the chat inside the Dashboard, the watcher's restart after
-an unexpected stop and the wake for a reset; and, in both editions, the compatibility report from this PC. It is
-published as a pre-release while the rest is built.
+단계의 첫 사전 릴리스가 먼저 하려던 두 가지 변경, 곧 고급판이 선택을 저장하는 방식과 상태 파일을 읽는 방식은 이제 v0.6.17의 것입니다
+(선택 테이블은 이름을 코드에서만 검증하고, 상태 파일에는 "여기서부터 읽을 수 있음" 표시가 붙습니다). 그래서 아래의 모든
+기능은 테이블을 다시 짓지 않고 선택이나 저장 필드를 더합니다. 관리자는 처음으로 사람이 볼 수 있는 부분을 알파 없이 베타로 내기로
+했습니다. 고급판에는 단계 전체의 저장 형식(상태 버전 8, 7부터 읽을 수 있음), 대시보드 안의 채팅, 예기치 않은 멈춤 뒤 워처 다시 시작과
+재설정 때 깨우기가 들어 있고, 두 판 모두에는 이 PC의 호환성 보고서가 들어 있습니다. 나머지를 만드는 동안 사전 릴리스로 냅니다.
 
-It also carries the rework of Pending that [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50) asked for: in the advanced edition, a Scheduled tab beside
-Recoveries with an editor, Delete completed and, for each message, whether it waits for a running turn; opening a
-waiting conversation in Codex, built and hidden until measurement MOPEN passes; and, in both editions, a double-click
-on a Pending row that opens its menu.
+[#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)가 요청한 대기 페이지의 개편도 들어 있습니다. 고급판에는 복구 옆의 예약됨 탭과 편집기, 완료된 항목 삭제, 그리고
+메시지마다 도는 턴을 기다릴지 고르는 선택이 있고, Codex에서 기다리는 대화 열기는 만들었으되 측정 MOPEN을 통과할 때까지 숨겨
+둡니다. 두 판 모두에서는 대기 행을 두 번 누르면 그 메뉴가 열립니다.
 
-### v0.6.19-beta.2 ✅ — Retry now checks usage (a pre-release)
+### v0.6.19-beta.2 ✅ — 지금 다시 확인이 사용량을 확인합니다(사전 릴리스)
 
-The follow-up to [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50). In both editions, a
-person's *Retry now* on a recovery that waits for a usage reset has the watcher read Codex's usage once, and the recovery
-goes on, through every check, only if Codex says the limit lifted; the row says when it checked, what it read and
-whether the recovery was continued, and the maintainer amended standard A12 for it on 2026-10-24 (the real reset is the newest
-one Codex reports, read when a recovery is due or when a person asks). In the advanced edition, the early look at a usage
-limit shows on Pending when it last read and what that did, and a **Check now** takes one reading at once; every other
-check still runs. (Its line and its Check now are replaced in v0.6.19-beta.3 by the readings of Retry now and Rescan.)
+[#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)의 후속입니다. 두 판 모두에서, 사용량 재설정을 기다리는 복구에 사람이 *지금 다시 확인*을 누르면
+워처가 Codex의 사용량을 한 번 읽고, Codex가 한도가 풀렸다고 말할 때에만 복구가 모든 검사를 거쳐 이어집니다. 행은 언제 확인했는지, 무엇을 읽었는지, 복구가 이어졌는지를
+말하며, 관리자가 2026-10-24에 표준 A12를 고쳤습니다(진짜 재설정은 Codex가 알리는 가장 새 것이고, 복구가 때가 되었을 때 또는 사람이 요청할 때 읽습니다). 고급판에서는 사용량 한도가
+일찍 풀리는지 보는 일이 마지막으로 읽은 때와 그 결과를 대기 페이지에 보여 주고, **지금 확인**이 한 번 곧바로 읽습니다. 다른 모든 검사는 그대로 돕니다. (그 줄과 지금 확인은 v0.6.19-beta.3에서 지금 다시 확인과 다시 살펴보기의 읽기로 대체됩니다.)
 
-### v0.6.19-beta.3 ✅ — Python 3.14.9, one Pending list, and Keep it on for every capability (a pre-release)
+### v0.6.19-beta.3 ✅ — Python 3.14.9, 하나의 대기 중 목록, 모든 기능에 주는 켜 둔 채로 두기(사전 릴리스)
 
-In both editions: the bundled Python is 3.14.9, since 3.13 gets no more Windows builds, with remote debugging off in
-every process the product starts; the source needs Python 3.13 or newer. Retry now is offered on a recovery whose usage
-reset is still ahead, where its click reads usage once; **Rescan** (once Rescan and reconcile) also reads usage once for
-every recovery that waits for a reset; every reading is said in Why it is waiting, with who asked it; and Attempts per
-interruption stays editable up to an administrator's ceiling. In the advanced edition: Pending is one list of
-recoveries, queued messages and reset rules, with buttons that follow the row's kind and **Schedule...** in a fixed
-place; delivered messages are history and Clear history clears them; the early-reset line and its Check now are gone,
-Retry now and Rescan readings counting toward its two readings; the Chat is a page of its own; and Keep it on is offered
-for every capability - never on by default - by the maintainer's word of 2026-10-24.
+두 판 모두: 함께 묶인 Python은 3.13이 더는 Windows 빌드를 받지 못하므로 3.14.9이고, 제품이 시작하는 모든 프로세스에서 원격 디버깅이 꺼져 있으며, 소스는 Python 3.13 이상이 필요합니다.
+지금 다시 확인은 사용량 재설정이 아직 앞에 있는 복구에서 나오고 그 클릭이 사용량을 한 번 읽습니다. **다시 살펴보기**(옛 다시 살펴보고 정리)도 재설정을 기다리는 모든 복구에 대해 사용량을 한 번 읽고, 모든 읽기는
+누가 청했는지와 함께 기다리는 이유에 말하며, 중단당 시도 횟수는 관리자의 상한까지 계속 바꿀 수 있습니다. 고급판: 대기 중은 복구, 대기열의 메시지, 재설정 규칙의 하나의 목록이고 단추는
+행의 종류를 따르며 **예약...**은 정해진 자리에 있고, 보내진 메시지는 기록이며 기록 지우기가 그것을 지우고, 일찍 풀림 줄과 그 지금 확인은 없어지며 지금 다시 확인과 다시 살펴보기의 읽기가
+그 두 번의 읽기에 셈하고, 채팅은 자기 페이지를 가지며, 켜 둔 채로 두기는 모든 기능에 - 기본으로 켜지는 일 없이 - 관리자의 2026-10-24 말씀에 따라 내놓습니다.
 
-### v0.6.19-beta.4 ✅ — Pending's buttons one gap apart, its Next check whole, dialogs as tall as what they show (a pre-release)
+### v0.6.19-beta.4 ✅ — 고른 간격의 대기 중 단추, 잘리지 않는 다음 확인, 보이는 만큼의 대화 상자(사전 릴리스)
 
-The maintainer's reports of 2026-10-25 on v0.6.19-beta.3. In both editions: the conversation switch under Pending's list is as
-wide as the wider of its two words, so the gap before Cancel all is the gap between any two buttons; where a list has no
-room for every cell whole, a time, a kind or a count stays whole and a long state or a name gives way; and the dialog for
-a value of your own is as tall as what it says. In the advanced edition: a message's or a rule's buttons share the room
-of the group they stand in; a reset rule's Next check says its limit, the whole sentence staying in Why it is waiting,
-and a scheduled message's is measured by its own words; and the message editor is as tall as what it shows.
+v0.6.19-beta.3에 대한 관리자의 2026-10-25 보고입니다. 두 판 모두: 대기 중 목록 아래의 대화 전환 단추가 두 문구 가운데 넓은 쪽만큼 넓어서 모두 취소 앞의 간격이 다른 두 단추 사이의
+간격과 같고, 목록에 모든 칸을 온전히 보일 자리가 없을 때 시각, 종류, 횟수는 온전히 남고 긴 상태나 이름이 자리를 내주며, 직접 입력하는 값의 대화 상자가 말하는 만큼의 높이를 가집니다.
+고급판: 메시지나 규칙의 단추가 서 있는 묶음의 자리를 나눠 갖고, 재설정 규칙의 다음 확인이 한도를 말하며 문장 전체는 기다리는 이유에 남고, 예약 메시지의 다음 확인은 자기 문구로 재며,
+메시지 편집 창이 보이는 만큼의 높이를 가집니다.
 
-### v0.6.19 — The final: what came after the fourth pre-release
+### v0.6.19 — 최종판: 네 번째 사전 릴리스 뒤에 들어온 것
 
-The final's changelog entry tells the whole line, every item of the four pre-releases in the form it has now; what
-reached it after v0.6.19-beta.4 is this. In both editions: a recovery's continuation reaches Codex's managed app-server
-daemon of the same Codex home, with the product's privacy overrides kept, where such a daemon runs - Codex refused the
-queue with the overrides there, so every recovery stayed unconfirmed - measured on this PC on 2026-10-26 with codex-cli
-0.164.0, and a queue answer with no receipt is logged in fixed words and never sent again (both sent by
-[@Kdevaulo](https://github.com/Kdevaulo),
-[#53](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/53)); and a scroll bar's groove is a step
-deeper than wherever it stands, the pictures drawing the soft bar beside a list. In the advanced edition: M2b, a goal on
-a conversation the app holds continued by a queued turn, measured again on codex-cli 0.164.0-alpha.11.1.
+최종판의 변경 이력 항목은 네 사전 릴리스의 모든 항목을 지금의 모습으로 말하고, v0.6.19-beta.4 뒤에 들어온 것은 이렇습니다. 두 판 모두: 복구의 이어서 하기가, 같은 Codex 홈의
+Codex 관리 앱 서버 데몬이 도는 곳에서는 제품의 개인정보 보호 재정의를 그대로 둔 채 그 데몬에 닿습니다 - 거기서는 Codex가 재정의를 단 대기열을 거절해 모든 복구가
+확인되지 않은 채로 남았습니다 - 2026-10-26에 이 PC에서 codex-cli 0.164.0으로 쟀습니다. 영수증 없는 대기열 응답은 정해진 말로 로그에 남고 다시 보내지지 않습니다
+(둘 다 [@Kdevaulo](https://github.com/Kdevaulo)가 보냄, [#53](https://github.com/songyb111-gachon/codex-auto-resume-windows/pull/53)).
+그리고 스크롤 막대의 홈은 선 자리보다 한 단계 깊고, 그림은 목록 옆에 부드러운 막대를 그립니다. 고급판: M2b, 곧 앱이 잡고 있는 대화의 목표를 대기열의 턴으로 이어 가는 일을
+codex-cli 0.164.0-alpha.11.1에서 다시 쟀습니다.
 
-### Around recovery
+### 복구 둘레의 기능
 
-- crash supervision and a wake timer for a reset, both built in v0.6.19-beta (the wake waits on measurement MWAKE).
+- 충돌 감독과 한도 재설정 때의 깨우기 타이머(둘 다 v0.6.19-beta에서 만들었고, 깨우기는 측정 MWAKE를 기다립니다)
 
-### The chat inside the Dashboard
+### 대시보드 안의 채팅
 
-- chatting with a Codex conversation inside the Dashboard - reading it and sending it a message -
-  which the maintainer asked for on 2026-10-02: advanced only, off by default, and on this PC only, never
-  through a remote channel; with no live output, only "in progress" while a turn runs and the result
-  once it ends; and approvals are still answered in Codex,
-- a *Chat* button beside *Advanced features* while the chat is on,
-- where a click on a popup's body goes, when the chat is on: the person picks that conversation's chat here, or
-  Codex at that conversation,
-- a message written while the limit is full, sent when it resets.
+- 대시보드 안에서 Codex 대화와 이야기하기 - 대화를 읽고 메시지를 보내기. 프로젝트 관리자가 2026-10-02에
+  요청했습니다. 고급판에만 있고, 기본은 꺼져 있으며, 이 PC에서만 되고 원격 채널로는 결코 안 됩니다. 실시간 출력은
+  없어서, 턴이 도는 동안에는 "진행 중"만, 턴이 끝나면 그 결과를 보여 줍니다. 승인 요청은 여전히 Codex에서 답합니다
+- 채팅을 켜 둔 동안 *고급 기능* 옆에 놓이는 *채팅* 단추
+- 채팅을 켜 두었을 때 팝업 본문을 누르면 어디로 가는가. 그 대화의 채팅을 여기서 열지, 그 대화의 Codex에서 열지
+  사람이 고름
+- 한도가 가득 찬 동안 쓴 메시지를, 한도가 풀릴 때 보내기
 
-All four are built in v0.6.19-beta; where a click on a popup's body goes is chosen on the chat's page, and the
-measurements MC1 and MC2 behind the chat are on `codex-cli 0.162.0-alpha.17.2`, MC2 recorded as a fail, which the
-chat's statement carries as its warning.
+넷 모두 v0.6.19-beta에서 만들었습니다. 팝업 본문을 눌렀을 때 가는 곳은 채팅 페이지에서 고르고, 채팅 뒤의 측정 MC1과 MC2는
+`codex-cli 0.162.0-alpha.17.2`에서 했으며 MC2는 실패로 기록되어 채팅의 설명이 그것을 경고로 답니다.
 
 ---
 
-## v0.6.20 — The rest of the advanced edition's last stage ✅
+## v0.6.20 — 고급판 마지막 단계의 나머지 ✅
 
-**Four pre-releases and a final that carries all of them. v0.6.20 carries the status light checked for every state, Arabic and Hebrew
-with every surface mirrored, #54 and #55, the Timeline dialog's columns, Python 3.14.10, and, in the advanced edition, usage and token
-analytics, push notices and the status feed, the 5-hour window started early, switching the account, #50's pictures, steer send mode,
-opening a conversation to send now and the follow-through view, an example for every capability, the advanced edition's own
-compatibility data, the Advanced features page in the maintainer's order, the pair audit's fixes, the power action after tasks you pick
-(Discussion #57) and the account switch's button ending with a Codex restart you agree to. The loopback API and remote control are
-v0.6.22; the code's preparation for Python 3.15 is v0.6.23, and the switch itself comes later.**
+**사전 릴리스 넷과 그것들을 모두 담은 최종판. v0.6.20은 모든 상태에 맞춘 상태등, 모든 화면을 뒤집어 제공하는 아랍어와 히브리어, #54와 #55, 타임라인 대화 상자의 열,
+Python 3.14.10을 담고, 고급판에는 사용량과 토큰 분석, 푸시 알림과 상태 피드, 5시간 창 일찍 시작, 계정 전환, #50의 그림, 조종(steer) 보내기 방식,
+열어서 지금 보내기와 끝까지 따라가기 보기, 모든 기능의 예시, 고급판 자신의 호환성 데이터, 관리자가 정한 순서의 고급 기능 페이지, 그리고 짝 점검의
+수정, 사람이 고른 작업 뒤의 전원 동작(Discussion #57), 그리고 사람이 동의하면 Codex를 다시 켜는 것으로 끝나는 계정 전환 단추를 담습니다. 루프백 API와
+원격 제어는 v0.6.22, 코드가 Python 3.15를 맞이할 준비는 v0.6.23이며 바꾸는 일 자체는 나중입니다.**
 
-On 2026-10-26 the maintainer released v0.6.19 as a final with what was built and moved what had been begun and what remained
-to a version of its own, v0.6.20, so that every later release moved back by one; and
-on 2026-10-31 it moved the loopback API and web view, remote control over Telegram and the read-only view of other PCs out of this version into
-a v0.6.21 of their own, with the switch to Python 3.15, and every later release one on again: the final Python audit is v0.6.22, the Rust core
-v0.6.23 and its audit v0.6.24. On 2026-11-02 it moved the switch to Python 3.15 on to v0.6.22, and the power action after tasks you
-pick (Discussion #57), promised for v0.6.21, into this release. On 2026-11-04 the maintainer made a hotfix final v0.6.21 and moved every release planned from there one on again, so the numbers in the sentences above are those of their dates: the loopback API and remote control are v0.6.22, the switch to Python 3.15 and the final Python audit v0.6.23, the Rust core v0.6.24 and its audit v0.6.25. As in v0.6.19, every capability here is the advanced edition's alone, off until
-a person turns it on, with a statement that names the standards it departs from; some rest on a measurement of the real
-Codex, and one that fails narrows the route, or becomes a warning the person confirms, and does not drop the capability.
+관리자가 2026-10-26에 v0.6.19를 만든 것까지 담은 최종판으로 내고, 시작했던 것과 남은 것을 따로 한 버전 v0.6.20으로 넘겨 그 뒤의 릴리스가 모두 하나씩 밀렸습니다.
+2026-10-31에는 127.0.0.1의 루프백 API와 웹 화면, Telegram을 통한 원격 제어, 다른 PC 읽기 전용 보기를 이 버전에서 빼 Python 3.15로 바꾸는 일과 함께 v0.6.21로
+따로 만들고, 그 뒤의 릴리스를 다시 하나씩 밀었습니다. Python 최종 감사는 v0.6.22, Rust 코어는 v0.6.23, 그 감사는 v0.6.24입니다. 2026-11-02에는
+Python 3.15로 바꾸기를 v0.6.22로 옮기고, v0.6.21에 약속했던 사람이 고른 작업 뒤의 전원 동작(Discussion #57)을 이 릴리스로 가져왔습니다. 2026-11-04에는 관리자가 #58의 핫픽스 최종판을 v0.6.21로 내고 계획했던 릴리스를 모두 하나씩 더 밀었으므로, 위 문장들의 번호는 그 날짜 당시의 것입니다. 루프백 API와 원격 제어는 v0.6.22, Python 3.15로 바꾸기와 Python 최종 감사는 v0.6.23, Rust 코어는 v0.6.24, 그 감사는 v0.6.25입니다. v0.6.19처럼 여기의 기능은 모두 고급판에만 있고, 사람이 켜기 전까지 꺼져 있으며,
+어느 기준에서 벗어나는지 밝히는 설명이 붙습니다. 몇몇은 실제 Codex에서 한 측정에 기대고, 측정이 실패하면 경로가 좁아지거나 사람이 확인하는 경고가 될 뿐, 기능이 빠지지는 않습니다.
 
-### v0.6.20-beta ✅ — Two small things the issues asked for (a pre-release)
+### v0.6.20-beta ✅ — 이슈에서 요청받은 작은 두 가지(사전 릴리스)
 
-The maintainer asked on 2026-10-28 for a quick pre-release with two small parts, ahead of the rest:
-[#54](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/54), in both editions - a conversation an agent made is taken up as the person's own when the failed
-turn was started from the input box (Codex records it as `turn_attribution.turn_trigger` = `composer`, measured on
-codex-cli 0.164), and only then; and, in the advanced edition, *Find a conversation...* beside the conversation pickers,
-the searchable list of a person's own conversations that [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50) asked for. #50's image attachments, steer send mode and
-follow-through view stay with the rest of v0.6.20.
+관리자가 2026-10-28에 작은 두 부분을 나머지보다 먼저 담은 빠른 사전 릴리스를 요청했습니다. 두 판 모두에서
+[#54](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/54) - 에이전트가 만든 대화도 실패한 턴이 입력창에서 시작되었을 때(Codex가 `turn_attribution.turn_trigger` = `composer`로
+적으며, codex-cli 0.164에서 측정), 그리고 그때만 사람의 대화로 복구합니다. 고급판에서는 [#50](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/50)이 요청한, 사람의 대화를 찾을 수
+있는 목록인 *대화 찾기...*를 대화 선택 옆에 둡니다. #50의 이미지 첨부, 조종(steer) 보내기 방식, 끝까지 따라가는 보기는 v0.6.20의 나머지와 함께 남습니다.
 
-### v0.6.20-beta.2 ✅ — The tray reuses the open window, status lights for work in progress, lists on cards (a pre-release)
+### v0.6.20-beta.2 ✅ — 열린 창을 다시 쓰는 알림 영역, 진행 중인 작업의 상태등, 카드 위의 목록(사전 릴리스)
 
-[#55](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/55)'s window reuse from the notification area (both editions); the status light's first slices of the maintainer's
-audit of 2026-10-26 (an action in progress, a chat message on its way); every dialog's list on History's card; the design help line
-naming the neumorphic design; and, in the advanced edition, a click on a notice opening Codex in place of the Open Codex button.
+[#55](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/55)가 요청한 알림 영역의 창 다시 쓰기(두 판 모두), 2026-10-26 관리자가 요청한 상태등 점검의 첫 부분(진행 중인 동작, 가는 중인
+채팅 메시지), 모든 대화 상자 목록을 기록의 카드 위에, 뉴모피즘 디자인을 말하는 디자인 도움말, 그리고 고급판에서 Codex 열기 단추 대신 알림을
+누르면 Codex가 열리는 것입니다.
 
-### v0.6.20-beta.3 ✅ — A status light for every state, Arabic and Hebrew, and most of the advanced edition's list (a pre-release)
+### v0.6.20-beta.3 ✅ — 모든 상태에 맞춘 상태등, 아랍어와 히브리어, 그리고 고급판 목록의 대부분(사전 릴리스)
 
-Both editions: the status light checked for every state (the maintainer's amended J14 of 2026-10-29), the Dashboard reopened after a Repair on the
-page it showed, Arabic and Hebrew offered with every surface mirrored, and the README's motions made longer. The advanced edition: usage and
-token analytics, push notices and the status feed through one courier, starting the 5-hour window early, switching the account, the Stop hook's
-continuation (built, and hidden because its measurement failed), #50's pictures, steer send mode, opening a conversation to send now and follow-through view,
-and a before and after for every capability.
+두 판 모두: 모든 상태에 맞춰 점검한 상태등(2026-10-29 관리자가 고친 J14), 복구 뒤 보던 페이지로 다시 열리는 대시보드, 모든 화면을 뒤집어 제공하는 아랍어와
+히브리어, 더 길어진 README의 동영상. 고급판: 사용량과 토큰 분석, 하나의 배달 프로세스를 거치는 푸시 알림과 상태 피드, 5시간 창 일찍 시작,
+계정 전환, Stop 훅 이어가기(만들어 두었지만 측정이 실패해서 숨김), #50의 그림, 조종(steer) 보내기 방식, 열어서 지금 보내기, 끝까지 따라가기 보기, 그리고
+모든 기능의 전과 후입니다.
 
-### v0.6.20-beta.4 ✅ — Python 3.14.10, a source run under the newest Python (taken back in the final), and the advanced edition's own compatibility data (a pre-release)
+### v0.6.20-beta.4 ✅ — Python 3.14.10, 가장 새로운 Python으로 도는 소스 실행(최종판에서 거둠), 그리고 고급판 자신의 호환성 데이터(사전 릴리스)
 
-Both editions: Python 3.14.10 bundled, a run from source going on under the newest Python installed (the maintainer, 2026-10-30), and the
-Timeline dialog's columns measured in the window's own font. The advanced edition: its own compatibility data, and community reports that
-can ask to be credited and carry its own outcomes (the reporter's next release offers the choice). The source run under the newest Python was
-the maintainer's request of 2026-10-30 and is taken back in the final: the request had been about the CI, not about the product choosing an
-interpreter.
+두 판 모두: 담는 Python 3.14.10, 설치된 가장 새로운 Python으로 이어가는 소스 실행(관리자, 2026-10-30), 창 자신의 글꼴로 잰 타임라인 대화 상자의
+열. 고급판: 자신의 호환성 데이터, 그리고 이름을 올려 달라고 요청하고 고급판 자신의 결과를 담을 수 있는 커뮤니티 보고(선택은 보고기의 다음
+릴리스가 제안합니다). 가장 새로운 Python으로 도는 소스 실행은 관리자의 2026-10-30 요청이었고 최종판에서 거두어들입니다. 그 요청은 제품이 인터프리터를
+고르는 일이 아니라 CI에 관한 것이었습니다.
 
-### v0.6.20 ✅ — The final: what came after the fourth pre-release
+### v0.6.20 ✅ — 최종판: 네 번째 사전 릴리스 뒤에 들어온 것
 
-The final's changelog entry tells the whole line, every item of the four pre-releases in the form it has now; what reached it after
-v0.6.20-beta.4 is this. In both editions: a run from source goes on under the Python that started it, as before beta.4, and doctor
-no longer prints that Python's line; the CI runs every non-live test on Python 3.13, 3.14 and 3.15, all three blocking, each on the newest
-release of its line, and the main-tree job and the release workflow run the bundled Python 3.14.10, pinned until it is moved on purpose;
-every picture of the window is the window's own size on a screen smaller than the window. In the advanced edition: the Advanced features page
-in the order the maintainer approved on 2026-10-31; the pair audit's two fixes (a conversation already on Codex's default model is left to the
-headless route, and the 5-hour window started early is counted per account) and its holds; the wake for a reset also wakes the PC for the
-early 5-hour window; two recovery records that waited for good are cancelled; the measurements MB and M4 of 2026-10-31, which fail, so
-Codex's own retry settings and the continuation inside the turn stay hidden; and the reporter's release 1.5.4, which offers the credit.
+최종판의 변경 이력은 네 사전 릴리스의 모든 항목을 지금의 모습으로 말합니다. v0.6.20-beta.4 뒤에 들어온 것은 이렇습니다. 두 판 모두: 소스 실행은 beta.4 이전처럼
+시작한 Python으로 이어가고 doctor는 그 Python의 줄을 더 이상 출력하지 않습니다. CI는 라이브가 아닌 모든 테스트를 Python 3.13, 3.14, 3.15에서 돌리며 셋 모두 실패하면 막고
+각각 자기 줄의 가장 새 릴리스에서 돌고, 메인 트리 작업과 릴리스 워크플로는 담은 Python 3.14.10으로 돌며 일부러 옮기기 전까지 고정됩니다. 창의 모든 그림은 창보다 작은 화면에서도
+창 자신의 크기입니다. 고급판: 관리자가 2026-10-31에 승인한 순서의 고급 기능 페이지, 짝 점검의 수정 둘(이미 Codex 기본 모델에 있는 대화는 헤드리스
+경로에 맡기고, 일찍 시작한 5시간 창은 계정마다 셈)과 그 점검이 지키는 것들, 재설정 때 PC 깨우기가 5시간 창 일찍 시작에도 PC를 깨우는 것, 영영 기다리던
+복구 기록 둘의 취소, 실패한 2026-10-31의 측정 MB와 M4 때문에 Codex 자신의 재시도 설정과 턴 안에서 이어서 하기가 숨겨진 채 남는 것, 그리고 이름을 올리는 선택을 묻는 보고기의 릴리스 1.5.4입니다.
 
-### Around recovery
+### 복구 둘레의 기능
 
-- starting the 5-hour window early, at times a person picks or right after a reset, so that its reset comes sooner (the maintainer,
-  2026-10-28; measurement MANCHOR),
-- usage and token analytics (the live usage meter and the wrap-up near a limit are v0.6.16's; reset credits
-  are v0.6.14's, used at the limit a person picks),
-- a provider status feed and push notifications - ntfy, a webhook, Telegram, e-mail - through one
-  courier process, the advanced edition's only outbound network code,
-- switching the active Codex account on the person's command (measurement MA).
+- 사람이 고른 시각이나 초기화 직후에 5시간 창을 일찍 시작해 그 초기화가 더 빨리 오게 하기(관리자, 2026-10-28; 측정 MANCHOR)
+- 사용량과 토큰 분석(실시간 사용량 미터와 한도 가까이에서의 마무리는 v0.6.16의 것이고, 재설정 크레딧은 v0.6.14의
+  것으로 사람이 고른 한도에서 씁니다)
+- 서비스 상태 피드와 푸시 알림(ntfy, 웹훅, Telegram, 이메일). 고급판에서 바깥으로 나가는 유일한 네트워크 코드인
+  배달 프로세스 하나를 거쳐서
+- 사람의 명령에 따른 Codex 계정 전환(측정 MA)
 
-### Compatibility data for the advanced edition
+### 고급판의 호환성 데이터
 
-- verdicts for each Codex engine, published by the admin program from the maintainer's records of the
-  measurements, in a file of its own for the advanced edition, so the validators of older releases are not
-  touched; installed advanced editions fetch it,
-- the reporter counts the advanced edition's outcomes as "reported" and never raises a verdict.
+- Codex 엔진마다의 판정을, 관리자 프로그램이 관리자의 측정 기록으로 고급판만의 별도 파일에 공개합니다. 옛 릴리스의
+  검증기를 건드리지 않으며, 설치된 고급판이 그것을 가져옵니다
+- 보고 프로그램은 고급판의 결과를 "보고됨"으로 세고, 판정을 올리지는 않습니다
 
-### Also moved here
+### 이리 함께 옮긴 것
 
-- **A continuation inside the turn, through a Codex Stop hook**, from v0.6.16's list of other routes. It is built and stays in the
-  product, hidden, because its measurement failed: M4 found that Codex runs a plugin's Stop hook after a turn that completed but not after one
-  that failed, which is the case it needs - on `codex-cli 0.166.0-alpha.5.1` (2026-10-31), and on `codex-cli 0.162.0-alpha.17.2`
-  (2026-10-10) with no Stop-hook plugin yet. It is offered only once a Codex runs Stop hooks after failed turns and M4 and M4B pass.
-- **Arabic and Hebrew**, translated and held since v0.6.11-beta, offered once the window is mirrored
-  for right-to-left.
+- **Codex Stop 훅을 거쳐 턴 안에서 이어 가기.** v0.6.16의 다른 경로 목록에서 옮겼습니다. 만들어져 제품 안에 있지만 측정이 실패해서 숨겨져 있습니다.
+  측정 M4에서 Codex가 끝난 턴 뒤에는 플러그인의 Stop 훅을 실행하지만 이 기능에 필요한 실패한 턴 뒤에는 실행하지 않는 것을 `codex-cli 0.166.0-alpha.5.1`(2026-10-31)에서
+  확인했고, `codex-cli 0.162.0-alpha.17.2`(2026-10-10)에서는 Stop 훅 플러그인이 아직 없었습니다. Codex가 실패한 턴 뒤에도 Stop 훅을 실행하고 M4와 M4B가 통과해야 내놓습니다.
+- **아랍어와 히브리어.** v0.6.11-beta부터 번역해 두고 보류한 두 언어로, 창을 오른쪽에서 왼쪽으로 읽는 배치로
+  바꾸고 나면 내놓습니다.
 
-### An example for every capability
+### 모든 기능의 예시
 
-- before and after for every advanced capability, which the maintainer chose on 2026-10-29 to keep in the app itself: the Advanced
-  features page draws them with its own code (*See an example...* on each capability), with a test that none is missing. The maintainer
-  asked for them on 2026-10-24 for the v0.6.19 final; the work begun then goes on here.
+- 모든 고급 기능의 전과 후를, 관리자가 2026-10-29에 고른 대로 앱 안에 둡니다. 고급 기능 페이지가 자기 코드로 그리며(기능마다 *예시 보기...*),
+  하나도 빠지지 않았는지 보는 테스트가 있습니다. 관리자가 2026-10-24에 v0.6.19 최종판에 맞춰 요청했고, 그때 시작한 일이 여기서 이어집니다.
 
 ---
 
-## v0.6.21 — Recoveries when the Codex app runs its engine from its own package ✅
+## v0.6.21 — Codex 앱이 자기 패키지에서 엔진을 실행하는 PC에서의 복구 ✅
 
-A hotfix final for [#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58), in both editions, and nothing else. On a PC where the Codex app runs its engine
-from its own package instead of `%LOCALAPPDATA%\OpenAI\Codex\bin`, every recovery waited, saying the app was not running, with all
-compatibility checks passing; an engine now counts as official in that folder or when it carries OpenAI's valid signature, which
-Windows checks on this PC with no network (see the changelog). On 2026-11-04 the maintainer chose to release it as v0.6.21 and to move what
-had been planned as v0.6.21 one on, every later release with it: the loopback API and remote control are v0.6.22, the switch to Python 3.15
-and the final Python audit v0.6.23, the Rust core v0.6.24 and its audit v0.6.25.
-
----
-
-## v0.6.22 — The loopback API and remote control ✅
-
-On 2026-11-04 the maintainer chose a hotfix final for [#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58) as v0.6.21, and this version, which had been planned as v0.6.21,
-became v0.6.22, every later release one on again. The next paragraph keeps the numbers of 2026-10-31 and 2026-11-02, as they were then.
-
-On 2026-10-31 the maintainer moved two things into a version of their own, and the final Python audit, as it was, to v0.6.22 with every later
-release one on: what v0.6.20 had planned of the advanced edition's network surfaces (W2), and the switch to Python 3.15, which it moved on
-to v0.6.22 on 2026-11-02. As in v0.6.20,
-every capability here is the advanced edition's alone, off until a person turns it on, with a statement that names the standards it departs from.
-
-### v0.6.22-beta ✅ — The #58 follow-up, a Desktop shortcut, the audits' fixes, and the advanced edition's automatic switch, check and ceilings (a pre-release)
-
-The first pre-release of v0.6.22, under the plan the maintainer confirmed on 2026-11-05 (the plan for v0.6.22 to v0.6.25, in stages). In both
-editions: when the app is open and its server cannot be matched, a recovery says so plainly and the compatibility check covers it
-([#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58)'s follow-up); the setup window's Desktop shortcut box, off by default, which Repair and updates keep and uninstall removes; a
-change to the standard edition keeps the saved sign-ins unused and offers a box, off by default, to delete them; the core audit's
-fixes and the installer audit's thirteen; the Dashboard's bridge answering while a one-shot fallback runs. In the advanced edition:
-the automatic account switch, offered now that its two measurements passed, with a statement that quotes OpenAI's Terms of Use and a
-bound of ten switches in any 24 hours; Codex's own retry settings, which stay hidden because their measurement failed; the automatic
-compatibility check; the ceilings raised as the maintainer's table set them; the advanced audit's fixes; and the chat that keeps what is
-typed. The loopback API and its web view, remote control over Telegram and a view of other PCs came in v0.6.22-beta.2, and the final
-re-measures everything on the Codex then in force, with the advanced edition's compatibility skill and the first data published with it.
-
-### v0.6.22-beta.2 ✅ — The Desktop shortcut on the Finish page, and the advanced edition's loopback API, Telegram remote control and view of other PCs (a pre-release)
-
-The second pre-release of v0.6.22 and the last before its final. In both editions: the setup window's Desktop shortcut box moves to the
-Finish page, where a tick makes the shortcut and clearing it removes ours. In the advanced edition, each off until a person turns it on:
-the loopback API and its web view on 127.0.0.1, with the actions to pause and cancel and the choice to answer on the local network; remote
-control over Telegram, with the continue-and-lift-a-pause choice; a read-only view of other PCs through a folder the person syncs, which
-may be a network share; and a goal continuation that answers a usage-limit reset the watcher verified no longer counting toward its
-ceiling for one conversation ([#59](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/59)). Everything planned for
-v0.6.22 is now in a pre-release, and the final follows.
-
-### v0.6.22 ✅ — The final: what came after the second pre-release
-
-The final's changelog entry tells the whole line, every item of the two pre-releases in the form it has now; what reached it after
-v0.6.22-beta.2 is this. In both editions: core's reader of Codex's App Server answers no longer stops at a line over a megabyte, and an
-answer too large to keep is marked oversize for its request. In the advanced edition: Turn on keeps a capability on unless its *Keep it
-on* switch, on by default, is turned off; Start with Codex says it starts the watcher when a conversation is opened; a scheduled message
-holds ten pictures of 20 MB each and the editor says how many copies the product keeps; every advanced measurement was made again on
-codex-cli 0.167.0-alpha.3.2 - steering the running turn and the token analytics pass, waking this PC for a reset fails on the PC it was
-measured on - with the advanced compatibility data that covers it; and the automatic account switch's words add what a first start as an
-account never used on this PC shows.
-
-### The loopback API, remote control and a view of other PCs (v0.6.22-beta.2)
-
-- a loopback API and web view on 127.0.0.1,
-- remote control over Telegram,
-- a read-only view of other PCs through a folder the person syncs.
+[#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58)의 핫픽스 최종판이며, 두 판 모두에 해당하고 그 밖의 것은 담지 않습니다. Codex 앱이 `%LOCALAPPDATA%\OpenAI\Codex\bin` 대신
+자기 패키지에서 엔진을 실행하는 PC에서는 호환성 검사가 모두 통과하는데도 모든 복구가 앱이 실행 중이 아니라고 말하며 기다렸습니다. 이제 엔진은
+그 폴더에 있거나 OpenAI의 유효한 서명이 있으면 공식으로 칩니다. 서명은 Windows가 이 PC에서 네트워크 없이 확인합니다(변경 이력 참고).
+관리자가 2026-11-04에 이것을 v0.6.21로 내기로 하고, v0.6.21로 계획했던 것을 한 릴리스씩 뒤로 밀었습니다. 그 뒤의 릴리스도 모두 함께 밀렸습니다.
+루프백 API와 원격 제어는 v0.6.22, Python 3.15로 바꾸기와 Python 최종 감사는 v0.6.23, Rust 코어는 v0.6.24, 그 감사는 v0.6.25입니다.
 
 ---
 
-## v0.6.23 — The Python audit in two rounds, both editions, with the code ready for Python 3.15
+## v0.6.22 — 루프백 API와 원격 제어 ✅
 
-v0.6.23 is two rounds of audits over the whole repository, both editions, before the Rust migration. It comes after v0.6.16,
-v0.6.18, v0.6.19, v0.6.20, v0.6.21 and v0.6.22 so that the last features written in Python - the rest of the advanced edition - are audited
-with the rest. On 2026-11-11 the maintainer chose to release it as it was and to do the second round in the next version; on 2026-11-12 they decided
-that v0.6.23 carries the whole second round, and that v0.6.24 is a third round of audits that checks everything again - the last
-Python release and the Python reference implementation the Rust migration reproduces.
+관리자가 2026-11-04에 [#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58)의 핫픽스 최종판을 v0.6.21로 내기로 하면서, v0.6.21로 계획했던 이 버전은 v0.6.22가 되었고 그 뒤의 릴리스도 다시 하나씩 밀렸습니다.
+다음 문단은 2026-10-31과 2026-11-02의 번호를 그때 그대로 적은 것입니다.
 
-v0.6.23 is the first comprehensive audit of the Python implementation, in both editions, and the second round over its finished code.
+관리자가 2026-10-31에 두 가지를 한 버전으로 묶어 따로 만들고, Python 최종 감사는 그대로 v0.6.22로 옮기면서 그 뒤의 릴리스를 모두 하나씩 밀었습니다.
+v0.6.20이 계획했던 고급판의 네트워크 기능(W2)과 Python 3.15로 바꾸는 일이며, Python 3.15는 2026-11-02에 v0.6.22로 옮겼습니다. v0.6.20처럼 여기의 기능은 모두 고급판에만 있고, 사람이 켜기 전까지
+꺼져 있으며, 어느 기준에서 벗어나는지 밝히는 설명이 붙습니다.
 
-The switch of the bundled Python to 3.15 is no longer in it. The maintainer moved it out on 2026-11-10, to a later version once CPython
-3.15.3 is out - to v0.6.24 if it is out by then (the maintainer, 2026-11-11); the code's preparation for 3.15 stays here (below), and the bundled Python stays 3.14.10 in v0.6.23.
+### v0.6.22-beta ✅ — #58의 후속, 바탕 화면 바로 가기, 감사의 수정, 그리고 고급판의 자동 전환·확인·상한(사전 릴리스)
 
-Right after the final v0.6.26 is published and verified, the last Python version is kept as a repository of its own - its
-history and tags up to v0.6.26 - before the Rust core replaces it (the maintainer, 2026-10-24; the number it carries has moved on with each renumber since, to v0.6.23 on 2026-11-04, to v0.6.24 on 2026-11-11 to v0.6.25 on 2026-11-18 and to v0.6.26 on 2026-11-21).
+v0.6.22의 첫 사전 릴리스이며, 관리자가 2026-11-05에 확정한 계획(v0.6.22부터 v0.6.25까지를 단계별로 나눈 것)을 따릅니다. 두 판 모두에서: 앱이 열려 있는데 그 서버를
+맞출 수 없으면 복구가 그렇게 분명히 말하고 호환성 검사가 그것을 다룹니다([#58](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/58)의 후속). 설치 창의 바탕 화면 바로 가기
+체크 상자는 기본이 꺼짐이고 복구와 업데이트가 그것을 유지하며 제거가 지웁니다. 표준판으로 바꾸면 저장된 로그인은 쓰이지 않은 채 남고, 기본이 꺼진 체크 상자로 지울 수
+있습니다. 핵심 감사의 수정과 설치 프로그램 감사의 열세 가지, 단발 대체 호출이 도는 동안에도 답하는 대시보드의 브리지가 들어 있습니다. 고급판에서는: 두 측정이 통과하여
+이제 제공되는 자동 계정 전환(설명이 OpenAI의 이용 약관을 인용하고 24시간 중 열 번까지로 제한), 측정이 실패하여 숨겨 둔 Codex 자신의 재시도 설정, 자동 호환성 확인, 관리자의 표대로
+높아진 상한, 고급판 감사의 수정, 입력한 것을 유지하는 채팅입니다. 루프백 API와 그 웹 화면, Telegram 원격 제어, 다른 PC 보기는 v0.6.22-beta.2에 들어왔고, 최종판은 그때의 Codex에서 모든 것을 다시
+측정하고 고급판의 호환성 스킬과 그것으로 처음 게시하는 데이터를 담습니다.
 
-Unlike v0.6.10-alpha's refactoring, it is intentionally a broad bug hunt.
+### v0.6.22-beta.2 ✅ — 마침 페이지의 바탕 화면 바로 가기, 그리고 고급판의 루프백 API, Telegram 원격 제어, 다른 PC 보기(사전 릴리스)
 
-Expected areas include:
+v0.6.22의 두 번째 사전 릴리스이며 최종판 앞의 마지막입니다. 두 판 모두에서: 설치 창의 바탕 화면 바로 가기 상자가 마침 페이지로 옮겨, 체크하면 바로 가기를 만들고 비우면 우리 것을
+지웁니다. 고급판에서는 모두 사람이 켜기 전까지 꺼진 채로: 127.0.0.1의 루프백 API와 그 웹 화면(일시 중지와 취소 동작, 지역 네트워크에서 답하는 선택 포함), Telegram 원격 제어(이어가기와
+일시 중지 해제 선택 포함), 사람이 동기화하는 폴더 - 네트워크 공유여도 됩니다 - 를 통한 다른 PC 읽기 전용 보기, 그리고 워처가 확인한 사용량 한도 초기화에 답하는 목표 이어서 하기가 더 이상
+한 대화의 상한에 들어가지 않는 것([#59](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/59))입니다. v0.6.22에 계획한 것은 이제 모두 사전 릴리스에 들어 있고, 다음은 최종판입니다.
 
-- a design audit (the maintainer, 2026-10-28): every window, dialog, page, popup, setup window and panel surface checked for anything
-  not drawn in the one neumorphic design - cards on grounds, lifts, radii, soft controls, the soft scroll bar - each fixed through
-  one shared helper, with a check that finds new ones,
-- state machine behavior,
-- race conditions and concurrency,
-- retry and recovery-chain accounting,
-- SQLite and schema migration,
-- crash and restart behavior,
-- installer / update / repair / uninstall,
-- MCP / Tray / Dashboard / CLI,
-- Windows process lifecycle,
-- sleep / resume,
-- malformed, stale, or corrupted state,
-- fault injection,
-- real Codex integration,
-- Advanced / Experimental recovery paths: every capability of v0.6.11, v0.6.14, v0.6.16, v0.6.18, v0.6.19, v0.6.20 and v0.6.22, each with its
-  warnings, tripwires and ceilings,
-- responsiveness, in every language: whatever lag v0.6.9 left,
-- both editions, and that the standard one still holds none of the advanced code,
-- every document, in both languages, read against the code as it is: wrong or stale claims, links,
-  versions and contradictions, and the translations polished.
+### v0.6.22 ✅ — 최종판: 두 번째 사전 릴리스 뒤에 들어온 것
 
-Confirmed bugs should receive regression tests.
+최종판의 변경 이력 항목은 두 사전 릴리스의 모든 항목을 지금의 모습으로 말합니다. v0.6.22-beta.2 뒤에 들어온 것은 이렇습니다. 두 판 모두에서: Codex App Server의 답을
+읽는 핵심의 읽기가 1메가바이트가 넘는 줄에서 더는 멈추지 않으며, 너무 커서 담을 수 없는 답은 그 요청에 '너무 큼'으로 표시됩니다. 고급판에서는: 켜기가 *켜 둔 채로 두기*
+스위치(기본값 켜짐)를 끄지 않는 한 기능을 켜 둔 채로 두고, Codex와 함께 시작이 대화를 열 때 워처를 시작한다고 말하며, 예약 메시지가 장당 20 MB까지의 그림을 열 장까지
+담고 편집기가 제품이 보관하는 사본이 몇 개인지 말하며, 고급판의 모든 측정을 codex-cli 0.167.0-alpha.3.2에서 다시 했습니다 - 실행 중인 턴 조정과 토큰 분석은 통과하고,
+재설정 시각에 이 PC 깨우기는 측정한 PC에서 실패합니다 - 그것을 다루는 고급판 호환성 데이터와 함께, 그리고 자동 계정 전환의 설명이 이 PC에서 쓴 적 없는 계정으로의
+처음 시작이 무엇을 보여 주는지 덧붙입니다.
 
-The resulting behavior, with the second round's and the third's, becomes the:
+### 루프백 API, 원격 제어, 다른 PC 보기(v0.6.22-beta.2)
 
-> **final Python reference implementation**
-
-for the Rust migration.
-
-### Ready for Python 3.15, and the switch itself later
-
-The switch to Python 3.15 was moved here by the maintainer on 2026-11-02 from what was then planned as v0.6.21; the version that carried it was v0.6.23 from 2026-11-04.
-On 2026-11-10 the maintainer moved the switch itself out of v0.6.23: the bundled Python stays 3.14.10 here, and the move to the newest 3.15.x waits
-for CPython 3.15.3 and a later version of this program. Python 3.15 is already a blocking lane of the CI, and runs the newest 3.15 release
-there is (the maintainer, 2026-10-31). What stays in v0.6.23 is the preparation, as the plan of 2026-10-30 laid it out, tried against 3.15.2:
-
-- the UTF-8 default (PEP 686) audited: every file and subprocess text call names its encoding, so it means the same on 3.13, 3.14 and 3.15 (what a
-  locale's encoding, cp949 here, read before), and a test finds a new one that does not,
-- the removed and deprecated APIs checked against all of the source, tests and scripts, also the paths no test reaches, and a test that keeps them out,
-- lazy imports (PEP 810) behind one switch, `-X lazy_imports=all` on the bundled runtime's launches only, off in v0.6.23: the cold starts were measured on 3.15.2
-  with and without it, and the day's checklist says to turn it on in a beta, not a final,
-- a script that samples a source-run watcher or bridge with the new sampling profiler, for the window's lag and the CPU work, not shipped,
-- one section of the development guide that lists what changes on the day the bundled Python moves, and a tool that derives the trimmed runtime's list for any version,
-- the advanced edition's *Run on another Python version*: 3.13, 3.14 or 3.15 (a preview), the newest of each, for a person who wants it sooner,
-- the minimum for a run from source stays 3.13, so no 3.15-only syntax is shipped; not now: `lazy import` statements, `frozendict`, `sentinel`.
-
-The switch itself - the newest 3.15.x bundled (3.15.3 or newer), its version and SHA-256 pinned, remote debugging off as now - is the day that checklist describes.
-
-### v0.6.23-beta ✅ — Smaller archives, controls that glide, higher limits, the code ready for Python 3.15 and the advanced edition's Python choice (a pre-release)
-
-The first pre-release of v0.6.23. In both editions: the archives are more than a quarter smaller (17.6 to 12.4 MB for the standard edition, 19.4 to 14.3 MB for the
-advanced) because the release leaves out the README-only pictures and the development tools and trims the bundled Python to what the product can reach; buttons, switches, check boxes,
-drop-downs, tabs, list rows, menus and the status light glide between their states; the Dashboard's Start watcher waits 45 seconds and the watcher waits 300 seconds to see a
-continuation delivered; Retry now and the watcher stop for the same four reasons; the list of releases may be 8 MiB; the code is ready for 3.15; and the standards page was reworded
-at the maintainer's word. In the advanced edition: *Run on another Python version*; fifty scheduled messages and fifty reset messages, a series that runs as many times as picked, a message of 30,000 characters
-and admitted failures taken up within six hours; and a start of the 5-hour window that tries again after a failed read. The final follows.
-
-### v0.6.23-beta.2 ✅ — Four more languages and pages that open quickly the first time (a pre-release)
-
-The second pre-release of v0.6.23, in both editions: Persian, Czech, Hungarian and Thai are offered, twenty-two languages in all, Persian written right to left and
-Thai drawn in the face Windows sets it in; a page opens in about a tenth of a second the first time its tab is pressed, because the pages are made ready while the window
-is idle; and the setup program's Finish page keeps a shortcut that is already on the desktop. The final follows.
-
-### v0.6.23 ✅ — The final: what came after the second pre-release
-
-The final of the line, in both editions: the notification-area icon's menu gains *Open the popup*, right after *Open Dashboard*, which opens the popup as a left click on the icon does;
-and the popup's menu for a waiting task offers what the Dashboard's Pending menu offers - *Message for this conversation...*, *Add words for this time...* or *Change words for this time...*
-and *Remove words for this time*, the writing ones opening the Dashboard on its Pending page with that task's own dialog. On 2026-11-11 the maintainer decided to release v0.6.23 at that point and to do the second
-round of audits in the next version, so the numbers after it moved on: the Rust core is v0.6.25 and its audit v0.6.26. On 2026-11-12 the maintainer decided that v0.6.23 carries the whole
-second round of audits, over the finished code of both editions, and that v0.6.24 is a third round that checks everything again; the numbers after it stand. On 2026-11-18 the maintainer made the third round a release of its own, v0.6.25, and moved the
-Rust core on to v0.6.26 and its audit to v0.6.27, so the numbers in the sentences above are those of their dates. On 2026-11-21 the maintainer made v0.6.25 a hotfix final for [#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67) and moved the third round on to v0.6.26 and the Rust core to v0.6.27: v0.6.26 is the last Python release, and the Rust core is v0.6.27.
-
+- 127.0.0.1의 루프백 API와 웹 화면
+- Telegram을 통한 원격 제어
+- 사람이 동기화하는 폴더를 통한 다른 PC 읽기 전용 보기
 
 ---
 
-## v0.6.24 — The window's own look, the usage shown as what is left, and a setup window with something on every page
+## v0.6.23 — Python 감사 두 라운드, 두 판 모두, 그리고 Python 3.15를 맞이할 준비가 된 코드
 
-On 2026-11-11 the maintainer chose to release v0.6.23 once the tray's *Open the popup* and the popup's task menu were done, and to do the second round of audits in the next version; on 2026-11-12 they decided
-that v0.6.23 carries the whole second round and that v0.6.24 is a third round that checks everything again, over the finished code of both editions. On 2026-11-18 the maintainer moved that third round, the optical audit
-included, and the review of what moves from the advanced edition to the standard one on to v0.6.25, and released v0.6.24 as the line that gave both editions their window's own look.
+v0.6.23은 Rust 이전에 앞서 저장소 전체를 두 판 모두 감사하는 두 라운드입니다. v0.6.16, v0.6.18, v0.6.19, v0.6.20, v0.6.21, v0.6.22 뒤에 오는 까닭은,
+Python으로 쓰는 마지막 기능인 고급판의 나머지까지 함께 감사하려는 것입니다. 관리자가 2026-11-11에 이것을 그때의 모습대로 내고 두 번째 라운드는 다음 버전에서 하기로 했다가, 2026-11-12에 v0.6.23이 두 번째 라운드 전체를 맡고
+v0.6.24는 모든 것을 다시 확인하는 세 번째 감사 라운드이자 마지막 Python 릴리스이며 Rust 이전이 그대로 재현할 Python 참조 구현이 되도록 하기로 했습니다.
 
-What v0.6.24 carries, in both editions:
+v0.6.23은 두 판 모두에 걸쳐 Python 구현을 처음으로 종합 감사하는 릴리스이며, 완성된 코드에 대한 두 번째 라운드이기도 합니다.
 
-- a window and dialogs with no Windows title bar, squircle corners everywhere in Soft, the Dashboard's own outer corner among them, and the Dashboard at 1000 x 618 with the version in a pill that is never hidden,
-- dialogs as one card under their title, with their own fade, and a Dashboard that shows its pages whole and says it is at work while it reopens,
-- the tray icon's hover card and popup, a text box's own right-click menu, and the popup's motion picture starting at the taskbar's end,
-- the at-a-glance surfaces showing what is left of a usage window,
-- a setup window of 600 x 600 with its pages filled: what the program does, the steps of the run and what is installed,
-- every release titled, with its aim and its kind.
+함께 제공되는 Python을 3.15로 바꾸는 일은 더 이상 이 안에 없습니다. 관리자가 2026-11-10에 그것을 CPython 3.15.3이 나온 뒤의 이후 버전으로 옮겼고, 그때 나와 있으면 v0.6.24입니다(관리자, 2026-11-11). 코드가 3.15를 맞이할 준비는 여기에 남으며(아래), 함께 제공되는 Python은 v0.6.23에서도 3.14.10입니다.
 
-The switch of the bundled Python to 3.15 did not happen in v0.6.24: CPython 3.15.3 is not out, so the bundle stays 3.14.10 and the code stays ready for it.
+최종 v0.6.26이 나와 확인된 직후, Rust 코어가 그것을 대체하기 전에 마지막 Python 버전을 - v0.6.26까지의 기록과 태그를 담아 - 따로 저장소 하나로 남겨 둡니다(관리자, 2026-10-24. 이 번호는 그 뒤의 번호 조정마다 밀려 2026-11-04에 v0.6.23이, 2026-11-11에 v0.6.24가, 2026-11-18에 v0.6.25가, 2026-11-21에 v0.6.26이 되었습니다).
 
-The third round is v0.6.26's now, and so is the last Python version's repository of its own, as below.
+v0.6.10-alpha의 리팩터링과 달리 이 릴리스는 일부러 넓게 버그를 찾습니다.
 
-### v0.6.24-beta ✅ — The window's new look and a quicker return after an update (a pre-release)
+살펴볼 영역은 다음과 같습니다.
 
-The first pre-release of v0.6.24. In both editions: the window and its dialogs have no Windows title bar, their minimise, maximise and close buttons are line glyphs in the first card; Soft's rounded things have squircle corners, the Dashboard window's own outer corner among them; the tray icon's popup is its card alone with a float shadow; hovering the icon shows a card with the state and the usage bars; a text box's right-click menu is drawn in the window's design; a notification card fading shows no dark band; the Dashboard answers within a few seconds after an update, and an update starts only a watcher that ended unexpectedly in this sign-in. In the advanced edition: the 5-hour window's one near-zero request starts none of the person's programs, and the Korean wording of its pages was read key by key. The third round's audits follow.
+- 디자인 점검(관리자, 2026-10-28): 모든 창, 대화 상자, 페이지, 팝업, 설치 창, 패널에서 하나의 뉴모피즘 디자인으로 그려지지 않은 것 - 바탕 위의
+  카드, 그림자, 둥근 모서리, 부드러운 컨트롤, 부드러운 스크롤바 - 을 모두 찾아, 각각 공용 함수 하나로 고치고 새로 생기는 것을 찾는 검사를 둡니다
+- 상태 기계 동작
+- 경합 조건과 동시성
+- 재시도와 연쇄 복구 횟수 계산
+- SQLite와 스키마 마이그레이션
+- 충돌과 재시작 때의 동작
+- 설치 / 업데이트 / 복구 / 제거
+- MCP / 알림 영역 / 대시보드 / CLI
+- Windows 프로세스 수명 주기
+- 절전 / 절전 해제
+- 형식이 잘못되었거나, 낡았거나, 손상된 상태
+- 결함 주입
+- 실제 Codex와의 연동
+- 고급 / 실험적 복구 경로: v0.6.11, v0.6.14, v0.6.16, v0.6.18, v0.6.19, v0.6.20, v0.6.22의 모든 기능, 저마다의 경고와 차단 장치와 상한까지
+- 모든 언어에서의 반응성: v0.6.9가 남긴 렉이 있다면 그것
+- 두 판 모두, 그리고 표준판에 여전히 고급 코드가 하나도 없는지
+- 모든 문서를 두 언어 모두 지금의 코드와 맞춰 읽기: 틀렸거나 낡은 설명, 링크, 버전, 서로 어긋나는 내용, 그리고 번역 다듬기
 
-### v0.6.24-beta.2 ✅ — The Dashboard's corner without its rough edges, new proportions and dialogs as one card (a pre-release)
+확인된 버그에는 회귀 테스트를 붙입니다.
 
-The second pre-release of v0.6.24, in both editions: the rough edges of the Dashboard's own corner the first beta listed are fixed (no faint fill outside it, no line inside it at 150 %, no flash of Windows' title bar, a restore that comes back exactly, edges and corners that resize along their length); the Dashboard is 1000 x 588 with the version in a pill at the end of its page tabs; with the watcher off, Start watcher stands where Pause stands on the Right now card; a dialog is its title row and one card, with no Close where nothing is asked, the Dashboard dimmed behind it and the dialog centred on it; focus rings show only after the keyboard is used; the tray icon's card is as wide as its widest row; and the setup window is 600 x 600 with the Dashboard's corner. The third round's audits follow.
+그렇게 다듬어진 동작이 두 번째와 세 번째 라운드의 것과 함께 Rust 이전의 기준이 되는
 
-### v0.6.24 ✅ — The final: what came after the second pre-release
+> **최종 Python 참조 구현**
 
-The final of the line, in both editions: the at-a-glance surfaces say what is left of a usage window - the popup, the hover card, the Dashboard's line, the panel and the near-limit notification, and the icon's card fills its bars by what is left - while the limits a person sets, Diagnostics' usage check and the wrap-up message still say what was used; the version's pill is never hidden, because crowded tabs are drawn closer and only where even that leaves no room it stands in the header card; dialogs are painted whole before they fade in and the fade keeps its own time; a page switch puts the page on the screen in one go, so the first switch to Diagnostics never shows it over the Overview; a Dashboard waiting for its reopened self shows the working light and the app-starting pointer; the setup window's Welcome page says what the program does, its Installing page lists the run's steps and its Ready page lists what is installed and says no administrator rights are needed; the icon's card and the Codex panel start their first row on one line; and the tray popup's motion picture starts at the taskbar's end, with the hover card. After the live check of the final's candidate: a status read lists the Codex processes once, through one snapshot, instead of a PowerShell query each time; the health check takes the watcher's second look, so an app serving from another official Codex engine no longer ends every install with a problem; the Dashboard the setup reopens stands behind its Finish page; the setup window paints and answers all through a run; the version's pill is in the Dashboard's first paint; a text box's menu opens above the pointer where it does not fit below; every dialog the Dashboard opens has the Dashboard's own squircle corner; and the README's motion pictures show the light's sweep, the Timeline over its veil and the notification card on a taskbar. In the advanced edition: the saved accounts' meters and the analytics' share say what is left, the Chat tab's room is kept until the list says whether it shows, the pages read their state in seconds, and Recover every conversation takes up any program's conversation on the app's row but VS Code's own. Every release now has a short title, a line on its aim and its kind.
+이 됩니다.
 
-On 2026-11-18 the maintainer moved two items from this release to the next one, v0.6.25 (it is v0.6.26 now: on 2026-11-21 the maintainer made v0.6.25 a hotfix): the third round of audits, the optical audit included, and the review of what moves from the advanced edition to the standard one.
+### Python 3.15를 맞이할 준비, 그리고 바꾸는 일 자체는 나중에
+
+Python 3.15로 바꾸기는 관리자가 2026-11-02에 그때 v0.6.21로 계획했던 곳에서 이리로 옮겼고, 이것을 담는 버전은 2026-11-04부터 v0.6.23이었습니다.
+2026-11-10에 관리자가 바꾸는 일 자체를 v0.6.23에서 뺐습니다. 함께 제공되는 Python은 여기서 3.14.10 그대로이고, 가장 새로운 3.15.x로 옮기는 일은 CPython 3.15.3과 이
+프로그램의 이후 버전을 기다립니다. Python 3.15는 이미 CI의 막는 작업이며 가장 최신의 3.15 릴리스로 돕니다(관리자, 2026-10-31). v0.6.23에 남는 것은 2026-10-30의 계획대로의
+준비이며 3.15.2에 대고 시험했습니다.
+
+- UTF-8 기본값(PEP 686) 감사: 인코딩을 밝히지 않은 모든 파일과 하위 프로세스 텍스트 호출이 이제 인코딩을 적으므로 3.13, 3.14, 3.15에서 같은 뜻이며(지금까지 로캘의 인코딩, 여기서는 cp949로 읽던 것),
+  그렇지 않은 새 호출은 테스트가 찾습니다
+- 제거되었거나 더는 권장하지 않는 API를 소스와 테스트와 스크립트 전체에서 확인하고, 테스트가 닿지 않는 경로도 보며, 그것을 막아 두는 테스트를 둡니다
+- 지연 임포트(PEP 810)는 스위치 하나 뒤에 두고, 담는 런타임이 시작하는 프로세스에만 `-X lazy_imports=all`로 켜며, v0.6.23에서는 꺼 둡니다. 콜드 스타트는 3.15.2에서 켠 것과 끈 것으로 쟀고,
+  그날의 점검표는 최종판이 아니라 베타에서 켜라고 말합니다
+- 창의 렉과 CPU 작업을 위해 소스 실행의 워처나 브리지를 새 샘플링 프로파일러로 살펴보는 스크립트를 두며, 배포되지 않습니다
+- 개발 안내서의 한 절은 함께 제공되는 Python을 옮기는 날 무엇이 바뀌는지 나열하고, 어느 버전이든 줄인 런타임의 목록을 만들어 내는 도구를 둡니다
+- 고급판의 *다른 Python 버전으로 실행*: 3.13, 3.14, 3.15(미리 보기) 가운데 각각의 최신, 더 일찍 쓰고 싶은 사람을 위해
+- 소스 실행의 최소 버전은 3.13으로 그대로이므로 3.15 전용 문법은 내보내지 않습니다. 지금은 하지 않는 것: `lazy import` 문, `frozendict`, `sentinel`
+
+바꾸는 일 자체 - 가장 새로운 3.15.x(3.15.3 이상)를 담고, 버전과 SHA-256을 고정하며, 원격 디버깅은 지금처럼 끄는 것 - 는 그 점검표가 말하는 그날입니다.
+
+### v0.6.23-beta ✅ — 더 작은 압축 파일, 미끄러지듯 움직이는 컨트롤, 더 높은 한도, Python 3.15를 맞이할 준비가 된 코드, 고급판의 Python 선택(사전 릴리스)
+
+v0.6.23의 첫 사전 릴리스입니다. 두 판 모두에서: 압축 파일이 4분의 1보다 더 작아졌고(표준판 17.6MB에서 12.4MB, 고급판 19.4MB에서 14.3MB) 릴리스가 README에만 쓰이는 그림과 개발 도구를 담지
+않고 함께 제공되는 Python을 제품이 닿는 것만 남기도록 줄였기 때문입니다. 버튼, 스위치, 체크 박스, 드롭다운, 탭, 목록 행, 메뉴, 상태등이 상태 사이를 미끄러지듯 오가고, 대시보드의 *워처 시작*이
+45초를, 워처가 이어서 하기의 전달을 보는 데 300초를 기다리며, 지금 다시 확인과 워처가 같은 네 가지 이유로 멈추고, 릴리스 목록은 8MiB까지 될 수 있으며, 코드가 3.15를 맞이할 준비가 되었고,
+표준 문서는 관리자의 말에 따라 다시 쓰였습니다. 고급판에서는: *다른 Python 버전으로 실행*, 예약한 메시지 쉰 개와 초기화 메시지 쉰 개, 고른 횟수만큼 도는 시리즈, 30,000자의 메시지, 여섯 시간 안이면
+다루는 실패, 그리고 읽기가 실패한 뒤 다시 시도하는 5시간 창 일찍 시작입니다. 최종판이 뒤따릅니다.
+
+### v0.6.23-beta.2 ✅ — 네 가지 언어 더와 처음 열어도 빠른 페이지(사전 릴리스)
+
+v0.6.23의 두 번째 사전 릴리스입니다. 두 판 모두에서: 페르시아어, 체코어, 헝가리어, 태국어가 더해져 모두 스물두 가지 언어가 되고, 페르시아어는 오른쪽에서 왼쪽으로 쓰이며 태국어는
+Windows가 태국어를 그리는 글꼴로 그려집니다. 창이 한가한 동안 페이지를 미리 만들어 두므로 탭을 처음 눌러도 페이지가 0.1초쯤이면 열리고, 설치 프로그램의 마침 페이지는 이미 바탕 화면에 있는
+바로 가기를 그대로 둡니다. 최종판이 뒤따릅니다.
+
+### v0.6.23 ✅ — 최종판: 두 번째 사전 릴리스 뒤에 들어온 것
+
+이 갈래의 최종판이며 두 판 모두에서: 알림 영역 아이콘의 메뉴에 *대시보드 열기* 바로 다음으로 *팝업 열기*가 더해져, 아이콘을 왼쪽 클릭할 때처럼 팝업을 엽니다.
+그리고 기다리는 작업의 팝업 메뉴가 대시보드의 대기 중 메뉴가 내미는 것을 내밉니다 - *이 대화에 쓸 메시지...*, *이번에만 덧붙일 말 추가...*(또는 *바꾸기...*), *이번에만 덧붙일 말 지우기*이며,
+쓰는 항목은 그 작업 자신의 대화상자와 함께 대시보드를 대기 중 페이지에서 엽니다. 관리자가 2026-11-11에 v0.6.23을 거기서 내고 두 번째 점검 라운드는 다음 버전에서 하기로 했으므로
+그 뒤의 번호가 밀렸습니다. Rust 코어는 v0.6.25, 그 감사는 v0.6.26입니다. 2026-11-12에는 v0.6.23이 두 판 모두의 완성된 코드에 대한 두 번째 점검 라운드 전체를
+맡고, v0.6.24는 모든 것을 다시 확인하는 세 번째 라운드로 하기로 했으며, 그 뒤의 번호는 그대로였습니다. 2026-11-18에는 관리자가 그 세 번째 라운드를 v0.6.25로 따로 내고 Rust 코어를 v0.6.26으로, 그 감사를 v0.6.27로 밀었으므로,
+위 문장들의 번호는 그 날짜의 것입니다. 2026-11-21에는 관리자가 v0.6.25를 [#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67)의 핫픽스 최종판으로 내고 세 번째 라운드를 v0.6.26으로, Rust 코어를 v0.6.27로 밀었습니다. v0.6.26이 마지막 Python 릴리스이고 Rust 코어는 v0.6.27입니다.
 
 ---
 
-## v0.6.25 — Recoveries on Codex 26.1117 ✅
+## v0.6.24 — 창 자신의 모습, 남은 양으로 보이는 사용량, 페이지마다 내용이 있는 설치 창
 
-A hotfix final for [#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67), in both editions, and nothing else. Codex desktop 26.1117 starts the app's `codex.exe app-server` under one of the app's own helper processes instead of directly under the app, so the watcher paired the app's other `codex.exe` and every recovery waited, saying the conversation was open in another Codex session; a `codex.exe` now counts as the app's when every process between it and the app is one of the app package's own (see the changelog). On 2026-11-21 the maintainer chose to release it as v0.6.25 and to move what had been planned as v0.6.25 one on, every later release with it: the third round of audits and the review of what moves from the advanced edition to the standard one are v0.6.26, the Rust core v0.6.27 and its audit v0.6.28.
+관리자가 2026-11-11에 알림 영역의 *팝업 열기*와 팝업의 작업 메뉴까지 마치고 v0.6.23을 내며, 두 번째 감사 라운드는 다음 버전에서 하기로 했다가, 2026-11-12에 v0.6.23이 두 번째 라운드 전체를 맡고
+v0.6.24는 두 판 모두의 완성된 코드에서 모든 것을 다시 확인하는 세 번째 라운드로 하기로 했습니다. 2026-11-18에는 그 세 번째 라운드(시각 감사 포함)와 고급판에서 표준판으로 옮길 것의 검토를
+v0.6.25로 옮기고, v0.6.24는 두 판 모두에 창 자신의 모습을 준 갈래로 내기로 했습니다.
+
+v0.6.24가 두 판 모두에 담은 것은 다음과 같습니다.
+
+- Windows 제목 표시줄이 없는 창과 대화 상자, Soft의 모든 곳의 스퀴클 모서리(대시보드 자신의 바깥 모서리도 포함), 그리고 1000 x 618이고 버전을 절대 가려지지 않는 알약에 담은 대시보드
+- 제목 아래 카드 하나가 된 대화 상자와 그 자신의 나타남, 페이지를 통째로 보여 주고 다시 열리는 동안 일하는 중임을 알리는 대시보드
+- 알림 영역 아이콘의 마우스 오버 카드와 팝업, 텍스트 상자 자신의 오른쪽 클릭 메뉴, 작업 표시줄의 끝에서 시작하는 팝업의 움직이는 그림
+- 한눈에 보는 표면이 사용량 창을 남은 양으로 보여 주는 것
+- 페이지마다 내용이 있는 600 x 600 설치 창: 프로그램이 하는 일, 실행의 단계, 설치되는 것
+- 이름, 목적, 성격이 있는 모든 릴리스
+
+함께 제공되는 Python을 3.15로 바꾸는 일은 v0.6.24에서 일어나지 않았습니다. CPython 3.15.3이 나오지 않았으므로 번들은 3.14.10으로 남고 코드는 그것을 맞이할 준비가 된 채로 남습니다.
+
+세 번째 라운드는 이제 v0.6.26의 것이고, 마지막 Python 버전을 따로 저장소 하나로 남기는 일도 아래에서 말한 대로 그렇습니다.
+
+### v0.6.24-beta ✅ — 창의 새로운 모습과 업데이트 뒤 더 빠른 복귀(사전 릴리스)
+
+v0.6.24의 첫 사전 릴리스입니다. 두 판 모두: 창과 대화 상자에 Windows 제목 표시줄이 없고 최소화, 최대화, 닫기 단추는 첫 카드 안의 선 글리프입니다. Soft의 둥근 것은 스퀴클 모서리를 갖고, 대시보드 창 자신의 바깥 모서리도 그렇습니다. 알림 영역 아이콘의 팝업은 떠 있는 그림자를 가진 카드 하나뿐이고, 아이콘 위에 포인터를 두면 상태와 사용량 막대가 있는 카드가 나옵니다. 텍스트 상자의 오른쪽 클릭 메뉴는 창의 디자인으로 그려지고, 사라지는 알림 카드에는 어두운 띠가 보이지 않습니다. 업데이트 뒤 대시보드는 몇 초 안에 답하며, 업데이트는 이 로그인 중에 뜻하지 않게 끝난 워처만 다시 시작합니다. 고급판: 5시간 창의 거의 0에 가까운 요청 하나가 사용자의 프로그램을 하나도 시작하지 않고, 고급판 페이지의 한국어 문구를 키 하나하나 읽었습니다. 세 번째 라운드의 감사가 이어집니다.
+
+### v0.6.24-beta.2 ✅ — 거친 데가 없어진 대시보드의 모서리, 새 비율, 카드 하나가 된 대화 상자(사전 릴리스)
+
+v0.6.24의 두 번째 사전 릴리스입니다. 두 판 모두: 첫 베타가 적어 둔 대시보드 자신의 모서리의 거친 데가 고쳐졌습니다(바깥의 옅은 채움 없음, 150 %에서 안쪽 선 없음, Windows 제목 표시줄의 번쩍임 없음, 정확히 돌아오는 복원, 길이를 따라 크기가 바뀌는 가장자리와 모서리). 대시보드는 1000 x 588이고 버전은 페이지 탭 줄 끝의 알약에 담깁니다. 워처가 꺼져 있으면 워처 시작이 지금 상태 카드에서 일시 정지가 서던 자리에 서고, 대화 상자는 제목 줄과 카드 하나이며 답할 것이 없으면 닫기가 없고 그 뒤의 대시보드가 어두워지며 대화 상자는 그 한가운데에 열립니다. 초점 테두리는 키보드를 쓴 뒤에만 보이고, 알림 영역 아이콘의 카드는 가장 긴 줄만큼 넓으며, 설치 창은 대시보드의 모서리를 가진 600 x 600입니다. 세 번째 라운드의 감사가 이어집니다.
+
+### v0.6.24 ✅ — 최종판: 두 번째 사전 릴리스 뒤에 들어온 것
+
+이 갈래의 최종판이며 두 판 모두에서: 한눈에 보는 표면이 사용량 창의 남은 양을 말합니다 - 팝업, 마우스 오버 카드, 대시보드의 줄, 패널, 한도에 가까워졌다는 알림이 그렇고, 아이콘의 카드는 막대를 남은 양만큼 채웁니다. 사람이 정하는 한도, 진단의 사용량 점검, Codex로 보내는 마무리 메시지는 여전히 사용한 양을 말합니다. 버전의 알약은 절대 가려지지 않습니다. 붐비는 탭은 더 가깝게 그려지고, 그래도 자리가 없을 때만 알약이 머리 카드 안에 섭니다. 대화 상자는 나타나기 전에 통째로 그려지고 그 나타남은 자신의 시간을 지킵니다. 페이지를 바꾸면 페이지가 한 번에 화면에 올라 진단으로의 첫 전환이 개요 위에 겹쳐 보이지 않습니다. 다시 열린 자신을 기다리는 대시보드는 일하는 중임을 알리는 표시등과 앱 시작 포인터를 보입니다. 설치 창의 환영 페이지는 프로그램이 하는 일을 말하고, 설치 중 페이지는 실행의 단계를 나열하며, 준비 페이지는 설치되는 것을 나열하고 관리자 권한이 필요 없다고 말합니다. 아이콘의 카드와 Codex 패널은 첫 줄을 한 줄로 맞춥니다. 알림 영역 팝업의 움직이는 그림은 작업 표시줄의 끝에서 마우스 오버 카드와 함께 시작합니다. 최종판 후보의 실사용 점검 뒤에: 상태를 읽을 때 Codex 프로세스를 매번 PowerShell 질의로 나열하지 않고 스냅샷 하나로 한 번 나열합니다. 상태 점검은 워처의 두 번째 살펴보기를 하므로 다른 공식 Codex 엔진에서 서버를 돌리는 앱이 더는 모든 설치를 문제로 끝내지 않습니다. 설치가 다시 연 대시보드는 마침 페이지 뒤에 섭니다. 설치 창은 실행 내내 그려지고 답합니다. 버전의 알약은 대시보드가 처음 그려질 때부터 있습니다. 텍스트 상자의 메뉴는 아래에 들어가지 않으면 포인터 위로 열립니다. 대시보드가 여는 모든 대화 상자는 대시보드 자신의 스퀴클 모서리를 가집니다. README의 움직이는 그림은 표시등의 훑기, 가림막 위의 타임라인, 작업 표시줄 위의 알림 카드를 보여 줍니다. 고급판: 저장된 계정의 미터와 분석의 비율이 남은 양을 말하고, 채팅 탭의 자리는 목록이 채팅이 보이는지 말해 줄 때까지 지켜지며, 페이지가 상태를 몇 초 만에 읽고, 모든 대화 복구는 앱 행의 대화라면 어떤 프로그램의 것이든 VS Code 자신의 것만 빼고 받아들입니다. 이제 모든 릴리스에 짧은 제목, 목적을 말하는 줄, 성격이 있습니다.
+
+2026-11-18에 관리자가 이 릴리스에서 두 가지를 다음 릴리스인 v0.6.25로 옮겼습니다(지금은 v0.6.26입니다. 2026-11-21에 관리자가 v0.6.25를 핫픽스로 냈습니다). 시각 감사를 포함한 세 번째 감사 라운드, 그리고 고급판에서 표준판으로 옮길 것의 검토입니다.
 
 ---
 
-## v0.6.26 — The third round: every audit once more over the finished code ✅
+## v0.6.25 — Codex 26.1117에서의 복구 ✅
 
-On 2026-11-12 the maintainer made the third round of audits part of v0.6.24, a round that checks everything again over the finished code of both editions; on 2026-11-18 they released v0.6.24 as the line that gave both editions their window's own look and made the third round, with the review below, a release of its own, v0.6.25; on 2026-11-21 they made v0.6.25 a hotfix final for #67 and moved the third round on to v0.6.26. It is the last Python release: what it settles is the Python reference implementation the Rust core reproduces.
-
-Expected areas include:
-
-- every kind of audit once more: all code, security, reachability, design and motion, the optical audit included, limits, size and tests, checking that the second round's fixes hold and that nothing new broke,
-- every document, in both languages, read against the code as it is,
-- every moving picture (the README's, the cards', the tray popup's, the setup window's, the logos'), frame by frame against what the product does now: each light, sweep, glide, fade and veil it shows at its own time, and nothing it no longer does (the maintainer, 2026-11-19),
-- all twenty-two translations,
-- then cleanup, fixes and refactoring, with a regression test for each confirmed bug,
-- the review of what moves from the advanced edition to the standard one (done on 2026-11-22: of 53 capabilities four could have moved, three of them only with a standard amended; the maintainer kept every one in the advanced edition),
-- the switch of the bundled Python to 3.15, if CPython 3.15.3 is out by then (v0.6.24 did not make it: 3.15.3 was not out).
-
-Right after the final v0.6.26 is published and verified, the last Python version is kept as a repository of its own, as above.
-
-### v0.6.26-beta ✅ — The third round's fixes: a watcher that says when recovery cannot work, longer release lists and moving pictures that follow the product (a pre-release)
-
-The first pre-release of v0.6.26, in both editions: the watcher judges its own looks and says "Codex changed; recovery cannot work here" on every surface, pairs the app's server by its role and keeps its last good pairing across an update; *Install another version...* reads up to twenty pages of thirty and a new installation a page of releases up to 32 MiB; the window keeps a dialog's typed text under Show desktop, lets Windows handle a press on a waiting window and gives the pointer's cursor back at once; the moving pictures show each glide, fade and hold as the product does it; and the fixes of the third round were reviewed once more. In the advanced edition the forced stop's turn after a reset carries the person's reset message, so the paused queue goes, a message Codex holds in a queue is never taken for undelivered, and Go on gives a held queued message a day of its own.
-
-### v0.6.26-beta.2 ✅ — The fourth round's fixes (a pre-release)
-
-The second pre-release of v0.6.26, carrying what the fourth round of audits, its reviews and the fifth check found, so that the live check before the final runs on a published build. In both editions: a program of the Codex package started from outside the app, such as its Chrome extension host, is no longer taken for the app, nor its update program for an engine; "Codex changed; recovery cannot work here" is said only when it is true; closing *Install another version...* early gives the window back, each page of its list gets 60 seconds within the same budget, and a list built to stall lists nothing; the pictures are pinned to Windows' defaults; and seven languages read better. In the advanced edition a stopped conversation's reset message waits until every limit the forced stop holds has reset and then goes with the stop's own turn, a Resume before then gives it back to its usual route, and the PC is no longer woken every five minutes.
+[#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67)의 핫픽스 최종판이며, 두 판 모두에 해당하고 그 밖에는 담지 않았습니다. Codex 데스크톱 26.1117은 앱의 `codex.exe app-server`를 앱 바로 아래가 아니라 앱 자신의 도우미 프로세스 아래에서 시작하므로, 워처가 앱의 다른 `codex.exe`를 짝으로 잡아 모든 복구가 대화가 다른 Codex 세션에서 열려 있다고 말하며 기다렸습니다. 이제 `codex.exe`는 그것과 앱 사이의 모든 프로세스가 앱 패키지 자신의 것일 때 앱의 것으로 칩니다(체인지로그 참고). 2026-11-21에 관리자가 이것을 v0.6.25로 내기로 하고 v0.6.25로 계획했던 것을 한 릴리스씩 뒤로 밀었습니다. 그 뒤의 릴리스도 모두 함께 밀렸습니다. 세 번째 감사 라운드와 고급판에서 표준판으로 옮길 것의 검토는 v0.6.26, Rust 코어는 v0.6.27, 그 감사는 v0.6.28입니다.
 
 ---
 
-## v0.6.27 — Rust: the core replaced as it is, then made Rust-native
+## v0.6.26 — 세 번째 라운드: 완성된 코드에 모든 감사를 한 번 더 ✅
 
-v0.6.27 arrives in stages: **v0.6.27-alpha**, a pre-release, replaces the production Python
-core with Rust as it is, and the betas after it carry what is finished on that core. On 2026-12-11 the
-maintainer split the final in two: the final **v0.6.27** is the Rust core as the betas carry it, with the
-small items of the last beta, and making that core naturally Rust-oriented is a release of its own,
-v0.6.28, with the final Rust bug hunt after it as v0.6.29. The alpha is a pre-release because the core
-swapped as it is was a stage on the way, not a release worth having on its own.
+관리자가 2026-11-12에 세 번째 감사 라운드를 v0.6.24에 넣어 두 판 모두의 완성된 코드에서 모든 것을 다시 확인하기로 했다가, 2026-11-18에 v0.6.24를 두 판 모두에 창 자신의 모습을 준 갈래로 내고
+세 번째 라운드를 아래의 검토와 함께 따로 하나의 릴리스, v0.6.25로 만들었다가, 2026-11-21에 v0.6.25를 #67의 핫픽스 최종판으로 내면서 세 번째 라운드를 v0.6.26으로 밀었습니다. 이것이 마지막 Python 릴리스입니다. 여기서 확정되는 것이 Rust 코어가 재현할 Python 참조 구현입니다.
 
-### v0.6.27-alpha ✅ — Complete Rust core replacement (a pre-release)
+살펴볼 영역은 다음과 같습니다.
 
-The alpha is planned to replace the production Python core with Rust, as it is.
+- 모든 종류의 감사를 한 번 더: 모든 코드, 보안, 도달 가능성, 디자인과 움직임(시각 감사 포함), 한도, 크기와 테스트이며, 두 번째 라운드의 수정이 유지되는지와 새로 깨진 것이 없는지를 확인
+- 모든 문서를 두 언어 모두 지금의 코드와 맞춰 읽기
+- 모든 움직이는 그림(README, 카드, 트레이 팝업, 설치 창, 로고)을 한 프레임씩 지금 제품이 하는 것과 맞춰 보기: 불빛, 훑기, 미끄러짐, 페이드, 어두운 막이 제 시간에 나오는지, 제품이 더는 하지 않는 것이 남아 있지 않은지(관리자, 2026-11-19)
+- 스물두 가지 번역 모두
+- 그다음 정리, 수정, 리팩터링, 확인된 버그마다 회귀 테스트
+- 고급판에서 표준판으로 옮길 것의 검토(2026-11-22에 마쳤습니다. 기능 53개 가운데 4개는 옮길 수 있었고 그중 3개는 표준을 고쳐야 했습니다. 관리자는 모두 고급판에 두기로 했습니다)
+- CPython 3.15.3이 그때 나와 있으면 함께 제공되는 Python을 3.15로 바꾸는 일(v0.6.24는 하지 못했습니다. 3.15.3이 나오지 않았습니다)
 
-The migration may happen incrementally during development, but the release itself is intended
-to switch to the completed Rust core rather than ship a long-lived mixed Python/Rust product.
+최종 v0.6.26가 나와 확인된 직후, 마지막 Python 버전은 위에서 말한 대로 따로 저장소 하나로 남겨 둡니다.
 
-The rule is:
 
-> **Replace the implementation, not the behavior.**
+### v0.6.26-beta ✅ — 세 번째 라운드의 수정: 복구가 되지 않음을 말해 주는 워처, 더 긴 릴리스 목록, 제품을 따라가는 움직이는 그림(사전 릴리스)
 
-The Rust implementation should reproduce the final v0.6.26 as closely as practical.
+v0.6.26의 첫 번째 사전 릴리스입니다. 두 판 모두: 워처가 자신의 점검을 스스로 판단해 모든 화면에 "Codex가 바뀌어 여기서는 복구가 되지 않습니다"라고 말하고, 앱의 서버를 역할로 짝짓고 업데이트를 거치며 마지막으로 잘 맞은 짝을 간직하며, *다른 버전 설치...*는 서른 개씩 스무 쪽까지, 새 설치는 32 MiB까지의 릴리스 쪽을 읽고, 창은 바탕 화면 보기 아래에서도 대화 상자에 입력한 글을 남기고 기다리는 창 위의 누름을 Windows가 처리하게 하며 포인터의 커서를 곧바로 돌려주고, 움직이는 그림은 하나하나의 이동, 사라짐, 머무름을 제품이 하는 그대로 보이며, 세 번째 라운드의 수정은 한 번 더 검토되었습니다. 고급판에서는 강제 정지의 리셋 뒤 턴이 사람의 리셋 메시지를 실어 멈춘 대기열이 풀리고, Codex가 대기열에 쥔 메시지는 전달되지 않은 것으로 여기지 않으며, 계속은 붙들린 대기열 메시지에 하루를 따로 줍니다.
 
-Goals include:
+### v0.6.26-beta.2 ✅ — 네 번째 라운드의 수정(사전 릴리스)
 
-- Python/Rust differential testing,
-- existing database compatibility,
-- existing settings compatibility,
-- preservation of Conservative and Advanced behavior, and of the two editions: the standard one
-  built without the advanced code at all,
-- preservation of Compatibility Registry semantics,
-- preservation of exact-thread and fail-closed safety guarantees,
-- removal of the production Python core/runtime when ready.
+v0.6.26의 두 번째 사전 릴리스로, 네 번째 감사 라운드와 그 검토와 다섯 번째 점검이 찾은 것을 담아 정식 전 실사용 확인이 게시된 빌드에서 돌도록 합니다. 두 판 모두: Chrome 확장 호스트처럼 앱 밖에서 시작된 Codex 패키지의 프로그램을 더는 앱으로 여기지 않고, 그 업데이트 프로그램도 엔진으로 여기지 않습니다. "Codex가 바뀌어 여기서는 복구가 되지 않습니다"는 사실일 때만 말하고, *다른 버전 설치...*를 일찍 닫으면 창을 돌려주며, 그 목록의 각 쪽은 같은 예산 안에서 60초를 받고, 멈추도록 만든 목록은 아무것도 나열하지 않습니다. 그림은 Windows 기본값에 고정되고, 일곱 언어가 더 잘 읽힙니다. 고급판에서는 멈춘 대화의 리셋 메시지가 강제 정지가 붙든 모든 한도가 리셋될 때까지 기다렸다가 정지 자신의 턴과 함께 가고, 그 전에 누른 재개는 메시지를 평소 경로로 돌려주며, PC를 더는 5분마다 깨우지 않습니다.
 
-The Windows UI is **not** planned to move to Rust.
+---
 
-The intended stack is:
+## v0.6.27 — Rust: 코어를 그대로 교체하고, 그다음 Rust답게
+
+v0.6.27은 여러 단계로 나옵니다. 사전 릴리스인 **v0.6.27-alpha**는 제품의 Python 코어를 그대로 Rust로 바꾸고,
+그 뒤의 베타들은 그 코어 위에서 끝난 것을 담습니다. 2026-12-11에 관리자가 최종을 둘로 나누었습니다. 최종 **v0.6.27**은
+베타들이 담고 있는 그대로의 Rust 코어에 마지막 베타의 작은 항목들을 더한 것이고, 그 코어를 자연스럽게 Rust다운 모습으로
+만드는 일은 따로 v0.6.28로, Rust 최종 버그 찾기는 그 뒤의 v0.6.29로 나옵니다. 알파를 사전 릴리스로 내는 까닭은, 그대로 옮긴
+코어가 가는 길의 한 단계였을 뿐 그것만으로 낼 만한 릴리스가 아니기 때문입니다.
+
+### v0.6.27-alpha ✅ — Rust 코어로 완전히 교체 (사전 릴리스)
+
+알파에서는 제품에 들어가는 Python 코어를 그대로 Rust로 바꿀 계획입니다.
+
+개발하는 동안에는 조금씩 옮길 수 있지만, 릴리스 자체는 Python과 Rust가 오래 섞인 제품을 내놓는 대신
+완성된 Rust 코어로 한 번에 넘어가는 것을 목표로 합니다.
+
+규칙은 하나입니다.
+
+> **동작이 아니라 구현을 바꾼다.**
+
+Rust 구현은 최종 v0.6.26의 동작을 현실적으로 가능한 한 그대로 재현해야 합니다.
+
+목표:
+
+- Python/Rust 차등 테스트
+- 기존 데이터베이스와의 호환
+- 기존 설정과의 호환
+- Conservative와 Advanced 동작 보존, 그리고 두 판의 보존. 표준판은 고급 코드 없이 만들어집니다
+- 호환성 레지스트리의 의미 보존
+- 정확한 스레드와 실패하면 닫힘(fail closed)이라는 안전 보장 보존
+- 준비가 되면 제품에서 Python 코어와 런타임 제거
+
+Windows UI는 Rust로 옮길 **계획이 없습니다**.
+
+의도한 구성은 다음과 같습니다.
 
 ```text
 C# / .NET
-- Dashboard
-- Settings
-- Tray
-- Notifications
-- Native Windows UI
+- 대시보드
+- 설정
+- 알림 영역
+- 알림
+- 네이티브 Windows UI
 
         │
         ▼
 
 Rust
-- Watcher
-- Recovery engine
-- Classifier / Policy
-- State machine
-- Scheduler / Reconciliation
-- Persistence
-- Codex adapters
-- Control / MCP backend
+- 워처
+- 복구 엔진
+- 분류기 / 정책
+- 상태 기계
+- 스케줄러 / 상태 맞추기
+- 영속 저장
+- Codex 어댑터
+- 제어 / MCP 백엔드
 ```
 
-PowerShell may remain as a thin layer for bootstrap, installation, updating, or similar Windows
-deployment work.
+PowerShell은 부트스트랩, 설치, 업데이트 같은 Windows 배포 작업을 맡는 얇은 계층으로 남을 수
+있습니다.
 
-### v0.6.27-beta ✅ — What is finished, on the Rust core (a pre-release)
+### v0.6.27-beta ✅ — 끝난 것만, Rust 코어 위에 (사전 릴리스)
 
-The first beta of v0.6.27, released soon after the alpha with only what is finished. In both editions: a continuation taken back from Codex's queue and put back there anyway is never sent again, `watcher-running` tells "no watcher runs" from "cannot tell", the command line writes UTF-8 into a pipe or a file, and no power action is offered while it is turned off. In the advanced edition goal continuation tries the Goal channel on a Codex version measurement M2b was not made on and falls back to the ordinary continuation when Codex does not take it ([#70](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/70)), *Start the 5-hour window early* works again after a recovery ([#72](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/72)), and the audit's fixes to the measurements and the cards are in.
+v0.6.27의 첫 베타로, 알파 뒤에 곧 끝난 것만 담아 냅니다. 두 판 모두: Codex의 대기열에서 거둬들였는데 Codex가 도로 넣은 이어가기는 다시 보내지 않고, `watcher-running`은 "워처가 돌지 않음"과 "알 수 없음"을 가려 말하며, 명령줄은 파이프나 파일로 UTF-8을 쓰고, 전원 동작을 꺼 둔 동안에는 그것을 제안하지 않습니다. 고급판에서는 목표 이어가기가 측정 M2b가 이루어지지 않은 Codex 버전에서 Goal 채널을 시도하고 Codex가 가져가지 않으면 평소의 이어가기로 돌아가며([#70](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/70)), *5시간 창 일찍 시작*이 복구 뒤에도 다시 일하고([#72](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/72)), 측정과 카드에 대한 감사의 수정이 들어갑니다.
 
-### v0.6.27-beta.2 ✅ — Long tasks past six usage limits, unmeasured routes tried with checks (a pre-release)
+### v0.6.27-beta.2 ✅ — 사용량 한도 여섯 번을 넘어 이어지는 긴 작업, 확인하며 시도하는 측정되지 않은 경로 (사전 릴리스)
 
-The second beta of v0.6.27. In both editions: a usage limit after a turn that made progress no longer counts toward the cap on continuations of one task ([#73](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/73)), an error Codex reports that the product does not know is recovered after the reset when the usage shows a window spent, an engine signed by the installed Codex app's publisher is trusted, and Diagnostics names a label Codex uses that the product does not know. In the advanced edition, on a version of Codex its compatibility data has not measured, the reset credit, several conversations at once, the account switch, keeping a conversation going, telling a parent, usage analytics and the queue's After this turn try what they need with a check of their own; expired compatibility data is kept as old in place of being renewed; and a feature stays on across a Codex update the automatic check finds nothing wrong with.
+v0.6.27의 두 번째 베타입니다. 두 판 모두: 진행이 있었던 턴 뒤의 사용량 한도는 한 작업의 이어하기 횟수 한도에 더는 들어가지 않고([#73](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/73)), 제품이 모르는 Codex의 오류는 사용량이 창을 다 쓴 것으로 보일 때 초기화 뒤에 복구되며, 설치된 Codex 앱의 게시자가 서명한 엔진은 신뢰하고, 진단은 제품이 모르는 Codex의 표시를 알려 줍니다. 고급판에서는 호환성 데이터가 측정하지 않은 Codex 버전에서 재설정 크레딧, 여러 대화 동시에, 계정 바꾸기, 대화 계속 이어가기, 상위 대화에 알리기, 사용량 분석과 대기열의 이 턴 다음이 스스로 확인하며 필요한 것을 시도하고, 만료된 호환성 데이터는 새로 고치는 대신 오래된 데이터로 두며, 자동 확인이 문제를 찾지 못한 Codex 업데이트 뒤에도 기능이 켜진 채로 남습니다.
 
-### v0.6.27-beta.3 ✅ — A safer way back to an older version, what worked here on each Codex, saved accounts told apart (a pre-release)
+### v0.6.27-beta.3 ✅ — 더 안전하게 이전 버전으로 돌아가기, Codex 버전마다 여기서 작동한 것, 구별되는 저장한 계정 (사전 릴리스)
 
-The third beta of v0.6.27. In both editions: going back to an older version holds the install lock before the watcher is stopped and puts back only the state copy its own pick made, the Codex compatibility card in Diagnostics says how this computer's own recoveries went on each version of Codex (*Worked here*), a Codex history without the reset hint's column is still recovered, and a fault in a notification or a helper thread no longer stops the rest. In the advanced edition, saved accounts whose addresses start alike are told apart and a new switch shows their whole addresses ([#74](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/74)), and a fault in an account job, the local API, a headless run, the self-check, the update check or the 5-hour window's early start no longer keeps that feature off until the watcher restarts.
+v0.6.27의 세 번째 베타입니다. 두 판 모두: 이전 버전으로 돌아갈 때 워처를 멈추기 전에 설치 잠금을 쥐고 자기 선택이 만든 상태 사본만 되돌려 놓으며, 진단의 Codex 호환성 카드는 이 컴퓨터가 직접 한 복구가 Codex 버전마다 어떻게 되었는지 말하고(*여기서 작동함*), 재설정 힌트의 열이 없는 Codex 기록도 여전히 복구하며, 알림이나 도우미 스레드의 오류가 나머지를 더는 멈추지 않습니다. 고급판에서는 앞부분이 같은 저장한 계정의 주소를 구별하고 새 스위치로 주소 전체를 보여 주며([#74](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/74)), 계정 작업, 로컬 API, 헤드리스 실행, 자체 점검, 업데이트 확인, 5시간 창 일찍 시작에서 난 오류가 그 기능을 워처가 다시 시작할 때까지 꺼 두지 않습니다.
 
-### v0.6.27-beta.4 ✅ — One Dashboard after an update, no strip above the taskbar, full addresses on the account switch too (a pre-release)
+### v0.6.27-beta.4 ✅ — 업데이트 뒤 하나뿐인 대시보드, 작업 표시줄 위에 남지 않는 띠, 계정 바꾸기에도 주소 전체 (사전 릴리스)
 
-The fourth beta of v0.6.27, with what the third beta's live check found. In both editions: after an update or *Install another version...* the Dashboard you had already opened comes forward instead of a second one opening beside it, no light strip stays above the taskbar after the tray popup closes, an update from v0.6.26 removes the watcher launcher file that version left, and *Worked here* shows "-" where this computer's own log cannot tie its recoveries to one version of Codex. In the advanced edition *Show full email addresses* is on *Switch the Codex account* too, one setting for both ([#74](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/74)), the arming confirmation follows the Keep it on box, and the account cards no longer start a burst of short Codex processes.
+v0.6.27의 네 번째 베타로, 세 번째 베타의 실사용 점검이 찾은 것을 담습니다. 두 판 모두: 업데이트나 *다른 버전 설치...* 뒤에 두 번째 대시보드가 옆에 열리는 대신 이미 열어 둔 대시보드가 앞으로 나오고, 트레이 팝업이 닫힌 뒤 작업 표시줄 위에 밝은 띠가 남지 않으며, v0.6.26에서 업데이트하면 그 버전이 남긴 워처 런처 파일을 지우고, 이 컴퓨터 자체의 로그가 복구를 한 Codex 버전에 묶을 수 없는 곳에서는 *여기서 작동함*이 "-"를 보입니다. 고급판에서는 *이메일 주소 전체 표시*가 *Codex 계정 바꾸기*에도 있고 두 곳이 한 설정을 쓰며([#74](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/74)), 켜기 확인 문장이 '켜 둔 채로 두기' 상자를 따르고, 계정 카드가 짧은 Codex 프로세스를 한꺼번에 여럿 시작하지 않습니다.
 
-### v0.6.27-beta.5 ✅ — A Codex app moved to another drive, and the Dashboard keeps its page (a pre-release)
+### v0.6.27-beta.5 ✅ — 다른 드라이브로 옮긴 Codex 앱, 그리고 페이지를 지키는 대시보드 (사전 릴리스)
 
-The fifth beta of v0.6.27. In both editions: a Codex app that Windows moved to another drive is recognized again ([#75](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/75)), an update or *Install another version...* started from the Dashboard opens the new Dashboard on the page the old one was on, the setup program's Finish opens only one Dashboard, the numbers on the setup's Welcome page sit in the middle of their points, and an over-long line from Codex's server goes to the watcher's log instead of staying in memory. In the advanced edition reading usage starts far fewer short Codex processes.
+v0.6.27의 다섯 번째 베타입니다. 두 판 모두: Windows가 다른 드라이브로 옮긴 Codex 앱을 다시 알아보고([#75](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/75)), 대시보드에서 시작한 업데이트나 *다른 버전 설치...*는 새 대시보드를 옛 대시보드가 있던 페이지로 열며, 설치 프로그램의 마침은 대시보드를 하나만 열고, 설치 프로그램 환영 페이지의 번호가 항목의 가운데에 놓이며, Codex 서버에서 온 너무 긴 줄은 메모리에 남는 대신 워처 로그에 적힙니다. 고급판에서는 사용량을 읽을 때 짧은 Codex 프로세스를 훨씬 적게 시작합니다.
 
-### v0.6.27-beta.6 ✅ — A setup that logs every run, a stop that stops, and what worked here for each feature (a pre-release)
+### v0.6.27-beta.6 ✅ — 실행마다 로그를 남기는 설치 프로그램, 제대로 멈추는 정지, 그리고 기능별로 여기서 작동한 기록 (사전 릴리스)
 
-The sixth beta of v0.6.27. In both editions: the setup program keeps a log of every run of its window, the folder a Repair sets aside goes soon after nothing holds it, the setup window is drawn at the scale of the monitor it opens on, a Dashboard whose own update has ended no longer keeps the next update waiting, stopping the watcher just after it starts now stops it, the watcher's last log lines are no longer lost, and the MCP launcher hands the core every handle again, as v0.6.26 did. In the advanced edition Diagnostics shows, feature by feature, how many times each narrowed feature worked on your version of Codex, and the Stop hook, the wake timer and the hooks that read Codex's history no longer have the races that v0.6.26 had.
+v0.6.27의 여섯 번째 베타입니다. 두 판 모두: 설치 프로그램이 창의 실행마다 로그를 남기고, 설치 복구가 따로 치워 둔 폴더는 아무것도 붙들지 않게 된 직후 사라지며, 설치 프로그램 창이 열린 모니터의 배율로 그려지고, 대시보드가 자신의 업데이트를 마치면 다음 업데이트를 더는 붙들지 않으며, 워처가 시작한 직후에 건 정지가 이제 워처를 멈추고, 워처의 마지막 로그 줄이 더는 사라지지 않으며, MCP 런처가 v0.6.26처럼 코어에 핸들을 다시 모두 넘깁니다. 고급판에서는 진단이 좁혀 둔 기능이 내 Codex 버전에서 몇 번 작동했는지 기능별로 보여 주고, Stop 훅, 깨우기 타이머, Codex의 기록을 읽는 훅이 v0.6.26에도 있던 경합이 없어집니다.
 
-### v0.6.27-beta.7 ✅ — One Dashboard after an update, and lists that never flash black (a pre-release)
+### v0.6.27-beta.7 ✅ — 업데이트 뒤에는 대시보드 하나, 그리고 검게 깜빡이지 않는 목록 (사전 릴리스)
 
-The seventh beta of v0.6.27, with what the sixth beta's live check found. In both editions: an update that had to close an open Dashboard ends with exactly one Dashboard, History's and Pending's column headers no longer flash black when you switch to them, during the load or after it, the finished page of an update stays until you close it, and the *Worked here* line shows "-" wherever the log cannot place a recovery. In the advanced edition the *Switch the Codex account* card no longer starts a short Codex process every few seconds.
+v0.6.27의 일곱 번째 베타로, 여섯 번째 베타의 실사용 점검에서 찾은 것을 담습니다. 두 판 모두: 열린 대시보드를 닫아야 했던 업데이트가 대시보드 정확히 하나로 끝나고, 기록과 대기 중으로 전환할 때 열 머리글이 불러오는 동안에도 다 불러온 뒤에도 검게 깜빡이지 않으며, 업데이트의 끝난 페이지는 닫을 때까지 남고, *여기서 작동함* 줄은 로그가 복구를 자리 매길 수 없는 곳이면 어디서나 "-"를 보입니다. 고급판에서는 *Codex 계정 바꾸기* 카드가 몇 초마다 짧은 Codex 프로세스를 더는 시작하지 않습니다.
 
-### v0.6.27-beta.8 🚧 — History as one timeline, each feature's last run and its logs, and steady memory (a pre-release)
+### v0.6.27-beta.8 🚧 — 한 줄로 이어진 기록, 기능마다 마지막 실행과 그 로그, 그리고 늘지 않는 메모리 (사전 릴리스)
 
-The eighth beta of v0.6.27, with three suggestions from [Discussion #76](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/76) and the watcher's memory fix. In both editions: the watcher hands back the memory a check used for a moment, so it no longer grows by about 6.5 MiB a day, History is one timeline you can sort by a column heading and filter by conversation, kind, outcome and date, and the power action's card in Settings has a *View logs...* button. In the advanced edition *Start the 5-hour window early* says when it last started a window, how that request ended and the tokens it used where Codex reported them, *Sleep or shut down after tasks you pick* shows the same *Last time* line as Settings, and both, with *Check for updates once a week*, have a *View logs...* button.
+v0.6.27의 여덟 번째 베타로, [Discussion #76](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/76)의 제안 세 가지와 워처의 메모리 수정을 담습니다. 두 판 모두: 워처가 점검 한 번이 잠깐 쓴 메모리를 돌려주어 하루에 약 6.5 MiB씩 늘던 것이 없어지고, 기록은 열 제목으로 정렬하고 대화, 종류, 결과, 날짜로 거를 수 있는 한 줄이 되며, 설정의 전원 동작 카드에 *로그 보기...* 버튼이 생깁니다. 고급판에서는 *5시간 창 일찍 시작*이 마지막으로 창을 시작한 때, 그 요청이 어떻게 끝났는지, Codex가 알려 준 경우 쓴 토큰을 말하고, *고른 작업이 끝나면 절전하거나 끄기*는 설정과 같은 *지난번* 줄을 보여 주며, 이 둘과 *일주일에 한 번 업데이트 확인*에 *로그 보기...* 버튼이 생깁니다.
 
-### v0.6.27 — The Rust core as the betas carry it
+### v0.6.27 — 베타들이 담고 있는 그대로의 Rust 코어
 
-The final v0.6.27 is the Rust core replaced as it is, as the pre-releases carry it, with the small items
-of the last beta: the audit's remaining bugs, the small behaviour items, the feature extensions and the
-work on the release checks' speed. Every gate for putting the port on the main branch is checked on the
-last beta and the final is made from that commit; the gate on running the whole existing test suite
-against the Rust core, unedited, moves to v0.6.28 below.
+최종 v0.6.27은 사전 릴리스들이 담고 있는 대로, 그대로 교체한 Rust 코어에 마지막 베타의 작은 항목들을 더한 것입니다.
+감사에서 남은 버그, 작은 동작 항목, 기능 확장, 릴리스 점검의 속도 작업입니다. 포팅을 메인 브랜치에 올리기 위한
+관문은 모두 마지막 베타에서 확인하고, 최종은 그 커밋에서 만듭니다. 기존 테스트 모음 전체를 고치지 않은 채 Rust 코어에
+돌리는 관문은 아래의 v0.6.28로 넘어갑니다.
 
-The alpha prioritizes behavioral parity. That leaves some Python-shaped architecture inside the Rust
-implementation, which the next release is for.
-
----
-
-## v0.6.28 — Rust-native restructuring and optimization
-
-v0.6.28 is planned to make the codebase more naturally Rust-oriented, and to make the tests Rust-centred.
-
-Potential work includes:
-
-- ownership-oriented data flow,
-- stronger enums and newtypes,
-- clearer error types,
-- improved concurrency architecture,
-- cleaner module / crate boundaries,
-- removing unnecessary cloning and serialization,
-- cleaner SQLite / IPC / process abstractions,
-- removal of Python-era structural assumptions,
-- startup, memory, and performance improvements,
-- measuring what the restructuring gains,
-- making the tests Rust-centred: the Python-written tests reach the Rust core through a watcher proxy and an
-  integrated host, the compatibility badge's checks and the Python/Rust differential checks run on CI, and the
-  whole existing suite runs against the Rust core, unedited.
-
-Bugs found during this restructuring will be fixed with regression tests.
-
-This is not intended to be the final full-system bug hunt.
+알파는 동작을 똑같이 맞추는 것을 먼저 챙깁니다. 그래서 Rust 구현에는 Python 모양 그대로인 구조가 어느 정도 남는데,
+다음 릴리스가 그것을 위한 것입니다.
 
 ---
 
-## v0.6.29 — Final Rust audit and stabilization: the Rust bug hunt
+## v0.6.28 — Rust다운 구조 재편과 최적화
 
-v0.6.29 is planned as the final comprehensive stabilization pass.
+v0.6.28은 코드베이스를 더 자연스럽게 Rust다운 모습으로 바꾸고, 테스트를 Rust 중심으로 만들 계획입니다.
 
-Expected focus includes:
+해 볼 만한 작업:
 
-- race conditions and deadlocks,
-- panic paths,
-- thread / handle / memory / resource leaks,
-- process lifecycle,
-- SQLite transaction behavior,
-- IPC and control protocol,
-- long-running watcher stability,
-- restart and sleep / resume,
-- Explorer restart,
-- installer / update / repair / uninstall,
-- malformed or corrupted state,
-- Compatibility Registry cache/offline/failure behavior,
-- Advanced / Experimental capabilities: every capability of v0.6.11, v0.6.14, v0.6.16, v0.6.18, v0.6.19, v0.6.20 and v0.6.22,
-- real Codex recovery,
-- fuzz or property testing where useful.
+- 소유권 중심의 데이터 흐름
+- 더 강한 enum과 newtype
+- 더 분명한 오류 타입
+- 더 나은 동시성 구조
+- 더 깔끔한 모듈 / crate 경계
+- 불필요한 복제와 직렬화 없애기
+- 더 깔끔한 SQLite / IPC / 프로세스 추상화
+- Python 시절 구조에서 온 가정 걷어 내기
+- 시작 속도, 메모리, 성능 개선
+- 재편으로 무엇을 얻는지 재 보기
+- 테스트를 Rust 중심으로 만들기: Python으로 쓴 테스트가 워처 프록시와 통합 호스트를 거쳐 Rust 코어에 닿고, 호환성 배지의
+  점검과 Python/Rust 차이 점검이 CI에서 돌고, 기존 테스트 모음 전체가 고치지 않은 채 Rust 코어에 돕니다
 
-The intended result is the:
+이 재편 중에 발견한 버그는 회귀 테스트와 함께 고칩니다.
 
-> **final stable Rust baseline**
-
-for the project.
+시스템 전체를 대상으로 하는 마지막 버그 찾기는 이 릴리스의 목표가 아닙니다.
 
 ---
 
-## Long-term direction
+## v0.6.29 — Rust 최종 감사와 안정화: Rust 버그 찾기
 
-The intended final stack is:
+v0.6.29는 마지막 종합 안정화 작업으로 계획하고 있습니다.
 
-- **Rust** — recovery core and backend
-- **C# / .NET** — native Windows UI
-- **minimal PowerShell** — deployment-related work where it remains useful
+중점적으로 볼 것은 다음과 같습니다.
 
-Python is no part of the product from v0.6.27-alpha: nothing installed runs it. The tests - v0.6.26's suite, run
-against the Rust builds - and the scripts that build and check a release are still Python.
+- 경합 조건과 교착 상태
+- panic 경로
+- 스레드 / 핸들 / 메모리 / 리소스 누수
+- 프로세스 수명 주기
+- SQLite 트랜잭션 동작
+- IPC와 제어 프로토콜
+- 오래 실행되는 워처의 안정성
+- 재시작과 절전 / 절전 해제
+- 탐색기(Explorer) 재시작
+- 설치 / 업데이트 / 복구 / 제거
+- 형식이 잘못되었거나 손상된 상태
+- 호환성 레지스트리의 캐시 / 오프라인 / 실패 시 동작
+- 고급 / 실험적 기능: v0.6.11, v0.6.14, v0.6.16, v0.6.18, v0.6.19, v0.6.20, v0.6.22의 모든 기능
+- 실제 Codex 복구
+- 쓸모가 있는 곳에서는 퍼징이나 속성 기반 테스트
 
-There is currently **no planned v0.7.0 feature cycle**.
+그 결과가 이 프로젝트의
 
-After v0.6.29, the project is expected to move primarily into maintenance:
+> **최종 안정 Rust 기준선**
 
-- Codex compatibility updates,
-- Compatibility Registry updates,
-- bug fixes,
-- security fixes,
-- changes required by future Codex behavior.
+이 됩니다.
 
 ---
 
-## Summary
+## 장기 방향
+
+의도한 최종 구성은 다음과 같습니다.
+
+- **Rust** — 복구 코어와 백엔드
+- **C# / .NET** — 네이티브 Windows UI
+- **최소한의 PowerShell** — 여전히 쓸모 있는 배포 관련 작업
+
+v0.6.27-alpha부터 Python은 제품의 일부가 아닙니다. 설치된 어떤 것도 Python을 실행하지 않습니다. 테스트(Rust 빌드를
+상대로 도는 v0.6.26의 테스트 모음)와 릴리스를 빌드하고 확인하는 스크립트는 여전히 Python입니다.
+
+지금은 **v0.7.0 기능 개발 주기를 계획하고 있지 않습니다**.
+
+v0.6.29 이후에는 주로 유지 보수 단계로 넘어갈 것으로 봅니다.
+
+- Codex 호환성 업데이트
+- 호환성 레지스트리 업데이트
+- 버그 수정
+- 보안 수정
+- 앞으로 Codex 동작이 바뀌면서 필요해지는 변경
+
+---
+
+## 요약
 
 ```text
-v0.6.3  ✅ Released
-Feature / UX expansion
+v0.6.3  ✅ 공개됨
+기능 / UX 확장
 
         ↓
 
-v0.6.4  ✅ Released
-UI design consistency
-Light and dark themes
-Settings / Tray / MCP unification
-UI lag reduction
+v0.6.4  ✅ 공개됨
+UI 디자인 일관성
+밝은 테마와 어두운 테마
+설정 / 알림 영역 / MCP 통일
+UI 지연 줄이기
 
         ↓
 
-v0.6.5  ✅ Released
-Codex Compatibility Registry
-+ icon motion, notification card, UI polish
-+ groundwork for the Python split
+v0.6.5  ✅ 공개됨
+Codex 호환성 레지스트리
++ 아이콘 움직임, 알림 카드, 화면 다듬기
++ Python 구조 정리의 기반
 
         ↓
 
-v0.6.6  ✅ Released
-The light softened
-+ a taskbar button that moves where it is installed
+v0.6.6  ✅ 공개됨
+은은해진 상태 불빛
++ 설치된 곳에서도 움직이는 작업 표시줄 단추
 
         ↓
 
-v0.6.7  ✅ Released
-Compatibility in tiers: Verified, Checked, Compatible
-+ Failed here, and a notification card that breathes
+v0.6.7  ✅ 공개됨
+단계로 나눈 호환성: 검증됨, 점검됨, 호환됨
++ 이 PC에서 실패, 숨 쉬는 알림 카드
 
         ↓
 
-v0.6.8  ✅ Released
-The tray icon without its badge
-+ attention breathing slowly, a failure moving quickly
+v0.6.8  ✅ 공개됨
+배지 없는 알림 영역 아이콘
++ 천천히 숨 쉬는 확인 필요, 빠르게 움직이는 실패
 
         ↓
 
-v0.6.9  ✅ Released
-The window's lag, measured
-+ starting with Codex: measured and not shipped, and a shorter README
+v0.6.9  ✅ 공개됨
+창의 렉, 재어서 고침
++ Codex와 함께 시작하기: 재어 보고 내지 않음, 더 짧은 README
 
         ↓
 
-v0.6.10-alpha → v0.6.10  ✅ Released
-Python modularization and a tidier landing page on GitHub, in a pre-release
-+ the design settled, four designs and the Reported grade, in the final
+v0.6.10-alpha → v0.6.10  ✅ 공개됨
+Python 모듈화와 GitHub 첫 화면 정리, 사전 릴리스로
++ 매듭지은 디자인, 네 가지 모양, 보고됨 등급, 최종판으로
 
         ↓
 
-v0.6.11-alpha → v0.6.11-beta → v0.6.11-beta.2 → v0.6.11-beta.3 → v0.6.11  ✅ Released
-The ground both editions stand on, in a pre-release
-+ the standard edition's additions, in a second pre-release
-+ the advanced edition's first capabilities, a pre-release offer and a setup program, in a third
-+ the page that turns those capabilities on, in a fourth, and the final after it
+v0.6.11-alpha → v0.6.11-beta → v0.6.11-beta.2 → v0.6.11-beta.3 → v0.6.11  ✅ 공개됨
+두 판이 딛고 설 바탕, 사전 릴리스로
++ 표준판에 더한 것들, 두 번째 사전 릴리스로
++ 고급판의 첫 기능들, 사전 릴리스 권하기, 설치 프로그램, 세 번째 사전 릴리스로
++ 그 기능들을 켜는 페이지, 네 번째 사전 릴리스로, 그리고 그 뒤에 최종판
 
         ↓
 
-v0.6.12-alpha → v0.6.12-alpha.2 → v0.6.12  ✅ Released
-The tests in parts and faster pictures, for developers, in a first pre-release
-+ every lane's test parts even, in a second
-+ another version or edition from the Dashboard, and a power action after a usage limit, in the final
-+ with recovery beside the Codex app's cloud-environment server
+v0.6.12-alpha → v0.6.12-alpha.2 → v0.6.12  ✅ 공개됨
+나눠서 돌리는 테스트와 더 빨라진 그림, 개발자를 위해, 첫 사전 릴리스로
++ 모든 레인의 테스트 부분을 고르게, 두 번째 사전 릴리스로
++ 대시보드에서 다른 버전이나 판 설치하기, 사용량 한도 뒤의 전원 동작, 최종판으로
++ 그리고 Codex 앱의 클라우드 환경 서버 옆에서의 복구
 
         ↓
 
-v0.6.13-beta → v0.6.13  ✅ Released
-Codex's engine found again after an update moves it, in a pre-release
-+ also when the app runs another build, and of two that pass the one it runs, in the final
+v0.6.13-beta → v0.6.13  ✅ 공개됨
+업데이트가 Codex의 엔진을 옮긴 뒤에도 다시 찾기, 사전 릴리스로
++ 앱이 다른 빌드를 띄울 때도, 그리고 통과한 둘 가운데 앱이 띄운 것을, 최종판으로
 
         ↓
 
-v0.6.14  ✅ Released
-Eight more ways to recover, Keep it on and a watch log, in the advanced edition
-+ actions at a usage reset you pick, and a compatibility report sent from the app
-+ the panel beside the chat, and no Standard label beside the version
+v0.6.14  ✅ 공개됨
+고급판에 복구하는 방법 여덟 가지 더, 켜 둔 채로 두기, 지켜본 기록
++ 고른 사용량 재설정 때의 동작, 앱에서 보내는 호환성 보고서
++ 채팅 옆의 패널, 버전 옆에 붙지 않는 표준판 표시
 
         ↓
 
-v0.6.15  ✅ Released
-Conversations ChatGPT hands over, and the ones Codex labels not at all, recovered: a fix alone
+v0.6.15  ✅ 공개됨
+ChatGPT가 넘긴 대화와 아무 표시 없는 대화도 복구: 수정 하나만
 
         ↓
 
-v0.6.16-beta → v0.6.16-beta.2 → v0.6.16-beta.3 → v0.6.16-beta.4 → v0.6.16  ✅ Released
-Most of the advanced edition, in as many pre-releases as it needed
-+ several Codex homes, words for this time, the usage meter, a route of its own and other kinds of session
-+ Rescan and reconcile, the setup program as an installer, notices that stay until clicked and switches for
-  every advanced choice, in the final
+v0.6.16-beta → v0.6.16-beta.2 → v0.6.16-beta.3 → v0.6.16-beta.4 → v0.6.16  ✅ 공개됨
+고급판의 대부분, 필요한 만큼의 사전 릴리스로
++ 여러 Codex 홈, 이번에만 덧붙일 말, 사용량 미터, 제 경로와 다른 종류의 세션
++ 다시 살펴보고 정리, 설치 마법사, 클릭할 때까지 남는 알림, 고급 선택마다의 스위치, 최종판에서
 
         ↓
 
-v0.6.17  ✅ Released
-A final on v0.6.16: installs started from inside another app moved outside it, the update that keeps its
-uninstaller, update checks that say what they could not check, and the capability pairs that kept each other
-from working
+v0.6.17  ✅ 공개됨
+v0.6.16 위의 최종판: 다른 앱 안에서 시작한 설치를 그 바깥으로 옮기고, 제거 프로그램을 지키는 업데이트,
+확인하지 못한 것을 알려 주는 업데이트 확인, 서로 동작을 막던 기능 짝들
 
         ↓
 
-v0.6.18  ✅ Released
-A final on v0.6.17: a recovery turn that worked and was cut off is recovered, a setup bar that fills by real
-counts, a streamed update download
-+ Open Codex on a notice and a weekly update check while idle, in the advanced edition
+v0.6.18  ✅ 공개됨
+v0.6.17 위의 최종판: 일하다가 끊긴 복구 턴의 복구, 실제로 센 작업만큼 차는 설치 막대, 스트리밍으로 받는 업데이트
+다운로드
++ 고급판의 알림에서 Codex 열기와 쉬는 동안 한 주에 한 번 하는 업데이트 확인
 
         ↓
 
-v0.6.19-beta  ✅ Released
-The advanced edition's last stage, begun in a pre-release that has the chat inside the Dashboard, crash supervision and
-the wake for a reset, and a compatibility report from this PC in both editions
+v0.6.19-beta  ✅ 공개됨
+고급판의 마지막 단계, 대시보드 안의 채팅과 충돌 감독과 재설정 때 깨우기, 그리고 두 판 모두의 이 PC 호환성 보고서가 든
+사전 릴리스로 시작
 
         ↓
 
-v0.6.19-beta.2  ✅ Released
-The second pre-release: Retry now checks usage in both editions, and the early look at a usage limit shows what it read
+v0.6.19-beta.2  ✅ 공개됨
+두 번째 사전 릴리스: 두 판 모두에서 지금 다시 확인이 사용량을 확인하고, 사용량 한도가 일찍 풀리는지 보는 일이 읽은 것을 보여 줍니다
 
         ↓
 
-v0.6.19-beta.3  ✅ Released
-The third pre-release: Python 3.14.9 with remote debugging off, Retry now and Rescan check usage, Pending as one list,
-the chat on a page of its own, Keep it on for every capability
+v0.6.19-beta.3  ✅ 공개됨
+세 번째 사전 릴리스: 원격 디버깅을 끈 Python 3.14.9, 지금 다시 확인과 다시 살펴보기의 사용량 확인, 하나의 대기 중 목록,
+자기 페이지를 가진 채팅, 모든 기능에 주는 켜 둔 채로 두기
 
         ↓
 
-v0.6.19-beta.4  ✅ Released
-The fourth pre-release: Pending's buttons one gap apart, its Next check whole, dialogs as tall as what they show
+v0.6.19-beta.4  ✅ 공개됨
+네 번째 사전 릴리스: 고른 간격의 대기 중 단추, 잘리지 않는 다음 확인, 보이는 만큼의 대화 상자
 
         ↓
 
-v0.6.19  ✅ Released
-The final, with everything the four pre-releases carried, the managed daemon's queue route with fixed-word receipt
-diagnostics, the scroll bar's groove, and M2b measured again
+v0.6.19  ✅ 공개됨
+네 사전 릴리스가 담은 모든 것에, 관리되는 데몬으로 가는 대기열 경로와 정해진 말의 영수증 진단, 스크롤 막대의 홈, 다시 잰 M2b를 더한 최종판
 
         ↓
 
-v0.6.20  ✅ Released
-The final: the rest of the advanced edition's last stage - analytics, the courier, account switching, Arabic and Hebrew, and an
-example for every capability; the Stop hook continuation built and hidden because its measurement failed
+v0.6.20  ✅ 공개됨
+최종판: 고급판 마지막 단계의 나머지 - 분석, 배달 프로세스, 계정 전환, 아랍어와 히브리어,
+모든 기능의 예시. Stop 훅으로 이어 가기는 만들어졌지만 측정이 실패해서 숨겨 둠
 
         ↓
 
-v0.6.21  ✅ Released
-A hotfix final: recoveries when the Codex app runs its engine from its own package (#58), both editions
+v0.6.21  ✅ 공개됨
+핫픽스 최종판: Codex 앱이 자기 패키지에서 엔진을 실행하는 PC에서의 복구(#58), 두 판 모두
 
         ↓
 
-v0.6.22  ✅ Released
-The loopback API, remote control and a view of other PCs (advanced edition), and the final of the line
+v0.6.22  ✅ 공개됨
+루프백 API, 원격 제어, 다른 PC 보기(고급판), 그리고 이 갈래의 최종판
 
         ↓
 
-v0.6.23-beta  ✅ Released
-The first pre-release: smaller archives, controls that glide, higher limits, the code ready for Python 3.15 and the advanced edition's Python choice
+v0.6.23-beta  ✅ 공개됨
+첫 사전 릴리스: 더 작은 압축 파일, 미끄러지듯 움직이는 컨트롤, 더 높은 한도, Python 3.15를 맞이할 준비가 된 코드, 고급판의 Python 선택
 
         ↓
 
-v0.6.23-beta.2  ✅ Released
-The second pre-release: four more languages (Persian, Czech, Hungarian, Thai) and pages that open quickly the first time
+v0.6.23-beta.2  ✅ 공개됨
+두 번째 사전 릴리스: 네 가지 언어 더(페르시아어, 체코어, 헝가리어, 태국어)와 처음 열어도 빠른 페이지
 
         ↓
 
-v0.6.23  ✅ Released
-The final: the Python audit in two rounds, both editions, with the code ready for Python 3.15 (the switch to it comes later), and the tray's and the popup's menus
+v0.6.23  ✅ 공개됨
+최종판: Python 감사 두 라운드, 두 판 모두, Python 3.15를 맞이할 준비가 된 코드(바꾸는 일은 나중에), 그리고 알림 영역과 팝업의 메뉴
 
         ↓
 
-v0.6.24-beta  ✅ Released
-The first pre-release: a window without Windows' title bar, squircle corners, the tray icon's card, a text box's own right-click menu and a Dashboard that answers in seconds after an update
+v0.6.24-beta  ✅ 공개됨
+첫 사전 릴리스: Windows 제목 표시줄이 없는 창, 스퀴클 모서리, 알림 영역 아이콘의 카드, 텍스트 상자 자신의 오른쪽 클릭 메뉴, 업데이트 뒤 몇 초 안에 답하는 대시보드
 
         ↓
 
-v0.6.24-beta.2  ✅ Released
-The second pre-release: the Dashboard's corner without its rough edges, a shorter Dashboard with the version in a pill, Start watcher on the Right now card and dialogs as one card
+v0.6.24-beta.2  ✅ 공개됨
+두 번째 사전 릴리스: 거친 데가 없어진 대시보드의 모서리, 버전을 알약에 담은 더 낮은 대시보드, 지금 상태 카드의 워처 시작, 카드 하나가 된 대화 상자
 
         ↓
 
-v0.6.24  ✅ Released
-The final: usage shown as what is left, the version's pill never hidden, dialogs painted whole, a setup window with something on every page, and every release titled
+v0.6.24  ✅ 공개됨
+최종판: 남은 양으로 보이는 사용량, 절대 가려지지 않는 버전의 알약, 통째로 그려지는 대화 상자, 페이지마다 내용이 있는 설치 창, 제목이 있는 모든 릴리스
 
         ↓
 
-v0.6.25  ✅ Released
-A hotfix final for #67: recoveries on the Codex app 26.1117, whose server runs under a helper process of the app
+v0.6.25  ✅ 공개됨
+#67의 핫픽스 최종판: 서버를 앱 자신의 도우미 프로세스 아래에서 실행하는 Codex 앱 26.1117에서의 복구
 
         ↓
 
-v0.6.26-beta  ✅ Released
-The first pre-release: the third round's fixes, a watcher that says when Codex changed and recovery cannot work here, release lists of up to twenty pages and moving pictures that follow the product
+v0.6.26-beta  ✅ 공개됨
+첫 번째 사전 릴리스: 세 번째 라운드의 수정, Codex가 바뀌어 복구가 되지 않음을 말해 주는 워처, 스무 쪽까지 읽는 릴리스 목록, 제품을 따라가는 움직이는 그림
 
         ↓
 
-v0.6.26-beta.2  ✅ Released
-The second pre-release: the fourth round's fixes and the fifth check, so that the live check runs on a published build
+v0.6.26-beta.2  ✅ 공개됨
+두 번째 사전 릴리스: 네 번째 라운드의 수정과 다섯 번째 점검, 실사용 확인이 게시된 빌드에서 돌도록
 
         ↓
 
-v0.6.26  ✅ Released
-The third round: every audit once more over the finished code, the optical audit included, then cleanup, fixes and refactoring; the review of what moves from the advanced edition to the standard one; the switch to Python 3.15 if 3.15.3 is out
-→ freeze Python reference behavior
+v0.6.26  ✅ 공개됨
+세 번째 라운드: 완성된 코드에 모든 감사를 한 번 더(시각 감사 포함), 그다음 정리, 수정, 리팩터링. 고급판에서 표준판으로 옮길 것의 검토. 3.15.3이 나와 있으면 Python 3.15로 바꾸기
+→ Python 참조 동작 고정
 
         ↓
 
-v0.6.27-alpha  ✅ Released
-Complete Rust core replacement, in a pre-release
+v0.6.27-alpha  ✅ 공개됨
+Rust 코어로 완전히 교체, 사전 릴리스로
 
         ↓
 
-v0.6.27-beta  ✅ Released
-The first beta: what is finished, on the Rust core
+v0.6.27-beta  ✅ 공개됨
+첫 베타: 끝난 것만, Rust 코어 위에
 
         ↓
 
-v0.6.27-beta.2  ✅ Released
-The second beta: long tasks past six usage limits, unmeasured routes tried with checks
+v0.6.27-beta.2  ✅ 공개됨
+두 번째 베타: 사용량 한도 여섯 번을 넘어 이어지는 긴 작업, 확인하며 시도하는 측정되지 않은 경로
 
         ↓
 
-v0.6.27-beta.3  ✅ Released
-The third beta: a safer way back to an older version, what worked here on each Codex, saved accounts told apart
+v0.6.27-beta.3  ✅ 공개됨
+세 번째 베타: 더 안전하게 이전 버전으로 돌아가기, Codex 버전마다 여기서 작동한 것, 구별되는 저장한 계정
 
         ↓
 
-v0.6.27-beta.4  ✅ Released
-The fourth beta: one Dashboard after an update, no strip above the taskbar, full addresses on the account switch too
+v0.6.27-beta.4  ✅ 공개됨
+네 번째 베타: 업데이트 뒤 하나뿐인 대시보드, 작업 표시줄 위에 남지 않는 띠, 계정 바꾸기에도 주소 전체
 
         ↓
 
-v0.6.27-beta.5  ✅ Released
-The fifth beta: a Codex app moved to another drive, and the Dashboard keeps its page
+v0.6.27-beta.5  ✅ 공개됨
+다섯 번째 베타: 다른 드라이브로 옮긴 Codex 앱, 그리고 페이지를 지키는 대시보드
 
         ↓
 
-v0.6.27-beta.6  ✅ Released
-The sixth beta: a setup that logs every run, a stop that stops, and what worked here for each feature
+v0.6.27-beta.6  ✅ 공개됨
+여섯 번째 베타: 실행마다 로그를 남기는 설치 프로그램, 제대로 멈추는 정지, 그리고 기능별로 여기서 작동한 기록
 
         ↓
 
-v0.6.27-beta.7  ✅ Released
-The seventh beta: one Dashboard after an update, and lists that never flash black
+v0.6.27-beta.7  ✅ 공개됨
+일곱 번째 베타: 업데이트 뒤에는 대시보드 하나, 그리고 검게 깜빡이지 않는 목록
 
         ↓
 
-v0.6.27-beta.8  🚧 In development → v0.6.27
-The eighth beta: History as one timeline, each feature's last run and its logs, and steady memory
-+ then the final: the Rust core as the betas carry it
+v0.6.27-beta.8  🚧 개발 중 → v0.6.27
+여덟 번째 베타: 한 줄로 이어진 기록, 기능마다 마지막 실행과 그 로그, 그리고 늘지 않는 메모리
++ 그다음 최종판: 베타들이 담고 있는 그대로의 Rust 코어
 
         ↓
 
 v0.6.28
-Rust-native restructuring and optimization, with the tests made Rust-centred
+Rust다운 구조 재편과 최적화, 테스트를 Rust 중심으로
 
         ↓
 
 v0.6.29
-Final Rust audit and stabilization: the Rust bug hunt
-→ final stable Rust baseline
+Rust 최종 감사와 안정화: Rust 버그 찾기
+→ 최종 안정 Rust 기준선
 
         ↓
 
-Maintenance
+유지 보수
 ```
 
-This document records the current direction; the four pre-releases of v0.6.19, v0.6.19-beta to v0.6.19-beta.4, are out and
-the final v0.6.19, which carries all of them and what reached dev after them, is out; what it did not build is
-v0.6.20, and the four pre-releases of v0.6.20, v0.6.20-beta to v0.6.20-beta.4, are out and the final v0.6.20, which carries all of them and what
-reached dev after them, is out. The hotfix final v0.6.21 and the final v0.6.22, after v0.6.22-beta and -beta.2, are out; so are the final v0.6.23, after v0.6.23-beta and -beta.2, the final v0.6.24, after v0.6.24-beta and -beta.2, and the hotfix final v0.6.25, and v0.6.26-beta and -beta.2, the two pre-releases of v0.6.26, and the final v0.6.26, the last Python release; v0.6.27-alpha, the first release built from the Rust core alone, with no Python interpreter in either edition, is out too. v0.6.18 is out: a recovery that worked is recovered however its turn ended,
-the standard edition suggests the Codex homes this PC uses, Install another version runs in the setup window, the setup
-window's bar fills by real counts, the update's download is streamed, all seventeen translations were reviewed, a full
-audit's fixes landed in every layer, and the advanced edition gains Open Codex on a notice and a weekly update check while
-idle. Before it, v0.6.17 moved installs started from inside
-another app outside it, kept the uninstaller through updates, gave honest words when pre-releases could not be checked,
-fixed every capability pair that kept another from working, and made Japanese and Chinese fast in their own Windows
-faces. Before it, v0.6.16 brought most
-of the advanced edition, and for both editions Rescan and reconcile, a setup program that is an installer, notices that stay until clicked, words
-for one recovery's next send and up to three more Codex homes. Before it, v0.6.15 was a fix alone (the
-conversations ChatGPT hands over, and the ones Codex labels not at all, are recovered), and v0.6.14 brought
-eight more ways to recover, Keep it on, the watch log, the reset actions and a compatibility report sent from
-the app, and the panel beside the chat, in the advanced edition; and a window that no longer hangs while a
-recovery waits, in both. v0.6.18 is a final on v0.6.17 with no pre-release of its own, and v0.6.19 follows it, starting with its
-pre-release, v0.6.19-beta: the maintainer moved stage 5 out of v0.6.16 on 2026-10-16, so that the v0.6.16 final came
-sooner, made v0.6.17 a final on v0.6.16 on 2026-10-19, and on 2026-10-21 put the simple parts of stage 5 into v0.6.18 and the rest into v0.6.19, and on 2026-10-26 released
-v0.6.19 with what was built and moved the rest to v0.6.20, every later release one on, and on 2026-10-31 moved the loopback API,
-remote control and the view of other PCs out of v0.6.20 into a v0.6.21 of their own, with the switch to Python 3.15, every later release one on again, and on 2026-11-04 made a hotfix final v0.6.21 of the fix for #58 and moved what had been planned as v0.6.21 on to v0.6.22, every later release one on once more. v0.6.23-beta and v0.6.23-beta.2 are out; on 2026-11-10 the maintainer moved the switch to Python 3.15 out of v0.6.23, to v0.6.24 if CPython 3.15.3 is out by then; on 2026-11-11 they moved the second round of audits out of v0.6.23 into a v0.6.24 and the Rust core on to v0.6.25, and on 2026-11-12 they decided that v0.6.23 carries the whole second round and that v0.6.24 is a third round of audits that checks everything again. On 2026-11-18 they made that third round a release of its own, v0.6.25, and moved the Rust core on to v0.6.26 and its audit to v0.6.27, so the numbers in the sentences above are those of their dates. On 2026-11-21 they made v0.6.25 a hotfix final for #67 and moved the third round on to v0.6.26 and the Rust core on to v0.6.27 and its audit to v0.6.28. On 2026-12-11 the maintainer split the v0.6.27 final in two: the final is the Rust core as the betas carry it, the Rust-native restructuring is v0.6.28 and the Rust bug hunt, which had been v0.6.28, is v0.6.29.
+이 문서는 지금의 방향을 기록합니다. 핫픽스 최종판 v0.6.21과, v0.6.22-beta와 -beta.2 뒤의 최종판 v0.6.22가 공개되었고, v0.6.23-beta와 -beta.2 뒤의 최종판 v0.6.23, v0.6.24-beta와 -beta.2 뒤의 최종판 v0.6.24, 핫픽스 최종판 v0.6.25도 공개되었으며, v0.6.26의 사전 릴리스 둘, v0.6.26-beta와 -beta.2, 그리고 마지막 Python 릴리스인 최종판 v0.6.26도 공개되었습니다. 어느 판에도 Python 인터프리터 없이 Rust 코어만으로 빌드한 첫 릴리스인 v0.6.27-alpha도 공개되었습니다. v0.6.19의 사전 릴리스 넷, v0.6.19-beta부터 v0.6.19-beta.4까지가 공개되었고, 그것들과 그 뒤에 들어온 것을 모두 담은 최종 v0.6.19가 공개되었으며, v0.6.19가 만들지 않은 것은 v0.6.20이며, v0.6.20의 사전 릴리스 넷, v0.6.20-beta부터 v0.6.20-beta.4까지가 공개되었고, 그것들과 그 뒤에 들어온 것을 모두 담은 최종 v0.6.20이 공개되었습니다. v0.6.18이 공개되었습니다. 일을 해낸 복구는 턴이 어떻게 끝났든 복구로 인정하고, 표준판이 이
+PC의 Codex가 쓰는 Codex 홈을 제안하며, 다른 버전 설치가 설치 창에서 진행되고, 설치 창의 막대가 실제로 센 작업만큼 차고, 업데이트의
+다운로드를 스트리밍으로 받으며, 열일곱 개 번역을 모두 검토했고, 전체 감사의 수정이 모든 계층에 들어갔으며, 고급판에는 알림에서
+Codex 열기와 쉬는 동안 한 주에 한 번 하는 업데이트 확인이 더해졌습니다. 그 앞의 v0.6.17은 다른 앱 안에서 시작한 설치를 그 바깥으로 옮기고, 제거 프로그램을 지키는 업데이트, 사전 릴리스를
+확인하지 못했을 때의 정직한 안내, 서로 동작을 막던 모든 기능 짝의 수정, 그리고 제 Windows 글꼴로 빨라진 일본어와 중국어를 담았습니다.
+그 앞의 v0.6.16은 고급판의 대부분이고, 두 판 모두에는 다시 살펴보고 정리,
+설치 마법사, 클릭할 때까지 남는 알림, 복구 하나의 다음 전송에 붙이는 글, 그리고 최대 세 개까지 더 볼 수 있는
+Codex 홈이 들어 있습니다. 그 앞의 v0.6.15는 수정 하나만 더한 릴리스로, ChatGPT가 넘긴 대화와 Codex가 아무 표시도 하지 않은
+대화도 복구됩니다. v0.6.14는 고급판에 복구하는 방법 여덟 가지 더, 켜 둔 채로 두기, 지켜본 기록, 재설정 동작, 앱에서 보내는
+호환성 보고서를, 그리고 채팅 옆의 패널을 담았고, 두 판 모두에서 복구가 기다리는 동안 창이 더는 멈추지 않게 했습니다. v0.6.18은
+자체 사전 릴리스가 없는 v0.6.17 위의 최종판이고, 그 뒤의 v0.6.19는 사전 릴리스 v0.6.19-beta로 시작합니다. 관리자가 2026-10-16에 5단계를
+v0.6.16에서 빼서 v0.6.16 최종판이 더 일찍 나오게 했고, 2026-10-19에 v0.6.17을 v0.6.16 위의 최종판으로 정했으며, 2026-10-21에 5단계의
+간단한 부분은 v0.6.18에, 나머지는 v0.6.19에 넣었고, 2026-10-26에 v0.6.19를 만든 것까지 담아 내고 나머지는 v0.6.20으로 넘겨 그 뒤의 릴리스를 모두 하나씩 밀었으며, 2026-10-31에 루프백 API, 원격 제어, 다른 PC 보기를 v0.6.20에서 빼 Python 3.15로 바꾸는 일과 함께 v0.6.21로 따로 만들고 그 뒤의 릴리스를 다시 하나씩 밀었고, 2026-11-04에 #58의 수정을 핫픽스 최종판 v0.6.21로 내면서 v0.6.21로 계획했던 것을 v0.6.22로 옮기고 그 뒤의 릴리스를 또 하나씩 밀었습니다. v0.6.23-beta와 v0.6.23-beta.2는 나와 있고, 관리자가 2026-11-10에 Python 3.15로 바꾸는 일을 v0.6.23에서 빼 CPython 3.15.3이 그때 나와 있으면 v0.6.24로 옮겼으며, 2026-11-11에 두 번째 감사 라운드를 v0.6.23에서 빼 v0.6.24로 옮기고 Rust 코어를 v0.6.25로 밀었고, 2026-11-12에는 v0.6.23이 두 번째 라운드 전체를 맡고 v0.6.24는 모든 것을 다시 확인하는 세 번째 감사 라운드로 하기로 했습니다. 2026-11-18에는 그 세 번째 라운드를 v0.6.25로 따로 내고 Rust 코어를 v0.6.26으로, 그 감사를 v0.6.27로 밀었으므로 위 문장들의 번호는 그 날짜의 것입니다. 2026-11-21에는 v0.6.25를 #67의 핫픽스 최종판으로 내고 세 번째 라운드를 v0.6.26으로, Rust 코어를 v0.6.27로, 그 감사를 v0.6.28로 밀었습니다. 2026-12-11에는 v0.6.27 최종을 둘로 나누어, 최종은 베타들이 담고 있는 그대로의 Rust 코어로 하고 Rust다운 구조 재편은 v0.6.28로, v0.6.28이던 Rust 버그 찾기는 v0.6.29로 밀었습니다.

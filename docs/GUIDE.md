@@ -1,125 +1,114 @@
-# Codex Auto Resume — the full guide
+# Codex Auto Resume 전체 안내서
 
-Everything about Codex Auto Resume in one place. The [README](../README.md) is the short version.
+Codex Auto Resume의 모든 내용을 한곳에 모은 안내서입니다. 짧게 보려면 [README](../README.md)를 보세요.
 
-**Automatically resume the exact same Codex task on Windows after a usage limit resets.**
+**Windows에서 사용량 한도가 풀리면 똑같은 그 Codex 작업을 자동으로 이어 갑니다.**
 
-<sub>🇰🇷 <a href="https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/ko/docs/GUIDE.md">한국어 안내서</a> · The app speaks twenty-two languages: English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย</sub>
+<sub>🇺🇸 <a href="https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/GUIDE.md">English guide</a> · 프로그램은 스물두 개 언어로 표시됩니다: English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย</sub>
 
-Codex stops mid-task and tells you to try again at 6:34 AM. You are asleep at 6:34 AM, and in
-the morning the task is exactly where it stopped.
+Codex가 작업 도중에 멈추고 오전 6시 34분에 다시 해 보라고 말합니다. 오전 6시 34분에 사용자는
+자고 있고, 아침에 보면 작업은 멈춘 그 자리 그대로입니다.
 
-Codex Auto Resume waits until the reset time Codex reports for your usage window (a 5-hour or a
-weekly one, for example), checks that continuing is genuinely safe, and then
-continues **that exact conversation** — so you come back to finished work instead of a stopped
-task. It also recovers temporary rate limits, network failures, timeouts, server errors and
-interrupted streams, but only where the failure is one it can name and is safe to retry.
+Codex Auto Resume은 Codex가 알려 주는 사용량 한도(예를 들어 5시간 한도나 주간 한도)의 재설정
+시각까지 기다렸다가, 이어 가도 정말 안전한지 확인한 뒤 **바로 그 대화**를 이어서 진행시킵니다.
+돌아왔을 때 멈춰 있는 작업이 아니라 끝난 작업을 보게 됩니다. 일시적인 요청 제한, 네트워크 장애,
+시간 초과, 서버 오류, 끊긴 스트림도 복구하지만, 이름을 댈 수 있고 다시 시도해도 안전한 장애일 때만
+그렇게 합니다.
 
-It is a small local watcher for the Windows ChatGPT/Codex desktop app. It reads Codex's own
-state read-only, classifies what actually went wrong, and sends one continuation message
-through the official `codex queue` command. The watcher has no network code of its own, and
-nothing is sent to this project. Before a resume it checks your usage by asking the official
-Codex binary, which gets the answer from OpenAI; the resumed turn then runs in your desktop app
-under your own Codex settings and goes to OpenAI like any turn you start; what this plugin's
-tools and commands return in a Codex conversation goes to OpenAI with that conversation;
-setting it up from Codex downloads the release from GitHub; and installing with v0.5.7 also has
-Codex refresh every Git marketplace you have configured (naming only this one is new in
-v0.6.0).
+Windows ChatGPT/Codex 데스크톱 앱을 위한 작은 로컬 워처입니다. Codex의 로컬 상태를 읽기 전용으로 관찰하고, 무엇이 실패했는지 분류한 뒤,
+공식 `codex queue` 명령으로 이어서 하기 메시지 한 건을 보냅니다. 워처 자체에는 네트워크 코드가 없고, 이 프로젝트로 전송되는 것도
+없습니다. 재개하기 전의 사용량 확인은 공식 Codex 바이너리에 묻는 것이고 그 답은 OpenAI가 줍니다. 재개된 턴은 직접 시작한 턴과 똑같이 데스크톱 앱 안에서
+사용자의 Codex 설정대로 실행되어 OpenAI로 갑니다. Codex 대화 안에서 이 플러그인의 도구와 명령이 돌려준 결과는 그 대화와 함께 OpenAI로 갑니다.
+Codex에서 설치할 때는 GitHub에서 릴리스를 내려받습니다. 그리고 v0.5.7로 설치하면 Codex가 사용자가 설정해 둔 모든 Git
+마켓플레이스도 새로 고칩니다(이 마켓플레이스만 지정하는 동작은 v0.6.0부터입니다).
 
-**It deliberately does not retry everything.** A failure it cannot name is left alone.
+**모든 실패를 재시도하지는 않습니다.** 이름 붙일 수 없는 실패는 건드리지 않습니다.
 
 |  |  |
 | --- | --- |
-| **Recovers** | Codex usage limits, and these when Codex records a specific error code for them: rate limits (HTTP 429) · network failures · timeouts · temporary server errors (5xx) · dropped response streams. Codex 0.153.4 records many timeouts, dropped streams and 502/503/504 errors with a generic code; one that carries no HTTP status is not retried, and one that carries a status is classified from it (429 a rate limit, 408 and 425 a timeout, 500-599 a server error, any other 4xx permanent). An HTTP 429 it has given up retrying is recorded as `responseTooManyFailedAttempts`, and that one is recovered as a rate limit; the same code with any other status, or none, is not |
-| **Never touches** | user cancellation · permission · approval · content policy · invalid requests · context length · permanent authentication failures · anything unclassified |
-| **Identity** | the exact conversation UUID only — never `--last`, never "the most recent one", never a title or a folder name |
-| **Configure it** | a Windows window from the Start Menu — from v0.6.0, a Dashboard whose settings are one of its six pages — a settings panel inside Codex, or the command line |
-| **Languages** | English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย — in the Dashboard, the notification-area popup, Windows notifications, the panel inside Codex and the continuation message sent to Codex. It follows Windows unless you choose one; see [Languages](#languages) |
-| **Tells you** | Notifications when a task is interrupted, when recovery starts, how it went, and when it gives up - from v0.6.5 as a card of the product's own beside the notification area, with Windows' own notification wherever a card must not show. While the watcher runs it also shows a notification-area icon, whose tooltip says whether recovery is paused, how many recoveries are waiting, how many are running in Codex, and how long until the next check |
-| **Privacy** | no telemetry, no analytics, no automatic update check, never reads your credentials. *Check for updates* in the window asks GitHub which release is newest - and, from v0.6.11, reads its list of releases on api.github.com for a newer pre-release, which it installs only if you say yes - and only when you press it; *Install another version...* reads that whole list there, page by page, when you open it and again when you confirm a version, and downloads only the version you confirmed; *Check for updates* and *Refresh compatibility data* also fetch the Codex compatibility data from raw.githubusercontent.com, sending nothing about your machine. The watcher has no network code; the usage check, the resumed turn and what the plugin's tools and commands return in a conversation go to OpenAI through Codex, as Codex's traffic always does; setup downloads the release from GitHub; and the v0.5.7 installer has Codex refresh every Git marketplace you have configured (naming only this one is new in v0.6.0) |
+| **복구합니다** | Codex 사용량 한도, 그리고 Codex가 구체적인 오류 코드를 기록한 경우의 다음 장애: 요청 제한(HTTP 429) · 네트워크 장애 · 시간 초과 · 일시적 서버 오류(5xx) · 스트림 중단. Codex 0.153.4는 많은 시간 초과, 스트림 중단, 502/503/504 오류를 일반 코드로 기록합니다. 상태 코드가 없으면 재시도하지 않지만, 상태 코드가 함께 오면 그 값으로 분류합니다(429는 요청 제한, 408·425는 시간 초과, 500~599는 서버 오류, 그 밖의 4xx는 영구). 자체 재시도를 포기한 HTTP 429는 `responseTooManyFailedAttempts`로 기록하는데, 이것은 요청 제한으로 보고 복구합니다. 같은 코드라도 상태 코드가 429가 아니거나 없으면 재시도하지 않습니다 |
+| **손대지 않습니다** | 사용자 취소 · 권한 · 승인 필요 · 콘텐츠 정책 · 잘못된 요청 · 컨텍스트 길이 초과 · 영구 인증 실패 · 분류되지 않은 모든 것 |
+| **식별 방식** | 정확한 대화 UUID 하나. `--last`도, "가장 최근 것"도, 제목이나 폴더 이름도 쓰지 않습니다 |
+| **설정 방법** | 시작 메뉴에서 여는 Windows 창(v0.6.0부터 개요·대기 중·기록·통계·진단·설정 여섯 페이지의 대시보드), Codex 안의 설정 패널, 명령줄 |
+| **언어** | English · 한국어 · 日本語 · 简体中文 · 繁體中文 · Español · Deutsch · Français · Português (Brasil) · Русский · Italiano · Türkçe · Polski · Українська · Tiếng Việt · Bahasa Indonesia · العربية · עברית · فارسی · Čeština · Magyar · ไทย. 대시보드, 알림 영역 팝업, Windows 알림, Codex 안의 패널, Codex에 보내는 이어서 하기 메시지가 모두 이 언어들로 표시됩니다. 기본은 Windows 언어를 따르고 직접 고를 수도 있습니다. [언어](#언어) 참고 |
+| **알려줍니다** | 중단 감지 · 복구 시작 · 결과 · 복구 중단 시 알림. v0.6.5부터는 알림 영역 옆에 제품 자신의 카드로 나타나고, 카드가 나타나면 안 될 때는 Windows 자체 알림으로 나타납니다. 워처가 실행 중인 동안에는 알림 영역 아이콘이 자동 복구가 일시 정지 상태인지, 몇 건이 대기 중이고 몇 건이 Codex에서 실행 중인지, 다음 확인까지 얼마나 남았는지를 툴팁으로 보여 줍니다 |
+| **개인정보** | 텔레메트리 없음, 분석 없음, 자동 업데이트 확인 없음, 자격 증명은 읽지 않음. 창의 *업데이트 확인*은 눌렀을 때만 GitHub에 가장 최근 릴리스를 묻고, v0.6.11부터는 더 새로운 사전 릴리스가 있는지 api.github.com에서 릴리스 목록을 읽으며(사전 릴리스는 예라고 답할 때만 설치합니다). *다른 버전 설치...*는 열 때와 버전을 확인할 때 api.github.com에서 그 목록 전체를 페이지마다 읽고, 확인한 버전만 내려받습니다. *업데이트 확인*과 *호환성 데이터 새로 받기*는 이 PC에 관한 것을 아무것도 보내지 않은 채 raw.githubusercontent.com에서 Codex 호환성 데이터도 받아 옵니다. 워처에는 네트워크 코드가 없으며, 사용량 확인과 재개된 턴, 그리고 대화 안에서 이 플러그인의 도구와 명령이 돌려준 결과는 여느 Codex 통신처럼 Codex를 통해 OpenAI로 갑니다. 설치 스크립트는 GitHub에서 릴리스를 내려받고, v0.5.7의 설치 프로그램은 Codex가 사용자가 설정해 둔 모든 Git 마켓플레이스를 새로 고치게 합니다(이 마켓플레이스만 지정하는 동작은 v0.6.0부터입니다) |
 
-> **One honest limitation, up front.** Codex has to currently have that conversation open for a
-> recovery to be delivered. If the app restarted since, open the conversation once and recovery
-> continues on its own. [Why this is unavoidable today](#please-read-this-limitation-first).
+> **먼저 알아두실 제한 하나.** 복구 메시지가 전달되려면 Codex가 그 대화를 열어 둔 상태여야 합니다.
+> 앱을 재시작했다면 그 대화를 한 번만 열어 주시면 이후는 알아서 진행됩니다.
+> [왜 그런지](#먼저-읽어야-할-제한-사항)
 
-**Not the only tool in this space, and not the right one for everybody.** If you want the widest
-possible recovery, an agent other than Codex, or a platform other than Windows, one of the
-others will suit you better — [`docs/COMPARISON.md`](COMPARISON.md) is a map of ten of
-them, re-surveyed on 2026-09-12, saying what each does better than this one.
+**이 영역의 도구가 이것 하나뿐인 것도, 모두에게 맞는 도구인 것도 아닙니다.** 최대한 넓게 복구하고
+싶거나, Codex가 아닌 다른 에이전트를 쓰거나, Windows가 아닌 다른 플랫폼을 쓴다면 다른 도구가 더
+잘 맞을 것입니다. [`docs/COMPARISON.ko.md`](COMPARISON.md)는 그런 도구 열 개를 2026-09-12에
+다시 조사해 정리한 지도로, 각각이 이 도구보다 무엇을 더 잘하는지 적어 두었습니다.
 
-## Install
+## 설치
 
-**Windows 10/11. Nothing to install first. No administrator rights.**
+**Windows 10/11. 먼저 설치할 것 없음. 관리자 권한 불필요.**
 
-### With the setup program (recommended)
+### 설치 마법사로 설치 (권장)
 
-Download `CodexAutoResume-Setup-vX.Y.Z.exe` from the
-[latest release](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/latest) (every release
-carries one from v0.6.11 on) and double-click it. That is the whole install: there is nothing to
-unzip.
+[최신 릴리스](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/latest)에서
+`CodexAutoResume-Setup-vX.Y.Z.exe`를 받아(v0.6.10과 그 전의 릴리스에는 없습니다) 더블클릭합니다. 설치는 그것으로
+끝이며, 압축을 풀 필요가 없습니다.
 
-<img src="images/install-motion.png" alt="The setup window installing Codex Auto Resume, drawn by the window's own code: the Welcome page, Next, the choices before it installs, Install, the steps of the installation one after another as the bar fills, and the finished page with the watcher running and Open the Dashboard ticked" width="450">
+<img src="images/install-motion-ko.png" alt="설치 창이 Codex Auto Resume을 설치하는 모습. 창 자신의 그리기 코드가 그렸습니다. 환영 페이지에서 다음, 설치하기 전에 고르는 것, 설치를 누르면 막대가 차오르며 설치 단계가 차례로 바뀌고, 워처가 실행 중이고 대시보드 열기가 켜진 완료 페이지" width="450">
 
-The setup program is the release archive of [From the release archive](#from-the-release-archive)
-in one file. It carries that archive byte for byte, with the archive's SHA-256 beside it. When you
-start it, it checks the archive against that digest and stops if they differ, unpacks it into a new
-folder of its own in your temporary folder, runs the archive's own `Install.cmd` there - the same
-installer - and then removes that folder. From v0.6.16 it does this in a window of its own, in the
-Dashboard's look - the theme your installation is set to, where there is one - and in your Windows language (you
-can pick another): it says what it installs, which
-edition and version, and where; asks only what the installer has a choice about - whether to run at
-Windows sign-in on a first installation, and whether to change the edition when the other one is
-installed - shows how far the installer is and which step it is on, and ends by saying whether it
-finished, with the installer's exit code and its log, and offers to open the Dashboard. Run where its own
-version is installed already, it first offers Repair, which installs it again in place and keeps your settings,
-everything waiting and the sign-in choice, or Remove, the uninstall with its question about the settings and the
-recovery history; a newer version updates as before, and `-Silent` asks neither. No console window
-opens. When it updates an installation whose Dashboard is open, it asks that Dashboard to close and opens it again
-on the new version where it was, as it starts the watcher again. A Dashboard of a version before v0.6.16 cannot be
-asked: it is closed as you would close it, and opens again on the new version on the page it was opened on, or the
-Overview. A Dashboard with unsaved Settings changes keeps them and stays open, on the previous version until you open
-it again, and the installer says so only of such a window. With `-Silent` it does the same. It downloads nothing, needs no administrator rights and needs nothing installed
-first: every program the installation runs is inside the archive. It loads DLLs from Windows' System32
-folder only, so a DLL lying beside it in Downloads is never loaded, and it stops if a `.config` file
-is beside it. Started from a command line, it passes switches such as `-SkipStartup` on to
-`Install.cmd`, and refuses anything but switches and plain words.
+설치 마법사는 [릴리스 압축 파일로 설치](#릴리스-압축-파일로-설치)의 릴리스 압축 파일을 파일 하나에 담은
+것입니다. 그 압축 파일을 바이트 그대로, 압축 파일의 SHA-256과 함께 담고 있습니다. 실행하면 압축 파일을 그
+다이제스트와 대조해 다르면 멈추고, 임시 폴더 안에 새로 만든 자기만의 폴더에 압축을 푼 뒤, 그곳에서 그 압축
+파일의 `Install.cmd`를 실행합니다. 같은 설치 프로그램입니다. 그다음 그 폴더를 지웁니다. v0.6.16부터 이 모든
+일을 대시보드와 같은 모양(설치본이 있으면 그 설치본에 설정된 테마)의 자기 창에서, Windows 언어로(다른 언어를 고를
+수도 있습니다) 합니다. 무엇을 어느 판,
+어느 버전으로 어디에 설치하는지 알려 주고, 설치 프로그램에 실제로 선택지가 있는 것만 묻습니다. 처음 설치할 때 Windows
+로그인 시 실행할지, 다른 판이 설치돼 있으면 판을 바꿀지입니다. 설치 프로그램이 얼마나 진행됐고 어느 단계인지 보여
+주고, 끝나면 완료됐는지를 설치 프로그램의 종료 코드와 로그와 함께 알려 주며 대시보드를 열지 묻습니다. 같은 버전이
+이미 설치된 곳에서 실행하면 먼저 복구와 제거를 보여 줍니다. 복구는 그 자리에 다시 설치하며 설정, 기다리는 모든
+작업, 로그인 시 실행 선택을 그대로 둡니다. 제거는 설정과 복구 기록까지 지울지 묻는 제거로 이어집니다. 더 새로운
+버전이면 전처럼 업데이트하고, `-Silent`는 어느 쪽도 묻지 않습니다. 콘솔 창은
+열리지 않습니다. 대시보드가 열려 있는 설치본을 업데이트할 때는 워처를 다시 시작할 때 그 대시보드에 닫아 달라고
+요청하고, 새 버전으로 있던 자리에 다시 엽니다. v0.6.16 이전 버전의 대시보드는 요청을 받지 못하므로 사람이 창을
+닫듯이 닫고, 새 버전으로 처음 열렸던 페이지(없으면 개요)에 다시 엽니다. 저장하지 않은 설정 변경이 있는 대시보드는
+그 변경을 지키며 열린 채로 남고, 다시 열 때까지 이전 버전으로 실행됩니다. 설치 프로그램은 그런 창에 대해서만 저장하지 않은
+변경이 있다고 말합니다. `-Silent`로 할 때도 같습니다. 아무것도 내려받지 않고, 관리자 권한이 필요 없으며, 미리
+설치할 것도 없습니다. 설치본이 실행하는 프로그램은 모두 압축 파일 안에 있습니다. DLL은 Windows의 System32 폴더에서만
+불러오므로 다운로드 폴더에서 옆에 놓인 DLL은 절대 불러오지 않으며, 옆에 `.config` 파일이 있으면
+멈춥니다. 명령줄에서 실행하면 `-SkipStartup` 같은 스위치를 `Install.cmd`에 그대로 넘기며, 스위치와 평범한
+단어가 아닌 것은 거절합니다.
 
-From v0.6.16, `-Silent` installs without a question and without waiting for a key:
-`CodexAutoResume-Setup-vX.Y.Z.exe -Silent`, which is how `winget` runs it. Nothing else changes: it prints what
-it prints and ends with the exit code it ends with otherwise (0 done, 1 stopped, 14 when the other edition is
-installed, in which case nothing is changed, since nobody can be asked). It is a Windows program rather than a
-console one, so that no console window opens when it is double-clicked, and PowerShell does not wait for a Windows
-program it only starts: there, in the folder it is in, run `cmd /c .\CodexAutoResume-Setup-vX.Y.Z.exe -Silent`,
-which waits, shows its lines and leaves its exit code in `$LASTEXITCODE`. `winget`, a `.cmd` script and `cmd /c` wait for it as they are. The
-same switch works on the archive's `Install.cmd` and `Uninstall.cmd`, and the setup program does not wait for Enter
-when it stops.
+v0.6.16부터 `-Silent`를 붙이면 아무것도 묻지 않고 키 입력도 기다리지 않고 설치합니다.
+`CodexAutoResume-Setup-vX.Y.Z.exe -Silent`이며, `winget`이 이 설치 마법사를 이렇게 실행합니다. 그 밖에는 달라지는
+것이 없습니다. 출력도 종료 코드도 스위치가 없을 때와 같습니다(0은 완료, 1은 중단, 14는 다른 판이 설치돼 있어
+아무것도 바꾸지 않고 끝난 경우로, 물어볼 사람이 없기 때문입니다). 두 번 클릭할 때 콘솔 창이 열리지 않도록 콘솔
+프로그램이 아니라 Windows 프로그램으로 만들어졌는데, PowerShell은 시작하기만 한 Windows 프로그램을 기다리지 않습니다.
+PowerShell에서는 설치 마법사가 있는 폴더에서 `cmd /c .\CodexAutoResume-Setup-vX.Y.Z.exe -Silent`로 실행하세요. 끝날 때까지 기다리고, 출력을
+보여 주고, 종료 코드를 `$LASTEXITCODE`에 남깁니다. `winget`, `.cmd` 스크립트, `cmd /c`는 그대로 기다립니다. 같은
+스위치를 압축 파일의 `Install.cmd`와 `Uninstall.cmd`에도 쓸 수 있고, 설치 마법사는 멈출 때 Enter를 기다리지 않습니다.
 
-The setup window can add a shortcut on your Desktop, which opens what the Start Menu entry opens: *Add a shortcut to
-the desktop*, on the last page - Finish, once the installation is made, as an ordinary installer has it - off unless you
-tick it. After a repair or an update, from the setup program or from the Dashboard, the box shows what is true now:
-where this installation's shortcut is already there, it reads *Keep the shortcut on the desktop*, ticked, and unticking
-it removes the shortcut when you press Finish. Where none is there, it reads *Add a shortcut to the desktop*, and
-ticking it makes the shortcut when you press Finish. Left as it was, nothing changes. A failed installation, and an uninstall (which removes this
-installation's shortcut as it always did), have no box. `-Silent` makes none: add `-DesktopShortcut` to make one, or
-`-NoDesktopShortcut` to remove it (`CodexAutoResume-Setup-vX.Y.Z.exe -Silent -DesktopShortcut`); with neither, as
-`winget` runs it, the Desktop is left as it is. Only a shortcut named `Codex Auto Resume.lnk` whose target is inside
-this installation counts as ours: any other, even one you made with that name, is never changed or removed. One that
-cannot be made stops nothing: the Finish page says so in one line, and the log says more, and the window stays open until
-you press Finish again.
+설치 창에서 바탕 화면에 바로 가기를 추가할 수 있습니다. 시작 메뉴 항목이 여는 것을 여는 바로 가기이며, *바탕 화면에 바로 가기
+추가*는 보통의 설치 프로그램처럼 설치가 끝난 마지막 페이지(마침)에 있고, 체크하지 않으면 만들지 않습니다. 복구나 업데이트(설치
+프로그램에서든 대시보드에서든) 뒤에는 지금 상태 그대로 표시됩니다. 이 설치본의 바로 가기가 이미 있으면 *바탕 화면에 바로 가기 유지*로
+읽히며 체크되어 있고, 마침을 누를 때 체크를 풀면 바로 가기를 지웁니다. 없으면 *바탕 화면에 바로 가기 추가*로 읽히며, 마침을 누를 때
+체크하면 만듭니다. 그대로 두면 아무것도 바뀌지 않습니다. 설치가 실패했을 때와 제거에는 이 상자가 없습니다(제거는
+전처럼 이 설치본의 바로 가기를 지웁니다). `-Silent`는 만들지 않습니다. 만들려면 `-DesktopShortcut`을, 지우려면 `-NoDesktopShortcut`을
+붙이세요(`CodexAutoResume-Setup-vX.Y.Z.exe -Silent -DesktopShortcut`). 둘 다 없으면 `winget`이 실행할 때처럼 바탕 화면을 그대로
+둡니다. 이름이 `Codex Auto Resume.lnk`이고 대상이 이 설치본 안에 있는 바로 가기만 이 제품의 것으로 봅니다. 만들 수 없어도 아무것도
+멈추지 않습니다. 마지막 페이지가 한 줄로 알려 주고 로그에 더 자세한 내용이 남으며, 마침을 다시 누를 때까지 창이 열려 있습니다.
+다른 바로 가기는 내가 같은 이름으로 만든 것이라도 바꾸거나 지우지 않습니다. 바로 가기를 쓸 수 없어도 설치는 멈추지 않으며, 마지막 페이지와 로그에 그렇게 알립니다.
 
-From v0.6.16 an installation also appears in Windows' Settings > Apps and in `winget list`, as *Codex Auto Resume*
-(*Codex Auto Resume Advanced* for the advanced edition), for your Windows user only. Its Uninstall button runs the
-uninstaller the installer keeps in `%USERPROFILE%\.codex-auto-resume\uninstall\`, the same one as `Uninstall.cmd`, in
-the same installer window: it asks whether to delete the settings and the recovery history too, and shows the
-removal as it goes. `winget uninstall` runs the same uninstaller with `-Silent`, with no window.
-A change of edition replaces the entry with the other edition's, and an update rewrites it. An installation placed
-elsewhere with `CODEX_AUTO_RESUME_PLUGIN_HOME` gets neither the kept uninstaller nor an entry.
+v0.6.16부터 설치본은 Windows 설정의 앱 목록과 `winget list`에도 *Codex Auto Resume*(고급판은 *Codex Auto Resume
+Advanced*)로 나타납니다. 내 Windows 사용자 계정에만 해당합니다. 목록의 제거 버튼은 설치 프로그램이
+`%USERPROFILE%\.codex-auto-resume\uninstall\`에 보관해 둔 제거 프로그램을 같은 설치 창에서 실행하며,
+`Uninstall.cmd`와 같은 것입니다. 설정과 복구 기록도 지울지 묻고, 제거가 진행되는 모습을 보여 줍니다.
+`winget uninstall`은 같은 제거 프로그램을 `-Silent`로, 창 없이 실행합니다. 판을 바꾸면 항목이 다른 판의 것으로 바뀌고, 업데이트하면 다시 쓰입니다.
+`CODEX_AUTO_RESUME_PLUGIN_HOME`으로 다른 곳에 둔 설치본에는 보관된 제거 프로그램도 항목도 없습니다.
 
-It is not code-signed (see the end of [From the release archive](#from-the-release-archive)), so
-SmartScreen may show *Windows protected your PC* when you start it. Choose **More info**, then
-**Run anyway**. That warning says the file is unsigned and has no reputation with Microsoft yet; it
-does not say whether this is the file this project published. The `.sha256` published beside it and
-its attestation do. In PowerShell, in the folder you downloaded it to:
+코드 서명이 없으므로([릴리스 압축 파일로 설치](#릴리스-압축-파일로-설치)의 끝 참조), 실행할 때
+SmartScreen이 *Windows의 PC 보호*(Windows protected your PC) 창을 띄울 수 있습니다. **추가 정보**를 누른 뒤
+**실행**을 누릅니다. 이 경고는 파일에 서명이 없고 Microsoft에서 아직 평판이 쌓이지 않았다는 뜻일 뿐, 이
+프로젝트가 공개한 그 파일인지는 알려 주지 않습니다. 그것은 옆에 공개된 `.sha256`과 attestation이 알려
+줍니다. 내려받은 폴더에서 PowerShell로 다음을 실행합니다.
 
 ```powershell
 (Get-FileHash .\CodexAutoResume-Setup-vX.Y.Z.exe -Algorithm SHA256).Hash
@@ -129,78 +118,72 @@ gh attestation verify .\CodexAutoResume-Setup-vX.Y.Z.exe `
     --source-ref refs/tags/vX.Y.Z
 ```
 
-The first value must match the `.sha256` file. `scripts/release.json` pins archives, not setup
-programs; the archive a setup program carries is the pinned one, and
-[`docs/VERIFY.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md)
-shows how to check that as well. The digest the program checks by itself catches a damaged
-download, not a replaced one: whoever could change the archive inside could change the digest
-beside it. Where Smart App Control is turned on, it may block the setup program outright, with no
-**Run anyway**, as it may block the unsigned files the other routes run; this project does not ask
-you to turn it off.
+첫 값이 `.sha256` 파일의 값과 같아야 합니다. `scripts/release.json`은 설치 마법사가 아니라 압축 파일의
+다이제스트를 고정합니다. 설치 마법사가 담은 압축 파일이 바로 그 고정된 압축 파일이며, 그것까지 확인하는
+방법은 [`docs/VERIFY.ko.md`](VERIFY.md)에 있습니다. 설치 마법사가 스스로 하는 다이제스트 확인은 손상된
+다운로드를 잡아낼 뿐, 바꿔치기된 파일은 잡아내지 못합니다. 안의 압축 파일을 바꿀 수 있는 사람이라면 옆의
+다이제스트도 바꿀 수 있기 때문입니다. Smart App Control을 켜 두었다면 설치 마법사가 **실행** 선택지 없이
+차단될 수 있으며, 다른 경로가 실행하는 서명 없는 파일도 마찬가지로 차단될 수 있습니다. 이 프로젝트는
+Smart App Control을 끄라고 요청하지 않습니다.
 
-### From Codex
+### Codex에서 설치
 
-Add the plugin, then ask Codex to **set up auto resume**.
+플러그인을 추가한 뒤, Codex에게 **자동 재개 설정해 줘**라고 말하면 됩니다.
 
 ```
 codex plugin marketplace add songyb111-gachon/codex-auto-resume-windows
 codex plugin add codex-auto-resume@codex-auto-resume-windows
 ```
 
-Codex will run the plugin's setup script, which downloads the matching release from this
-repository's releases over HTTPS and checks its SHA-256 against the digest recorded for that
-version in the plugin's
-[`scripts/release.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json).
-That digest is committed to this repository after the release is published; it does not come
-from the release itself. A version with no digest in the plugin's copy of `release.json` is
-checked against the `.sha256` published with the release instead, and the script says so. That
-covers a version newer than the last recorded digest, and always the installed plugin's own
-version, because a release cannot contain its own digest and after installation the plugin runs
-from the installed copy. It then checks the contents really are this product at this version,
-and only then installs, for your Windows user only: files in the installation folder (by
-default `%USERPROFILE%\.codex-auto-resume`), a Start Menu entry (when notifications are on, as
-they are by default), a shortcut on your Desktop only if you asked for one, per-user registry values, and
-this plugin's marketplace and plugin registration in Codex, pointed at that installation. The
-plugin's instructions have Codex tell you before it does any of that.
+그러면 플러그인의 설치 스크립트가 실행됩니다. 이 저장소의 릴리스에서 해당 버전 압축 파일을
+HTTPS로 내려받아, 플러그인의
+[`scripts/release.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json)에
+그 버전용으로 기록된 다이제스트와 SHA-256을 대조합니다. 이 다이제스트는 릴리스가 공개된 뒤 이 저장소에
+커밋되는 것으로, 릴리스 자체에서 오는 값이 아닙니다. 플러그인에 들어 있는 `release.json`에
+다이제스트가 없는 버전이면 릴리스에 함께 공개된 `.sha256`과 대조하고, 그렇게 했다고 알려 줍니다.
+다이제스트가 기록된 마지막 버전보다 새로운 버전이 여기에 해당하고, 설치된 플러그인 자신의 버전은
+언제나 여기에 해당합니다. 릴리스는 자기 자신의 다이제스트를 담을 수 없고, 설치한 뒤에는 플러그인이 설치된
+사본에서 실행되기 때문입니다. 이어서 내용이 정말 이 제품의 이 버전인지 확인한 다음에야, 현재
+Windows 사용자에게만 설치합니다. 설치되는 것은 설치 폴더(기본값 `%USERPROFILE%\.codex-auto-resume`)
+안의 파일, 시작 메뉴 항목(알림이 켜져 있을 때이며, 기본값은 켜짐입니다), 요청했을 때만 바탕 화면 바로 가기, 사용자 단위 레지스트리 값, 그리고 Codex에 등록되는 이 플러그인과 그
+마켓플레이스(그 설치본을 가리킵니다)입니다. 플러그인의 지침에 따라 Codex가 실행하기 전에 무엇을
+할지 먼저 알려 줍니다.
 
-This route downloads the matching published archive. Archives v0.5.0 through
-v0.5.7 were built by the earlier single-job release workflow, with GitHub Actions referred to
-by floating tags and executables that cannot be rebuilt byte for byte. Step 2 of [From the
-release archive](#from-the-release-archive) lists what replaces that; those changes are new in
-v0.6.0.
+이 경로는 공개된 압축 파일을 내려받으며, v0.5.0부터 v0.5.7까지의 압축 파일은 모두 예전의 단일 작업(single-job) 릴리스
+워크플로가 빌드했습니다. 이 워크플로는 GitHub Actions를 고정되지 않은 태그로 참조했고, 그 실행 파일은 바이트 단위로 똑같이 다시 빌드할 수 없습니다. 무엇이
+이를 대신하는지는 [릴리스 압축 파일로 설치](#릴리스-압축-파일로-설치)의 2단계에 있습니다. 그 변경은 v0.6.0부터입니다.
 
-The plugin as added from GitHub carries the skills, that setup script and this repository's
-source, but none of the programs built from it, and its manifest declares no MCP server (the
-`.mcp.json` the release adds points at an executable that only the release contains); the running
-watcher, the core it loads, the settings window and the panel's own server all come from
-that release. That is why there is a download, and why it is worth reading
-[`docs/PLUGIN.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/PLUGIN.md)
-if you would rather know exactly what the script will and will not do before running it.
+GitHub에서 추가한 플러그인에는 스킬과 그 설치 스크립트와 이 저장소의 소스가 들어 있지만, 그
+소스로 빌드한 프로그램은 하나도 없고, 매니페스트에는 MCP 서버가 선언되어 있지 않습니다(릴리스가 더하는
+`.mcp.json`이 가리키는 실행 파일은 릴리스에만 있습니다). 실제로 실행되는 워처와 워처가 불러오는 코어와
+설정 창과 패널의 서버는 모두 그 릴리스에서 옵니다.
+그래서 다운로드가 필요하며, 스크립트가 무엇을 하고 무엇을 하지 않는지 미리 확인하고 싶다면
+[`docs/PLUGIN.ko.md`](PLUGIN.md)를
+읽어 보세요.
 
-### From the release archive
+### 릴리스 압축 파일로 설치
 
-If you would rather download the release yourself instead of having the plugin's setup script do it:
+플러그인의 설치 스크립트에 맡기지 않고 릴리스를 직접 내려받고 싶다면:
 
-1. Download `CodexAutoResume-vX.Y.Z-win-x64.zip` from the
-   [latest release](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/latest).
-2. **Verify it before you extract it.** `Install.cmd` does not verify the archive it came in (no
-   hash, no signature), so this step is the check. In PowerShell, in the folder you downloaded it to:
+1. [최신 릴리스](https://github.com/songyb111-gachon/codex-auto-resume-windows/releases/latest)에서
+   `CodexAutoResume-vX.Y.Z-win-x64.zip`을 받습니다.
+2. **압축을 풀기 전에 확인합니다.** `Install.cmd`는 자신이 들어 있던 압축 파일을 검증하지
+   않으므로(해시도 서명도 확인하지 않습니다), 이 단계가 곧 검증입니다. 내려받은 폴더에서
+   PowerShell로 다음을 실행합니다.
 
    ```powershell
    (Get-FileHash .\CodexAutoResume-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
    ```
 
-   The value must match the `.sha256` file published beside the archive, and the digest
-   recorded for that version in
-   [`scripts/release.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json)
-   on the `main` branch (`Get-FileHash` prints capital letters; the case does not matter). The
-   `.sha256` comes from the same place as the archive, so it shows the download is intact; the
-   `release.json` entry is a commit in this repository, not a release asset, so it is a separate
-   record: changing it takes a new commit on `main`. It is added after a
-   release is published, so a brand-new version may not be listed yet, and anything before
-   v0.5.2 has no entry; the attestation check
-   below does not depend on it. With the GitHub CLI you can check which workflow run and commit
-   built the archive (archives from v0.5.4 on carry an attestation):
+   출력된 값이 압축 파일 옆에 공개된 `.sha256` 파일의 값, 그리고 `main` 브랜치의
+   [`scripts/release.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/scripts/release.json)에
+   그 버전용으로 기록된 다이제스트와 같아야 합니다 (`Get-FileHash`는 대문자로 출력하지만 대소문자는
+   상관없습니다). `.sha256`은 압축 파일과 같은 곳에서 오므로 파일이 온전하다는 것을 보여 줍니다.
+   `release.json`의 값은 릴리스 파일이 아니라 이 저장소의 커밋이므로 별도의 기록이며, 이 값을
+   바꾸려면 `main`에 새 커밋이 필요합니다. 이 값은 릴리스가 공개된 뒤에 추가되므로
+   막 나온 버전은 아직 없을 수 있고 v0.5.1까지의 버전은 항목이 없으며, 아래의 attestation 확인은 이 값과 무관하게 할 수 있습니다.
+   GitHub CLI가 있다면 어느 워크플로 실행과 어느 커밋이 이 파일을 빌드했는지 확인할 수 있습니다
+   (attestation은 v0.5.4 이후의 압축 파일에 있습니다).
 
    ```powershell
    gh attestation verify .\CodexAutoResume-vX.Y.Z-win-x64.zip `
@@ -209,784 +192,687 @@ If you would rather download the release yourself instead of having the plugin's
        --source-ref refs/tags/vX.Y.Z
    ```
 
-   If anything does not match, delete the file and do not run it.
-   [`docs/VERIFY.md`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md)
-   explains each check and what it does and does not prove. Archives
-   v0.5.0 through v0.5.7 were built by the earlier single-job release workflow, which referred
-   to its GitHub Actions by floating tags and produced executables that cannot be rebuilt byte
-   for byte. Separate build and publish jobs, actions pinned to exact commits, and reproducible
-   executables are included in the published v0.6.0 release.
-3. Extract it anywhere and double-click **`Install.cmd`**.
+   하나라도 맞지 않으면 파일을 지우고 실행하지 마세요. 각 확인이 무엇을 증명하고 무엇은 증명하지 못하는지는
+   [`docs/VERIFY.ko.md`](VERIFY.md)에
+   있습니다. v0.5.0부터 v0.5.7까지의 압축 파일은 모두 예전의 단일 작업(single-job) 릴리스 워크플로가 빌드했습니다. 이
+   워크플로는 GitHub Actions를 고정되지 않은 태그로 참조했고, 그 실행 파일은 바이트 단위로 똑같이 다시 빌드할 수 없습니다. 빌드와 공개 작업의 분리,
+   정확한 커밋에 고정한 action, 재현 가능한 실행 파일은 공개된 v0.6.0 릴리스에 포함됩니다.
+3. 아무 곳에나 압축을 풀고 **`Install.cmd`**를 더블클릭합니다.
 
-The archive carries every program the installation runs, so there is nothing to install first, and the
-recommended settings are already on when it finishes. `Install.cmd` downloads nothing itself:
-it registers the Codex plugin from the files in the archive, so this route gets the panel too.
-It does ask Codex to refresh marketplaces, though. The installer in v0.5.7 and earlier asks
-Codex to refresh every Git marketplace you have configured. From v0.6.0 the
-installer names only this product's marketplace, which does nothing for the local
-registration it has just made; Codex fetches only if an earlier GitHub registration of that
-marketplace survived the repoint.
+압축 파일이 설치본이 실행하는 프로그램을 모두 담고 있어서 미리 설치할 것이 없고, 끝나면 권장 설정이 이미 켜져 있습니다. `Install.cmd`는 스스로 아무것도 내려받지
+않습니다. Codex 플러그인도 압축 파일 안의 파일로 등록하므로 이 경로에서도 패널까지 함께 설치됩니다. 다만 Codex에 마켓플레이스 새로 고침은 요청합니다. v0.5.7과 그 이전 설치 프로그램은 모든 Git 마켓플레이스의 새로 고침을 요청합니다. v0.6.0부터의 설치 프로그램은 이 제품의 마켓플레이스만 지정하므로, 방금 등록한 로컬 마켓플레이스에
+대해서는 아무 일도 일어나지 않습니다. Codex가 무언가를 가져오는 것은 예전에 GitHub에서 등록한 이 마켓플레이스가 재지정 뒤에도 남아 있을 때뿐입니다.
 
-Nothing this project builds is Authenticode-signed: not its programs, not the setup
-program, not `Install.cmd` or `Uninstall.cmd`, and not its PowerShell scripts. From v0.6.27 there is no
-Python in the installation: the watcher is the project's own `CodexAutoResume.exe`, unsigned like the rest,
-where earlier versions ran it under the bundled Python's `pythonw.exe`, which carried the Python Software
-Foundation's signature. The two files still named `runtime\python.exe` and `runtime\pythonw.exe` are small
-programs of this project's, unsigned too, that only an earlier version's updater or registration starts:
-each passes a command line an earlier version used on to the program that does that work now, and refuses
-any other. On the setup program's route SmartScreen asks about the setup program alone: what
-it unpacks carries no downloaded-file mark, so the `Install.cmd` inside is not asked about again.
-On every route, Smart App Control, where it is turned on, may block its
-unsigned programs: the watcher `CodexAutoResume.exe`, the core `codex-auto-resume.exe` the settings window
-and the commands run, the settings window `CodexAutoResumeSettings.exe` and
-`codex-auto-resume-mcp.exe`, which Codex starts for the plugin's tools and panel. On this manual
-route it may also block `Install.cmd` and `Uninstall.cmd`, and SmartScreen may warn of an
-unknown publisher, because Explorer keeps the downloaded-file mark. Such a warning or block means the file is unsigned and has no
-reputation with Microsoft yet (or is a script type downloaded from the internet); it does not
-tell you whether the file is the one this project published. Step 2 does.
+이 프로젝트가 빌드하는 것은 어느 것도 Authenticode 서명이 되어 있지 않습니다. 프로그램들도, 설치
+마법사도, `Install.cmd`와 `Uninstall.cmd`도, PowerShell 스크립트도 마찬가지입니다. 이번 릴리스부터
+설치본에는 Python이 없습니다. 워처는 이 프로젝트의 프로그램 `CodexAutoResume.exe`이고 다른 것처럼 서명이
+없습니다. 이전 버전은 워처를 함께 들어 있던 Python의 `pythonw.exe`로 실행했고, 그 파일에는 Python Software
+Foundation의 서명이 있었습니다. 아직 `runtime\python.exe`와 `runtime\pythonw.exe`라는 이름을 가진 두 파일은
+이 프로젝트의 작은 프로그램으로, 역시 서명이 없으며 이전 버전의 업데이트 프로그램이나 등록만 실행합니다.
+각각은 이전 버전이 쓰던 명령줄을 지금 그 일을 하는 프로그램에 넘기고, 그 밖의 명령줄은 거부합니다. 설치 마법사 경로에서 SmartScreen이 묻는 것은 설치 마법사
+하나뿐입니다. 설치 마법사가 푼 파일에는 내려받은 파일 표시가 없으므로, 그 안의 `Install.cmd`는 다시
+묻지 않습니다. 어느 경로로 설치하든 Smart App Control을 켜 두었다면
+서명되지 않은 프로그램들, 곧 워처 `CodexAutoResume.exe`, 설정 창과 명령이 실행하는 코어
+`codex-auto-resume.exe`, 설정 창 `CodexAutoResumeSettings.exe`, Codex가 플러그인의 도구와
+패널을 위해 실행하는 `codex-auto-resume-mcp.exe`가 차단될 수 있습니다. 이 수동 경로에서는
+탐색기가 내려받은 파일 표시를 유지하므로 `Install.cmd`와 `Uninstall.cmd`도 차단될 수 있고, 게시자를
+알 수 없다는 SmartScreen 경고가 뜰 수 있습니다. 이런 경고나 차단은 파일에 서명이 없고 Microsoft에서
+아직 평판이 쌓이지 않았다는(또는 인터넷에서 내려받은 스크립트 형식이라는) 뜻일 뿐, 이 프로젝트가
+공개한 그 파일인지는 알려 주지 않습니다. 그것은 2단계가 알려 줍니다.
 
-### Either way
+### 어느 쪽이든
 
-Every route ends at the same installation, by default in `%USERPROFILE%\.codex-auto-resume`: one
-watcher, one database, one settings file, one sign-in entry. Running any of them again is the
-upgrade and the repair path, and keeps anything already waiting to resume. An upgrade asks the
-running watcher to stop and waits up to a minute so the new version takes over; it never kills
-it, and if the old one is still finishing it leaves it running and says so. If Codex cannot
-replace the plugin because this plugin's own MCP launcher is holding its files open, the
-installer force-stops that launcher and tries again; Codex starts a new one when it next needs
-it. If Codex still cannot replace it, the installer says so and finishes everything else: the
-plugin's tools already run the program just installed, and only the skill's text in Codex's own
-copy of the plugin waits until you close the ChatGPT/Codex app and run the installer again. From
-v0.6.11, when the installation changed edition, the installer says which edition that copy still is,
-and the Dashboard's Diagnostics says so too until the copy is replaced. `Uninstall.cmd`, or asking
-Codex to remove it, removes it; see [Uninstall](#uninstall) for what each route leaves behind.
+어느 경로든 같은 설치본 한 곳(기본값 `%USERPROFILE%\.codex-auto-resume`)에 설치됩니다. 워처 하나,
+데이터베이스 하나, 설정 파일 하나, 로그인 항목 하나입니다. 어느 것이든 다시 실행하면 업그레이드이자
+복구 경로이며, 대기 중인 재개를 그대로 유지합니다. 업그레이드할 때는 새 버전이 이어받도록 실행 중인
+워처에 멈춰 달라고 요청하고 최대 1분까지 기다립니다. 강제로 종료하지는 않으며, 이전 워처가 아직
+하던 일을 마치는 중이면 그대로 두고 그렇다고 알려 줍니다. 이 플러그인의 MCP 런처가 파일을 열고
+있어서 Codex가 플러그인을 교체하지 못하면, 설치 프로그램은 그 런처를 강제로 종료하고 다시 시도합니다.
+Codex는 다음에 필요할 때 새 런처를 시작합니다. 그래도 교체하지 못하면 설치 프로그램은 그렇다고 알리고 나머지를
+모두 마칩니다. 플러그인의 도구는 이미 방금 설치한 프로그램으로 실행되며, Codex가 따로 가진 플러그인 사본의
+스킬 글만 ChatGPT/Codex 앱을 닫고 설치 프로그램을 다시 실행할 때까지 기다립니다. v0.6.11부터 설치본의
+판이 바뀐 경우에는 그 사본이 아직 어느 판인지 설치 프로그램이 알려 주고, 사본이 바뀔 때까지 대시보드의 진단도
+그렇다고 알려 줍니다. `Uninstall.cmd`를 실행하거나 Codex에게 제거를
+요청하면 제거됩니다. 경로마다 무엇이 남는지는 [제거](#제거)를 참고하세요.
 
-**Check for updates**, on the Dashboard's Diagnostics page, asks GitHub whether a newer release has
-been published and offers to install it. From v0.6.16 - when the installation that checks is v0.6.16 or later; an
-earlier version installs its update the way it always did - the install runs in the setup program's window: once the
-download is checked it shows the version it goes from and to and what is new in it, read from that download, and
-installs only when you press **Update** (**Not now** installs nothing); then it shows how far it is and its log, and
-"Updated to" with the first lines of what is new. Everything that ran before then runs again on the new version by
-itself: the watcher - unless you had stopped it and it does not run at sign-in - with its notification-area icon,
-and this Dashboard, which opens again in the new version. An update with `-Silent` starts the watcher again the same
-way, and opens no window. From v0.6.11 it also looks for a newer *pre-release*: an
-`-alpha` or `-beta` build published before its release is finished, and tested less than a release.
-When there is one newer than both the version you have and the newest release, and no release to
-offer first, it asks whether to install it - and **Not now** is the button Enter presses. Saying yes
-installs that pre-release over the version you have, in the edition you have, after checking it
-against the checksum published beside it, and keeps your settings, your pause, everything waiting
-and the sign-in choice. Nothing else installs a pre-release: not the watcher, not the panel inside
-Codex and not Codex's tools, and `scripts/bootstrap.ps1 -Update` still installs releases only. From
-a command line, `-CheckOnly` prints the pre-release it found on a line of its own
-(`prerelease: v<version>`), and `-Version <version>` installs it. Where GitHub's list cannot be read, the
-answer says that pre-releases could not be checked, beside an answer about releases that does not depend on them;
-where GitHub refused because the requests it allows a network (60 an hour, which a VPN or a shared connection uses up
-for everyone on it) have run out, it says so and when the limit resets, and **Install another version...** says the
-same. The command line prints `releases: rate-limited <reset>` or `releases: unread`.
+대시보드 진단 페이지의 **업데이트 확인**은 GitHub에 더 새로운 릴리스가 공개되었는지 묻고 설치를
+제안합니다. v0.6.16부터 설치는 설치 마법사와 같은 창에서 진행됩니다(확인하는 설치본이 v0.6.16 이상일 때입니다. 그보다
+이전 버전은 늘 하던 대로 업데이트합니다).
+내려받은 파일을 확인한 뒤 어느 버전에서 어느 버전으로 바뀌는지와 그 버전의 새로운 점을 그 파일에서 읽어 보여 주고,
+**업데이트**를 눌러야 설치합니다(**나중에**는 아무것도 설치하지 않습니다). 그다음 진행 정도와 로그를 보여 주고, 새로운
+점의 첫 몇 줄과 함께 업데이트되었다고 알려 줍니다. 그 전에 실행되던 것은 모두 새 버전으로 저절로 다시 실행됩니다.
+워처는(멈춰 두었고 로그인 시 실행도 꺼져 있었다면 그대로 둡니다) 알림 영역 아이콘과 함께, 이 대시보드는 새 버전으로
+다시 열립니다. `-Silent`로 하는 업데이트도 워처를 같은 방식으로 다시 시작하고, 창은 열지 않습니다. v0.6.11부터는 더 새로운 *사전 릴리스*도 찾습니다. 사전 릴리스는 릴리스가 마무리되기 전에
+공개된 `-alpha` 또는 `-beta` 빌드로, 릴리스보다 덜 테스트되었습니다. 지금 쓰는 버전과 최신 릴리스보다
+모두 새로운 것이 있고 먼저 제안할 릴리스가 없으면 설치할지 묻는데, Enter가 누르는 단추는 **나중에**입니다.
+예라고 하면 옆에 공개된 체크섬과 대조한 뒤 그 사전 릴리스를 지금 쓰는 판 그대로 지금 버전 위에 설치하며,
+설정과 일시 정지, 대기 중인 항목, 로그인 시 실행 선택은 모두 그대로 둡니다. 그 밖에는 아무것도 사전
+릴리스를 설치하지 않습니다. 워처도, Codex 안의 패널도, Codex의 도구도 설치하지 않으며,
+`scripts/bootstrap.ps1 -Update`는 여전히 릴리스만 설치합니다. 명령줄에서는 `-CheckOnly`가 찾은 사전
+릴리스를 따로 한 줄(`prerelease: v<버전>`)로 출력하고, `-Version <버전>`이 그것을 설치합니다. GitHub의
+목록을 읽지 못하면, 사전 릴리스에 기대지 않는 릴리스에 대한 답과 함께 사전 릴리스는 확인하지 못했다고 알려 줍니다.
+GitHub가 한 네트워크에 허용하는 요청 수(한 시간에 60번이며, VPN이나 공유 연결에서는 그 연결을 쓰는 모두가 함께
+씁니다)가 바닥나 거절했다면 그렇다고, 그리고 한도가 언제 재설정되는지 알려 주며, **다른 버전 설치...**도 같은
+내용을 알려 줍니다. 명령줄에는 `releases: rate-limited <재설정 시각>` 또는 `releases: unread`가 출력됩니다.
 
-**Which versions update in the app.** Every installation from v0.6.0 on updates with **Check for updates**, in the
-edition it has, keeping your settings, history and everything waiting. Three pre-releases cannot read their own version in
-that check, which then says it is unavailable: v0.6.6-alpha, v0.6.6-beta and v0.6.9-alpha. v0.5.x has no update check at
-all. For those, run the newest setup program, `CodexAutoResume-Setup-vX.Y.Z.exe`, over the installation: it updates it in
-place as it would any other. Going the other way, *Install another version...* offers every version from v0.6.2 on
-([below](#installing-another-version)); nothing older is offered.
+**어느 버전부터 앱에서 업데이트되나요.** v0.6.0부터의 설치는 모두 **업데이트 확인**으로, 가진 판 그대로 업데이트되며
+설정, 기록, 기다리고 있는 모든 것이 그대로 남습니다. 사전 릴리스 셋, v0.6.6-alpha, v0.6.6-beta, v0.6.9-alpha는 그
+확인에서 자기 버전을 읽지 못해 확인할 수 없다고 말합니다. v0.5.x에는 업데이트 확인이 아예 없습니다. 이들은 가장 새 설치
+프로그램 `CodexAutoResume-Setup-vX.Y.Z.exe`를 설치된 것 위에 실행하세요. 다른 어떤 것과 마찬가지로 제자리에서
+업데이트됩니다. 반대로 *다른 버전 설치...*는 v0.6.2부터의 모든 버전을 보여 주며([아래](#다른-버전-설치)) 그보다 오래된
+것은 보여 주지 않습니다.
 
-Afterwards, change anything from **Start Menu → Codex Auto Resume**, or by asking Codex to
-*open auto resume settings*.
+설치 후에는 **시작 메뉴 → Codex Auto Resume**에서, 또는 Codex에게 *자동 재개 설정 열어 줘*라고
+말해서 설정을 바꿀 수 있습니다.
 
-**Not in Settings > Apps, or not starting at sign-in?** The Codex app and Claude desktop give every program they start
-a private view of the registry and of `%APPDATA%`, which Windows itself never reads. An installation or an update run
-from inside one of them - the setup program or `Install.cmd` run by an agent, or the Dashboard opened from the icon of
-a watcher that Codex started - could leave the entry in Settings > Apps, the sign-in start, the notifications' name,
-the link handler and the Start menu entry where Windows does not look. From v0.6.17 the setup programs, `Install.cmd`,
-the update script's own repair steps and the Dashboard notice it and run again outside that app by themselves, and a
-Dashboard that cannot get out refuses Repair, installing an update, **Install another version...** and a change to
-**Run at Windows sign-in**, and says why. That answer rests on what the window was started from, so it can be wrong - a
-tab of Windows Terminal, which is packaged too, can raise it; open the Dashboard from the Start menu and do it there. If it happened anyway, open the Dashboard from the Start menu - or, where the Start
-menu has no entry, `CodexAutoResumeSettings.exe` in `%USERPROFILE%\.codex-auto-resume` from File Explorer - and choose
-**Repair installation** on its Diagnostics page.
+**설정 > 앱에 없거나 로그인 시 시작되지 않나요?** Codex 앱과 Claude 데스크톱은 자신이 시작하는 모든 프로그램에
+레지스트리와 `%APPDATA%`의 비공개 보기를 따로 주며, Windows 자체는 그것을 읽지 않습니다. 그 안에서 실행한 설치나
+업데이트 - 에이전트가 실행한 설치 마법사나 `Install.cmd`, 또는 Codex가 시작한 워처의 아이콘에서 연 대시보드 -
+는 설정 > 앱의 항목, 로그인 시 실행, 알림의 이름, 링크 처리기, 시작 메뉴 항목을 Windows가 보지 않는 곳에 남길 수
+있었습니다. v0.6.17부터 설치 마법사, `Install.cmd`, 업데이트 스크립트 자체의 복구 단계, 대시보드는 이를 알아차리고 스스로 그 앱
+밖에서 다시 실행되며, 밖으로 나가지 못한 대시보드는 복구, 업데이트 설치, **다른 버전 설치...**, **Windows 로그인 시 실행**
+변경을 하지 않고 그 이유를 말합니다. 그 판단은 창이 무엇에서 시작되었는지에 따른 것이라 틀릴 수 있으니(역시 패키지 앱인
+Windows Terminal 탭에서도 그렇게 판단될 수 있습니다), 시작 메뉴에서 대시보드를 열어 거기서 하세요. 그래도 이렇게 되었다면 시작 메뉴에서
+대시보드를 열고 - 시작 메뉴에 항목이 없으면 파일 탐색기에서 `%USERPROFILE%\.codex-auto-resume`의
+`CodexAutoResumeSettings.exe`를 열고 - 진단 페이지에서 **설치 복구**를 누르세요.
 
-### Installing another version
+### 다른 버전 설치
 
-**Install another version...**, last in the Tools card of the Dashboard's Diagnostics page, installs a
-version you choose, in the edition you choose, in place of the one you have: newer or older, standard
-or advanced. Two editions side by side are not possible - one watcher per Codex home, one plugin, one
-sign-in entry - so it always replaces the installation its window belongs to. It sends nothing to
-Codex, and nothing else offers it: not the watcher, not the panel inside Codex, not Codex's tools.
+대시보드 진단 페이지의 도구 카드 맨 끝에 있는 **다른 버전 설치...**는 고른 버전을 고른 판으로, 지금 버전
+대신 설치합니다. 더 새 버전이든 오래된 버전이든, 표준판이든 고급판이든 됩니다. 두 판을 나란히 둘 수는 없으므로
+(Codex 홈 하나에 워처 하나, 플러그인 하나, 로그인 항목 하나), 언제나 그 창이 속한 설치본을 바꿉니다.
+Codex에는 아무것도 보내지 않으며, 다른 곳에서는 이 기능을 제공하지 않습니다. 워처도, Codex 안의 패널도,
+Codex의 도구도 제공하지 않습니다.
 
-When you press it, it asks GitHub for this repository's whole list of releases, up to twenty pages of
-thirty - it stops at the first page that is short or that reaches below v0.6.2, and the whole reading has
-400 seconds - and asks nothing before that. It shows every version from v0.6.2 on in each edition it was
-published in, newest first; the advanced edition begins with v0.6.11-alpha. A version it cannot install
-stays in the list, greyed, and says why: it is the version you have; no archive of that edition was
-published under that number; there is no checksum to check it against; its installer predates editions,
-so the edition has to be changed first; or your administrator's policy is set and that version does
-not keep it ([below](#settings-an-administrator-manages)). If GitHub cannot be asked, its answer
-cannot be read, or the list goes on past the twentieth page, it says so and lists nothing. Versions before v0.6.2 are not offered: from v0.6.0 and
-v0.6.1 the Dashboard cannot check a download, and v0.5 installers do not keep a paused recovery paused,
-so from them the Dashboard could not bring you back.
+누르면 그때 비로소 GitHub에 이 저장소의 릴리스 목록 전체를 30개씩 최대 스무 쪽까지 묻습니다. 짧은 쪽이나 v0.6.2보다 오래된 릴리스에 닿은 쪽에서 멈추며, 읽는 데는 모두 합쳐 400초가 주어집니다. v0.6.2부터의
+모든 버전을 공개된 판마다 최신 버전부터 보여 주며, 고급판은 v0.6.11-alpha부터 있습니다. 설치할 수 없는 버전도
+목록에 흐리게 남아 그 까닭을 말합니다. 지금 쓰는 버전이거나, 그 번호로 그 판의 압축 파일이 공개되지 않았거나,
+대조할 체크섬이 없거나, 설치 프로그램이 판보다 먼저 나와서 판을 먼저 바꿔야 하거나, 관리자의 정책이 있는데 그
+버전은 그것을 지키지 않는 경우입니다([아래](#관리자가-정하는-설정)). GitHub에 물을
+수 없거나 답을 읽을 수 없거나 목록이 스무째 쪽을 넘어서도 이어지면 그렇다고 말하고 아무것도 보여 주지 않습니다. v0.6.2보다 이전 버전은 제공하지
+않습니다. v0.6.0과 v0.6.1에서는 대시보드가 내려받은 파일을 확인할 수 없고, v0.5의 설치 프로그램은 일시 정지한
+복구를 일시 정지된 채로 두지 않아서, 그 버전에서는 대시보드로 다시 돌아올 수 없기 때문입니다.
 
-**Pre-releases too.** Pre-releases are offered as releases are, older and newer, in either edition: one
-you pick by name and confirm is installed as a release would be, an older one with your state converted
-first where it needs that. *Check for updates* still offers only the newest pre-release newer than both
-the version you have and the newest release; this list is where you choose any other.
+**사전 릴리스도.** 사전 릴리스도 릴리스처럼, 오래된 것도 새로운 것도 두 판 모두에서 제공합니다. 이름으로
+골라 확인한 사전 릴리스는 릴리스처럼 설치하며, 오래된 것은 필요하면 상태를 먼저 바꿉니다. *업데이트 확인*은
+여전히 지금 쓰는 버전과 최신 릴리스보다 모두 새로운 가장 최근 사전 릴리스만 제안하고, 다른 것은 이 목록에서
+고릅니다.
 
-Choosing a row and pressing **Install...** asks first, and **Not now** is the button Enter and Escape
-press. The question says only what applies: that it is a pre-release, tested less than a release; that
-it is older, so what came since is not in it, and a setting or a value it does not know reads as its
-default there and is lost the next time it saves your settings; that your state is converted for it
-first (below); that a change to the standard edition takes the advanced features and their code away,
-and one to the advanced edition starts every advanced feature off; that an advanced version before
-v0.6.11-beta.2 cannot read this version's advanced settings, so every advanced feature is off there and
-the settings are kept for later; and that the download is checked against its pinned digest or its
-published checksum before anything runs.
+행을 고르고 **설치...**를 누르면 먼저 묻고, Enter와 Esc가 누르는 단추는 **나중에**입니다. 질문은 해당하는 것만
+말합니다. 사전 릴리스라서 릴리스보다 덜 테스트되었다는 것, 오래된 버전이라서 그 뒤에 나온 것은 들어 있지 않고 그
+버전이 모르는 설정이나 값은 그곳에서 기본값으로 읽혀 다음에 설정을 저장할 때 사라진다는 것, 상태를 먼저 그
+버전에 맞게 바꾼다는 것(아래), 표준판으로 바꾸면 고급 기능과 그 코드가 사라지고 고급판으로 바꾸면 고급 기능이
+모두 꺼진 채 시작한다는 것, v0.6.11-beta.2보다 이전의 고급판은 이 버전의 고급 설정을 읽을 수 없어서 그곳에서는
+고급 기능이 모두 꺼지고 설정은 나중 버전을 위해 남겨 둔다는 것, 그리고 무엇이든 실행하기 전에 내려받은 파일을
+고정된 다이제스트나 공개된 체크섬과 대조한다는 것입니다.
 
-Saying yes reads the list again - a version no longer offered as it was shown installs nothing - then
-downloads that version's archive (and its `.sha256` where no digest is pinned for it), checks it and its
-contents as every install does, and only then takes the install lock. A version that reads an older state - v0.6.11-beta to v0.6.14 and the v0.6.15 hotfix (schema 4), or v0.6.2 to
-v0.6.11-alpha (schema 3) - gets the state converted: it then asks the watcher to stop,
-waits up to a minute and never kills it, and converts the state as `downgrade-state --to 4` or `--to 3` does: a copy
-of the state as it is now is kept beside it, a continuation that may already have gone to Codex becomes
-final and is never sent again, a conversation that waited for you or whose continuation Codex may still
-deliver is switched off, and Observe only, if it is on, becomes a pause. A watcher that does not stop
-within the minute gets nothing installed and its state left as it was, but it was asked to stop and may
-still do so afterwards, and nothing starts it again then: if the header says it is not running, press
-**Start watcher**. A conversion that fails starts the watcher again and installs nothing. Then the version's own installer runs in the setup window, headed as an install of another version, with the download and the steps filling its bar, and ends with its exit code and its log; it keeps every record, your pause and the
-sign-in choice. A version older than v0.6.16 knows neither the entry in Settings > Apps nor the uninstaller kept
-for it, so picking one over an installation that has them first removes both. While all this runs, every action button on the page is greyed, **Start watcher**
-included.
+예라고 하면 목록을 다시 읽고(보여 줄 때처럼 제공되지 않게 된 버전은 아무것도 설치하지 않습니다), 그 버전의
+압축 파일(고정된 다이제스트가 없으면 그 `.sha256`도)을 내려받아 모든 설치가 하듯 파일과 내용을 확인한 뒤에야
+설치 잠금을 잡습니다. 더 오래된 상태를 읽는 버전, 곧 v0.6.11-beta부터 v0.6.14까지와 v0.6.15 핫픽스(스키마 4)나 v0.6.2부터 v0.6.11-alpha까지(스키마 3)는
+이어서 워처에게 멈추라고 요청하고 최대 1분 기다리며 절대 강제로 끝내지 않고, `downgrade-state --to 4`나 `--to 3`이
+하듯 상태를 바꿉니다. 지금 상태의 사본을 옆에 남기고, 이미 Codex로 갔을 수 있는 이어서 하기 메시지는 끝난 것으로 해서 다시
+보내지 않으며, 사용자를 기다리던 대화와 Codex가 아직 이어서 하기 메시지를 전달할 수 있는 대화는 끄고, 지켜보기만이 켜져
+있으면 일시 정지로 바꿉니다. 1분 안에 멈추지 않는 워처가 있으면 아무것도 설치하지 않고 상태도 그대로 두지만,
+그 워처는 멈추라는 요청을 받았으므로 그 뒤에 멈출 수 있고, 그때 다시 시작해 주는 것은 없습니다. 머리글이 워처가
+돌지 않는다고 말하면 **워처 시작**을 누르세요. 바꾸기에 실패하면 워처를 다시 시작하고 아무것도 설치하지 않습니다. 그다음 그 버전 자신의 설치 프로그램이 설치 창에서 돌며(다른 버전을 설치한다는 머리글 아래, 막대는 내려받기와 단계로 차오르고, 끝나면 종료 코드와 로그를 보여 줍니다) 모든 기록, 일시 정지, 로그인 시
+실행 선택을 그대로 둡니다. v0.6.16보다 오래된 버전은 설정 > 앱의 항목도, 그것을 위해 보관한 제거 프로그램도 모르므로, 그 둘이 있는 설치본
+위에 그런 버전을 고르면 먼저 둘을 지웁니다. 이 모든 것이 도는 동안 페이지의 모든 동작 단추는 **워처 시작**까지 흐리게 표시됩니다.
 
-Where it installed and *Open the Dashboard* is ticked, the new Dashboard opens and this one closes, as after an update. Otherwise the window says whether the watcher now runs the version installed, and, where the state was
-converted, how many continuations were made final and how many conversations were switched off. Close
-the window and open it again so it runs the version installed. For an older version of the edition you
-have, the question also says to come back with *Check for updates* in that version - but only where that
-works: from a release, any version's check offers the newest release; from a pre-release, only a version
-from v0.6.11-beta.2 on, the first whose check offers pre-releases, and no check changes the edition.
-Otherwise come back with this version's setup program, from its release page. If the installer fails
-after the state was converted, the state stays converted - it
-sends less, never more - and the window says what stays; a copy of the state as it was is kept in the
-state folder.
+설치되었고 *대시보드 열기*가 선택되어 있으면 새 대시보드가 열리고 이 창은 업데이트 뒤처럼 닫힙니다. 그렇지 않으면 창은 워처가 이제 설치한 버전으로 도는지, 그리고 상태를 바꿨다면 이어서 하기 메시지 몇 개를 끝난 것으로 했고 대화
+몇 개를 껐는지 말합니다. 설치한 버전으로 돌게 하려면 창을 닫았다가 다시 여세요. 쓰고 있는 판의 오래된 버전이면
+확인 창은 그 버전에서 *업데이트 확인*으로 돌아오라고도 말하지만, 그것이 될 때만 말합니다. 릴리스에서라면 어느
+버전의 확인이든 최신 릴리스를 권하고, 사전 릴리스에서라면 확인이 사전 릴리스를 권하는 첫 버전인 v0.6.11-beta.2
+이후의 버전만 그렇게 하며, 어떤 확인도 판을 바꾸지 않습니다. 그 밖에는 이 버전의 릴리스 페이지에서 그 설치
+마법사로 돌아오세요. 상태를 바꾼 뒤 설치 프로그램이 실패하면 상태는 바뀐 채로 남으며(덜 보낼 뿐 더 보내지는
+않습니다), 창은 무엇이 남는지 말하고, 바꾸기 전 상태의 사본은 상태 폴더에 남아 있습니다.
 
-## What it looks like
+## 화면
 
-When a task is interrupted, a card in the product's own design appears beside the notification
-area, as **Codex Auto Resume**: which task stopped, why, and exactly which conversation it is.
-Doing nothing resumes. **Don't resume** only ever cancels, and **Open Dashboard** only opens the
-Dashboard's Pending page. Where a card must not be shown — the session is locked or remote, an
-app is full screen, Do not disturb or Focus is on, a screen reader is running, or the card or the
-notification-area icon is switched off — Windows' own notification appears instead, with the same
-words and the same two buttons; once a card has been seen, a silent copy of it goes to Windows'
-notification center, so the history is the same either way. Below is the card as the product
-draws it, in the light and the dark theme, rendered off-screen from sample data;
-[The notification](#the-notification) says what each line is.
+작업이 중단되면 알림 영역 옆에 제품 자신의 디자인으로 된 **Codex Auto Resume** 카드가 나타나, 어느
+작업이 왜 멈췄는지와 정확히 어느 대화인지 알려 줍니다. 아무것도 하지 않으면 재개됩니다. **재개하지
+않음**은 취소만 하고, **대시보드 열기**는 대시보드의 대기 중 페이지를 열기만 합니다. 카드가 나타나면
+안 될 때, 곧 세션이 잠겨 있거나 원격일 때, 전체 화면 앱이 떠 있을 때, 방해 금지나 집중 모드가 켜져
+있을 때, 화면 읽기 프로그램이 실행 중일 때, 카드나 알림 영역 아이콘을 꺼 두었을 때는 같은 말과 같은 두
+버튼을 담은 Windows 자체 알림이 대신 뜹니다. 카드가 보인 뒤에는 그 조용한 사본이 Windows 알림 센터에
+들어가므로 어느 쪽이든 기록은 같습니다. 아래는 제품이 그리는 카드 그대로를 예시 자료로 화면 밖에서 밝은
+테마와 어두운 테마로 렌더링한 것입니다. 각 줄이 무엇인지는 [알림](#알림)에 있습니다.
 
-<img src="images/notification-card.png" alt="The notification card in the light theme: Codex Auto Resume with a cyan status light and a Usage limit chip, the task example-project, the line Codex usage limit reached. This task will resume at 08:42., the conversation's exact identifier, and the buttons Don't resume and Open Dashboard" width="388">
+<img src="images/notification-card-ko.png" alt="밝은 테마의 알림 카드. 청록색 상태 불빛과 사용량 한도 칩이 달린 Codex Auto Resume, 작업 이름 example-project, 'Codex 사용량 한도에 도달했습니다. 08:42에 이 작업을 자동으로 재개합니다.'라는 줄, 대화의 정확한 식별자, 재개하지 않음과 대시보드 열기 버튼" width="388">
 
-Inside Codex, ask to *open auto resume settings* and the panel shows what is waiting and lets
-you change most of it, in sections for General, Automatic recovery, Notifications, Continuation message
-and Appearance, with a Preview of the exact message the watcher would send and a switch for each
-waiting conversation. It follows Codex's light or dark theme unless you choose one under
-Appearance, and Codex's reduced-motion preference - and, from v0.6.10, the Reduce motion and the Design
-chosen in the Dashboard, which it draws in but does not offer; a language or theme saved there applies at once.
-A Custom message is shown there but not edited; that happens only in the Dashboard. This is the
-panel's own page, rendered from the exact resource the plugin serves to Codex, rather than a
-photograph of the Codex window around it:
+Codex 안에서 *자동 재개 설정 열어 줘*라고 하면, 무엇이 대기 중인지 보여 주고 대부분을 그 자리에서
+바꿀 수 있는 패널이 열립니다. 일반, 자동 복구, 알림, 이어서 하기 메시지, 모양 부분이 있고, 워처가 실제로
+보낼 메시지의 미리보기와 대기 중인 대화마다의 스위치가 있습니다. 패널은 모양에서 테마를 따로 고르지
+않는 한 Codex의 밝은 테마·어두운 테마를 따르고, Codex의 움직임 줄이기 설정도 따릅니다. v0.6.10부터는
+대시보드에서 고른 움직임 줄이기와 디자인도 따르는데, 패널은 그것으로 그리기만 하고
+내놓지는 않습니다. 패널에서
+저장한 언어나 테마는 곧바로 적용됩니다. 직접 입력 메시지는 패널에 보이기만 하고 고칠 수는 없으며, 고치는
+곳은 대시보드뿐입니다. 아래 그림은 Codex 창을 찍은 사진이 아니라, 플러그인이 Codex에 제공하는
+바로 그 리소스를 그대로 렌더링한 것입니다.
 
-<img src="images/settings-panel.png" alt="The Codex Auto Resume panel: a status card saying two recoveries are waiting, the two waiting conversations each with an Auto-resume switch, the interface language, the recovered failure categories, Limits and Notifications folded away, the continuation language and message style, and a Preview of the Standard message for a usage limit" width="680">
+<img src="images/settings-panel-ko.png" alt="Codex Auto Resume 패널. 복구 2건이 대기 중이라는 상태 카드, 자동 재개 스위치가 달린 대기 중인 대화 두 개, 화면 언어, 복구할 장애 종류, 접힌 제한과 알림, 이어서 하기 언어와 메시지 스타일, 사용량 한도에 보낼 기본 메시지의 미리보기" width="680">
 
-The Start Menu opens the Dashboard, a standalone window that works with Codex closed: what the
-watcher is doing, what is waiting and when it is next looked at, what finished and how, the
-last week's numbers, the watcher's health, and the settings. The light in its header shows what
-the watcher is doing. While it is running and recovery is on, the light is cyan and blinks the
-way the notification-area icon does: while the watcher watches, the dot slowly dims and comes back,
-and once it is lit a small glow spreads from it and draws back in; it breathes the same way while the
-watcher waits for a task's reset or retry, turns a small arc while it checks a task that has come due, and blinks a little faster
-while it recovers. Paused or stopped, it is plain grey; amber, blinking slowly for as long as it
-lasts, means it needs you. The word beside it
-always says which. **Theme**, under Settings > Appearance, draws the window, the popup and the
-notification card light or dark; its default, *Use system setting*, follows the app mode Windows is
-set to. **Theme in Codex**, beside it, is the panel's own: *Same as Theme* (the default, which is how
-every panel looked before it existed), *Codex's theme*, *Light* or *Dark* - so the window can keep a
-Light or Dark of its own while the panel follows Codex, or the panel can keep one whatever Codex does. When the
-interface language or the theme changes - saved in the window, changed in Codex, or Windows
-switching between light and dark - the window closes and opens again by itself, on the same page
-and in the same place, but never over changes you have not saved. **Reduce motion**, also under
-Appearance, stops those animations, and Windows' own animation setting is always honoured; High
-Contrast mode drops the shadows and tints, whatever the theme. It is a native window; there is no
-local web server and nothing opens in a browser.
+시작 메뉴에서는 대시보드가 열립니다. Codex를 꺼 둔 상태에서도 동작하는 독립 창으로, 워처가 무엇을
+하고 있는지, 무엇이 대기 중이고 언제 다시 확인하는지, 무엇이 어떻게 끝났는지, 최근 일주일 수치, 워처
+상태, 그리고 설정을 한 창에서 보여 줍니다. 머리글의 불빛은 워처가 하는 일을 보여 줍니다. 워처가 실행 중이고 자동 복구가
+켜져 있으면 불빛은 청록색이고 알림 영역 아이콘처럼 깜빡입니다. 감시 중에는 점이 천천히 흐려졌다가
+돌아오고, 다 켜진 뒤에 작은 빛이 번졌다가 거두어집니다. 기다리는 중에도 감시 중과 똑같이 숨 쉬고, 때가 된
+작업을 확인할 때는 작은 호가 돌고, 복구 중에는 조금 더 빠르게 깜빡입니다. 일시 정지되었거나 멈추면
+빛나지 않는 회색이고, 확인이 필요하면 주황색으로 그동안 내내 천천히 깜빡입니다. 옆의 단어가 늘 어느
+상태인지 알려 줍니다.
+설정 > 모양의 **테마**는 창, 팝업, 알림 카드를 밝게 또는 어둡게 그리며, 기본값인 *시스템 설정
+따르기*는 Windows에 설정된 앱 모드를 따릅니다. 그 옆의 **Codex 안의 테마**는 패널만의 설정입니다.
+*테마와 같게*(기본값이며, 이 설정이 생기기 전의 모든 패널이 그랬습니다), *Codex 테마 따르기*, *밝게*,
+*어둡게* 가운데 고르므로, 창은 밝게나 어둡게로 두고 패널은 Codex를 따르게 할 수도, Codex가 어떻든 패널을
+한 테마로 둘 수도 있습니다.
+화면 언어나 테마가 바뀌면(창에서 저장했든, Codex에서 바꿨든,
+Windows가 밝게와 어둡게 사이에서 바뀌었든) 창이 스스로 닫혔다가 같은 페이지, 같은 자리에서 다시
+열립니다. 다만 저장하지 않은 변경 사항이 있을 때는 다시 열지 않습니다. 같은 모양 부분의 **움직임
+줄이기**는 이 애니메이션을 멈추며, Windows 자체의 애니메이션 설정도 항상 따릅니다. 고대비 모드에서는
+테마와 상관없이 그림자와 색조를 뺍니다. 네이티브 창이며, 로컬 웹 서버를 띄우거나 브라우저를 여는
+일은 없습니다.
 
-**Design**, under Appearance from v0.6.10, draws the Dashboard, the popup, the notification card and
-the panel in Codex one of three ways; light or dark is still the Theme's. *Soft*, the default, is
-raised, as described above. *Classic (v0.6.2)* is flat, as v0.6.2 was - white cards with a hairline
-and a thin accent bar down their left edge, the current tab underlined - and its light breathes with
-its glow. *Plain* is flat and grey, with smaller corners, and its light dims without a glow. Every
-design moves alike - switches glide and the notification card rises in - and no design stops motion:
-Reduce motion, above, does that. v0.6.10 also had *Soft, without motion*, which drew exactly what
-Soft draws under Reduce motion; since v0.6.11 it is Reduce motion, and a Dashboard that had it chosen
-opens in Soft with Reduce motion on, looking just as it did. The words, the layout and the sizes are the same in every design,
-and the Pending and History lists stay plain rows in each. High Contrast replaces every design, and Reduce motion stops the
-motion in each. The Design is set in the Dashboard only: Codex draws the panel in it but cannot
-change it, and restoring the recommended settings puts it back to Soft. The popup in each design, in
-the light theme:
+v0.6.10부터 모양 부분에 있는 **디자인**은 대시보드, 팝업, 알림 카드, Codex 안의 패널을 세 가지
+가운데 하나로 그립니다. 밝게 또는 어둡게는 여전히 테마가 정합니다. 기본값인 *부드럽게*는 위에서 말한
+대로 입체감이 있습니다. *클래식 (v0.6.2)*은 v0.6.2처럼 평평합니다. 가는 선과 왼쪽 가장자리의
+가는 강조 막대가 있는 흰 카드이고, 지금의 탭에는 밑줄이 그어지며, 불빛은 빛과 함께 숨 쉽니다.
+*단순하게*는 모서리가 작은 평평한 회색 모양이고, 불빛은 빛 없이 흐려집니다. 모든 디자인이 똑같이
+움직입니다. 스위치는 미끄러지고 알림 카드는 떠오르며 들어옵니다. 움직임을 멈추는 디자인은 없고, 그 일은
+위의 움직임 줄이기가 합니다. 디자인 설정이 처음 생긴 릴리스에 있던 *부드럽게, 움직임 없이*는 부드럽게가
+움직임 줄이기 아래에서 그리는 것과 똑같았으므로 이제 움직임 줄이기가 되었고, 그것을 골라 두었던 대시보드는
+움직임 줄이기가 켜진 부드럽게로 열려 전과 똑같이 보입니다. 단어와 배치와 크기는 모든 디자인에서 같고, 대기 중과 기록 목록은 어느 디자인에서나 평평한 줄입니다. 고대비는 모든 디자인을
+대신하고, 움직임 줄이기는 어느 디자인에서든 움직임을 멈춥니다. 디자인은 대시보드에서만 정합니다.
+Codex는 패널을 그것으로 그리지만 바꿀 수는 없고, 권장 설정으로 되돌리면 부드럽게로 돌아갑니다. 밝은
+테마에서 디자인별 팝업은 이렇습니다.
 
-| Soft | Classic (v0.6.2) | Plain |
+| 부드럽게 | 클래식 (v0.6.2) | 단순하게 |
 | --- | --- | --- |
-| <img src="images/tray-popup.png" alt="The popup in the Soft design: raised cards on a blue-grey canvas, a well for the counts, and the cyan status light breathing with a soft glow" width="170"> | <img src="images/design-classic-popup.png" alt="The popup in the Classic design: flat white cards with a hairline and a thin accent bar down the card's left edge, and the cyan status light breathing with its glow" width="170"> | <img src="images/design-plain-popup.png" alt="The popup in the Plain design: flat white cards in neutral greys with smaller corners, and the cyan status light dimming and brightening with no glow" width="170"> |
+| <img src="images/tray-popup.png" alt="부드럽게 디자인의 팝업. 푸른 회색 바탕 위에 떠오른 카드, 수치를 담은 우물, 부드러운 빛과 함께 숨 쉬는 청록색 상태 불빛" width="170"> | <img src="images/design-classic-popup.png" alt="클래식 디자인의 팝업. 가는 선과 왼쪽 가장자리의 가는 강조 막대가 있는 평평한 흰 카드, 빛과 함께 숨 쉬는 청록색 상태 불빛" width="170"> | <img src="images/design-plain-popup.png" alt="단순하게 디자인의 팝업. 모서리가 작은 중립 회색의 평평한 흰 카드, 빛 없이 흐려졌다 밝아지는 청록색 상태 불빛" width="170"> |
 
-The Dashboard's Overview, the panel and the notification card are pictured in each design too
-(`docs/images/design-*.png`).
+대시보드의 개요, 패널, 알림 카드도 디자인마다 그림이 있습니다(`docs/images/design-*.png`).
 
-The window pictures on this page are captured from a scratch installation holding synthetic
-records, in the light theme. They show what the windows look like; they do not show a real
-recovery, and they are not evidence that one was observed in Codex.
+이 문서의 창 그림은 합성 기록을 넣은 임시 설치에서 밝은 테마로 찍은 것입니다. 창이 어떻게 보이는지를 보여 줄 뿐
+실제 복구 장면이 아니며, 실제 Codex에서 복구를 관찰했다는 증거도 아닙니다.
 
-<img src="images/dashboard-overview.png" alt="The Codex Auto Resume Dashboard overview: automatic recovery on, the watcher running and the Codex engine compatible, two recoveries waiting with the next check in a minute and a half, the last seven days' interruptions, continuations sent, recoveries and success rate, and the four most recently finished recoveries" width="680">
+<img src="images/dashboard-overview-ko.png" alt="Codex Auto Resume 대시보드 개요. 자동 복구 켜짐, 워처 실행 중, Codex 엔진 호환됨, 복구 2건 대기와 약 1분 30초 뒤 다음 확인, 최근 7일의 중단·보낸 이어서 하기·복구·성공률, 최근에 끝난 복구 4건" width="680">
 
-Each waiting recovery shows why it is waiting and when it is next checked, and **Why it is
-waiting** lists the watcher's safety checks for the selected task as the watcher last recorded
-them - from v0.6.11 with a sentence under them saying, in words, what the first check that did not
-pass is waiting for: the Codex app, the conversation being opened, the usage reset, and so on. The
-**Timeline** of a recovery lists, after its journal, what delivery showed of each continuation: when
-it was seen starting a turn in its conversation, that it was handed to Codex and not seen yet, or
-that its delivery is uncertain - watched for a day and never sent again. From v0.6.11 the
-**Attempts** column shows what a task has used beside what it may have now - `3/4`, or `19/6` after
-the limit was lowered, never cut down to the limit - and while the context-cost guard is on the kind
-of interruption says how many tokens its conversation had used. The **Auto-resume** switch on each row turns automatic recovery off or on for that
-task's conversation. The click carries the exact interruption and conversation the row was
-drawn from, and a click that reaches a task which has since finished, disappeared or turned
-out to belong to another conversation is refused and changes nothing; either way the switch sends
-nothing. **Retry now** only asks the watcher to look again now — every check still applies, and
-nothing is sent unless they all pass. On a task waiting for a usage reset it also has the watcher read
-your usage once, at that moment: if Codex says the limit has lifted, the newer reset replaces the one
-recorded and the task goes on through every check as usual; still limited, unknown or a failed read
-changes nothing. **Why it is waiting** then says, under the watcher's last reading, when it checked, what it
-read and whether the task went on, led by the button that asked for it ("Retry now · ..."); the note
-under the buttons says only what the click just did - and if the watcher is not running Retry now says so
-and reads nothing. Retry now is not offered while recovery is paused or switched off for that
-conversation - the pause and the row's switch already say why - nor on a task held for you or postponed
-by you. While Observe only is on, it is quiet hours or Windows reports no internet (with **Wait for an
-internet connection** on), nothing is read and Retry now says why. The watcher reads at its next look or
-not at all: a check it cannot make then is never made later, and Why it is waiting says why it was not
-made. A reading from the last 30 seconds answers the click, and nothing is read on a schedule. Why it is
-waiting is the one place on Pending that says the usage readings: the watcher's last one, the one a
-Retry now or a Rescan asked for, and, in the advanced edition, an early check's. **Cancel** stops recovering that interruption and
-everything that continues it: a record that was never sent is cancelled outright, one that may
-already be in Codex is marked and taken back if it is still queued, and a finished one is
-marked too, so no later failure of that task can start a new chain from it. A turn already
-running in Codex is not stopped, and the confirmation says so. **Cancel all** does the same to
-every waiting recovery, one exact record at a time; there is deliberately no way to retry them
-all at once. **Rescan** (from v0.6.16; it was called Rescan and reconcile until v0.6.19), after Cancel
-all, looks at every waiting recovery again by the watcher's own rules, once you confirm. One is retired - stopped as replaced by your own
-work - only on proof: its exact failed turn in Codex's history followed by a turn you started (a
-continuation of this tool's never counts), or, while that history has not caught up with the
-conversation's file, the same in the file itself, where nothing after a rollback counts. One that is still its conversation's latest failure
-is left waiting exactly as it was, under every check - the reset's grace, a postponement, a hold, the
-switches and the budgets - and the watcher is woken to look at whatever is due. Anything it cannot
-decide stays as it is and is counted as unresolved, and a recovery that changed while it looked is
-skipped. It sends nothing, writes nothing to Codex, gives no attempts back and brings nothing forward,
-and it leaves cancelled, finished and in-flight recoveries and History as they are; the note beside the
-buttons says how many were retired, rechecked, unresolved and changed meanwhile, and each one's
-Timeline says which. From v0.6.19 it also has the watcher read your usage once for every recovery that
-still waits for a usage reset - one reading for all of them, with Retry now's rules: one whose limit
-Codex says has lifted goes on through every check; still limited, unknown or a failed read changes
-nothing; its confirmation says it reads usage, and its note says it is reading and then what it read.
-Retry now checks one task, Rescan checks them all. While recovery is paused, Observe only is on, it is
-quiet hours or Windows reports no internet, nothing is read and the note says why (a conversation
-switched off is passed over); with no watcher running nothing is read and it says so. Only your click in
-the Dashboard reads: a rescan asked any other way reads nothing. **Turn off for this conversation** cancels its waiting recoveries and keeps
-automatic recovery off for that conversation until you turn it back on — the Pending and History
-pages then offer **Turn on for this conversation**. From v0.6.11 each row also has a menu of its own,
-on a right click, Shift+F10 or the menu key: **Postpone** holds that task back 30 minutes, an hour,
-three hours or until 09:00 tomorrow, and only ever later - and, last under it, **Don't postpone** takes
-a postponement you made away again, back to what the schedule says without it: an objection window's
-time, a retry's wait and a usage reset all stay, and Retry now never shortens a postponement;
-**Let it continue** lets a task that waits
-for you go on, after asking; and **How this conversation resumes** chooses one of the four ways
-described under [Quiet hours and how a conversation resumes](#quiet-hours-and-how-a-conversation-resumes)
-for that conversation alone. **Let this project resume** and **Hold this project for me** decide for
-the project that task's conversation is filed under, as described under
-[Observe only, and which conversations and projects resume](#observe-only-and-which-conversations-and-projects-resume).
-Last, after a line, **Message for this conversation...** gives that conversation a
-continuation message of its own, and, from v0.6.16-beta.3, **Add words for this time...** adds words of
-yours to that task's next continuation alone, once - both as described under
-[The continuation message](#the-continuation-message) - with **Change words for this time...** in its place
-and **Remove words for this time** after it once the task has some.
-None of them sends anything, each is refused if its row has since become another task, and the
-notification-area popup offers the same menu on a right click on a task - from v0.6.23 with its last items
-too, by the same rules. The two that are written there open the Dashboard on Pending with that task chosen
-and the Dashboard's own dialog for it (the window that is open, if one is), and only if the task is still
-waiting there; **Remove words for this time** takes them away at once, as in the Dashboard:
+대기 중인 복구마다 왜 기다리는지와 언제 다시 확인하는지가 보이고, **기다리는 이유**는 선택한 작업에
+대해 워처가 마지막으로 기록한 안전 확인 목록을 보여 줍니다. v0.6.11부터는 목록 아래에, 통과하지 못한
+첫 확인이 무엇을 기다리는지(Codex 앱, 대화가 열리기, 사용량 재설정 등)를 말로 적은 문장이 붙습니다. 복구의
+**진행 기록**에는 기록 뒤에, 이어서 하기마다 전달에서 드러난 것이 나옵니다. 대화에서 턴을 시작한 것이 확인된
+시각, Codex에 넘겼지만 아직 확인되지 않았다는 것, 또는 전달 여부가 불확실해 하루 동안 지켜보고 다시 보내지
+않는다는 것입니다. v0.6.11부터 **시도** 열은 작업이 쓴 횟수를 지금 허용되는 횟수 옆에 보여 줍니다.
+`3/4`처럼 보이며, 제한을 낮춘 뒤에는 `19/6`처럼 보이고 제한에 맞춰 줄이지 않습니다. 컨텍스트 비용 보호가
+켜져 있으면 중단의 종류 옆에 그 대화가 사용한 토큰 수도 나옵니다. 줄마다 있는 **자동 재개** 스위치는
+그 작업이 속한 대화의 자동 복구를 끄거나 켭니다. 클릭에는 그 줄을 그릴 때의 정확한 중단과 대화가
+함께 실리며, 누르는 사이에 끝났거나 사라졌거나 다른 대화의 것으로 밝혀진 작업에 대한 클릭은 거절되고
+아무것도 바꾸지 않습니다. 어느 쪽이든 스위치는 아무것도 보내지 않습니다. **지금 다시 확인**은 워처에게
+지금 다시 살펴보라고 요청할 뿐입니다. 모든 확인은 그대로 적용되고, 전부 통과해야만 보냅니다.
+사용량 재설정을 기다리는 작업이라면 워처가 그 순간 사용량을 한 번 읽습니다. Codex가 한도가 풀렸다고 하면
+기록된 재설정 시각을 더 새로운 시각으로 바꾸고 작업은 평소처럼 모든 확인을 거쳐 이어집니다. 아직 한도에
+걸려 있거나, 알 수 없거나, 조회에 실패하면 아무것도 바뀌지 않습니다. 그러면 **기다리는 이유**에 워처의 마지막
+읽기 아래로, 그 읽기를 요청한 버튼 이름과 함께("지금 다시 확인 · ...") 언제 확인했고 무엇을 읽었고 작업이
+이어졌는지 나옵니다. 버튼 아래 안내는 방금 누른 것이 무엇을 했는지만 말합니다. 워처가 실행 중이 아니면 지금 다시
+확인이 그렇다고 알려 주고 아무것도 읽지 않습니다. 복구가 일시 중지되었거나 그 대화의 복구가 꺼져 있을 때는 지금 다시
+확인을 누를 수 없습니다. 일시 중지 표시와 그 줄의 스위치가 이미 이유를 말해 주기 때문입니다. 직접 기다리게 한 작업이나
+직접 미룬 작업에서도 마찬가지입니다. 지켜보기만이 켜져 있을 때, 조용한 시간일 때, **인터넷 연결 기다리기**를 켠 상태에서
+Windows가 인터넷이 없다고 알릴 때에는 아무것도 읽지 않고, 지금 다시 확인이 그 이유를 알려 줍니다. 워처는 다음에 살펴볼
+때 읽거나 아예 읽지 않습니다. 그때 하지 못한 확인을 나중에 하는 일은 없으며, 기다리는 이유에 하지 못한 이유가 나옵니다.
+최근 30초 안의 읽기가 있으면 그것으로 답하고, 정해진 일정에 따라 읽는 일은 없습니다. 대기 중 페이지에서 사용량 읽기를
+말하는 곳은 기다리는 이유 하나뿐입니다. 워처의 마지막 읽기, 지금 다시 확인이나 다시 살펴보기가 요청한 읽기, 그리고
+고급판에서는 이른 확인의 읽기가 거기 나옵니다.
+**취소**는 그 중단과 그것을 이어받는 것 전부의 복구를 멈춥니다. 아직 보내지 않은 기록은 그대로
+취소하고, 이미 Codex에 넘어갔을 수 있는 것은 표시만 해 두었다가 아직 큐에 있으면 되가져오며, 이미
+끝난 기록에도 표시를 남겨 그 작업의 이후 실패가 새 연쇄를 시작하지 못하게 합니다. 이미 Codex에서
+실행 중인 턴은 멈추지 않으며, 확인 문구가 그렇게 말해 줍니다. **모두 취소**는 대기 중인 복구
+전부에 같은 일을 정확한 기록 하나씩 합니다. 한꺼번에 다시 시도하는 기능은 일부러 두지 않았습니다.
+모두 취소 다음의 **다시 살펴보기**(v0.6.16부터 있었고, 예전 이름은 다시 살펴보고 정리)는 확인을 받은 뒤
+기다리는 복구를 모두 워처 자신의 규칙으로 다시 살펴봅니다. 복구를 정리하는 것, 곧 직접 한 작업으로 대체된 것으로 멈추는 것은 증거가 있을
+때뿐입니다. Codex 기록에서 그 복구의 바로 그 실패한 턴 뒤에 직접 시작한 턴이 있어야 하고(이 도구의 이어서
+하기는 결코 세지 않습니다), 그 기록이 아직 대화 파일을 따라잡지 못했다면 파일 자체에 같은 증거가 있어야
+합니다. 파일에서는 되돌리기 뒤의 것은 아무것도 증거가 되지 않습니다. 여전히 그 대화의 마지막 실패인 복구는 그대로 기다리게 두며, 재설정 유예 시간, 미룬 시각, 보류,
+스위치, 예산 같은 모든 확인이 그대로 적용됩니다. 워처는 깨어나 때가 된 것을 살펴봅니다. 판단할 수 없는
+것은 그대로 두고 판단 못 함으로 세며, 살펴보는 사이에 바뀐 복구는 건너뜁니다. 아무것도 보내지 않고,
+Codex에 아무것도 쓰지 않고, 시도 횟수를 되돌려 주지 않고, 아무것도 앞당기지 않으며, 취소되었거나 끝났거나
+진행 중인 복구와 기록 페이지는 그대로 둡니다. 버튼 옆 안내는 몇 개를 정리했고, 다시 확인했고, 판단하지
+못했고, 그사이 바뀌었는지 말해 주며, 각 복구의 진행 기록에 어느 쪽이었는지 남습니다. v0.6.19부터는
+사용량 재설정을 아직 기다리는 복구 모두를 위해 워처가 사용량을 한 번 읽기도 합니다. 모두에게 한 번의 읽기이며,
+규칙은 지금 다시 확인과 같습니다. Codex가 한도가 풀렸다고 하는 복구는 모든 확인을 거쳐 이어지고, 아직 한도에
+걸려 있거나 알 수 없거나 조회에 실패하면 아무것도 바뀌지 않습니다. 확인 문구가 사용량을 읽는다고 말하고, 안내는
+읽는 중이라고 말한 뒤 무엇을 읽었는지 알려 줍니다. 지금 다시 확인은 작업 하나를, 다시 살펴보기는 전부를
+확인합니다. 복구가 일시 중지되었을 때, 지켜보기만이 켜져 있을 때, 조용한 시간일 때, Windows가 인터넷이 없다고 알릴
+때에는 아무것도 읽지 않고 안내가 그 이유를 말합니다(복구가 꺼진 대화는 건너뜁니다). 워처가 실행 중이 아니면
+아무것도 읽지 않고 그렇다고 말합니다. 사용량을 읽는 것은 대시보드에서 직접 누른 클릭뿐이며, 다른 방법으로 요청한
+다시 살펴보기는 아무것도 읽지 않습니다.
+**이 대화는 끄기**는 그 대화에서 대기 중인 복구를 취소하고, 다시 켤 때까지 그 대화의 자동 복구를 꺼
+둡니다. 그러면 대기 중 페이지와 기록 페이지에 **이 대화 다시 켜기**가 나타납니다. v0.6.11부터는
+각 행에 행만의 메뉴도 있어, 오른쪽 클릭이나 Shift+F10, 메뉴 키로 엽니다. **미루기**는 그 작업을 30분,
+1시간, 3시간 뒤나 내일 09:00까지 미루며, 언제나 더 나중으로만 미룹니다. 그 메뉴 맨 아래의 **미루지 않기**는
+사용자가 미룬 것을 다시 거둬, 그것이 없을 때 일정이 말하는 시각으로만 되돌립니다. 이의 제기 시간의 시각,
+재시도 대기, 사용량 재설정은 모두 그대로이며, 지금 다시 확인은 미룬 시각을 결코 앞당기지 않습니다. **이어 가도록 허용**은
+사용자를 기다리는 작업을 한 번 확인한 뒤 이어 가게 합니다. **이 대화를 이어 가는 방식**은
+[조용한 시간과 대화를 이어 가는 방식](#조용한-시간과-대화를-이어-가는-방식)에 적은 네 가지 가운데 하나를 그 대화에만 고릅니다.
+**이 프로젝트 이어 가기 허용**과 **이 프로젝트 보류**는 그 작업의 대화가 속한 프로젝트에 대해
+[지켜보기만, 그리고 어떤 대화와 프로젝트를 이어 갈지](#지켜보기만-그리고-어떤-대화와-프로젝트를-이어-갈지)에 적은 대로 정합니다. 메뉴
+맨 끝, 구분선 뒤의 **이 대화에 쓸 메시지...**는 그 대화에 따로 쓸 이어서 하기 메시지를 정하고, v0.6.16-beta.3부터
+그 뒤의 **이번에만 덧붙일 말 추가...**는 그 작업의 다음 이어서 하기 메시지에만 한 번 덧붙일 말을 정합니다. 둘 다
+[이어서 하기 메시지](#이어서-하기-메시지)에 적은 대로이고, 작업에 덧붙일 말이 있으면 그 자리에 **이번에만 덧붙일 말
+바꾸기...**가, 그 뒤에 **이번에만 덧붙일 말 지우기**가 나옵니다. 어느
+것도 아무것도 보내지 않고, 그 사이 행이 다른 작업이 되었으면 거절되며, 알림 영역 팝업도 작업을
+오른쪽 클릭하면 같은 메뉴를 보여 줍니다. v0.6.23부터는 맨 끝의 항목들도 같은 규칙으로 들어 있습니다. 글을 쓰는
+두 항목은 대시보드의 대기 중 페이지를 그 작업이 선택된 채로 열고(이미 열린 창이 있으면 그 창이) 대시보드의 그 대화
+상자를 엽니다. 작업이 그때도 기다리고 있을 때만 엽니다. **이번에만 덧붙일 말 지우기**는 대시보드에서처럼 바로
+지웁니다.
 
-<img src="images/dashboard-pending.png" alt="The Pending page of the Dashboard: two conversations waiting, one for the usage reset and one with a retry scheduled, each with a state chip and an Auto-resume switch, the Why it is waiting checklist for the selected task, and Retry now, Cancel, Timeline, Turn off for this conversation and Cancel all buttons" width="680">
+<img src="images/dashboard-pending-ko.png" alt="대시보드의 대기 중 페이지. 사용량 재설정을 기다리는 대화와 재시도가 예약된 대화가 각각 상태 칩과 자동 재개 스위치와 함께 보이고, 선택한 작업의 기다리는 이유 목록, 지금 다시 확인·취소·진행 기록·이 대화는 끄기·모두 취소 버튼" width="680">
 
-From v0.6.11 the Overview's **Waiting** card, **Why it is waiting** for a usage limit, the
-notification-area popup and the panel in Codex also show Codex's usage as the watcher
-last read it, with how long ago: each window's length, how much of it is left and when it resets -
-"Codex usage, read 2m ago: 5-hour 0% left, resets 14:42 · weekly 38% left, resets 2027-01-18 13:00".
-`get_status` returns the same reading with each window's share used, as Codex reported it, not what is left.
-Since v0.6.24 the places you glance at to see whether you may keep going say what is left - 100 minus the whole
-share used, so 0% only once a window is used up (99.6% used leaves 1%) - where they said how much was used before; a
-bar is as full as what is left and empties as the window is used. Places about pace, history, diagnosis and the limits
-you set say what is used, with the word: the Diagnostics check, the advanced analytics' last hour, and the limits. On the
-Overview it is one line, ending in "..." where the card is too narrow; the others say it whole. When a
-weekly limit is used up, **Why it is waiting** also says the day and time it resets, and that Codex's
-`/usage` can redeem a reset credit if your account has one - this product never knows whether it does.
-A reset that has already passed is not said: the reading is older than it. Nothing is read
-for this: usage is read only when a recovery is due, as it always was, and what is shown is the last
-of those readings - so it can be hours old, and its age says so. Only the numbers are kept, with the
-time they were read: which window, how much is used, its length and its reset time. No account,
-plan or credit. (The advanced edition's two reset actions read usage on their own while one of their
-rules waits, and one of them keeps how many reset credits you have; its usage meter, when you turn it on,
-reads usage on its own at the spacing you choose, and its newest reading is what this line and the icon's
-tooltip then show - on the icon's card a bar for each window, as full as what is left of it, in the warning colour
-with 10% or less left - with a notice near the limit you set, which says what is left too; the limits you set stay
-the share used at which each acts; [EDITIONS.md](EDITIONS.md) says so for each.)
+v0.6.11부터 개요의 **대기** 카드, 사용량 한도의 **기다리는 이유**, 알림 영역 팝업, Codex 안의 패널도 워처가 마지막으로 읽은 Codex 사용량을 얼마 전에 읽었는지와 함께 보여 줍니다. 창마다 길이,
+얼마나 남았는지, 언제 재설정되는지입니다. "Codex 사용량, 2분 전 읽음: 5시간 0% 남음, 14:42에 재설정 · 주간 38% 남음,
+2027-01-18 13:00에 재설정"처럼 보입니다. `get_status`는 같은 읽기를 남은 양이 아니라 Codex가 알려 준 대로 창마다 쓴 양으로 돌려줍니다. v0.6.24부터는 계속 써도 되는지 한눈에 보는 곳들이 쓴 양 대신 남은 양을 보여 줍니다. 속도, 기록, 진단, 그리고 직접 정하는 한도를
+말하는 곳은 "사용"이라는 말과 함께 쓴 양을 보여 줍니다: 진단 확인, 고급판 분석의 최근 1시간, 한도. 남은 양은 100에서
+쓴 양의 정수 부분을 뺀 값이라서 창을 다 썼을 때에만 0%가 됩니다(99.6%를 썼으면 1% 남음). 막대는 남은 양만큼 차 있고
+창을 쓸수록 비어 갑니다. 개요에서는 한 줄이며, 카드가 좁으면 "..."로 끝납니다. 다른 곳은
+전부 보여 줍니다. 주간 한도를 모두 썼으면 **기다리는 이유**가 그 한도가 재설정되는 날짜와 시각도 알려 주고,
+계정에 재설정 크레딧이 있으면 Codex의 `/usage`에서 쓸 수 있다고 덧붙입니다. 크레딧이 있는지는 이 제품이
+알지 못합니다. 이미 지난 재설정 시각은 말하지 않습니다. 읽은 것이 그보다 오래되었기 때문입니다. 이를 위해
+따로 읽는 것은 없습니다. 사용량은 전과 같이 복구할 때가 되었을 때에만
+읽고, 보여 주는 것은 그렇게 읽은 것 가운데 마지막 것이므로 몇 시간 전의 것일 수 있으며, 그만큼 전이라고
+적힙니다. 남기는 것은 읽은 시각과 숫자뿐입니다. 어느 창인지, 얼마나 썼는지, 그 길이와 재설정 시각이며,
+계정도 요금제도 크레딧도 남기지 않습니다. (고급판의 재설정 동작 두 가지는 규칙이 기다리는 동안 스스로 사용량을
+읽고, 그 가운데 하나는 재설정 크레딧이 몇 개인지 보관합니다. 고급판의 사용량 미터를 켜면 고른 간격으로 스스로
+사용량을 읽고, 그때부터 이 줄과 아이콘의 툴팁은 그 가장 새로운 값을 보여 줍니다. 아이콘의 카드에는 창마다 남은 양만큼
+찬 막대가 있고, 10% 이하로 남으면 경고 색입니다. 정한 한도 근처에서 띄우는 알림도 남은 양을 말합니다. 정하는 한도는
+그대로 각 동작이 일어나는 쓴 양입니다. 저마다 [EDITIONS.md](EDITIONS.md)에 적혀 있습니다.)
 
-<img src="images/settings-window.png" alt="The Continuation message section of the Dashboard's Settings page: the continuation language, the four message styles with Standard selected, and a Preview of the message sent for a usage limit" width="680">
+<img src="images/settings-window-ko.png" alt="대시보드 설정 페이지의 이어서 하기 메시지 부분. 이어서 하기 언어, 기본이 선택된 네 가지 메시지 스타일, 사용량 한도에 보낼 메시지의 미리보기" width="680">
 
-While the watcher runs it also puts an icon in the notification area. It belongs to the watcher
-process itself, so it appears when one starts and goes when it stops. Its mark alone says what the
-watcher is doing - it wears no badge - so it is the same picture as the Dashboard's taskbar
-button. Its tooltip says whether recovery is paused, how many recoveries
-are waiting, how many are running in Codex and how long until the next check - or, until you have
-seen it, that a recovery failed.
+워처가 실행 중인 동안에는 알림 영역에도 아이콘이 나타납니다. 워처 프로세스 자신의 것이라서 워처가
+시작하면 생기고 멈추면 사라집니다. 워처 상태는 표시 자체가
+말하고 배지는 붙지 않으므로, 대시보드의 작업 표시줄 단추와 같은 그림입니다. 툴팁은 자동 복구가 일시 정지 상태인지, 몇 건이 대기 중이고 몇 건이
+Codex에서 실행 중인지, 다음 확인까지 얼마나 남았는지를 보여 주고, 실패한 복구가 있으면 사용자가 볼 때까지
+그것을 말합니다.
 
-From v0.6.11 every place that shows the version also names the Advanced edition when it is the one
-installed, in the interface language: the version in a pill at the end of the Dashboard's page tabs (the number
-alone, without its "v", where the Advanced edition is told by the number's blue ink instead of a word; it is
-shown only where the tabs leave it room), the Version row on its Diagnostics page, which always has
-it, and the heading of the panel in Codex, those two with the edition after the version
-in smaller grey text (`v0.6.11` *Advanced*). The icon's tooltip names it after the product's name.
-From v0.6.14 the Standard edition shows the version alone in each of those places, and the product's
-name alone in the tooltip. Its name appears only where editions are told apart: where you choose one,
-as in *Install another version...*, and where the installer and Diagnostics say that Codex still has
-the other edition's copy of the plugin. An Advanced installation whose own part could not be loaded
-runs as the Standard edition and says *Advanced - not loaded* there instead.
+v0.6.11부터 버전을 보여 주는 모든 곳은 고급판이 설치되어 있으면 그 판도 화면 언어로 함께 보여 줍니다. 대시보드 페이지 탭 끝의 알약에 담긴
+버전("v" 없이 숫자만이며, 고급판은 단어 대신 숫자의 파란 글씨색으로 알립니다. 탭이 자리를 남길 때만 보입니다), 언제나 버전이 있는 진단 페이지의 버전 행, Codex 안 패널의 머리글이 그렇고, 진단 페이지의 행과 패널의 머리글에서는 판이 버전 뒤에 더 작은 회색 글씨로
+붙습니다(`v<버전>` *고급판* 같은 모양). 아이콘의 툴팁은 제품 이름 뒤에 판을 붙입니다. v0.6.14부터 표준판은 그 모든
+곳에 버전만, 툴팁에는 제품 이름만 보여 주며, 표준판이라는 이름은 판을 서로 가려야 하는 곳에만 나옵니다.
+**다른 버전 설치...**처럼 판을 고르는 곳, 그리고 Codex가 아직 다른 판의 플러그인 사본을 가지고 있다고
+설치 프로그램과 진단이 알려 주는 곳입니다. 고급판 설치본의 고급판 부분을 불러오지 못하면 표준판으로 실행되며,
+그 자리에 *고급판 - 불러오지 못함*이라고 씁니다.
 
-The icon moves, in the mark it already has. While the watcher watches, the head - the bright dot at
-the end of the ring - breathes, dimming toward the icon's deep blue and back every 4.4 seconds, and
-after three breaths it sweeps along the ring's white stroke and back, clockwise, at full
-brightness: 3.52 seconds out, a moment at the far end, 3.52 seconds back and 1.54 at home. It never
-breathes while it travels, and it never crosses the gap at the top of the ring. While a recovery is
-in progress it sweeps out and back over and over, twice as quickly - once every 3.96 seconds -
-without breathing. Paused, it is grey and still; when something needs you it turns amber and
-breathes slowly in its place, every 5.6 seconds, for as long as it lasts; after a recovery fails it
-turns red and sweeps out and back like a recovery, twice as quickly - once every 1.98 seconds -
-blinking as it goes, every 1.2 seconds, and stays red until you have seen it: click the icon to open the popup, or bring the Dashboard to the
-front. A recovery that starts afterwards clears it as well. Nothing moves under Reduce motion, Windows' animation setting, High Contrast or battery
-saver, while the session is locked, or while Windows keeps the icon in the overflow flyout and the flyout is closed,
-where nobody would see it; it moves while you have the flyout open. While the Dashboard is open, its taskbar button moves the same way and
-stops for the same reasons.
+아이콘은 이미 가진 표시 그대로 움직입니다. 워처가 감시하는 동안에는 머리, 곧 고리 끝의 밝은 점이 4.4초마다
+아이콘의 짙은 파랑 쪽으로 흐려졌다가 돌아오며 숨 쉬고, 세 번 숨 쉰 뒤에는 가장 밝은 채로 고리의 흰 획을
+따라 시계 방향으로 쓸고 갔다가 돌아옵니다. 3.52초 나가고, 끝에서 잠깐 머물고, 3.52초 돌아오고, 1.54초
+제자리에 있습니다. 움직이는 동안에는 숨 쉬지 않고, 고리 위쪽의 틈은 결코 건너지 않습니다. 복구가 진행되는
+동안에는 숨 쉬지 않고 두 배 빠르게, 3.96초마다 한 번씩 나갔다 돌아오기를 되풀이합니다. 일시 정지되면 회색이고 멈춰 있고, 사람이 봐야 할 일이 생기면 주황색으로 바뀌어 그동안
+제자리에서 5.6초마다 천천히 숨 쉬고, 복구가 실패하면 빨간색으로 바뀌어 복구 중처럼 나갔다 돌아오기를
+두 배 빠르게, 1.98초마다 한 번씩 되풀이하면서 1.2초마다 깜빡이고, 사용자가 볼 때까지 빨간 채로 있습니다. 아이콘을 클릭해 팝업을
+열거나 대시보드를 앞으로 가져오면 돌아오고, 그 뒤에 새 복구가 시작되어도 돌아옵니다. 움직임 줄이기, Windows의 애니메이션 설정, 고대비, 배터리 절약 모드에서, 세션이 잠겨 있는
+동안, 그리고 Windows가 아이콘을 아무도 보지 않는 넘침 플라이아웃에 두고 그 플라이아웃이 닫혀 있는 동안에는 움직이지 않으며, 플라이아웃을 열어 둔 동안에는 움직입니다. 대시보드가
+열려 있는 동안에는 작업 표시줄 단추도 같은 방식으로 움직이고, 같은 이유로 멈춥니다.
 
-<img src="images/status-light.png" alt="The status light breathing on a card: a cyan dot that dims to about two thirds of its colour and comes back over 4.4 seconds, with a soft glow that grows out from under it as it brightens and is gone at the bottom of the breath" width="112">
+<img src="images/status-light.png" alt="카드 위에서 숨 쉬는 상태 불빛. 청록색 점이 4.4초에 걸쳐 제 색의 3분의 2 정도까지 어두워졌다가 돌아오고, 밝아질수록 점 아래에서 부드러운 빛이 번져 나왔다가 호흡의 바닥에서는 사라집니다" width="112">
 
-While the watcher is watching, the light breathes: one cycle every 4.4 seconds, the dot dimming to
-62% of its colour and back along a cosine, with a glow that rides that brightness and reaches 0.6 of
-the dot's radius past its edge. It is the same light in the window, in the notification-area popup,
-in the panel in Codex and on the notification card. A recovery in progress breathes it every 2.8
-seconds, attention every 5.6 and a failure every 1.2; waiting breathes as monitoring does and checking holds it lit and still; Reduce motion, Windows' animation setting and
-High Contrast hold it still too.
+워처가 감시하는 동안 불빛은 숨을 쉽니다. 4.4초에 한 주기로, 점이 제 색의 62%까지 코사인을 따라
+어두워졌다 돌아오고, 그 밝기를 따라 번짐이 점 반지름의 0.6배만큼 바깥으로 나옵니다. 창, 알림 영역
+팝업, Codex 안의 패널, 알림 카드가 모두 같은 불빛입니다. 복구가 진행 중이면 2.8초에, 확인이 필요하면 5.6초에,
+실패하면 1.2초에 한 주기로 숨 쉬고, 대기 중에는 감시 중처럼 숨 쉬며, 확인 중에는 켜진 채 멈춰 있고, 움직임 줄이기와 Windows의 애니메이션 설정,
+고대비에서도 멈춥니다.
 
-<img src="images/icon-motion.png" alt="The notification-area icon's motion, drawn from the icon's own frames, on a light taskbar. From the left: watching, whose bright head breathes and then sweeps clockwise along the ring's white stroke and back, at full brightness; recovering, sweeping out and back all the time; needing attention, amber, breathing slowly in its place; failed, red, sweeping out and back twice as quickly as recovering and blinking as it goes; paused, grey and still" width="360">
+<img src="images/icon-motion.png" alt="알림 영역 아이콘의 움직임을 아이콘 자신의 프레임으로 그린 모습(밝은 작업 표시줄). 왼쪽부터 감시 중(밝은 머리가 숨 쉰 뒤 가장 밝은 채로 고리의 흰 획을 따라 시계 방향으로 쓸고 갔다가 돌아옵니다), 복구 중(계속 나갔다 돌아옵니다), 확인 필요(주황색으로 제자리에서 천천히 숨 쉽니다), 실패(빨간색으로 복구 중보다 두 배 빠르게 나갔다 돌아오면서 깜빡입니다), 일시 정지(회색으로 멈춰 있습니다)" width="360">
 
-A single click on the icon opens a small popup beside it, and another click closes it: the
-watcher's state, how many tasks are waiting and recovering, the next check, up to three waiting
-tasks, each with its own **Auto-resume** switch bound to that task's exact interruption and conversation,
-**Pause recovery** or **Resume recovery**, and **Open Dashboard**. A click anywhere else, or Esc,
-closes it too. The popup runs inside the watcher process, on the icon's own thread, and goes
-through the same control layer as every other surface; nothing in it can send a continuation.
-A right click on the icon opens its menu, drawn in the popup's own design: a line that says how
-the watcher is doing, **Open Dashboard**, **Open the popup** (from v0.6.23: the popup a click on the icon
-opens, in the same place; it is missing where the icon has no popup to open), **Show what is waiting** while anything waits
-or is being recovered, **Pause recovery** or **Resume recovery**, **Don't sleep after recoveries** (or hibernate, shut down)
-while that power action is armed, and **Stop the watcher**. It opens at the pointer, light or dark
-as the popup is, in the system's colours in High Contrast, and right to left in Arabic, Hebrew and Persian.
-The arrow keys, Home and End move through it, Enter or an item's first letter chooses, and Esc, Alt,
-a click anywhere else or switching to another window closes it; a screen reader reads it as a menu.
-Where it cannot be drawn, Windows' own menu opens with the same items. A task's own menu in the popup is drawn
-the same way, and its **Postpone** and **How this conversation resumes** open their choices beside them: the right
-arrow, Enter, a click or resting the pointer opens them, and the left arrow or Esc closes them - the other way round in
-Arabic, Hebrew and Persian. The popup and the menu take up a new
-language or theme the next time they open, without restarting the watcher. The countdown only means the watcher looks again — nothing is sent because it
-reaches zero. The icon is on by default and can be switched off on the Settings page.
+아이콘을 한 번 클릭하면 옆에 작은 팝업이 열리고, 다시 클릭하면 닫힙니다. 팝업에는 워처 상태, 대기
+중·복구 중인 작업 수, 다음 확인, 대기 중인 작업 최대 세 개(작업마다 그 작업의 정확한 중단과 대화에 묶인
+**자동 재개** 스위치가 있습니다), **자동 복구 일시 정지** 또는 **자동 복구 다시 켜기**, **대시보드 열기**가 있습니다.
+다른 곳을 클릭하거나 Esc를 눌러도 닫힙니다. 팝업은 워처 프로세스 안, 아이콘과 같은 스레드에서 실행되고
+다른 모든 화면과 같은 제어 계층을 거치며, 팝업 안의 어떤 것도 이어서 하기 메시지를 보낼 수 없습니다.
+아이콘을 오른쪽 클릭하면 팝업과 같은 디자인으로 그린 메뉴가 열립니다. 워처가 어떤 상태인지 알려 주는 줄,
+**대시보드 열기**, **팝업 열기**(v0.6.23부터: 아이콘을 클릭하면 열리는 그 팝업을 같은 자리에 엽니다. 아이콘에 열 팝업이 없으면 보이지 않습니다), 기다리는 작업이 있거나 복구 중일 때의
+**기다리는 작업 보기**, **자동 복구 일시 정지**(일시 정지
+상태라면 **자동 복구 다시 켜기**), 전원 동작이 걸려 있을 때의 **복구 후 절전하지 않기**(또는 최대 절전,
+시스템 종료), **워처 중지**가 있습니다. 메뉴는 포인터 자리에서 열리고, 팝업처럼 밝게 또는 어둡게,
+고대비에서는 시스템 색으로, 아랍어, 히브리어, 페르시아어에서는 오른쪽에서 왼쪽으로 그려집니다. 화살표 키와 Home,
+End로 항목을 옮기고 Enter나 항목의 첫 글자로 고르며, Esc나 Alt를 누르거나 다른 곳을 클릭하거나 다른 창으로
+옮기면 닫힙니다. 화면 낭독기는 이것을 메뉴로 읽습니다. 메뉴를 그릴 수 없을 때는 같은 항목으로 Windows 자체
+메뉴가 대신 열립니다. 팝업에서 작업마다 여는 메뉴도 같은 모양으로 그려지며, 그 안의 **미루기**와 **이 대화를 이어
+가는 방식**은 고를 항목을 옆에 펼칩니다. 오른쪽 화살표나 Enter, 클릭, 또는 포인터를 잠시 올려 두면 펼쳐지고, 왼쪽
+화살표나 Esc로 접힙니다. 아랍어, 히브리어, 페르시아어에서는 화살표 방향이 반대입니다. 팝업과
+메뉴는 워처를 다시 시작하지 않아도 다음에 열릴 때 새 언어나 테마를 씁니다. 남은 시간이 0이 되어도 워처가 다시 살펴볼 뿐, 그것
+때문에 무언가를 보내지는 않습니다. 아이콘은 기본으로 켜져 있고 설정 페이지의 **알림 영역에 아이콘
+표시**로 끌 수 있습니다.
 
-<img src="images/tray-popup.png" alt="The notification-area popup: waiting, with the next check in a minute and a half and three waiting tasks, each with its kind of interruption, when it is next checked and its Auto-resume switch, and Pause recovery and Open Dashboard buttons" width="360">
+<img src="images/tray-popup-ko.png" alt="알림 영역 팝업. 대기 중 상태, 약 1분 30초 뒤 다음 확인, 대기 중인 작업 세 개가 각각 중단 종류, 다음 확인 시각, 자동 재개 스위치와 함께 보이고, 자동 복구 일시 정지와 대시보드 열기 버튼" width="360">
 
-Every window, the popup, the notifications and the panel inside Codex follow the interface
-language. The same popup in Korean, Japanese, Simplified Chinese and German:
+모든 창, 팝업, 알림, Codex 안의 패널은 화면 언어를 따릅니다. 같은 팝업을 영어, 일본어,
+중국어(간체), 독일어로 표시한 모습입니다.
 
-<img src="images/tray-popup-ko.png" alt="The notification-area popup in Korean" width="190"> <img src="images/tray-popup-ja.png" alt="The notification-area popup in Japanese" width="190"> <img src="images/tray-popup-zh-CN.png" alt="The notification-area popup in Simplified Chinese" width="190"> <img src="images/tray-popup-de.png" alt="The notification-area popup in German" width="190">
+<img src="images/tray-popup.png" alt="영어로 표시된 알림 영역 팝업" width="190"> <img src="images/tray-popup-ja.png" alt="일본어로 표시된 알림 영역 팝업" width="190"> <img src="images/tray-popup-zh-CN.png" alt="중국어(간체)로 표시된 알림 영역 팝업" width="190"> <img src="images/tray-popup-de.png" alt="독일어로 표시된 알림 영역 팝업" width="190">
 
-## Please read this limitation first
+## 먼저 읽어야 할 제한 사항
 
-This tool can only auto-resume a thread that the Windows ChatGPT/Codex desktop app **currently has
-loaded**.
+이 도구는 Windows ChatGPT/Codex 데스크톱 앱이 **현재 로드하고 있는 스레드만** 자동 재개할 수 있습니다.
 
-After the app restarts, a target thread is `notLoaded`. There is **no verified, supported way to wake an
-unloaded thread programmatically**. When this was measured, a message queued for an unloaded thread
-stayed in the queue and was not delivered as a conversation turn during the 90 seconds the thread
-stayed unloaded; see
-[`docs/evidence/unloaded-thread-delivery.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/evidence/unloaded-thread-delivery.json).
-Codex may still deliver such a message later, when the thread next loads. So this tool queues only
-for a thread it has just confirmed is loaded, and asks Codex to withdraw its own queued message if the
-thread is reported unloaded before the message arrives. If Codex does not confirm the withdrawal, the
-message may stay queued; the record is then marked `submission_unknown` and is never resent.
+앱을 재시작하면 대상 스레드는 `notLoaded` 상태가 됩니다. 그리고 **미로드 스레드를 프로그램적으로 깨우는
+지원된 방식은 확인되지 않았습니다.** 실측했을 때 미로드 스레드에 큐로 넣은 메시지는 스레드가
+미로드 상태로 있던 90초 동안 큐에만 남고 대화 턴으로 전달되지 않았습니다. 증거는
+[`docs/evidence/unloaded-thread-delivery.json`](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/evidence/unloaded-thread-delivery.json)에
+있습니다. 그런 메시지는 나중에 스레드가 다시 로드될 때 Codex가 전달할 수도 있습니다. 그래서 이
+도구는 방금 로드된 것을 확인한 스레드에만 메시지를 큐에 넣고, 메시지가 도착하기 전에 스레드가
+미로드로 보고되면 자기가 넣은 메시지를 거둬 달라고 Codex에 요청합니다. Codex가 회수를 확인해 주지
+않으면 메시지가 큐에 남을 수 있으며, 그 기록은 `submission_unknown`으로 표시되고 다시 보내지
+않습니다.
 
-So an unloaded thread is resumed **only after you open that conversation in the ChatGPT app yourself**.
-Until then the watcher simply waits in its `waiting_for_loaded_thread` state, which the window and
-the Codex panel report as the public code `waiting_thread` and show as "waiting for the
-conversation", and which the command line prints beside the state. It
-will not use GUI automation, will not force the conversation open, and will not queue a message on
-the off chance.
+따라서 미로드 스레드는 **사용자가 ChatGPT 앱에서 그 대화를 직접 열어야만** 이후 자동 재개됩니다.
+그전까지 워처는 `waiting_for_loaded_thread` 상태로 조용히 기다립니다. 창과 Codex 패널은 이를
+공개 코드 `waiting_thread`로 다루며 화면에는 "대화 열기 대기"로 보여 주고, 명령줄은 상태와
+코드를 나란히 출력합니다. 화면 자동화를 쓰지 않고,
+대화를 강제로 열지 않으며, 혹시나 하는 마음으로 메시지를 큐에 넣지도 않습니다.
 
-A conversation that is open in another Codex session - a terminal's Codex TUI or the VS Code extension - is
-a different case. The Codex app does not hold it, but it is not unloaded either: another session has it
-open. It waits with a reason of its own, "Open in another Codex session (a terminal or VS Code); it
-continues once the Codex app holds it.", and nothing is sent to it. It continues once the Codex app holds
-the conversation. If you see this reason while only the Codex app is open, check for updates first: versions
-before v0.6.25 did not recognise the server Codex 26.1117 and later start under the app's own helper, and
-read the app's own server as another session ([#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67)).
+터미널의 Codex TUI나 VS Code 확장 같은 다른 Codex 세션에서 열려 있는 대화는 또 다른 경우입니다. Codex 앱이 쥐고 있지는 않지만
+미로드도 아닙니다. 다른 세션이 열어 두고 있기 때문입니다. 이 대화는 그 나름의 이유를 달고 기다립니다. "다른 Codex 세션(터미널 또는
+VS Code)에서 열려 있습니다. Codex 앱이 잡으면 이어집니다."라고 보이며, 아무것도 보내지 않습니다. Codex 앱이 그 대화를 쥐게 되면 이어집니다.
+Codex 앱만 켜 두었는데 이 이유가 보이면 먼저 업데이트를 확인하세요. v0.6.25보다 앞선 판은 Codex 26.1117부터 앱이 자기 도우미 아래에서
+띄우는 서버를 알아보지 못해, 앱의 서버를 다른 세션으로 읽었습니다([#67](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/67)).
 
-While a recovery waits for the app, it says which of two things it found. With no Codex app running it says
-"The Codex app is not running." With the app running and none of its servers matched to the engine, it says
-"The Codex app is running, but this product could not match its server, so nothing was sent." That can pass by
-itself while the app starts. If it stays, Codex may have changed how it runs: the light asks for your attention,
-and nothing is sent until a server is matched. Restart the Codex app; if that does not help, check for an update
-of this product, or report it. The Codex compatibility card on the Diagnostics page says the same under **Codex
-app's server**: *matched* only where the watcher's last look found a server, *not matched* where it found the app
-and no server, and a plain *not checked* where the app is not running or nothing has looked lately, because the
-watcher looks only when a recovery needs the app and starts nothing to find out. Its other parts can read as
-compatible all the while: they check the engine, not the app's server. This one stays on your PC; no report
-sends it.
+복구가 앱을 기다리는 동안에는 둘 중 무엇을 찾았는지 말합니다. Codex 앱이 실행 중이 아니면 "Codex 앱이 실행 중이 아닙니다."라고 합니다. 앱은
+실행 중인데 그 서버 중 어느 것도 엔진과 맞춰 찾지 못했으면 "Codex 앱이 실행 중이지만 이 제품이 앱의 서버를 맞춰 찾지 못해 아무것도 보내지
+않았습니다."라고 합니다. 앱이 시작되는 동안에는 저절로 지나갈 수 있습니다. 계속 그대로이면 Codex의 실행 방식이 바뀌었을 수 있습니다. 상태 표시등이
+확인을 요청하고, 서버를 찾을 때까지 아무것도 보내지 않습니다. Codex 앱을 다시 시작하고, 그래도 안 되면 이 제품의 업데이트를 확인하거나 문제를
+알려 주세요. 진단 페이지의 Codex 호환성 카드도 **Codex 앱의 서버** 항목에서 같은 것을 말합니다. 워처가 마지막으로 살펴볼 때 서버를 찾았을 때만
+*찾음*, 앱은 있는데 서버가 없었으면 *찾지 못함*, 앱이 실행 중이 아니거나 최근에 살펴본 적이 없으면 그냥 *확인하지 않음*입니다. 워처는 복구에 앱이
+필요할 때만 살펴보고, 이를 알아내려고 아무것도 새로 시작하지 않기 때문입니다. 그동안 다른 항목은 호환으로 보일 수 있습니다. 그 항목들은 엔진을
+확인할 뿐 앱의 서버를 확인하지 않습니다. 이 항목은 이 PC에만 남고, 어떤 보고서에도 실리지 않습니다.
 
-This is not fully unattended auto-resume across app restarts, and this guide will not pretend otherwise.
+즉 **앱 재시작을 넘나드는 완전 무인 자동 재개가 아닙니다.** 이 문서는 그렇지 않은 척하지 않습니다.
 
-## Project direction
+## 프로젝트 방향
 
-> Keep the recovery engine small, local, conservative, and fail-closed. Spend complexity on making it
-> easy to install and control, not on making the runtime do more.
+> 복구 엔진은 작고, 로컬이고, 보수적이고, 실패하면 닫히게(fail-closed) 유지합니다. 복잡함은
+> 런타임이 더 많은 일을 하게 만드는 데가 아니라, 설치하고 제어하기 쉽게 만드는 데 씁니다.
 
-The recovery engine is deliberately one small watcher. Everything else exists to see and
-control it: a standalone Windows window — a settings window up to v0.5.7, a Dashboard from
-v0.6.0 — a settings panel inside Codex over MCP, the command line, the watcher's own
-notification-area icon and the popup it opens, and Windows notifications. None of those can
-recover anything by itself, and the watcher keeps running whether or not any of them is open.
+복구 엔진은 일부러 작은 워처 하나로 두었습니다. 나머지는 모두 그 워처를 보고 제어하기 위해 있습니다.
+독립된 Windows 창(v0.5.7까지는 설정 창, v0.6.0부터는 대시보드), MCP로 연결되는 Codex 안의 설정 패널,
+명령줄, 워처 자신의 알림 영역 아이콘과 그 아이콘이 여는 팝업, 그리고 Windows 알림입니다. 이 가운데
+어느 것도 혼자서는 아무것도 복구할 수 없고, 워처는 이것들이 열려 있든 없든 계속 실행됩니다.
 
-What the project still avoids: a separate tray process, a management web UI, a supervisor process, a
-Windows service, a second recovery engine, and a second state database. The notification-area icon and
-its popup are not an exception: the watcher owns both, so they cannot show a watcher that is not
-there, and everything their menus, buttons and switches offer goes through the same control layer
-as the other surfaces.
+이 프로젝트가 여전히 두지 않는 것: 별도의 알림 영역 프로세스, 관리용 웹 UI, supervisor 프로세스, Windows
+서비스, 두 번째 복구 엔진, 두 번째 상태 데이터베이스. 알림 영역 아이콘과 그 팝업도 예외가 아닙니다.
+둘 다 워처의 것이라서 없는 워처를 있는 것처럼 보여 줄 수 없고, 그 메뉴와 버튼과 스위치가 제공하는
+모든 것은 다른 화면과 같은 제어 계층을 거칩니다.
 
-**Two editions.** From v0.6.11 the product is built and released as two editions, from one repository
-and with one version. The **standard** edition is the one this guide describes: it keeps every one of
-the project's standards - what [Safety model](#safety-model) and [Privacy](#privacy) promise among
-them - and what it gains keeps them too, each addition off, or doing what the release before it did,
-until you change it. The **advanced** edition is the standard one plus capabilities that break one of
-those standards on purpose. Each says which it breaks, is off until you turn it on after reading
-that, and turns itself off again when what you agreed to stops being true - unless it is kept on, as
-turning it on does unless you untick the dialog's Keep it on check box (or as you can choose later on the same
-page, after its own warning), and then it notes what would have turned it off instead.
-One that needs another turns that one on with it, in the same confirmation and with both statements
-shown, and turning the needed one off turns off first what needs it.
-You turn one on in the Dashboard, on the page that edition adds, **Advanced features**, and nowhere
-else; from v0.6.14 that page can also send one waiting recovery now, while Send now is on, and have a
-reset credit used, or a message of your own sent, at a usage reset you pick, each shown as a row of
-Pending's list until it acts (a queued message is scheduled from that page's card or from Pending's Schedule..., and managed on Pending) - and, from v0.6.19, while chat with a conversation is on, a **Chat** tab beside
-**Advanced features** opens a page of its own that reads a conversation the Codex app has open and sends it a message
-of yours: the reply shows
-once its turn ends ("in progress" until then), approvals are still answered in Codex, and a message written while
-the usage limit is full waits and goes when it resets. Their code is left
-out of the standard edition's archive, and `build/edition_audit.py` proves from the archive's own
-bytes, in every release build, that none of it is there. An installation updates within its edition;
-moving to the other is a reinstall. The [roadmap](ROADMAP.md) says what each has, and what is still
-to come. [EDITIONS.md](EDITIONS.md) says what each edition is and what each capability does, and
-[STANDARDS.md](STANDARDS.md) lists every standard by its id, with how it is held.
+**두 판.** v0.6.11부터 제품은 한 저장소에서 같은 버전으로 만들어 내는 두 판으로 나옵니다. **표준판**은 이 안내서가
+설명하는 제품입니다. 프로젝트의 기준 - [안전 모델](#안전-모델)과 [개인정보](#개인정보)가 약속하는 것도 그 가운데
+있습니다 - 을 하나도 빠짐없이 지키고, 새로 얻는 것도 그 기준을 지킵니다. 더한 것은 모두 사람이 바꾸기 전까지
+꺼져 있거나 그 앞 릴리스가 하던 대로 합니다. **고급판**은 표준판에 그 기준 가운데 하나를 일부러 벗어나는 기능을
+더한 것입니다. 기능마다 어느 기준을 벗어나는지 밝히고, 그것을 읽은 사람이 켜기 전까지 꺼져 있으며, 사람이 동의한
+조건이 더는 맞지 않게 되면 스스로 다시 꺼집니다. 다만 켜 둔 채로 둔 기능은 - 켤 때 확인 창의 켜 둔 채로 두기
+체크박스의 체크를 풀지 않으면 그렇게 되고, 나중에 같은 페이지에서 그 자체의 경고를 본 뒤 고를 수도 있습니다 - 끌 만한
+일을 대신 적어 둡니다. 다른 기능이 필요한 기능은 같은 확인 한 번으로, 두 설명을 모두 보여 주며 그
+기능도 함께 켜고, 필요한 기능을 끄면 그것을 필요로 하는 기능이 먼저 꺼집니다. v0.6.14부터는 지금 보내기가 켜져 있으면 그 페이지에서 기다리는 복구 하나를 지금 보낼 수도
+있고, 고른 사용량 재설정 때 재설정 크레딧을 쓰거나 직접 쓴 메시지를 보내도록 정할 수도 있으며, 저마다 할 일을 할
+때까지 대기 중 페이지 목록의 한 줄로 나옵니다(대기열 메시지는 그 페이지의 카드나 대기 중 페이지의 예약...에서 예약하고 대기 중 페이지에서 관리합니다). 대화와 채팅하기가 켜져 있는 동안에는 **고급 기능** 옆의 **채팅** 탭이 따로
+있는 페이지를 열어, Codex 앱이 열어 둔 대화를 읽고 직접 쓴 메시지를 보냅니다. 답은 그 턴이 끝나면 나오고(그때까지는 "진행 중"),
+승인은 여전히 Codex에서 하며, 사용 한도가 찬 동안 쓴 메시지는 기다렸다가 한도가 초기화되면 보내집니다.
+기능은 대시보드에서, 고급판이 더하는 **고급 기능**
+페이지에서만 켭니다. 그 코드는 표준판 압축 파일에서 빠지고, `build/edition_audit.py`가 릴리스를 빌드할 때마다
+압축 파일의 바이트를 직접 읽어 그 어느 것도 없음을 증명합니다. 설치본은 같은 판 안에서만 업데이트되고, 다른
+판으로 옮기는 것은 재설치입니다. 어느 판에 무엇이 있고 앞으로 무엇이 올지는 [로드맵](ROADMAP.md)에
+있습니다. 두 판이 각각 무엇이고 기능 하나하나가 무엇을 하는지는 [EDITIONS.md](EDITIONS.md)에, 모든
+기준과 그것이 어떻게 지켜지는지는 id별로 [STANDARDS.md](STANDARDS.md)에 있습니다.
 
-The advanced edition's state is the one exception to *a second state database*: which capability is
-on, what each has spent and what it did, the choices and the rules a person set for the capabilities
-that have them, which capability took up which interruption, the samples of failures nothing
-classified, the reset rules and - until it is sent - the words of a message written for a reset are kept in `config/advanced/advanced.sqlite`, apart from the watcher's own state, so nothing in the standard edition's database changes for it
-(`advanced/tests/test_advanced_state.py`). It exists only in the advanced edition, and is made
-there only when something in it is first turned on or changed; the standard edition never creates
-it, and `Uninstall.cmd -Purge` removes it with the rest of `config\`.
+*두 번째 상태 데이터베이스*의 유일한 예외는 고급판의 상태입니다. 어느 기능이 켜져 있는지, 저마다 얼마나 썼는지,
+무엇을 했는지, 선택과 규칙이 있는 기능에 사람이 정한 선택과 규칙, 어느 기능이 어느 중단을 맡았는지, 아무것도
+분류하지 못한 실패의 표본, 재설정 규칙, 그리고 보낼 때까지는 재설정 때 보낼 메시지의 내용은 워처 자신의 상태와 따로 `config/advanced/advanced.sqlite`에 두므로, 그 때문에 표준판의
+데이터베이스가 바뀌는 것은 없습니다(`advanced/tests/test_advanced_state.py`). 이 파일은 고급판에만 있고, 거기서도
+무언가를 처음 켜거나 바꿀 때에야 만들어집니다. 표준판은 이 파일을 만들지 않으며, `Uninstall.cmd -Purge`는
+`config\`의 나머지와 함께 이것도 지웁니다.
 
-## Features
+## 기능
 
-- Recovers usage limits and clearly classified temporary failures, on separate policies. Never
-  retries a failure it cannot classify.
-- Tracks the exact thread UUID. Never `--last`, never a guessed thread.
-- Waits for the real reset timestamp when one is available, instead of sleeping a fixed number of hours.
-- Verifies the desktop app is running and the thread is genuinely loaded before sending anything.
-- Never resumes the same interruption twice, including across a crash or a watcher restart.
-- Durable pending state in SQLite that survives reboots.
-- Handles several interrupted threads independently.
-- Bounded retry backoff, a global kill switch, and per-thread control.
-- Single-instance protection, optional per-user Windows autostart, and a conservative uninstall.
-- Three ways to change a setting — the Dashboard from the Start Menu, a panel inside Codex, and
-  the command line — all writing the same file through the same validator, so they cannot disagree.
-- Twenty-two interface languages (see [Languages](#languages)). It follows Windows unless you choose one.
-- Light and dark themes: the Dashboard and the popup follow Windows, and the panel follows Codex,
-  unless you choose one. High Contrast is always honoured.
-- A continuation message you can shape: its language, a Minimal, Standard or Detailed style, or
-  your own Custom words, with a Preview built by the same code the watcher sends with.
-- A Dashboard that shows what the watcher is doing and why each task is waiting, with an
-  Auto-resume switch per waiting task, and a popup from the notification-area icon with the
-  same state, the next check and up to three waiting tasks.
-- Windows notifications across the lifecycle: interruption detected, recovery starting, how it
-  turned out, and when it stops for good. Each one has its own check box under one switch for
-  them all, and the interruption notification can cancel that recovery or open the Dashboard.
+- 사용량 한도와, 분명하게 분류된 일시적 장애를 서로 다른 정책으로 복구합니다. 분류하지 못한 장애는
+  재시도하지 않습니다.
+- 정확한 스레드 UUID를 추적합니다. `--last`를 쓰지 않고, 스레드를 추측하지 않습니다.
+- 실제 재설정 시각을 알 수 있으면, 정해진 몇 시간을 자는 대신 그 시각까지 기다립니다.
+- 무엇이든 보내기 전에 데스크톱 앱이 실행 중인지, 스레드가 정말 로드되어 있는지 확인합니다.
+- 같은 중단을 두 번 재개하지 않습니다. 크래시나 워처 재시작을 겪어도 마찬가지입니다.
+- 대기 상태를 재부팅에도 남는 SQLite에 영속적으로 저장합니다.
+- 중단된 스레드가 여러 개여도 각각 따로 처리합니다.
+- 상한 있는 재시도 대기 늘리기, 전역 중지 스위치, 스레드별 제어를 제공합니다.
+- 단일 인스턴스 보호, 선택적인 사용자 단위 Windows 자동 시작, 보수적인 제거를 갖췄습니다.
+- 설정을 바꾸는 방법이 세 가지(시작 메뉴의 대시보드, Codex 안의 패널, 명령줄)이고, 모두 같은
+  검증기를 거쳐 같은 파일에 쓰므로 서로 어긋날 수 없습니다.
+- 화면 언어는 스물두 개입니다([언어](#언어) 참고). 직접 고르지 않으면 Windows를 따릅니다.
+- 밝은 테마와 어두운 테마가 있습니다. 직접 고르지 않으면 대시보드와 팝업은 Windows를, 패널은
+  Codex를 따릅니다. 고대비는 언제나 따릅니다.
+- 이어서 하기 메시지를 다듬을 수 있습니다. 언어, 간단히·기본·자세히 스타일, 또는 직접 쓴 문장(직접
+  입력)을 고를 수 있고, 미리보기는 워처가 보낼 때 쓰는 바로 그 코드로 만듭니다.
+- 대시보드는 워처가 무엇을 하는지와 작업마다 왜 기다리는지를 보여 주고, 대기 중인 작업마다 자동
+  재개 스위치를 답니다. 알림 영역 아이콘의 팝업은 같은 상태와 다음 확인, 대기 중인 작업 최대 세 개를
+  보여 줍니다.
+- 전 과정에 걸쳐 Windows 알림을 보냅니다. 중단 감지, 복구 시작, 결과, 그리고 완전히 멈췄을 때입니다.
+  알림마다 체크박스가 있고 전체를 켜고 끄는 스위치가 하나 있으며, 중단 알림에서는 그 복구를 취소하거나
+  대시보드를 열 수 있습니다.
 
-## How it works
+## 동작 방식
 
 ```
-usage limit reached
-  -> watcher reads Codex's local history (read-only) and sees usageLimitExceeded
-  -> records the exact thread UUID in its own SQLite state
-  -> waits until the reset timestamp
-  -> checks the ChatGPT app is running and the thread is loaded
-  -> re-checks live usage availability
-  -> codex queue --thread <UUID> --message "<continuation>"
-  -> the same thread continues the original work
+사용량 한도 도달
+  -> 워처가 Codex의 로컬 기록을 읽기 전용으로 읽고 usageLimitExceeded를 발견
+  -> 정확한 스레드 UUID를 자기 SQLite 상태에 기록
+  -> 재설정 시각까지 대기
+  -> ChatGPT 앱이 실행 중이고 그 스레드가 로드되어 있는지 확인
+  -> 실시간 사용량 가용성을 다시 확인
+  -> codex queue --thread <UUID> --message "<이어서 하기 메시지>"
+  -> 같은 스레드가 원래 작업을 이어서 진행
 ```
 
-What the continuation says depends on two settings: **Continuation language**, which by default
-follows the interface language, and **Message style**. *Standard*, the default, says why the task
-stopped and asks Codex to retry ("The task was interrupted because the usage limit was reached.
-Please retry."); *Minimal* only asks it to retry; *Detailed* also asks it to check the existing
-conversation and the current state of the work and to carry on without repeating what is already
-done; *Custom* sends your own words. Up to v0.6.2 it was one fixed English sentence per kind of
-interruption. The watcher adds one line after the message so it can recognise the exact turn it
-starts. No style changes what is recovered; see [The continuation message](#the-continuation-message).
+이어서 하기 메시지의 내용은 두 설정이 정합니다. 기본값으로 화면 언어를 따르는 **이어서 하기 언어**와
+**메시지 스타일**입니다. 기본값인 *기본*은 작업이 멈춘 이유를 말하고 다시 시도해 달라고 합니다("사용량
+초과로 작업이 중단되었습니다. 다시 시도해주세요."). *간단히*는 다시 시도해 달라고만 하고, *자세히*는
+기존 대화와 지금의 작업 상태를 확인한 뒤 이미 끝난 일은 되풀이하지 말고 이어 가 달라고도 요청하며,
+*직접 입력*은 사용자가 쓴 문장을 보냅니다. v0.6.2까지는 중단 종류마다 고정된 영어 문장 하나였습니다.
+워처는 자기가 시작한 턴을 정확히 알아보려고 메시지 뒤에 한 줄을 덧붙입니다. 어떤 스타일도 무엇을
+복구할지를 바꾸지 않습니다. [이어서 하기 메시지](#이어서-하기-메시지)를 참고하세요.
 
-Loaded state is determined from the Windows Restart Manager: the app's own `codex.exe` engine holds the
-thread's writer lock file open for exactly as long as the thread is loaded. The tool only reads that
-ownership information. It never acquires a lock on the app's file.
+로드 상태는 Windows 재시작 관리자(Restart Manager)로 판정합니다. 앱 자신의 `codex.exe` 엔진은
+스레드가 로드되어 있는 동안, 정확히 그동안만 그 스레드의 writer lock 파일을 열어 둡니다. 이 도구는
+그 소유 정보를 읽기만 하며, 앱의 파일에 잠금을 거는 일은 없습니다.
 
-## Requirements
+## 요구 사항
 
 - Windows 10/11.
-- The official Windows ChatGPT/Codex desktop app, running. Its engine is official where it sits at
-  `%LOCALAPPDATA%\OpenAI\Codex\bin\<hash>\codex.exe`, or anywhere else where the file carries a valid
-  signature by OpenAI (OpenAI OpCo, LLC), as the engine in the app's own package does. Outside that
-  folder only the engine the app is running as its Codex server is picked up on its own; nothing else
-  on the disk is searched. Windows checks the signature on this PC alone, with no revocation lookup and
-  nothing sent anywhere.
-- The engine is located automatically, and no version is trusted by its version string alone:
-  whichever one is found, before a Codex update or after one, is accepted only if `codex queue`
-  still offers `--thread` and `--message`. `status`/`doctor` then name it with one of three words
-  that all send alike - *verified*, where a real recovery on that exact version confirmed it; *checked* (from
-  v0.6.7), where the maintainer's own checks passed on that exact version and nothing confirmed
-  more; *compatible*, where the compatibility data makes no claim about it. A local check that
-  fails on a version the data checked or verified reads as *failed here* - the cause is then most
-  likely this computer rather than that version - and it sends nothing, exactly as *incompatible*
-  does. Anything that cannot prove that interface is refused rather than guessed at.
-- A Codex update can start its engine from another `bin\<hash>` folder. The watcher then looks for
-  the engine again, every check included: when the file it found is gone or replaced, and when the
-  app runs its Codex server from another official build while that file is still there. It looks
-  at once for each such change. If that build then fails its checks - as it can while the update is
-  still writing it - the watcher tries again after a minute, then twice as long each time, up to
-  every 15 minutes: not on every check, and with no restart needed once the build passes.
-- Where more than one build passes those checks - an update can leave the old one beside the new -
-  the one the ChatGPT app is running as its Codex server is the one driven. If that is not exactly
-  one of them, none is chosen and recoveries wait until `--codex-exe` or the `codex_exe` setting
-  names one. An engine named that way is always used as named, if it sits in that folder or carries
-  OpenAI's signature.
-- Your own machine can say something about a version too.
-  [codex-compat-reporter](https://github.com/songyb111-gachon/codex-compat-reporter) is a separate,
-  public tool that turns this installation's own records into one report — counts, states and
-  times, no conversation text and no identifiers — which you read before you send it. It reaches
-  GitHub only when you open the pull request yourself, and
-  [CONTRIBUTING.md](CONTRIBUTING.md#sending-a-compatibility-report) says how that pull request is
-  checked and filed: with no step by the maintainer, usually within minutes, after which the pull
-  request is closed with one comment that says where the report went, or why it waits. Reports from other people are kept apart from this project's own evidence and carry a
-  grade of their own, *reported*, which stands beside those words and never becomes one of them.
-  Nothing can prove that a report was not written by hand on the machine that sent it, so a report
-  never moves a version up the ladder, and a version whose own evidence says nothing stays
-  *compatible* however many reports arrive.
+- 공식 Windows ChatGPT/Codex 데스크톱 앱. 실행 중이어야 합니다. 엔진은
+  `%LOCALAPPDATA%\OpenAI\Codex\bin\<hash>\codex.exe`에 있거나, 다른 곳에 있더라도 파일에
+  OpenAI(OpenAI OpCo, LLC)의 유효한 서명이 있으면 공식 엔진입니다. 앱 자체 패키지 안의 엔진이 그렇습니다.
+  그 폴더 밖에서는 앱이 Codex 서버로 실행하고 있는 엔진만 저절로 찾으며, 디스크의 다른 곳은 뒤지지
+  않습니다. 서명은 이 PC의 Windows가 혼자 확인하며, 인증서 폐기 여부를 묻지 않고 아무것도 밖으로
+  보내지 않습니다.
+- 엔진은 자동으로 찾으며, 어떤 버전도 버전 문자열만으로 신뢰하지 않습니다. Codex 업데이트 전이든
+  뒤든, 찾은 버전은 `codex queue`가 여전히 `--thread`와 `--message`를 제공할 때만 받아들입니다. 그러면
+  `status`와 `doctor`가 그 버전을 세 단어 가운데 하나로 부르며, 셋 모두 똑같이 보냅니다. 그 정확한 버전에서
+  실제 복구가 확인했으면 *검증됨*, v0.6.7부터는 관리자 자신의 점검이 그 정확한 버전에서 통과했고
+  그 이상 확인된 것이 없으면 *점검됨*, 호환성 데이터가 그 버전에 대해 아무 주장도 하지 않으면
+  *호환됨*입니다. 데이터가 점검했거나 검증한 버전에서 로컬 확인이 실패하면 *이 PC에서 실패*로
+  읽습니다. 그때는 원인이 그 버전보다 이 PC일 가능성이 높으며, *호환되지 않음*과 똑같이 아무것도
+  보내지 않습니다. 그 인터페이스를 증명하지 못하는 것은 추측하지 않고 거부합니다.
+- Codex 업데이트는 엔진을 다른 `bin\<hash>` 폴더에서 시작할 수 있습니다. 그러면 워처가 모든 확인을
+  포함해 엔진을 다시 찾습니다. 찾아 둔 파일이 없어지거나 바뀌었을 때, 그리고 그 파일은 그대로인데
+  앱이 다른 공식 빌드에서 Codex 서버를 실행할 때입니다. 이런 변화마다 곧바로 찾습니다. 그 빌드가
+  확인에 실패하면(업데이트가 아직 그 빌드를 쓰는 동안에는 그럴 수 있습니다) 1분 뒤에 다시 시도하고,
+  그 뒤로는 간격을 매번 두 배로 늘려 최대 15분마다 시도합니다. 확인할 때마다 시도하지는 않으며,
+  빌드가 통과하면 워처를 다시 시작하지 않아도 됩니다.
+- 그 확인을 통과하는 빌드가 둘 이상이면(업데이트가 옛 빌드를 새 빌드 옆에 남겨 둘 수 있습니다)
+  ChatGPT 앱이 Codex 서버로 실행하고 있는 빌드를 씁니다. 그런 빌드가 정확히 하나가 아니면 아무것도
+  고르지 않으며, `--codex-exe`나 `codex_exe` 설정으로 하나를 지정할 때까지 복구는 기다립니다. 그렇게
+  지정한 엔진은 그 폴더에 있거나 OpenAI의 서명이 있으면 언제나 지정한 그대로 씁니다.
+- 사용자의 PC도 어떤 버전에 대해 말할 수 있습니다.
+  [codex-compat-reporter](https://github.com/songyb111-gachon/codex-compat-reporter)는 따로 있는
+  공개 도구로, 이 설치본의 기록을 보고서 하나로 만듭니다. 횟수와 상태와 시각만 담고, 대화 내용도
+  식별자도 넣지 않으며, 보내기 전에 사용자가 먼저 읽습니다. 보고서는 사용자가 직접 풀 리퀘스트를 열 때만 GitHub에
+  가고, 그 풀 리퀘스트를 어떻게 확인하고 접수하는지는
+  [CONTRIBUTING.md](CONTRIBUTING.md#호환성-보고서-보내기)에 있습니다. 관리자의 손 없이 보통 몇 분 안에
+  접수하며, 그다음 풀 리퀘스트는 보고서가 어디로 갔는지, 또는 왜 기다리는지 알려 주는 댓글 하나와 함께
+  닫힙니다. 고급판에서는 측정에 기대는 기능의 설명이, 그 측정이 실패했거나 지금 쓰는 Codex에서 통과한 적이 없을 때
+  그렇다고 말합니다. 관리자의 측정은 릴리스 사이에도 설치된 고급판에 닿습니다. 같은 새로 받기(진단 단추나 업데이트
+  확인)가 그 판 자신의 측정 데이터도 받으며, 이것은 따로 된 파일이고 위의 표준 데이터가 아닙니다. 믿는 범위는
+  정해져 있습니다. 이 릴리스가 실패했다고 아는 측정은 실패로 남고, 지금 쓰는 바로 그 Codex 버전이 아닌 데이터는
+  건너뛰며, 그 안의 실패는 경고를 더하고, 그 안의 통과는 바로 그 버전에서만 '측정하지 않음' 경고를 지웁니다.
+  기한이 지났거나 한 군데라도 잘못된 데이터는 통째로 무시합니다. 어떤 기능도 숨기거나 드러내지 않습니다.
+  다른 사람이 보낸 보고서는 이 프로젝트의 근거와 따로 보관되고, 자기 등급인 *보고됨*을 가집니다.
+  보고됨은 그 낱말들 옆에 서고, 어떤 경우에도 그중 하나가 되지 않습니다. 보낸 사람의 컴퓨터에서 손으로
+  지어내지 않았다는 것을 증명할 방법이 없기 때문에, 보고는 버전을 사다리 위로 올리지 못하며, 그 버전의
+  자체 근거가 아무 말도 하지 않으면 보고가 몇 건 오든 *호환됨*으로 남습니다.
 
-  From v0.6.10 the Dashboard's Diagnostics page shows them in one muted line directly under *Codex
-  version* - *Reported by others: worked 3 · failed 1 · neither 1* - and `doctor` and `compat`
-  print the same counts. They count reports, one per GitHub name per Codex version, not machines.
-  A report counts as *worked* when at least one record it delivered ended recovered, as *failed*
-  when at least one ended in a failed recovery, and as *neither* when no delivered record ended
-  either way, which includes a report that delivered nothing. A report whose records say both is
-  counted in each, and the line then adds *counted in both* and how many, so worked, failed and
-  neither, less those, add up to the reports. Only reports filed in this repository count, and
-  only for your exact version: *none yet* means none is filed for it, and a check that cannot
-  vouch for the version shows *-* there, as it does for the version itself. The counts arrive with
-  each release, in a file of their own beside the compatibility data - no request fetches them, so
-  a report filed later waits for the next release. They change nothing: no capability's state, no
-  check and nothing the watcher sends moves with them, and Codex is never handed them - the
-  compatibility card in the Codex panel points to the Dashboard instead.
+  v0.6.10부터 대시보드의 진단 페이지는 이것을 *Codex 버전* 바로 아래에 흐린 글자 한 줄로 보여 줍니다.
+  *다른 사람들의 보고: 성공 3 · 실패 1 · 둘 다 아님 1* 같은 식이며, `doctor`와 `compat`도 같은 횟수를
+  출력합니다. 세는 것은 컴퓨터가 아니라 보고서이며, GitHub 이름 하나와 Codex 버전 하나에 보고서
+  하나입니다. 보고서가 전달한 기록 가운데 하나라도 복구로 끝났으면 *성공*, 하나라도 실패한 복구로
+  끝났으면 *실패*, 전달한 기록 가운데 어느 쪽으로도 끝난 것이 없으면 *둘 다 아님*으로 셉니다. 아무것도
+  전달하지 않은 보고서도 *둘 다 아님*입니다. 기록이 두 가지를 다 말하는 보고서는 양쪽에 모두 세며, 그때
+  줄 끝에 *양쪽에 모두 셈*과 그 수를 덧붙입니다. 그래서 성공과 실패와 둘 다 아님을 더하고 그 수를 빼면
+  보고서 수가 됩니다. 이 저장소에 접수된 보고서만, 그리고 내 버전과 정확히 같은 버전의 것만 셉니다.
+  *아직 없음*은 그 버전에 접수된 보고서가 없다는 뜻이고, 버전을 보증할 수 없는 확인일 때는 버전과 마찬가지로
+  그 자리에 *-*가 나옵니다. 횟수는 호환성 데이터 옆에 있는 따로 된 파일에 담겨 릴리스와 함께 옵니다. 그것을
+  받아 오는 요청은 없으므로, 나중에 접수된 보고서는 다음 릴리스를 기다립니다. 이 횟수는 아무것도 바꾸지
+  않습니다. 어떤 기능의 상태도, 어떤 확인도, 워처가 보내는 어떤 것도 이 수를 따라 움직이지 않으며, Codex에는
+  이 수를 건네지 않습니다. Codex 패널의 호환성 카드는 그 대신 대시보드를 가리킵니다.
 
-  In the advanced edition, a capability whose route rests on a measurement says in its statement when that
-  measurement failed, or has not passed on the Codex you have. From v0.6.20 the maintainer's measurements reach
-  installed advanced editions between releases too: the same refresh (the Diagnostics button, or an update check)
-  also fetches the edition's own measurement data, a file of its own, never the standard data above. It is trusted
-  only so far: a measurement this release says failed stays failed, data for any Codex but your exact version is
-  passed over, a failure in it adds the warning, a pass in it removes the "not measured" warning only for your exact
-  version, and data that has expired or is malformed anywhere is ignored whole. It hides and shows no capability.
+  대시보드는 두 판 모두에서 이런 보고서를 직접 쓰기도 합니다. **진단 > 이 PC의 호환성 보고서...**는 이 설치본의
+  기록만 읽습니다. 상태, 로그의 엔진 줄, 워처 자신의 호환성 보고서를 읽고, Codex의 파일은 읽지 않습니다. 그리고
+  로그에 나오는 Codex 버전마다 기록이 몇 개인지, 그 가운데 몇 개가 전달되었는지, 위의 규칙으로 어떻게
+  세는지(성공, 실패, 둘 다 아님, 성공과 실패 모두), 무엇이 왜 빠졌는지, 보고서의 SHA-256을 보여 주고, 그 아래에
+  보고서 전체를 보여 줍니다. *보고서 복사*는 SHA-256을 낸 바로 그 텍스트를 복사하고, *다시 쓰기*는 기록을 새로
+  읽습니다. 버전마다의 부분은 codex-compat-reporter가 쓰는 본문과 같지만, 대시보드는 Codex의 기록(history)을 읽지
+  않으므로 진행 횟수는 비워 둡니다. 아무것도 보내지 않고 아무것도 남겨 두지 않습니다. 보고서는 그 창에만 있고,
+  *진단 내보내기*는 그 파일을 위해 새로 쓴 보고서를 파일의 `compatibility_report`에 넣습니다. 셈해지게 하려면 위처럼
+  codex-compat-reporter로 보내면 됩니다. 한때 고급판의 상태를 가졌던 설치본은 그 판의 기능이 날랐을 수 있는 기록을
+  빼고 씁니다. 그것을 가려낼 수 있는 것은 그 판뿐이기 때문입니다.
 
-  From v0.6.19 the Dashboard writes such a report of your own as well, in either edition:
-  **Diagnostics > Compatibility report from this PC...** reads this installation's own records -
-  its state, the engine lines of its log and the watcher's own compatibility report, never
-  Codex's files - and shows, for every version of Codex the log names, how many records it holds,
-  how many were delivered and how the rule above counts them (worked, failed, neither, or worked
-  and failed), what was left out and why, the report's SHA-256, and the whole report under them.
-  *Copy report* copies exactly the text the SHA-256 is of, and *Write again* reads the records
-  anew. Each version's part is the body codex-compat-reporter writes, except that its progress
-  counts are left empty, because the Dashboard does not read Codex's history. Nothing is sent and
-  nothing is kept: the report lives in that window, and *Export diagnostics* puts one written for
-  the file into the file, under `compatibility_report`. To have it counted, send it with
-  codex-compat-reporter as above. An installation that once held the advanced edition's state
-  leaves out the records that edition's features may have carried, since only that edition can
-  tell them apart.
+**두 설치 경로 모두 Python이 필요하지 않습니다.** 설치본은 Rust로 만든 코어와 C#으로 만든 워처 호스트와
+창들로 이루어진 자체 프로그램이며 Python이 들어 있지 않고, 플러그인의 설치 스크립트는 PowerShell입니다.
+빌드에 무엇이 필요한지는 [소스에서 실행하기](#소스에서-실행하기)에 있습니다.
 
-**Python is not required by either install route** — the installation is its own programs, the core
-in Rust and the watcher's host and the windows in C#, with no Python in it, and the plugin's setup script
-is PowerShell. [Running it from source](#running-it-from-source) says what a build needs.
+## 무엇을 복구하고 무엇을 복구하지 않는가
 
-## What is recovered, and what is not
+자동으로 복구합니다:
 
-Automatically recovered:
-
-| Failure | Policy |
+| 장애 | 정책 |
 | --- | --- |
-| Usage limit (`usageLimitExceeded`) | Waits for the real reset timestamp, then re-checks live usage |
-| Connection failure (`httpConnectionFailed`) | Bounded backoff |
-| Timeout (HTTP 408/425) | Bounded backoff |
-| Transient rate limit (HTTP 429, `rateLimitExceeded`, and `responseTooManyFailedAttempts` carrying a 429) | Bounded backoff, with a first wait of at least a minute |
-| Server error (HTTP 5xx, `serverOverloaded`, `internalServerError`) | Bounded backoff |
-| Stream disconnection (`responseStreamDisconnected`, `responseStreamConnectionFailed`) | Bounded backoff |
+| 사용량 한도 (`usageLimitExceeded`) | 실제 재설정 시각까지 기다린 뒤 실시간 사용량을 다시 확인 |
+| 연결 실패 (`httpConnectionFailed`) | 상한 있는 대기 늘리기 |
+| 시간 초과 (HTTP 408/425) | 상한 있는 대기 늘리기 |
+| 일시적 요청 제한 (HTTP 429, `rateLimitExceeded`, 그리고 429를 달고 온 `responseTooManyFailedAttempts`) | 상한 있는 대기 늘리기. 첫 대기는 최소 1분 |
+| 서버 오류 (HTTP 5xx, `serverOverloaded`, `internalServerError`) | 상한 있는 대기 늘리기 |
+| 스트림 중단 (`responseStreamDisconnected`, `responseStreamConnectionFailed`) | 상한 있는 대기 늘리기 |
 
-Never recovered — these need a person, and retrying only wastes attempts:
+절대 복구하지 않습니다. 사람이 판단해야 하고, 재시도는 시도 횟수만 낭비합니다:
 
-user cancellation · permission · approval required · content policy · invalid request ·
-context length exceeded · permanent authentication (401/403, `unauthorized`) · `badRequest` ·
-`sandboxError` · `responseTooManyFailedAttempts` with any status but 429 · **anything unrecognised**.
+사용자 취소 · 권한 · 승인 필요 · 콘텐츠 정책 · 잘못된 요청 · 컨텍스트 길이 초과 ·
+영구 인증 실패 (401/403, `unauthorized`) · `badRequest` · `sandboxError` ·
+상태 코드가 429가 아닌 `responseTooManyFailedAttempts` · **분류되지 않은 모든 것**.
 
-A conversation that another Codex session holds - a terminal's TUI or the VS Code extension - is not a
-failure to recover: it waits, with a reason of its own, until the Codex app holds it, and nothing is
-sent to it.
+터미널의 TUI나 VS Code 확장 같은 다른 Codex 세션이 쥐고 있는 대화는 복구할 실패가 아닙니다. Codex 앱이 그 대화를 쥘 때까지 그 나름의
+이유를 달고 기다리며, 아무것도 보내지 않습니다.
 
-**Codex changed; recovery cannot work here.** From v0.6.26 the watcher also judges its own looks, because an update -
-mostly Codex's - can leave every recovery waiting for ever under a reason that is no longer true. While a process of
-the Codex app runs and a recovery waits, it asks once a minute whether one of these holds:
+**Codex가 바뀌어 여기서는 복구할 수 없음.** 워처는 자기 살펴보기도 스스로 판단합니다. 업데이트가 - 대개 Codex의 업데이트가 - 모든
+복구를 더는 참이 아닌 이유를 단 채 끝없이 기다리게 할 수 있기 때문입니다. Codex 앱의 프로세스가 돌고 복구가 기다리는 동안, 워처는 1분마다
+다음 가운데 하나가 맞는지 묻습니다.
 
-- a conversation waits because another session holds it, yet the holder of its lock holds Codex's newest databases and
-  the app's own server holds neither - Codex changed how it runs, so whether a conversation is open cannot be told;
-- Codex's folder of conversation locks is gone, so Codex no longer shows which conversations are open in the way this
-  product reads;
-- a newer generation of Codex's database is held by nobody while the app's server holds an older one - Codex keeps
-  its conversations where this product does not read;
-- for half an hour Codex has answered the usage read in a way this version does not know, so usage-limit recoveries
-  cannot learn the reset.
+- 대화가 다른 세션이 쥐고 있어 기다리는데, 그 잠금을 쥔 쪽이 Codex의 가장 새 데이터베이스를 쥐고 앱 자신의 서버는 둘 다 쥐지 않은 경우 -
+  Codex의 실행 방식이 바뀌어 대화가 열려 있는지 알 수 없습니다.
+- Codex의 대화 잠금 폴더가 없어진 경우 - Codex가 더 이상 이 제품이 읽는 방식으로 열린 대화를 보여 주지 않습니다.
+- 더 새 세대의 Codex 데이터베이스를 아무도 쥐지 않고 앱의 서버는 그보다 오래된 것을 쥔 경우 - Codex가 이 제품이 읽지 않는 곳에 대화를
+  저장합니다.
+- 30분 동안 Codex가 이 버전이 모르는 방식으로 사용량 읽기에 답한 경우 - 사용량 한도 복구가 리셋 시각을 알 수 없습니다.
 
-One of them is said only after ten minutes of looks that all found it (at least five, none more than five minutes
-apart), and the first look that does not find it clears it; nothing is judged while the Codex app is not running. Two
-more are said, whether or not anything waits, after three of the watcher's ticks running: no Codex engine could be found
-or checked, and Codex's history could not be read, so new interruptions are not being detected. Then the Dashboard's
-header and its taskbar button ask for attention, a waiting row, the tray popup and the Codex panel read **Codex changed;
-recovery cannot work here**, and Diagnostics says which of them it is in a sentence of its own. It sends nothing and
-decides nothing: every recovery keeps waiting under its own checks, whether a conversation is open is still asked of
-Windows' Restart Manager alone, and no recovery is dropped or sent because of it. No setting of yours cures it; an
-update of this product that knows the new Codex does - press **Check for updates...** on the Diagnostics page, and if
-none is offered, use **Export diagnostics...** and report it.
+이 가운데 하나는 10분 동안의 살펴보기(5번 이상, 서로 5분보다 멀지 않은)가 모두 그것을 찾았을 때에만 말해지고, 그것을 찾지 못한 첫
+살펴보기가 지웁니다. Codex 앱이 돌지 않는 동안에는 아무것도 판단하지 않습니다. 기다리는 것이 있든 없든, 워처의 틱 세 번이 이어지면 말해지는
+것이 둘 더 있습니다. Codex 엔진을 찾거나 확인하지 못한 경우와, Codex의 기록을 읽을 수 없어 새 중단을 감지하지 못하는 경우입니다. 그러면
+대시보드 머리말과 작업 표시줄 단추가 주의를 청하고, 기다리는 줄과 트레이 팝업과 Codex 패널이 **Codex가 바뀌어 여기서는 복구할 수 없음**이라고
+하며, 진단은 그것이 어느 경우인지 따로 한 문장으로 말합니다. 이것은 아무것도 보내지 않고 아무것도 정하지 않습니다. 모든 복구는 제 점검 아래에서
+그대로 기다리고, 대화가 열려 있는지는 여전히 Windows 재시작 관리자에게만 물으며, 이것 때문에 버려지거나 보내지는 복구는 없습니다. 설정으로는
+고칠 수 없습니다. 새 Codex를 아는 이 제품의 업데이트가 고칩니다. 진단 페이지에서 **업데이트 확인...**을 누르고, 제공되는 것이 없으면
+**진단 정보 내보내기...**로 내보내 알려 주세요.
 
-Codex itself retries a failed request a few times before a turn fails.
+Codex는 턴이 실패하기 전에 실패한 요청을 스스로 몇 번 다시 시도합니다.
 
-A turn that fails because the conversation is longer than its model's context window is never retried
-by the standard edition.
-Codex compacts on its own first; when a turn still fails, run `/compact` in Codex yourself and continue.
-This program never sends `/compact`: a queued "/compact" reaches Codex as plain text.
+대화가 모델의 컨텍스트 창보다 길어서 실패한 턴은 표준판에서 다시 시도하지 않습니다. Codex가 먼저 스스로 압축하고, 그래도 턴이 실패하면 Codex에서
+직접 `/compact`를 실행하고 이어 가세요. 이 프로그램은 `/compact`를 보내지 않습니다. 큐에 넣은 "/compact"는 Codex에 평범한 글로 도착합니다.
 
-Classification is structural: it reads the `codexErrorInfo` variant Codex writes, then an HTTP status
-carried by that variant. Message text is consulted only when there is no structured code at all, and
-only for transport failures that have none. A structured code is never overridden by message text.
+분류는 구조적으로 합니다. Codex가 기록하는 `codexErrorInfo` variant를 먼저 보고, 그 variant가 담은
+HTTP 상태 코드를 봅니다. 메시지 문구는 구조화된 코드가 아예 없을 때만, 그리고 코드가 없는 전송 계층
+장애에 한해서 참고합니다. 구조화된 코드를 메시지 문구가 뒤집는 일은 없습니다.
 
-Recovery is bounded three times over: at most 4 attempts per interruption, it stops after 3
-consecutive recoveries that produced no visible progress, and one task receives at most 6
-continuations in total across every failure of it — a failure of our own recovery turn continues that
-same chain instead of starting a fresh budget. The per-task limit accepts 1 to 10 and nothing outside
-it. From v0.6.27 a usage limit that ends a turn after the turn made visible progress spends none of
-those continuations: a task that keeps working until each next limit is continued after every reset,
-still at most five times in any 24 hours and 15 minutes apart, while a usage limit after a turn with no
-progress, every other kind of failure and the no-progress count go on as before, and a chain already
-at its limit stays stopped. If you carry on in that conversation yourself, the old interruption is dropped rather than
-replayed on top of your work.
+복구에는 세 겹의 상한이 있습니다. 하나의 중단마다 최대 4회, 눈에 보이는 진전 없이 3번 연속 복구되면
+멈춤, 그리고 한 작업이 받을 수 있는 이어서 하기는 그 작업의 모든 실패를 통틀어 최대 6회입니다.
+복구 턴이 다시 실패하면 새 예산으로 시작하지 않고 같은 연쇄를 이어받습니다. 작업당 상한은 1~10만
+받습니다. 눈에 보이는 진전을 낸 턴을 사용량 한도가 끊었다면, 그 뒤의 이어서 하기는 이 횟수에 들어가지
+않습니다. 다음 한도까지 계속 일하는 작업은 재설정마다 이어지되 여전히 24시간에 최대 5번, 15분 간격이며,
+진전 없는 턴 뒤의 사용량 한도와 다른 모든 종류의 장애, 진전 없음 횟수는 전과 같고, 이미 상한에 닿은 연쇄는
+멈춘 채로 둡니다. 사용자가 그 대화를 직접 이어서 진행했다면 오래된 중단은 그 위에 덮어쓰지 않고 버립니다.
 
-## Managing it from Codex
+## Codex에서 관리하기
 
-Once it is installed, either route gives you the same skill. Just ask, in the app:
+설치하고 나면 어느 경로로 설치했든 같은 스킬을 쓸 수 있습니다. 앱에서 이렇게 말하면 됩니다.
 
-> Set up auto resume
+> 자동 재개 설정해 줘
 
-and afterwards "show auto resume status", "show pending auto resumes", "open auto resume
-settings", "turn auto resume off" and "turn auto resume back on", "cancel auto resume for this
-task", "show auto resume statistics", "show the timeline for that recovery", "try that recovery
-now", "give that recovery its attempts back", "start the watcher", "clear auto resume history",
-"preview the auto resume message", "uninstall auto resume".
+그다음부터는 "자동 재개 상태 보여 줘", "대기 중인 자동 재개 보여 줘", "자동 재개 설정 열어 줘",
+"자동 재개 꺼 줘"와 "자동 재개 다시 켜 줘", "이 작업 자동 재개 취소해 줘", "자동 재개 통계 보여 줘",
+"이 복구 진행 기록 보여 줘", "지금 다시 확인해 줘", "이 복구 시도 횟수 돌려줘", "워처 시작해 줘",
+"복구 기록 지워 줘", "자동 재개 메시지 미리 보여 줘", "자동 재개 제거해 줘"처럼 말하면 됩니다.
 
-"Preview the auto resume message" uses `preview_recovery_message`, one of the plugin's 20 tools. It
-is read-only: it shows the exact text the watcher would send for one kind of interruption, under the
-current language and style or under ones named for the preview alone, and it saves nothing and sends
-nothing. Codex can change the interface language, the continuation language, the message style,
-including switching it to Custom, and the theme, but it cannot write a Custom message: that text is sent into your
-conversations automatically, so it is written only in the Dashboard, under Settings >
-Continuation message. Nor can it change what moves: Reduce motion and, from v0.6.10, the Design
-are set in the Dashboard too. The panel in Codex draws in both.
+"자동 재개 메시지 미리 보여 줘"는 플러그인의 도구 20개 가운데 하나인 `preview_recovery_message`를
+씁니다. 읽기 전용이라 아무것도 저장하거나 보내지 않고, 중단 종류 하나에 대해 워처가 보낼 문장을 지금의
+언어와 스타일로, 또는 미리보기에만 쓸 언어와 스타일로 보여 줍니다. Codex는 화면 언어, 이어서 하기
+언어, 메시지 스타일(직접 입력으로 바꾸는 것까지), 테마를 바꿀 수 있지만 직접 입력 문장은 쓸 수 없습니다. 그
+문장은 대화에 자동으로 보내지므로 대시보드의 설정 > 이어서 하기 메시지에서만 씁니다. 무엇이 움직일지도 바꿀 수
+없습니다. 움직임 줄이기와, v0.6.10부터 있는 디자인도 대시보드에서 정합니다. Codex 안의 패널은 둘 다 따라
+그립니다.
 
-Nothing that turns automation down is marked as needing your confirmation: pausing recovery, turning
-it off for one conversation, asking for a re-check, postponing a recovery. Previewing the message is read-only. Turning it back on, changing a setting, starting
-the watcher, cancelling a recovery, giving a recovery its attempts back, letting a recovery that waits
-for you continue and clearing the history are all marked with MCP's `destructiveHint` to request approval. Codex and your approval settings
-decide whether to show a prompt; this project's tests check the annotations, and actual
-Codex approval behavior has not been observed for this release.
+자동화를 줄이는 쪽에는 확인을 받으라는 표시가 없습니다. 자동 복구 일시 정지, 대화 하나 끄기, 지금
+다시 확인, 복구 미루기가 그렇고, 메시지 미리보기는 읽기 전용입니다. 다시 켜기, 설정 변경, 워처 시작, 복구 취소, 시도 횟수 되돌리기,
+사용자를 기다리는 복구를 이어 가도록 허용하기, 기록 지우기는 MCP의 `destructiveHint`로 승인을 요청합니다. 실제 확인 창은 Codex와 승인 설정에 달려 있습니다.
+이 프로젝트의 테스트는 도구 어노테이션만 확인하며, 이번 릴리스에서 실제 Codex의 승인 동작을 관찰한 적은 없습니다.
 
-The plugin is a thin front end over the same validated control layer the command line and the Start
-Menu window use: its tools call that layer directly, and the skill falls back to the commands below
-when the tools are not available. It adds no second engine and no background service. It keeps its
-state in `%USERPROFILE%\.codex-auto-resume\`, outside the plugin directory, so updating or removing
-the plugin never loses a pending resume. The watcher keeps running when the Codex app is closed, and
-starts again at Windows sign-in.
+플러그인은 명령줄과 시작 메뉴 창이 쓰는 것과 같은 검증된 제어 계층 위에 놓인 얇은 앞단입니다. 도구는
+그 계층을 직접 호출하고, 도구를 쓸 수 없을 때만 스킬이 명령줄로 넘어갑니다. 두 번째 엔진도,
+백그라운드 서비스도 추가하지 않습니다. 상태는 플러그인 디렉터리 바깥의
+`%USERPROFILE%\.codex-auto-resume\`에 두므로, 플러그인을 업데이트하거나 제거해도 대기 중인 재개를
+잃지 않습니다. 워처는 Codex 앱을 닫아도 계속 실행되며, Windows에 로그인할 때 다시 시작됩니다.
 
-See [docs/PLUGIN.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/PLUGIN.md) for the layout, exactly what the setup script will and will
-not do, the update and removal lifecycle, and why the usage-limit notice does **not** get a checkbox.
+플러그인 구조, 설치 스크립트가 무엇을 하고 무엇을 하지 않는지, 업데이트와 제거의 수명 주기, 그리고
+사용량 한도 안내에 왜 체크박스를 넣지 않는지는
+[docs/PLUGIN.md](PLUGIN.md)에
+있습니다.
 
-### The panel beside the chat
+### 채팅 옆의 패널
 
-The settings panel in Codex can sit beside a conversation, in the Codex app's right side panel, as well
-as in the conversation itself.
+Codex 안의 설정 패널은 대화 안뿐 아니라 대화 옆, Codex 앱의 오른쪽 사이드 패널에도 놓일 수 있습니다.
 
-- **Open beside the chat.** Where Codex can show it there, the panel's bottom bar starts with *Open
-  beside the chat*, which asks Codex to move the panel to the right side panel and calls no tool. If
-  Codex keeps it in the conversation, the button goes for that page and the bar says *Codex kept the
-  panel here.*
-- **A tab of the side panel.** The panel's tool, *Open Auto Resume settings*, offers itself to a
-  conversation's side panel: a Codex app that lists plugins' tools shows it under New tab > More
-  tools....
-- **Read again on return.** Beside the chat, the panel reads its state again when you come back to it,
-  at most once every 15 seconds and never while something is being changed there, and leaves the
-  keyboard on the control it was on. It runs no timer.
+- **채팅 옆에 열기.** Codex가 패널을 그곳에 보여 줄 수 있는 곳에서는 패널 아래쪽 막대가 *채팅 옆에 열기*로 시작합니다. 이
+  단추는 Codex에 패널을 오른쪽 사이드 패널로 옮겨 달라고 요청할 뿐 어떤 도구도 부르지 않습니다. Codex가 패널을 대화 안에
+  두면 그 페이지에서는 단추가 사라지고 막대가 *Codex가 패널을 이 자리에 두었습니다.*라고 말합니다.
+- **사이드 패널의 탭.** 패널의 도구 *Open Auto Resume settings*는 대화의 사이드 패널에 자신을 내놓으며, 플러그인의 도구를
+  나열하는 Codex 앱은 새 탭 > 더 많은 도구... 아래에 그것을 보여 줍니다.
+- **돌아오면 다시 읽기.** 채팅 옆에서는 사용자가 패널로 돌아올 때 상태를 다시 읽습니다. 15초에 한 번을 넘지 않고, 거기서
+  무언가를 바꾸는 중일 때는 절대 읽지 않으며, 키보드는 있던 컨트롤에 그대로 둡니다. 타이머는 돌리지 않습니다.
 
-Measurements MP1 to MP3, that the Codex app shows the panel there as it should, passed on
-`codex-cli 0.162` and `codex-cli 0.163` ([docs/LIVE_ACCEPTANCE.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/LIVE_ACCEPTANCE.md)).
+Codex 앱이 패널을 그곳에 제대로 보여 주는지 재는 측정 MP1~MP3은 `codex-cli 0.162`와 `codex-cli 0.163`에서 통과했습니다
+([LIVE_ACCEPTANCE.md](LIVE_ACCEPTANCE.md)).
 
-> There is one installation, and both routes converge on it. If you also run a source checkout,
-> keep only one: separate state means two watchers, and two watchers could resume the same task
-> twice. Setup detects that and refuses rather than creating the second one.
+> 설치본은 하나이며, 두 경로 모두 그 하나로 모입니다. 소스 체크아웃도 함께 돌리신다면 둘 중 하나만
+> 남기세요. 상태가 나뉘면 워처가 둘이 되고, 워처가 둘이면 같은 작업을 두 번 재개할 수 있습니다.
+> 설치 과정이 이를 감지하고, 두 번째를 만드는 대신 거부합니다.
 
-## Running it from source
+## 소스에서 실행하기
 
-For development, or if you would rather build it yourself. From v0.6.27 the product is built from
-Rust - the core in `rust/`, and the advanced edition's in `advanced/rust/` - and C#, the watcher's host,
-the settings window and the setup window in `gui/`. Its programs are not run from the checkout: the core
-finds its data where an installation puts it, `app\bin\` beside `app\src\codex_auto_resume\`, so what
-you build, you install. A build needs Rust 1.100.0, which `rustup` installs from `rust/rust-toolchain.toml`,
-with the Visual Studio C++ build tools for its `x86_64-pc-windows-msvc` target; the C# compiler that comes
-with Windows' .NET Framework; and Python for the build scripts (CI uses 3.14.10). From Git Bash, as CI
-builds the standard edition:
+개발용이거나, 직접 빌드해 보고 싶을 때를 위한 방법입니다. 이번 릴리스부터 제품은 Rust(코어는 `rust/`,
+고급판의 코어는 `advanced/rust/`)와 C#(워처 호스트, 설정 창, 설치 창은 `gui/`)으로 빌드합니다. 그 프로그램들은
+체크아웃에서 바로 실행하지 않습니다. 코어는 설치본이 두는 자리, 곧 `app\src\codex_auto_resume\` 옆의
+`app\bin\`에서 자기 데이터를 찾으므로, 빌드한 것은 설치해서 씁니다. 빌드에는 Rust 1.100.0(`rustup`이
+`rust/rust-toolchain.toml`을 보고 설치합니다)과 그 `x86_64-pc-windows-msvc` 대상을 위한 Visual Studio C++
+빌드 도구, Windows의 .NET Framework에 들어 있는 C# 컴파일러, 빌드 스크립트를 돌릴 Python(CI는 3.14.10)이
+필요합니다. Git Bash에서, CI가 표준판을 빌드하는 순서대로:
 
 ```bash
 git clone https://github.com/songyb111-gachon/codex-auto-resume-windows.git
@@ -996,32 +882,31 @@ powershell -ExecutionPolicy Bypass -File build/make_gui.ps1
 python build/rust_release.py --edition standard --version X.Y.Z --setup
 ```
 
-That writes the archive and its setup program under `build/dist/rust/`; install it as a downloaded one, with
-its `Install.cmd` or the setup program. To check a published release against its tagged source, see
-[docs/VERIFY.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md).
+그러면 `build/dist/rust/` 아래에 압축 파일과 그 설치 마법사가 만들어집니다. 내려받은 것과 똑같이 그 안의
+`Install.cmd`나 설치 마법사로 설치하세요. 공개된 릴리스를 그 태그의 소스와 맞춰 보는 방법은
+[docs/VERIFY.md](VERIFY.md)에 있습니다.
 
-`src/` still holds the Python engine of v0.6.26, the last Python release: the reference the Rust core was
-ported from and is compared with, and what the test suite runs on beside the Rust core (see
-[Testing](#testing)). It still runs on its own, with **Python 3.13 or newer** on your PATH and no settings
-window, no panel and no bundled runtime, and the rest of this section and [Quick start](#quick-start) are its
-command line. It is not this release's core, though: what changed since v0.6.26 changed in the Rust core
-alone. An installation's own command line is `app\bin\codex-auto-resume.exe` in the installation folder; it
-takes the same commands, except that `status`, `pending`, `enable`, `disable`, `cancel`, `stop`, `doctor`,
-`logs`, `uninstall` and `downgrade-state` are the skill's commands there, as the installed
-`plugin_setup.py` answered them before ([the skill's list](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/skills/codex-auto-resume/SKILL.md#running-commands)).
+`src/`에는 마지막 Python 릴리스인 v0.6.26의 Python 엔진이 아직 있습니다. Rust 코어가 옮겨 온 원본이자
+비교 기준이고, 테스트가 Rust 코어와 나란히 돌리는 대상입니다([테스트](#테스트) 참고). 그 엔진은 지금도 따로
+실행되며, PATH에 **Python 3.13 이상**이 있어야 하고 설정 창도, 패널도, 함께 들어 있는 런타임도 없습니다. 이
+절의 나머지와 [빠른 시작](#빠른-시작)은 그 엔진의 명령줄입니다. 다만 그것은 이번 릴리스의 코어가 아닙니다.
+v0.6.26 뒤에 바뀐 것은 Rust 코어에서만 바뀌었습니다. 설치본 자체의 명령줄은 설치 폴더의
+`app\bin\codex-auto-resume.exe`입니다. 같은 명령을 받지만, `status`, `pending`, `enable`, `disable`, `cancel`,
+`stop`, `doctor`, `logs`, `uninstall`, `downgrade-state`는 거기서 스킬의 명령이며, 예전에 설치본의
+`plugin_setup.py`가 답하던 대로 답합니다([스킬의 목록](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/skills/codex-auto-resume/SKILL.md#running-commands) 참고).
 
-The Python engine needs nothing built. Verify your environment first:
+Python 엔진은 빌드할 것이 없습니다. 먼저 환경을 확인하세요.
 
 ```bash
 python src/auto_resume.py doctor
 ```
 
-`doctor` queues no message and opens none of Codex's files for writing; the only things it may
-create are this tool's own state and log folders, the ownership marker in each, and its log
-file, if they are missing. It reports the discovered engine, whether the app is paired, whether
-the Restart Manager probe works, and whether the local history is readable.
+`doctor`는 메시지를 큐에 넣지 않고 Codex의 파일을 하나도 쓰기 모드로 열지 않습니다. 만들 수 있는 것은
+이 도구 자신의 상태 폴더와 로그 폴더, 각 폴더에 두는 소유 표시 파일, 그리고 로그 파일뿐이며, 그것도
+없을 때만 만듭니다. 찾아낸 엔진, 앱이 페어링되어 있는지, 재시작 관리자 프로브가 동작하는지, 로컬 기록을
+읽을 수 있는지를 알려 줍니다.
 
-## Quick start
+## 빠른 시작
 
 ```bash
 python src/auto_resume.py doctor
@@ -1035,9 +920,9 @@ python src/auto_resume.py enable
 python src/auto_resume.py run
 ```
 
-`run` stays in the foreground and polls. Leave it running in a terminal while you work.
+`run`은 포그라운드에 머물며 폴링합니다. 작업하는 동안 터미널에 띄워 두세요.
 
-Check what it is doing:
+무엇을 하고 있는지 확인하기:
 
 ```bash
 python src/auto_resume.py status
@@ -1051,7 +936,7 @@ python src/auto_resume.py pending
 python src/auto_resume.py logs
 ```
 
-Stop it:
+멈추기:
 
 ```bash
 python src/auto_resume.py disable
@@ -1061,732 +946,657 @@ python src/auto_resume.py disable
 python src/auto_resume.py stop
 ```
 
-`disable` is the kill switch: it immediately prevents any further resume while keeping your pending
-records. `stop` asks a running watcher process to exit.
+`disable`은 중지 스위치입니다. 대기 중인 기록은 남긴 채 이후의 재개를 모두 즉시 막습니다. `stop`은
+실행 중인 워처 프로세스에 종료를 요청합니다.
 
-## Commands
+## 명령
 
-| Command | What it does |
+| 명령 | 하는 일 |
 |---|---|
-| `doctor` | Environment check that queues nothing: engine, app pairing, Restart Manager, history. |
-| `enable [thread-id]` | Turn auto-resume on globally, or for one thread. |
-| `disable [thread-id]` | Kill switch: stop all automatic resumes, or just one thread. |
-| `status` | Enablement, watcher state, autostart, engine, and record counts. |
-| `pending` | Interruptions waiting to resume (`--all`, `--json`). |
-| `cancel <thread-id>` | Cancel pending resumes for one thread and disable it. |
-| `logs` | Recent log lines (`-n N`). |
-| `run` | Run the watcher in the foreground (`--once`, `--poll N`). |
-| `stop` | Ask a running watcher to exit. |
-| `install` | Create the owned directories and state (`--startup`). |
-| `uninstall` | Remove autostart and owned state/logs (`--keep-logs`, `--keep-state`). |
-| `diagnostics` | Write one redacted diagnostics file, to read before you share it (`--out`). |
-| `downgrade-state --to 4` | Rewrite the state file for a v0.6.11 to v0.6.14 release or the v0.6.15 hotfix; stop the watcher first, or use `--stop-watcher` as below. The conversion is the same as `--to 3`'s; *Install another version...* uses it. |
-| `downgrade-state --to 3` | Rewrite the state file for a v0.6.0 to v0.6.10 release; stop the watcher first. A continuation that may already have gone out is marked final, and a conversation that waited for you to say so, or whose continuation Codex may still deliver, is switched off. With `--stop-watcher` it asks the watcher to stop instead, waits up to a minute and never kills it, and says what it did on one line; *Install another version...* uses it. |
-| `downgrade-state --to 2` | Rewrite the state file for a v0.5 release; stop the watcher first. |
-| `compat` | What the Codex Compatibility Registry says about this Codex, from the watcher's last report (`--live` to check now and write nothing, `--json`, `--import FILE` to validate a data file and keep it only if it passes). |
+| `doctor` | 아무것도 큐에 넣지 않는 환경 점검: 엔진, 앱 페어링, 재시작 관리자, 기록 |
+| `enable [thread-id]` | 자동 재개를 전역으로, 또는 스레드 하나에 대해 켭니다 |
+| `disable [thread-id]` | 중지 스위치: 모든 자동 재개를, 또는 스레드 하나만 멈춥니다 |
+| `status` | 활성화 여부, 워처 상태, 자동 시작, 엔진, 기록 수 |
+| `pending` | 재개를 기다리는 중단 (`--all`, `--json`) |
+| `cancel <thread-id>` | 스레드 하나의 대기 중인 재개를 취소하고 그 스레드를 끕니다 |
+| `logs` | 최근 로그 줄 (`-n N`) |
+| `run` | 워처를 포그라운드에서 실행 (`--once`, `--poll N`) |
+| `stop` | 실행 중인 워처에 종료 요청 |
+| `install` | 소유 디렉터리와 상태 생성 (`--startup`) |
+| `uninstall` | 자동 시작과 소유한 상태·로그 제거 (`--keep-logs`, `--keep-state`) |
+| `diagnostics` | 공유하기 전에 읽어 볼, 민감한 값을 가린 진단 파일 하나를 씁니다 (`--out`) |
+| `downgrade-state --to 4` | v0.6.11부터 v0.6.14까지의 릴리스와 v0.6.15 핫픽스가 읽을 수 있게 상태 파일을 다시 씁니다. 먼저 워처를 멈추거나 아래처럼 `--stop-watcher`를 쓰세요. 바꾸는 방식은 `--to 3`과 같으며, *다른 버전 설치...*가 이것을 씁니다 |
+| `downgrade-state --to 3` | v0.6.0부터 v0.6.10까지의 릴리스가 읽을 수 있게 상태 파일을 다시 씁니다. 먼저 워처를 멈추세요. 이미 나갔을 수 있는 이어서 하기 메시지는 끝난 것으로 표시하고, 사용자의 확인을 기다리던 대화와 Codex가 아직 이어서 하기 메시지를 전달할 수 있는 대화는 끕니다. `--stop-watcher`를 주면 대신 워처에게 멈추라고 요청하고 최대 1분 기다리며 절대 강제로 끝내지 않고, 한 일을 한 줄로 말합니다. *다른 버전 설치...*가 이것을 씁니다 |
+| `downgrade-state --to 2` | v0.5 릴리스가 읽을 수 있게 상태 파일을 다시 씁니다. 먼저 워처를 멈추세요 |
+| `compat` | Codex 호환성 레지스트리가 이 Codex에 대해 말하는 것을 워처의 마지막 보고에서 보여 줍니다 (`--live`는 지금 확인하고 아무것도 쓰지 않음, `--json`, `--import FILE`은 데이터 파일을 검증해 통과할 때만 보관) |
 
-Global options: `--home` (where this tool keeps its own state), `--codex-exe`, `--codex-home`, `--quiet`.
+전역 옵션: `--home`(이 도구가 자기 상태를 두는 곳), `--codex-exe`, `--codex-home`, `--quiet`.
 
-By default, failures up to 6 hours old at the moment you run `enable` are still eligible. Change it with
-`enable --lookback-hours N`.
+기본값으로는 `enable`을 실행한 시점에 6시간이 지나지 않은 실패까지 대상이 됩니다.
+`enable --lookback-hours N`으로 바꿀 수 있습니다.
 
-## The notification
+## 알림
 
-When the watcher records an interruption, it shows one notification naming the task. From
-v0.6.5 it appears as a card in the product's own design beside the notification area, with the
-same words and the same buttons as Windows' notification, and the same notification is added to
-Windows' notification center silently once the card has been seen. Windows' own notification is
-shown instead whenever a card must not be: with **Show notifications as a card beside the
-notification area** off (Settings > General > Windows), with Do not disturb or Focus on, over a
-full-screen app, on a locked or remote session, while a screen reader runs, or when the
-notification-area icon is off.
+워처가 중단을 기록하면 작업 이름이 적힌 알림 하나를 보여 줍니다. v0.6.5부터 이 알림은
+알림 영역 옆에 제품 자신의 디자인으로 된 카드로 나타나며, Windows 알림과 같은 말과 같은 단추를 담고,
+카드가 보인 뒤에는 같은 알림이 조용히 Windows 알림 센터에 더해집니다. 카드가 나타나면 안 될 때는 대신
+Windows 자체 알림을 보여 줍니다. **알림 영역 옆에 알림을 카드로 표시**(설정 > 일반 > Windows)가 꺼져
+있을 때, 방해 금지나 집중 모드가 켜져 있을 때, 전체 화면 앱 위에서, 세션이 잠겨 있거나 원격일 때, 화면
+읽기 프로그램이 실행 중일 때, 알림 영역 아이콘이 꺼져 있을 때입니다.
 
 ```
 Payment retry refactor
-Codex usage limit reached. This task will resume at 05:56.
-example-project  ·  Conversation: 0a1b2c3d-0109-7000-8000-000000000109
-                         [Don't resume]   [Open Dashboard]
+Codex 사용량 한도에 도달했습니다. 05:56에 이 작업을 자동으로 재개합니다.
+example-project  ·  대화: 0a1b2c3d-0109-7000-8000-000000000109
+                         [재개하지 않음]   [대시보드 열기]
 ```
 
-The first line is the conversation title, or the project, or the working directory's name, or
-"Codex task". The **exact thread UUID is always shown**: titles repeat, identity must not. A
-temporary failure names what kind it was — "Network problem · Codex was temporarily interrupted.
-Retrying automatically." — with a **Don't retry** button instead.
+첫 줄은 대화 제목, 없으면 프로젝트, 없으면 작업 폴더 이름, 그것도 없으면 "Codex 작업"입니다.
+**정확한 스레드 UUID는 항상 표시합니다.** 제목은 겹칠 수 있지만 식별자는 겹치면 안 되기
+때문입니다. 일시적인 실패일 때는 어떤 종류였는지를 밝혀 "네트워크 문제 · Codex 작업이 일시적으로
+중단되었습니다. 자동으로 다시 시도합니다."라고 적고, **다시 시도하지 않음** 버튼과 함께 보여 줍니다.
 
-Three lines, not four: Windows renders at most three and drops the rest, so the reason comes
-before the identifiers rather than after them.
+Windows는 세 줄까지만 그리고 나머지는 버리므로, 네 줄이 아니라 세 줄이고, 이유가 식별자보다
+앞에 옵니다.
 
-Those names are for display only. Recovery never resolves a thread by title, project or recency.
+이 이름들은 표시용일 뿐입니다. 복구는 제목·프로젝트·최근 여부로 대화를 고르지 않습니다.
 
-Doing nothing resumes — that is the default. **Don't resume** / **Don't retry** cancels the
-auto-resume for that one interruption and whatever continues it, and nothing else. **Open
-Dashboard** opens the Dashboard on its Pending page and does nothing more.
+아무것도 하지 않으면 재개됩니다. 그것이 기본값입니다. **재개하지 않음** / **다시 시도하지 않음**은
+그 중단 하나와 그것을 이어받는 것의 자동 재개를 취소할 뿐, 다른 것은 건드리지 않습니다.
+**대시보드 열기**는 대시보드의 대기 중 페이지를 열고 그 밖의 일은 하지 않습니다.
 
-From v0.6.16 a click on the notification itself - the card's face, or the body of Windows' own
-notification - opens the Dashboard on the page the notification is about: the page its **Open
-Dashboard** button opens, or, for a notification without that button, Pending while a continuation is
-being sent, History once it has ended, Settings for the power action's, and otherwise the Overview. The card then goes, as a click always made it go; a right
-click only puts it away, and the buttons do what they always did.
+v0.6.16부터는 알림 자체를 클릭하면 - 카드의 겉면이든 Windows 자체 알림의 본문이든 - 그 알림이 다루는
+대시보드 페이지가 열립니다. **대시보드 열기** 단추가 여는 페이지이고, 그 단추가 없는 알림이면 이어서 하기를
+보내는 동안에는 대기 중, 끝난 뒤에는 기록, 전원 동작의 알림은 설정, 그 밖에는 개요입니다. 그러고 나면 카드는 클릭할 때 늘 그랬듯 물러납니다. 오른쪽
+클릭은 카드를 치우기만 하고, 단추들은 늘 하던 일을 그대로 합니다.
 
-In the advanced edition, while **Chat with a conversation in the Dashboard** is on (v0.6.19), you pick where
-that click goes, under the chat on the Advanced features page: the notification's page as above, that
-conversation's chat in the Dashboard, or Codex itself at that conversation. A notification about no
-conversation opens its page whichever you pick, and with the chat off every click opens the page.
+고급판에서 **대시보드에서 대화와 채팅하기**가 켜져 있는 동안에는, 고급 기능 페이지의 채팅 아래에서 그 클릭이
+어디로 갈지 고릅니다. 위와 같은 알림의 페이지, 대시보드에서 그 대화의 채팅, 또는 Codex에서 그 대화입니다. 어느
+대화도 다루지 않는 알림은 무엇을 고르든 그 페이지를 열고, 채팅이 꺼져 있으면 모든 클릭이 페이지를 엽니다.
 
-A notification goes away by itself after a while. **Keep on screen until clicked**, under Settings >
-General > Notifications, lists each kind of notification - an interruption detected, a recovery
-starting, resumed, could not resume, stopped trying, cancelled, a conversation that needs you, tasks
-waiting after a long sleep, the watcher's memory, and the power action after usage-limit recoveries;
-the advanced edition adds its usage meter's warning, each of its three notices about a stop near a
-limit, its weekly update check's offer of a newer version, the crash restart's notice that it left the watcher
-stopped, the account switch's two notices, and each other notice it raises, as EDITIONS.md says - and a kind ticked there stays on screen until
-you click it or a newer notification needs its place (at most three cards stack, and the oldest is pushed
-out): the card stays beside the notification area, and Windows' own notification stays as a
-reminder until you close it, with a button to close it where it has none. None is ticked at first.
+알림은 잠시 뒤 저절로 사라집니다. 설정 > 일반 > 알림의 **클릭할 때까지 화면에 두기**에는 알림의 종류가
+하나씩 나옵니다. 중단 감지, 복구 시작, 재개됨, 재개할 수 없음, 시도 중단, 취소됨, 대화에 사용자가 필요할
+때, 오랜 절전 뒤 기다리는 작업, 워처의 메모리, 사용량 한도 복구가 끝난 뒤의 전원 동작이 있고, 고급판은
+사용량 미터의 경고와, 한도 근처에서 멈추기의 세 가지 알림과, 일주일에 한 번 하는 업데이트 확인이 새 버전을 알리는 알림과, 충돌 뒤 다시 시작이 워처를 멈춘 채로 두었다는 알림과, 계정 바꾸기의 두 알림을 하나씩 더하고, 그 밖에 고급판이 내는 알림도 [고급판 문서](EDITIONS.md)에 적은 대로 더합니다. 여기서 고른 종류는 클릭할 때까지, 또는 더 새로운 알림이 자리를 필요로 할 때까지 화면에 남습니다(카드는 최대 셋이 쌓이고 가장 오래된
+것이 밀려납니다). 카드는 알림 영역 옆에
+머물고, Windows 자체 알림은 닫을 때까지 남는 미리 알림이 되며, 단추가 없는 알림에는 닫는 단추가 붙습니다.
+처음에는 아무것도 고르지 않은 상태입니다.
 
-From v0.6.11 a conversation can ask more of you first (see
-[Quiet hours and how a conversation resumes](#quiet-hours-and-how-a-conversation-resumes)), and the
-notification then says so instead of promising a resume: an interruption that waits for you says it
-waits for you to let it continue, from the Dashboard, and one in a conversation that only notifies
-says nothing is resumed automatically. A conversation with a chance to object gets one more
-notification, just before its continuation would be sent: "Continuing at 14:07 unless you stop it",
-with the same two buttons. Neither button can ever make anything be sent.
+v0.6.11부터는 대화가 먼저 더 물어보게 할 수 있고([조용한 시간과 대화를 이어 가는 방식](#조용한-시간과-대화를-이어-가는-방식)),
+그때 알림은 재개를 약속하는 대신 그렇게 말합니다. 사용자를 기다리는 중단은 대시보드에서 이어 가도록
+허용하기를 기다린다고 말하고, 알림만 하는 대화의 중단은 자동으로 재개하지 않는다고 말합니다. 이의 제기
+기회가 있는 대화는 이어서 할 메시지를 보내기 직전에 알림을 하나 더 받습니다. "멈추지 않으면 14:07에
+이어서 진행합니다"라는 알림이고, 버튼은 같은 두 개입니다. 어느 버튼도 무언가를 보내게 할 수는 없습니다.
 
-This is the only point where a control can be offered at the time it matters. By the time a usage
-limit appears in the Codex app, that turn has already failed, so nothing can be added to the app's
-own usage-limit notice; the watcher, however, is running. See [docs/PLUGIN.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/PLUGIN.md) for
-why the notice itself cannot get a checkbox.
+필요한 순간에 제어를 내밀 수 있는 곳은 여기뿐입니다. 사용량 한도가 Codex 앱에 나타날 때는 그 턴이
+이미 실패한 뒤라서 앱 자체의 사용량 한도 안내에는 아무것도 덧붙일 수 없지만, 워처는 그때도 실행
+중입니다. 그 안내 자체에 체크박스를 넣을 수 없는 이유는
+[docs/PLUGIN.md](PLUGIN.md)에
+있습니다.
 
-A related choice is offered in two more places, each bound to the exact interruption and
-conversation it is shown beside: an **Auto-resume** switch on each task in the notification-area popup, and the
-**Auto-resume** column on the Dashboard's Pending page. Rather than cancelling one interruption,
-that switch turns automatic recovery off for the task's conversation until it is switched
-back on. A click that reaches a task which has since finished, disappeared or turned out to belong
-to a different conversation is refused and changes nothing. None of the three sends anything: they
-change whether the watcher may, and the watcher still checks everything before it does.
+비슷한 선택을 두 곳에서 더 할 수 있으며, 둘 다 옆에 표시된 바로 그 중단과 대화에 묶여 있습니다.
+알림 영역 팝업의 작업마다 붙은 **자동 재개** 스위치와, 대시보드 대기 중 페이지의 **자동 재개** 열입니다.
+이 스위치는 그 중단 하나를 취소하는 것이 아니라, 그 작업이 속한 대화의 자동 복구를 다시 켤 때까지
+끕니다. 누르는 사이에 끝났거나 사라졌거나 다른 대화의 것으로 밝혀진 작업에 대한 클릭은
+거절되고 아무것도 바꾸지 않습니다. 세 곳 모두 무엇도 보내지 않습니다. 워처가 이어 가도 되는지만
+바꾸고, 보내기 전에는 워처가 여전히 모든 것을 확인합니다.
 
-Details worth knowing:
+알아 둘 점:
 
-- The buttons need a handler, so `install` registers a per-user `codex-auto-resume:` URL protocol
-  under `HKCU\Software\Classes`. `uninstall` removes it again, and only when it points at this
-  installation.
-- That protocol accepts exactly two actions: cancelling one resume, and opening one page of the
-  Dashboard from a fixed list. A hostile or mistyped URI can only ever *stop* a resume or open a
-  window, never cause one, and the interruption id must match a real record.
-- The notification shows labels, a local time and the thread UUID — never prompt text, error text,
-  or account data. The kind of interruption is the product's own label for the classified
-  category, not the error text. Display names come from `threads.name` only; `title`, `preview`
-  and `first_user_message` hold the raw first prompt on this schema and are never read.
-- Notifications are in the interface language.
-- It is best effort. If it cannot be shown, the resume still happens exactly as it would have.
-- They are attributed to **Codex Auto Resume**, with this project's own icon, not to PowerShell
-  or Python. That takes two
-  registrations, not one: an AppUserModelID under `HKCU\Software\Classes\AppUserModelId` supplies
-  the name and icon, and a Start Menu shortcut carrying the same id is what makes Windows draw
-  the toast at all. Without the shortcut the platform accepts the notification, logs it, and
-  files it in the notification centre without ever showing it. That was measured, not assumed.
+- 버튼에는 처리기가 필요하므로 `install`이 사용자별 `codex-auto-resume:` URL 프로토콜을
+  `HKCU\Software\Classes`에 등록합니다. `uninstall`은 그것이 이 설치본을 가리킬 때만 다시 지웁니다.
+- 이 프로토콜이 받는 동작은 정확히 두 가지입니다. 재개 하나를 취소하는 것과, 정해진 목록에 있는
+  대시보드 페이지 하나를 여는 것입니다. 악의적이거나 잘못 입력한 URI가 할 수 있는 일은 재개를
+  *멈추거나* 창을 여는 것뿐이며, 재개를 *발생시킬* 수는 없고, 중단 id는 실제 기록과 맞아야 합니다.
+- 알림에는 표시용 이름, 로컬 시각, 스레드 UUID만 나오고 프롬프트 내용, 오류 본문, 계정 정보는
+  나오지 않습니다. 중단 종류는 분류된 범주에 대한 이 제품의 레이블이지 오류 문장이 아닙니다. 표시
+  이름은 `threads.name`에서만 가져오며, 이 스키마에서 원래의 첫 프롬프트를 담는 `title`, `preview`,
+  `first_user_message`는 읽지 않습니다.
+- 알림은 화면 언어로 표시됩니다.
+- 최선을 다해 보여 줄 뿐입니다. 보여 줄 수 없어도 재개는 원래대로 일어납니다.
+- 보내는 주체는 **Codex Auto Resume**으로 표시되고 이 프로젝트의 아이콘이 함께 나옵니다. PowerShell이나
+  Python 이름은 보이지 않습니다. 여기에는 등록이 하나가 아니라 두 가지 필요합니다.
+  `HKCU\Software\Classes\AppUserModelId` 아래의 AppUserModelID가 이름과 아이콘을 정하고, 같은 ID를
+  단 시작 메뉴 바로 가기가 있어야 Windows가 토스트를 화면에 그립니다. 바로 가기가 없으면 Windows는
+  알림을 받아들여 기록하고 알림 센터에 넣기까지 하지만, 화면에는 끝내 보여 주지 않습니다. 추측이
+  아니라 실측한 결과입니다.
 
-Three more notifications follow the first: recovery starting, how it turned out, and recovery
-stopping for good. Each is raised once, from the state change itself, so what the notification
-says and what the record holds can never disagree. An uncertain submission is reported as
-uncertain rather than as a failure that will be retried, because it is the one outcome that is
-deliberately never resent.
+이후 세 가지 알림이 더 있습니다. 복구 시작, 결과, 그리고 복구를 완전히 중단했을 때. 각각 상태 변화
+자체에서 한 번만 발생하므로 알림 내용과 기록된 상태가 어긋날 수 없습니다. 전송 여부가 불확실한 것은
+다시 시도할 실패가 아니라 불확실하다고 알립니다. 일부러 절대 다시 보내지 않는 유일한 결과이기
+때문입니다.
 
-Turn any of them off in the Dashboard, or from Codex, or with `update_settings`. Doing so
-changes nothing about whether a task is recovered.
+어느 알림이든 대시보드에서, Codex에서, 또는 `update_settings`로 끌 수 있습니다. 끄더라도 작업이
+복구되는지는 달라지지 않습니다.
 
-### When a conversation needs you
+### 대화에 사용자가 필요할 때
 
-From v0.6.11 the watcher can also tell you about a conversation it will never resume, because only
-you can move it on. This is off by default: turn on **When a conversation needs you** under
-Settings > General > Notifications. Its kinds, its time and its sound stand under it, and can be changed
-while it is on. Then:
+v0.6.11부터 워처는, 사용자만 이어 갈 수 있어서 이 제품이 결코 이어 가지 않는 대화에 대해서도 알려 줄
+수 있습니다. 기본으로 꺼져 있으며, 설정 > 일반 > 알림에서 **대화에 사용자가 필요할 때**를 켜면 됩니다. 그
+종류와 시간과 소리는 그 아래에 있고, 이것이 켜져 있을 때 바꿀 수 있습니다. 그러면:
 
-- A failure that is never retried raises one notification with its kind in a word and one next
-  step: the request was refused or the conversation is too long ("Request refused · Conversation too
-  long? Compact it or start a new one in Codex."), a content policy stopped the turn, Codex needs you
-  to sign in again, or Codex gave up on the turn.
-  One check box per kind picks which of the four are told. A turn you stopped yourself is never told.
-- With **When a turn has not moved for** set to a time from 10 minutes to 2 hours, or one of your
-  own, a conversation whose latest turn is still in progress and has recorded nothing new for that
-  long raises one too:
-  "Nothing new in this turn for 20 minutes. Look at it in Codex." That is all it
-  knows. It reads only the turn's own columns and when its newest item was recorded, never what any
-  item says, so it never says why; the turn may simply still be working.
+- 다시 시도하지 않는 실패마다 종류를 한마디로, 다음에 할 일을 한 가지 적은 알림이 한 번 옵니다. 요청이
+  거절되었거나 대화가 너무 긴 경우("요청이 거절됨 · 대화가 너무 긴가요? Codex에서 압축하거나
+  새 대화를 시작하세요."), 콘텐츠 정책이 턴을 멈춘 경우, Codex에
+  다시 로그인해야 하는 경우, Codex가 턴을 포기한 경우입니다. 종류마다 있는 체크박스로 넷 가운데 무엇을 알릴지
+  고릅니다. 사용자가 직접 멈춘 턴은 결코 알리지 않습니다.
+- **턴에 변화가 없는 시간**을 10분에서 2시간 사이로, 또는 직접 정한 시간으로 정해 두면, 마지막 턴이 아직 진행 중인데 그 시간 동안
+  새로 기록된 것이 없는 대화에 대해서도 알림이 한 번 옵니다. "이 턴에 20분 동안 새로 기록된 것이 없습니다.
+  Codex에서 확인해 보세요." 아는 것은 그것뿐입니다. 턴 자신의 열과 가장 최근 항목이 기록된 시각만 읽고 어떤
+  항목의 내용도 읽지 않으므로 이유는 말하지 않으며, 그 턴은 단지 아직 작업 중일 수도 있습니다.
 
-Each is told once, however often the watcher looks and across restarts, only for a conversation
-whose automatic recovery is on and while recovery is not paused, and never for a failure more than
-a week old. Nothing is resumed, sent or recorded as a recovery for any of them. The notification's
-one button, **Open Dashboard**, opens the Dashboard's Settings page, which is where a kind is
-switched off; the notification itself changes no setting. **Play a sound for these** gives these
-notifications Windows' reminder sound. They are then always Windows' own notification, even with
-the card on, because the card makes no sound, and Do not disturb holds them back as it holds back
-any notification. Without it they make no sound.
+각 알림은 워처가 몇 번을 살펴보든, 다시 시작하더라도 한 번만 오며, 자동 복구가 켜져 있는 대화에 대해서만,
+복구가 일시 정지되지 않았을 때에만 옵니다. 일주일이 넘은 실패는 알리지 않습니다. 이 가운데 어느 것 때문에도
+이어 가거나 보내거나 복구로 기록하는 것은 없습니다. 알림의 단추는 **대시보드 열기** 하나이며, 대시보드의
+설정 페이지를 엽니다. 종류를 끄는 곳이 그 페이지이고, 알림 자체는 어떤 설정도 바꾸지 않습니다. **이 알림에
+소리 내기**를 켜면 이 알림에 Windows의 미리 알림 소리가 납니다. 그때는 카드가 켜져 있어도 언제나 Windows
+자체 알림으로 나타나는데, 카드는 소리를 내지 않기 때문입니다. 방해 금지는 다른 알림처럼 이 알림도
+보류합니다. 끄면 소리가 나지 않습니다.
 
-## Settings
+## 설정
 
-Everything configurable lives in one place and is reachable three ways:
+설정할 수 있는 것은 모두 한곳에 있고, 세 가지 방법으로 닿을 수 있습니다.
 
-- **Start Menu → Codex Auto Resume** — the Dashboard's Settings page. It works with Codex
-  closed, the plugin disabled, no network, no sign-in and no system Python, because
-  configuration matters most exactly when the thing it configures is unavailable.
-- **Inside Codex** — ask to open auto resume settings and a panel appears in the conversation.
-- **The command line** — for scripting and for repair.
+- **시작 메뉴 → Codex Auto Resume** — 대시보드의 설정 페이지입니다. Codex가 닫혀 있거나,
+  플러그인이 꺼져 있거나, 네트워크·로그인·시스템 Python이 없어도 동작합니다. 설정은 설정하는
+  대상이 쓸 수 없을 때 가장 필요하기 때문입니다.
+- **Codex 안에서** — 자동 재개 설정을 열어 달라고 하면 대화 안에 패널이 나타납니다.
+- **명령줄** — 스크립트와 복구용입니다.
 
-All three write the same file through the same validator, so a value set in one is the value the
-others show. Nothing needs hand-editing: a hand-written settings file is validated on read, so a
-bad value is replaced by the safe default rather than half-applied.
+세 곳 모두 같은 검증기를 거쳐 같은 파일에 쓰므로, 한곳에서 정한 값이 다른 곳에도 그대로
+보입니다. 손으로 고칠 필요는 없습니다. 직접 편집한 설정 파일은 읽을 때 검증되어, 잘못된 값은 절반만 적용되는 대신 안전한
+기본값으로 바뀝니다.
 
-The Settings page is split into five sections:
+설정 페이지는 다섯 부분으로 나뉩니다.
 
-| Section | What is in it |
+| 부분 | 들어 있는 것 |
 | --- | --- |
-| General | Interface language, starting at Windows sign-in, the notification-area icon, from v0.6.11 keeping this PC awake while a task waits, the watcher's memory guard and a status file for other tools, and which notifications appear - from v0.6.11 also when a conversation needs you |
-| Automatic recovery | Which classified kinds of interruption are recovered, one check box each, and from v0.6.11 Observe only |
-| Continuation message | The language and style of the message sent to Codex, your own Custom message, and a Preview of the exact text |
-| Appearance | The theme - Use system setting, Light or Dark - the panel's Theme in Codex, the Design - Soft, Classic (v0.6.2) or Plain - and Reduce motion |
-| Advanced | Attempts per interruption, when to give up after recoveries that produce nothing, continuations per task, retry timing, and from v0.6.11 quiet hours, how a conversation resumes, what a conversation seen for the first time gets, which projects may resume, the Custom retry waits and jitter, a time ceiling, the task-changed and context-cost guards, what waits after a long sleep, and waiting for an internet connection - and from v0.6.16 (first published as v0.6.15-beta) the [Codex homes](#several-codex-homes) it watches |
+| 일반 | 화면 언어, **Windows 로그인 시 실행**, 알림 영역 아이콘, v0.6.11부터 작업이 기다리는 동안 이 PC 깨워 두기와 워처의 메모리 보호, 다른 도구용 상태 파일, 표시할 알림. v0.6.11부터는 대화에 사용자가 필요할 때의 알림도 |
+| 자동 복구 | 분류된 중단 가운데 어떤 종류를 복구할지. 종류마다 체크박스가 하나씩 있습니다. v0.6.11부터 지켜보기만도 여기 있습니다 |
+| 이어서 하기 메시지 | Codex에 보내는 메시지의 언어와 스타일, 직접 입력 메시지, 실제 문장 미리보기 |
+| 모양 | 테마(시스템 설정 따르기, 밝게, 어둡게), 패널의 Codex 안의 테마, 디자인(부드럽게, 클래식 (v0.6.2), 단순하게), 움직임 줄이기 |
+| 고급 | 중단당 시도 횟수, 진전 없는 복구 뒤 멈출 시점, 작업당 이어서 하기 횟수, 재시도 간격, 그리고 v0.6.11부터 조용한 시간, 대화를 이어 가는 방식, 처음 보는 대화에 줄 것, 이어 가도 되는 프로젝트, 직접 설정한 재시도 대기와 지터, 시간 상한, 작업 변경 보호와 컨텍스트 비용 보호, 오래 절전한 뒤 기다리게 할 것, 인터넷 연결 기다리기 - 그리고 v0.6.16(처음에는 v0.6.15-beta로 공개)부터 지켜볼 [Codex 홈](#여러-codex-홈) |
 
-Every kind of interruption the watcher recovers has a check box, ticked by default. From v0.6.3 to
-v0.6.9 there was one more, **Sign-in service failures**, for a sign-in service that is temporarily
-unavailable (`auth_service_transient`), and this guide said that kind had been recovered with no way to
-turn it off up to v0.6.2. It never was: no error Codex records was ever classified as that kind, so the
-check box could change nothing. From v0.6.10 it is gone, with its Custom message; the kind comes back
-only when a real Codex error is seen to carry it.
+워처가 복구하는 종류에는 모두 체크박스가 있고 기본으로 체크되어 있습니다. v0.6.3부터 v0.6.9까지는
+로그인 서비스를 일시적으로 쓸 수 없는 경우(`auth_service_transient`)의 **로그인 서비스 오류** 체크박스가 하나
+더 있었고, 이 안내서는 그 종류가 v0.6.2까지 끌 방법 없이 복구되었다고 적었습니다. 그런 적은 없습니다.
+Codex가 기록하는 어떤 오류도 그 종류로 분류된 적이 없어서, 그 체크박스는 아무것도 바꿀 수 없었습니다.
+v0.6.10부터 그 체크박스는 직접 입력 메시지와 함께 없어졌고, 그 종류는 실제 Codex 오류가 그것을 담고
+있는 것이 확인되어야만 돌아옵니다.
 
-A switch turns on or off something that runs - notifications, the notification-area icon, Reduce
-motion, starting at sign-in, automatic recovery for one conversation - and a check box picks which
-items of a list apply: the kinds of interruption above, and which notifications appear. A setting is
-the same kind in the Dashboard and in the panel.
+스위치는 동작하는 무언가를 켜고 끕니다(알림, 알림 영역 아이콘, 움직임 줄이기, **Windows 로그인 시 실행**, 대화 하나의
+자동 복구). 체크박스는 목록에서 어떤 항목을 적용할지 고릅니다(위의 중단 종류, 표시할 알림).
+같은 설정은 대시보드와 패널에서 같은 종류입니다.
 
-You cannot switch off a safety property, because none of them is a setting. There is no option
-that retries an unclassified failure, resolves a conversation by title, resends an uncertain
-submission or forces a send — by design, not by omission.
+안전 속성은 설정이 아니므로 끌 수 없습니다. 분류되지 않은 실패를 다시 시도하거나, 제목으로
+대화를 고르거나, 전송 여부가 불확실한 것을 다시 보내거나, 강제로 보내는 옵션은 없습니다.
+빠뜨린 것이 아니라 일부러 그렇게 만들었습니다.
 
-### Values of your own: Custom... and Unlimited
+### 직접 정한 값: 직접 입력...과 무제한
 
-From v0.6.11 every drop-down of a value - a wait, a time of day, the days quiet hours start on, a
-number of hours, megabytes or tokens - ends in **Custom...**, in the Dashboard and in the panel in
-Codex alike. It takes a value of your own besides the list, and says the range it may be in:
+v0.6.11부터 값을 고르는 드롭다운(대기 시간, 시각, 조용한 시간이 시작하는 요일, 시간이나 메가바이트, 토큰
+수)은 모두 맨 끝에 **직접 입력...**이 있습니다. 대시보드와 Codex 안의 패널이 같습니다. 목록 밖의 값을 직접 정할
+수 있고, 정할 수 있는 범위를 함께 보여 줍니다.
 
-| Setting | Custom... takes |
+| 설정 | 직접 입력...으로 정할 수 있는 값 |
 | --- | --- |
-| Quiet hours from, Quiet hours until | any minute of the day, 00:00 to 23:59 |
-| Quiet hours on | any days you tick, Monday to Sunday |
-| Custom timing: first wait | 5 seconds to 2 hours |
-| Custom timing: second to fifth wait | 15 minutes to 6 hours, in whole minutes |
-| Stop a task that keeps failing after | 15 minutes to 7 days, in whole minutes |
-| Tokens a conversation has used (Hold above) | 10,000 to 10,000,000, in whole thousands |
-| When a turn has not moved for | 5 minutes to 7 days, in whole minutes |
-| Ask me after a sleep longer than | 5 minutes to 7 days, in whole minutes |
-| Keep it awake for at most | 15 minutes to 7 days, in whole minutes - or **Unlimited** |
-| Too much memory is more than | 128 to 16384 MB |
+| 조용한 시간 시작, 조용한 시간 끝 | 하루 중 아무 분이나, 00:00~23:59 |
+| 조용한 시간 요일 | 월요일부터 일요일까지 체크한 요일 |
+| 직접 설정: 첫 번째 대기 | 5초~2시간 |
+| 직접 설정: 두 번째~다섯 번째 대기 | 15분~6시간, 분 단위 |
+| 계속 실패하는 작업을 멈추기까지 | 15분~7일, 분 단위 |
+| 대화가 사용한 토큰(넘으면 보류) | 10,000~10,000,000, 천 단위 |
+| 턴에 변화가 없는 시간 | 5분~7일, 분 단위 |
+| 이보다 오래 절전한 뒤에는 먼저 묻기 | 5분~7일, 분 단위 |
+| 깨워 두는 최대 시간 | 15분~7일, 분 단위, 또는 **무제한** |
+| 너무 많은 메모리의 기준 | 128~16384MB |
 
-In the Dashboard, Custom... opens a small dialog - a number and its unit, the hour and the minute, or
-the seven days - and **Use this value** asks the settings' own validator before the drop-down shows
-the value; one it does not take is said so in the dialog, with the range, and nothing changes. In the
-panel the same fields open under the setting, and Save is answered by the same validator, as every
-other change is. A value is kept in its shortest exact form - 60 minutes is kept as 1 hour, and days
-that one of the choices names are that choice - so no two stored values mean the same thing.
+대시보드에서 직접 입력...을 고르면 작은 대화 상자가 열립니다(숫자와 단위, 시와 분, 또는 일곱 요일). **이 값
+사용**을 누르면 드롭다운에 값을 보여 주기 전에 설정 자체의 검증기에 묻고, 받아들이지 않는 값이면 대화 상자에
+범위와 함께 그렇다고 알리며 아무것도 바꾸지 않습니다. 패널에서는 같은 입력란이 설정 아래에 열리고, 다른 모든
+변경처럼 저장할 때 같은 검증기가 답합니다. 값은 가장 짧은 정확한 형태로 저장됩니다. 60분은 1시간으로, 선택지
+하나가 가리키는 요일 묶음은 그 선택지로 저장되므로, 저장된 두 값이 같은 것을 뜻하는 일은 없습니다.
 
-**Period** on the Statistics page - Last 7 days, Last 30 days, All time - has no Custom...: it only says
-how far back that page counts, it is not a setting, and nothing of it is kept, so the window opens at
-Last 7 days each time.
+통계 페이지의 **기간**(최근 7일, 최근 30일, 전체)에는 직접 입력...이 없습니다. 그 페이지가 얼마나 지난 것까지
+셀지만 정할 뿐 설정이 아니고 어디에도 저장되지 않으므로, 창은 열 때마다 최근 7일로 시작합니다.
 
-**Unlimited** is there only where the limit is yours alone: how long this PC is kept awake while a task
-waits, which it then is for as long as any task waits - and let go, as always, when none does, when
-recovery is paused and when the watcher stops. Every other such list already starts with **Off**,
-which is no limit, and a second word for it would be two ways to one result. No bound that keeps
-recovery safe has Unlimited or a value past it: a retry wait stays between its list's first and last,
-the attempt budgets stay numbers in their ranges, and the watcher's own floor - one continuation per
-conversation every 15 minutes, five in any 24 hours - is not a setting at all.
+**무제한**은 한도가 오로지 사용자의 것일 때만 있습니다. 작업이 기다리는 동안 이 PC를 깨워 두는 시간이 그렇고,
+무제한이면 작업이 기다리는 동안 계속 깨워 둡니다. 기다리는 것이 없을 때, 복구를 일시 정지했을 때, 워처가 멈출
+때는 늘 그랬듯이 요청을 거둡니다. 다른 목록은 모두 이미 **끔**으로 시작하고, 끔이 곧 한도 없음이므로 같은
+결과에 두 가지 길을 두지 않습니다. 복구를 안전하게 지키는 한도에는 무제한도, 범위를 넘는 값도 없습니다. 재시도
+대기는 목록의 처음과 끝 사이에 머물고, 시도 횟수 예산은 범위 안의 숫자로 남으며, 워처 자체의 하한(한 대화에
+15분에 한 번, 24시간에 다섯 번)은 아예 설정이 아닙니다.
 
-A settings file written before still loads as it was. A version before this one reads a value of your
-own as that setting's default.
+전에 쓴 설정 파일은 그대로 읽힙니다. 이전 버전은 직접 정한 값을 그 설정의 기본값으로 읽습니다.
 
-### Quiet hours and how a conversation resumes
+### 조용한 시간과 대화를 이어 가는 방식
 
-From v0.6.11 two more settings, under Advanced, can hold a recovery back. Both are off by default,
-where the watcher behaves as it always did, and neither can make anything be sent sooner or skip a
-check.
+v0.6.11부터 고급 아래의 설정 두 가지가 복구를 더 붙잡아 둘 수 있습니다. 둘 다 기본으로 꺼져 있고,
+그때 워처는 늘 하던 대로 움직입니다. 어느 쪽도 무언가를 더 일찍 보내게 하거나 확인을 건너뛰게 할 수
+없습니다.
 
-**Quiet hours** - from, until, and on which days they start, each a choice or, with Custom..., any
-minute and any days - make a recovery that falls due in them wait until they end. Hours that run past midnight belong to the day they start on, and the times are
-your clock's, across a change to or from summer time. Time spent in quiet hours does not count toward
-giving up on a usage limit that never lifts. *Why it is waiting* says "Quiet hours until 08:00".
+**조용한 시간**(시작, 끝, 시작하는 요일. 각각 선택지에서 고르거나 직접 입력...으로 아무 분, 아무 요일이나)은
+그 안에서 예정 시각이 된 복구를 조용한 시간이 끝날 때까지 기다리게 합니다. 자정을 넘기는 시간은 시작하는 날에 속하고, 시각은 서머타임이 바뀌는 날에도 사용자의
+시계를 따릅니다. 조용한 시간은 풀리지 않는 사용량 한도를 포기하기까지의 시간에 넣지 않습니다. *기다리는
+이유*에는 "08:00까지 조용한 시간"이라고 나옵니다.
 
-**Before resuming a conversation** says how much a conversation without a choice of its own asks
-first, for interruptions detected from then on; a task's row menu chooses for its conversation alone:
+**대화를 이어 가기 전에**는 따로 고르지 않은 대화가 먼저 얼마나 물어볼지를, 고른 뒤에 감지되는
+중단부터 정합니다. 작업 행의 메뉴에서는 그 대화에만 따로 고릅니다.
 
-| Choice | What happens |
+| 선택 | 일어나는 일 |
 | --- | --- |
-| Resume automatically | As always: every check, then the continuation. The default. |
-| After a chance to object | When everything else would let the continuation go, a notification says when it will, and it goes only once **Time to object** - 1 to 60 minutes, 5 by default - has passed. Don't resume stops it. Postponing a task before its window opens only holds it back - the window still opens after - and one postponed while its window is open goes at the time you chose; **Don't postpone** brings it back to the window's time, never sooner. |
-| Ask me first | Nothing is sent until you choose **Let it continue** on its row, in the Dashboard or the popup. |
-| Only notify me | The same, and the notification says nothing is resumed automatically. |
+| 자동으로 이어 가기 | 늘 하던 대로, 모든 확인을 거친 뒤 이어서 할 메시지를 보냅니다. 기본값입니다. |
+| 이의 제기 기회 후 | 다른 모든 것이 보내도 된다고 할 때 언제 보낼지 알림으로 알리고, **이의 제기 시간**(1~60분, 기본 5분)이 지나야 보냅니다. 재개하지 않음으로 멈출 수 있습니다. 이의 제기 시간이 열리기 전에 미룬 작업은 그만큼 늦춰질 뿐이고 그 뒤에 이의 제기 시간이 그대로 열리며, 이의 제기 시간 중에 미룬 작업은 고른 시각에 보냅니다. **미루지 않기**는 이의 제기 시간의 시각으로 되돌릴 뿐, 그보다 앞당기지 않습니다. |
+| 먼저 묻기 | 대시보드나 팝업의 그 행에서 **이어 가도록 허용**을 고를 때까지 아무것도 보내지 않습니다. |
+| 알림만 | 같고, 알림은 자동으로 재개하지 않는다고 말합니다. |
 
-Choosing Ask me first or Only notify me for a conversation also holds what it has waiting. Choosing a
-way that asks less lets nothing go that already waits for you: each such task still needs its own
-**Let it continue**. A postponement or quiet hours still apply after it.
+대화에 먼저 묻기나 알림만을 고르면 그 대화에서 기다리는 것도 붙잡아 둡니다. 덜 묻는 방식을 골라도
+이미 사용자를 기다리는 것은 풀리지 않으며, 그런 작업마다 **이어 가도록 허용**이 따로 필요합니다. 그 뒤에도
+미룬 시각과 조용한 시간은 그대로 적용됩니다.
 
-### Observe only, and which conversations and projects resume
+### 지켜보기만, 그리고 어떤 대화와 프로젝트를 이어 갈지
 
-From v0.6.11 three more settings can hold recovery back. Each is off by default, where the watcher
-behaves as it always did, and none can make anything be sent sooner or skip a check.
+v0.6.11부터 설정 세 가지가 복구를 더 붙잡아 둘 수 있습니다. 모두 기본으로 꺼져 있고, 그때 워처는 늘
+하던 대로 움직입니다. 어느 것도 무언가를 더 일찍 보내게 하거나 확인을 건너뛰게 할 수 없습니다.
 
-**Observe only**, under Automatic recovery, lets the watcher do everything but send. Every check still
-runs, and a recovery that would have been sent is shown as such: its row in Pending and History says
-"would have been sent" and when, *Why it is waiting* says every check but Observe only passed, and its
-timeline records it once each time it comes to that. The Overview says observe only where it says
-recovery is on, and so does the popup. Nothing is claimed and nothing is sent: the watcher refuses on
-the setting, and the recovery state it keeps has a switch of its own, written from the setting, that
-refuses every send by itself. A continuation already in Codex's queue when it is turned on is taken
-back, as a Pause takes it; should Codex have started it all the same, its timeline says it ran
-although Observe only was on - never that recovery was paused. Turn it off to let recovery send again.
+자동 복구 아래의 **지켜보기만**은 보내는 것만 빼고 워처가 모든 일을 하게 합니다. 모든 확인은 그대로 하고,
+보냈을 복구는 그렇다고 보여 줍니다. 대기 중과 기록의 그 행에는 "보냈을 것"과 그 시각이 나오고, *기다리는
+이유*는 지켜보기만을 뺀 모든 확인을 통과했다고 말하며, 진행 기록에는 그렇게 될 때마다 한 번씩 남습니다.
+개요는 자동 복구가 켜짐이라고 말하던 자리에 지켜보기만이라고 말하고, 팝업도 그렇게 말합니다. 아무것도
+보내려고 잡아 두지 않고 아무것도 보내지 않습니다. 워처는 설정을 보고 거절하고, 워처가 두는 복구 상태에도
+설정에서 옮겨 적는 따로 된 스위치가 있어 그것만으로도 모든 전송을 거절합니다. 켤 때 이미 Codex의 대기열에
+들어가 있던 이어서 하기 메시지는 일시 정지할 때처럼 다시 거둬들입니다. 그래도 Codex가 시작해 버렸다면 진행 기록은
+지켜보기만이 켜져 있었지만 실행되었다고 말하며, 복구가 일시 정지되어 있었다고는 말하지 않습니다. 끄면 복구가 다시 보냅니다.
 
-**A conversation seen for the first time**, under Advanced, is resumed like the others by default.
-**Only notify me** gives a conversation this product has never seen that choice as its own when its
-first interruption is detected, so nothing is sent for it until you let a task continue or change how
-it resumes from its task's row. A conversation already seen keeps what it had.
+고급 아래의 **처음 보는 대화**는 기본으로 다른 대화처럼 이어 갑니다. **알림만**을 고르면 이 제품이 한 번도
+본 적 없는 대화는 첫 중단이 감지될 때 그 선택을 자기 선택으로 갖게 되어, 작업을 이어 가도록 허용하거나 그
+작업의 행에서 이어 가는 방식을 바꾸기 전까지 아무것도 보내지 않습니다. 이미 본 대화는 가지고 있던 것을
+그대로 둡니다.
 
-**Projects that may resume**, under Advanced, is every project by default. **Only projects let resume**
-lets a task resume without you only when its project was set with **Let this project resume** on a
-task's row; **Every project but those held** lets every project resume but those set with **Hold this
-project for me**. Hold this project for me under the default also switches to the second. A task of any
-other project - or of one whose project cannot be read - waits for you when it is detected, as Only
-notify me does, and is never dropped: **Let it continue** lets it go. Holding a project from a row also
-holds what that project has waiting; letting one resume lets nothing go that already waits for you.
-A project is the one Codex files the conversation under, or else the folder it works in, and only a
-64-digit digest of it is kept in the settings: never a name or a path. At the default Codex's project
-is not even read for this.
+고급 아래의 **이어 가도 되는 프로젝트**는 기본으로 모든 프로젝트입니다. **이어 가기를 허용한 프로젝트만**은
+작업 행에서 **이 프로젝트 이어 가기 허용**으로 정한 프로젝트의 작업만 묻지 않고 이어 가게 하고, **보류한
+프로젝트를 뺀 모든 프로젝트**는 **이 프로젝트 보류**로 정한 프로젝트만 빼고 이어 가게 합니다. 기본값에서 이
+프로젝트 보류를 고르면 두 번째로 바뀝니다. 그 밖의 프로젝트나 프로젝트를 읽을 수 없는 작업은 감지될 때 알림만과
+같이 사용자를 기다리며, 버려지지 않습니다. **이어 가도록 허용**으로 보낼 수 있습니다. 행에서 프로젝트를
+보류하면 그 프로젝트에서 기다리는 것도 붙잡아 두고, 이어 가기를 허용해도 이미 사용자를 기다리는 것은 풀리지
+않습니다. 프로젝트는 Codex가 대화를 넣어 둔 프로젝트, 없으면 대화가 작업하는 폴더이며, 설정에는 그것의
+64자리 다이제스트만 남고 이름이나 경로는 남지 않습니다. 기본값에서는 이 일로 Codex의 프로젝트를 읽지도
+않습니다.
 
-### Custom waits, a time ceiling and two guards
+### 직접 정한 대기, 시간 상한, 두 가지 보호
 
-From v0.6.11 Advanced has four more things. Each is off, or unused, by default, and then the watcher
-waits and sends exactly as it always did. None can send anything sooner or skip a check: each can only
-make a recovery wait longer, stop sooner or wait for you.
+v0.6.11부터 고급에 네 가지가 더 있습니다. 모두 기본으로 꺼져 있거나 쓰이지 않으며, 그때 워처는 늘
+하던 대로 기다리고 보냅니다. 어느 것도 무언가를 더 일찍 보내거나 확인을 건너뛰게 할 수 없고, 복구를 더
+오래 기다리게 하거나, 더 일찍 멈추게 하거나, 사용자를 기다리게 할 뿐입니다.
 
-**Retry timing** gains **Custom**: five waits you pick from lists - or, with Custom..., of your own
-within each list's range - for a task that fails with a temporary error. The first comes before the task's first continuation, the second after a continuation
-of the same task failed again, and so on, and the fifth is used for every attempt after it. The first
-may be as short as 5 seconds; each later one starts at 15 minutes, which is the watcher's own floor
-and not a setting - whatever is chosen, one conversation gets a continuation at most every 15 minutes
-and at most five times in any 24 hours. A rate limit's first wait is still at least a minute, and where
-Codex's structured error names a wait (a Retry-After) the first wait is never shorter than that; no
-Codex build has been seen to write one. A line under the waits says what the chosen timing comes to if
-each continuation fails at once - for Normal, 5 seconds and then about 15 minutes each - and the panel
-in Codex says the same. **Add up to a fifth to each wait** (jitter) lengthens every wait of a temporary
-failure by a random amount of up to a fifth, and never shortens one.
+**재시도 간격**에 **직접 설정**이 생깁니다. 일시적인 오류로 실패한 작업에 대해 목록에서 고르거나, 직접
+입력...으로 각 목록의 범위 안에서 직접 정하는 다섯 가지 대기입니다. 첫 번째는 작업의 첫 이어서 하기 전에, 두 번째는 같은 작업의 이어서 하기가 다시 실패한 뒤에 오는
+식이고, 다섯 번째는 그 뒤 모든 시도에 씁니다. 첫 번째는 5초까지 짧게 할 수 있고, 그다음부터는 15분에서
+시작합니다. 15분은 설정이 아닌 워처 자체의 하한으로, 무엇을 고르든 한 대화에는 15분에 한 번, 24시간에 다섯
+번까지만 이어서 하기를 보냅니다. 요청 제한의 첫 대기는 여전히 최소 1분이고, Codex의 구조화된 오류가 대기
+시간(Retry-After)을 알려 주면 첫 대기는 그보다 짧아지지 않습니다. 다만 그런 값을 쓰는 Codex 빌드는 아직 본
+적이 없습니다. 대기 아래의 한 줄은 이어서 할 때마다 곧바로 실패한다면 고른 간격이 실제로 얼마가 되는지
+보여 주고(보통이라면 5초, 그 뒤로는 각각 약 15분), Codex 안의 패널도 똑같이 보여 줍니다. **대기마다 최대
+5분의 1 더하기**(지터)는 일시적 실패의 모든 대기를 최대 5분의 1까지 무작위로 늘리며, 줄이지는 않습니다.
 
-**Stop a task that keeps failing after** is off by default. From 1 to 24 hours - or a time of your own
-from 15 minutes to 7 days - it stops a task whose
-temporary failures have gone on for longer than that, measured from its first failure to its latest
-less the time it waited for anything but its own retries: time spent paused, postponed, in an
-objection window, in quiet hours or waiting for the app never counts, while the retry waits and the
-15 minutes between two continuations do. It stops the task the way
-running out of attempts does - **Give attempts back** gives the time back too - and does not touch
-usage limits.
+**계속 실패하는 작업을 멈추기까지**는 기본으로 꺼져 있습니다. 1~24시간을 고르거나 15분~7일 사이에서 직접
+정하면 일시적 실패가 그보다 오래 이어진 작업을 멈춥니다. 작업의 첫 실패부터 가장 최근 실패까지 재되, 재시도 자체가 아닌 것을 기다린 시간은
+뺍니다. 일시 정지, 미뤄 둔 시간, 이의 제기 시간, 조용한 시간, 앱을 기다린 시간은 세지 않고, 재시도 대기와
+두 번의 이어서 하기 사이 15분은 셉니다. 시도 횟수를 다 쓴 것처럼 작업을 멈추고(**시도 횟수 되돌리기**는 시간도
+되돌립니다), 사용량 한도에는 적용되지 않습니다.
 
-**If the task changed while it waited** - the task-changed guard - compares, just before a
-continuation is sent, the conversation's model and approval mode and the git branch or commit of its
-folder with what they were when it stopped. The branch or commit is the folder's `.git/HEAD`, read as a
-file; git is never run. **Hold it for me** keeps a task that changed waiting for you - **Let it
-continue** lets it go, and only a further change holds it again - and **Resume, and tell me** sends it
-and says on its notification that the task changed. A folder that could be read when the task stopped
-and cannot be read now counts as changed, and a folder given as a network share path is not read at
-all. Only a digest of the three is kept. It applies to interruptions detected after it is chosen.
+**기다리는 동안 작업이 바뀌었다면**(작업 변경 보호)은 이어서 할 메시지를 보내기 직전에 대화의 모델과 승인
+모드, 폴더의 git 브랜치나 커밋을 멈췄을 때와 비교합니다. 브랜치나 커밋은 폴더의 `.git/HEAD`를 파일로 읽은
+것이며 git은 실행하지 않습니다. **보류**는 바뀐 작업을 사용자가 허용할 때까지 기다리게 하고(**이어 가도록
+허용**하면 보내며, 그 뒤 또 바뀌어야 다시 보류합니다), **이어 가고 알려 주기**는 보내면서 알림에 작업이
+바뀌었다고 알려 줍니다. 멈췄을 때는 읽을 수 있었는데 지금은 읽을 수 없는 폴더는 바뀐 것으로 보고,
+네트워크 공유 경로로 된 폴더는 아예 읽지 않습니다. 세 가지의 다이제스트만 남습니다. 고른 뒤에 감지되는
+중단부터 적용됩니다.
 
-**Tokens a conversation has used** - the context-cost guard - reads Codex's own count when an
-interruption is detected, where Codex's list of conversations keeps one as a number. **Show them in
-Pending** puts the count beside the task; **Hold above** 100,000 to 1,000,000 - or a count of your
-own - also keeps a task whose
-conversation has used more waiting for you from the start. Where Codex keeps no such count, the guard
-does nothing. It applies to interruptions detected after it is chosen.
+**대화가 사용한 토큰**(컨텍스트 비용 보호)은 Codex의 대화 목록이 숫자로 보관하는 경우, 중단이 감지될 때
+Codex가 직접 센 값을 읽습니다. **대기 중에 표시**는 작업 옆에 개수를 보여 주고, **100,000~1,000,000 넘으면
+보류**(또는 직접 정한 개수)는 대화가 그보다 많이 사용한 작업을 처음부터 사용자를 기다리게 합니다. Codex가 그런 개수를 보관하지
+않으면 이 보호는 아무것도 하지 않습니다. 고른 뒤에 감지되는 중단부터 적용됩니다.
 
-When **Attempts per interruption**, **Stop after this many turns without progress** or
-**Continuations per task** is set above 8, 5 or 8, a notice under them says so, in the Dashboard and in
-the panel: a task that keeps failing can then be continued many times, and every continuation uses
-your Codex usage.
+**중단당 시도 횟수**, **진전 없는 턴이 이만큼 이어지면 중지**, **작업당 이어서 하기 횟수**를 각각 8, 5, 8보다
+높게 두면 대시보드와 패널에서 그 아래에 안내가 나타납니다. 그러면 계속 실패하는 작업이 여러 번 이어질 수
+있고, 이어서 할 때마다 Codex 사용량을 씁니다.
 
-### Sleep, keeping this PC awake, and the internet
+### 절전, 이 PC 깨워 두기, 인터넷
 
-From v0.6.11 three more things, each off by default. Off, the watcher asks Windows nothing for them
-and waits exactly as it always did; on, none of them sends anything, skips a check or makes a
-recovery go sooner than its time.
+v0.6.11부터 세 가지가 더 있으며, 모두 기본으로 꺼져 있습니다. 꺼져 있으면 워처는 이를 위해 Windows에
+아무것도 묻지 않고 늘 하던 대로 기다립니다. 켜 두어도 어느 것도 무언가를 보내거나, 확인을 건너뛰거나, 복구를
+제 시각보다 일찍 보내지 않습니다.
 
-**Ask me after a sleep longer than**, under Advanced - 30 minutes to 12 hours, or a time of your own -
-holds, for you, every
-waiting recovery that fell due while this PC slept for longer than that. One notification says how
-long it slept and how many tasks wait, with one button, **Open Dashboard**, at Pending; each task's
-**Let it continue** lets it go, and **Cancel** stops it. *Why it is waiting* says it fell due
-while the PC slept. How long the PC slept is measured between two of the watcher's looks, from the
-clock and from Windows' own count of the time the PC was awake, so a look that comes before Windows
-says the PC has woken still sees the sleep. A task whose time had not come by the wake is not held.
+고급의 **이보다 오래 절전한 뒤에는 먼저 묻기**(30분~12시간, 또는 직접 정한 시간)는 이 PC가 그보다 오래 절전하는 동안 예정 시각이 된
+대기 중인 복구를 모두 사용자를 기다리게 합니다. 알림 하나가 얼마나 절전했는지와 몇 개의 작업이 기다리는지
+알려 주며, 단추는 대기 중을 여는 **대시보드 열기** 하나뿐입니다. 작업마다 **이어 가도록 허용**하면 보내고,
+**취소**하면 멈춥니다. *기다리는 이유*는 PC가 절전하는 동안 예정 시각이 되었다고 알려 줍니다. 얼마나
+절전했는지는 워처의 두 번의 확인 사이에서, 시계와 PC가 깨어 있던 시간을 Windows가 센 값으로 잽니다. 그래서
+Windows가 PC가 깨어났다고 알리기 전에 확인이 먼저 와도 절전을 알아차립니다. 깨어날 때까지 시각이 오지 않은
+작업은 기다리게 하지 않습니다.
 
-**Keep this PC awake while a task waits**, under General > Windows - **On mains power only** or
-**Always** - asks Windows not to let the PC sleep on its own while a task waits, for at most the hours
-chosen under **Keep it awake for at most** (6 by default; a time of your own, or Unlimited) each time
-tasks start waiting. It is a
-request the watcher makes and takes back, the kind `powercfg /requests` lists: when nothing waits,
-when the hours are up, when recovery is paused and when the watcher stops, and Windows ends it with
-the watcher in any case. The display may still turn off, closing the lid or choosing Sleep still
-sleeps the PC, and no setting of Windows is changed. On mains power only lets it sleep on battery as
-usual. While it keeps the PC awake, the Overview says so and since when - first on the line under Waiting,
-before the last usage reading, so the card has no line more; a line longer than the card ends in an
-ellipsis, and its whole text is its tooltip and Diagnostics' **While tasks wait**.
+일반 > Windows의 **작업이 기다리는 동안 이 PC 깨워 두기**(**전원에 연결된 동안만** 또는 **항상**)는 작업이
+기다리는 동안 PC가 저절로 절전하지 않도록 Windows에 요청합니다. 작업이 기다리기 시작할 때마다 **깨워 두는 최대
+시간**(기본 6시간. 직접 정한 시간이나 무제한도 됩니다)까지만 요청합니다. 워처가 했다가 거두는 요청으로, `powercfg /requests`에 나오는 종류입니다.
+기다리는 것이 없을 때, 시간이 다 되었을 때, 복구를 일시 정지했을 때, 워처가 멈출 때 거두며, 어떤 경우든
+Windows는 워처와 함께 끝냅니다. 화면은 여전히 꺼질 수 있고, 덮개를 닫거나 절전을 고르면 PC는 그대로 절전하며,
+Windows 설정은 바뀌지 않습니다. 전원에 연결된 동안만을 고르면 배터리로 쓸 때는 평소처럼 절전합니다. PC를 깨워
+두는 동안 개요가 그렇다는 것과 언제부터인지 알려 줍니다. 대기 아래의 줄에서 마지막 사용량 읽기보다 먼저 말하므로
+카드에 줄이 늘지 않습니다. 카드보다 긴 줄은 말줄임표로 끝나고, 줄 전체는 툴팁과 진단의 **작업이 기다리는
+동안**에 나옵니다.
 
-While either of the two is on, the watcher also listens for the PC waking and looks again at once,
-forgetting what it last read of the Codex app and of your usage, instead of waiting for its next look.
+둘 중 하나가 켜져 있으면 워처는 PC가 깨어나는 것도 듣고, 다음 확인을 기다리지 않고 곧바로 다시 확인합니다.
+그때 Codex 앱과 사용량에 대해 마지막으로 읽은 것은 잊습니다.
 
-**Wait for an internet connection**, under Advanced, asks Windows - its Network List Manager, which
-answers from what Windows already knows, sending nothing - whether this PC is connected to the
-internet just before Codex's usage would be read for a recovery that is due. While Windows reports no
-connection the recovery waits and looks again every minute, and no Codex helper is started to read
-usage; *Why it is waiting* says "No internet (Windows reports)", and so does its row in the popup.
-Behind some proxies Windows reports no internet where there is, which is why it is off by default.
-When Windows cannot be asked or does not answer, usage is read as it always was.
+고급의 **인터넷 연결 기다리기**는 예정 시각이 된 복구의 Codex 사용량을 읽기 직전에, 이 PC가 인터넷에 연결되어
+있는지 Windows에 묻습니다. 묻는 곳은 Windows의 네트워크 목록 관리자로, Windows가 이미 아는 것으로 답하며
+아무것도 보내지 않습니다. Windows가 연결이 없다고 알리는 동안에는 복구가 기다리며 1분마다 다시 확인하고,
+사용량을 읽으려고 Codex 도우미를 띄우지 않습니다. *기다리는 이유*와 팝업의 그 행은 "인터넷 없음(Windows
+기준)"이라고 알려 줍니다. 일부 프록시 뒤에서는 인터넷이 되는데도 Windows가 연결이 없다고 알리므로 기본으로
+꺼져 있습니다. Windows에 물을 수 없거나 답이 없으면 사용량은 늘 하던 대로 읽습니다.
 
-### Sleep, hibernate or shut down when usage-limit recoveries finish
+### 사용량 한도 복구가 끝나면 절전, 최대 절전 또는 시스템 종료
 
-From v0.6.12 the watcher can put this PC to sleep, hibernate it or shut it down once every
-usage-limit recovery has ended - after a task left running overnight, say. It is off by default, and
-only the Dashboard turns it on: the last card under Settings > General, **When usage-limit recoveries
-finish**. Choose **Then** (Sleep, Hibernate or Shut down), **When** (Every recovery succeeded, Each one
-succeeded or was handed over to you, or Each one ended, however it ended), **How often** (Once, for
-the next usage limit, or Every time) and **Warn me first for** (2 to 30 minutes, 5 by default), then
-turn on the card's switch, as any other setting is turned on. A confirmation repeats the choices, and its
-default button is Cancel; the switch stays off unless you answer **Turn on**. The card applies at once;
-Save does not change it. An action Windows will not do here is left out of Then, with a line
-saying why: Hibernate while it is off in Windows (this product never turns it on), Sleep while Windows
-reports no sleep state a program may start, and all three while this account does not hold Windows'
-shut-down privilege.
+v0.6.12부터 워처는 모든 사용량 한도 복구가 끝나면 이 PC를 절전, 최대 절전 상태로 두거나 시스템을 종료할
+수 있습니다. 밤새 돌려 둔 작업이 끝난 뒤가 그런 경우입니다. 기본으로 꺼져 있고, 대시보드에서만 켭니다. 설정 >
+일반의 마지막 카드 **사용량 한도 복구가 끝나면**입니다. **동작**(절전, 최대 절전, 시스템 종료), **조건**(모든
+복구가 성공했을 때, 각 복구가 성공했거나 사용자에게 넘어갔을 때, 각 복구가 어떻게든 끝났을 때), **반복**(한 번,
+다음 사용량 한도에만, 또는 매번), **먼저 알려 줄 시간**(2~30분, 기본 5분)을 고른 뒤, 다른 설정을 켜듯 카드의 스위치를 켭니다. 확인 창이 고른 것을 다시 보여 주며, 기본 단추는 취소입니다. **켜기**로 답하지 않으면 스위치는 꺼진 채로 있습니다. 카드는 곧바로 적용되고, 저장은 이것을
+바꾸지 않습니다. 이 PC에서 Windows가 하지 않는 동작은 동작 목록에서 빠지고, 그 이유를 한 줄로 알려 줍니다.
+최대 절전은 Windows에서 꺼져 있는 동안(이 제품은 그것을 켜지 않습니다), 절전은 프로그램이 시작할 수 있는 절전
+상태가 없다고 Windows가 알리는 동안, 세 가지 모두는 이 계정에 Windows의 시스템 종료 권한이 없는 동안입니다.
 
-**What counts.** Only recoveries from a usage limit start it and decide it. A recovery from a
-connection error, a timeout or another temporary failure never does, though while one waits or runs it
-holds the power action too. The recoveries that count are the usage limits waiting when it was turned
-on and every one detected after, the next limit a recovered task runs into included. **Once** is spent
-on them, and turns itself off if no usage limit comes within a day; **Every time** starts again after
-each such batch.
+**무엇을 세는지.** 사용량 한도에서 온 복구만 이것을 시작하고 결정합니다. 연결 오류, 시간 초과 같은 일시적인
+실패에서 온 복구는 그러지 않지만, 그런 복구가 기다리거나 도는 동안에는 전원 동작도 붙잡아 둡니다. 세는 복구는
+켤 때 기다리던 사용량 한도와 그 뒤에 감지된 모든 사용량 한도이며, 복구된 작업이 다음에 부딪친 한도도
+들어갑니다. **한 번**은 이 묶음에 쓰이고, 하루 안에 사용량 한도가 오지 않으면 스스로 꺼집니다. **매번**은 묶음이
+끝날 때마다 다시 시작합니다.
 
-**When it acts.** At each look, in this order: a stop pressed on its notice ends the batch, and nothing
-happens; a pause, Observe only or an administrator's `DisablePowerAction` holds it; every recovery of
-the batch has ended, and none still waits, runs or is followed for a continuation that may still
-arrive (up to a day); they ended as **When** says, or the batch ends without the action (a Once says so
-in a notification); Codex has finished recording every conversation written in the last hour, no turn
-is running in Codex and no input is queued there; for Shut down, nobody else is signed in to this PC;
-and nobody has used this PC for 2 minutes. The card's second line says what it waits for. Then a
-notification says when it will happen, with **Don't sleep** (or Don't hibernate, Don't shut down) and
-**Open Dashboard**, and the card shows the same time. Any input, a pause, a gap between the watcher's
-looks or anything above stopping being true ends the countdown, and a new one starts once all of it
-holds again. A batch whose recoveries ended more than an hour before the watcher saw them - after a
-restart, say - ends without the action. When the time is up, the watcher first records the batch as
-done, then says so in a last notification and asks Windows once. Windows may refuse - a shut down asks
-every program, and any of them may decline - and then a notification says so, nothing is tried again,
-and the card says Windows refused.
+**언제 동작하는지.** 확인할 때마다 이 순서로 봅니다. 알림에서 누른 멈춤은 그 묶음을 끝내며, 아무 일도 일어나지
+않습니다. 일시 정지, 지켜보기만, 관리자의 `DisablePowerAction`은 이것을 붙잡아 둡니다. 묶음의 모든 복구가
+끝났고, 아직 기다리거나 돌거나, 이어서 하기 메시지가 아직 도착할 수 있어 지켜보는(최대 하루) 복구가 없어야
+합니다. 복구가 **조건**에서 고른 대로 끝나야 하며, 그렇지 않으면 동작 없이 묶음이 끝납니다(한 번이면 알림으로
+알려 줍니다). Codex가 지난 한 시간 안에 쓰인 모든 대화를 다 기록했고, Codex에서 도는 턴이 없고, 대기 중인 입력이
+없어야 합니다. 시스템 종료라면 이 PC에 다른 사람이 로그인해 있지 않아야 합니다. 그리고 2분 동안 아무도 이 PC를
+쓰지 않아야 합니다. 카드의 두 번째 줄이 무엇을 기다리는지 알려 줍니다. 그러면 알림이 언제 일어날지 알려 주며,
+**절전 안 함**(또는 최대 절전 안 함, 종료 안 함)과 **대시보드 열기** 단추가 있고, 카드도 같은 시각을
+보여 줍니다. 어떤 입력이든, 일시 정지, 워처의 확인 사이의 공백, 위의 어느 조건이든 더는 맞지 않게 되면
+카운트다운이 끝나고, 모두 다시 맞으면 새 카운트다운이 시작됩니다. 워처가 보기 한 시간도 더 전에 복구가 끝난
+묶음은, 예를 들어 다시 시작한 뒤라면, 동작 없이 끝납니다. 시간이 다 되면 워처는 먼저 묶음을 끝난 것으로
+기록하고, 마지막 알림으로 알린 뒤 Windows에 한 번 요청합니다. Windows는 거절할 수 있습니다. 시스템 종료는 모든
+프로그램에 묻고, 어느 프로그램이든 거절할 수 있습니다. 그러면 알림이 그렇게 알려 주고, 다시 시도하지 않으며,
+카드는 Windows가 거절했다고 보여 줍니다.
 
-**Turning it off.** The card's switch, which asks nothing; **Don't sleep after recoveries** (or hibernate, shut down)
-in the notification-area icon's menu while it is on; the notice's button, for that batch; or, from
-Codex, the tool `turn_off_power_action`. None of them can turn it on. Pausing recovery is not one of
-them: it holds the power action and ends a countdown, and once you resume it acts as before. Its notices are
-shown whatever the notification switches say, since they are how you stop it, though Windows' Do not
-disturb may still hide them.
+**끄는 방법.** 아무것도 묻지 않는 카드의 스위치, 켜져 있는 동안 알림 영역 아이콘 메뉴의 **복구 후 절전하지 않기**(또는 최대
+절전, 시스템 종료), 그 묶음에 한해 알림의 단추, 또는 Codex에서 도구 `turn_off_power_action`입니다. 이 중 어느
+것도 이것을 켤 수는 없습니다. 복구 일시 정지는 끄는 방법이 아닙니다. 전원 동작을 붙잡아 두고 카운트다운을
+끝내지만, 복구를 다시 켜면 전처럼 동작합니다. 이것의 알림은 멈추는 방법이기 때문에 알림 스위치와 상관없이 보이지만, Windows의
+방해 금지가 여전히 숨길 수 있습니다.
 
-**What it does not check.** Only Codex in this Codex home is checked: other programs, downloads,
-playback and unsaved work are not, so save your work before choosing Shut down. It sends nothing to
-Codex, changes no Windows setting, starts no program and needs no administrator. Sleep and hibernate
-leave Windows' wake timers as they are, and a shut down forces no program closed. What it keeps is one
-file, `config\power-action.json`: ids, times and closed words, never a title or a path.
+**확인하지 않는 것.** 이 Codex 홈의 Codex만 확인합니다. 다른 프로그램, 다운로드, 재생, 저장하지 않은 작업은
+확인하지 않으니, 시스템 종료를 고르기 전에 작업을 저장해 두세요. Codex에 아무것도 보내지 않고, Windows 설정을
+바꾸지 않으며, 프로그램을 시작하지 않고, 관리자 권한이 필요 없습니다. 절전과 최대 절전은 Windows의 깨우기
+타이머를 그대로 두고, 시스템 종료는 어떤 프로그램도 강제로 닫지 않습니다. 이것이 남기는 것은 파일 하나,
+`config\power-action.json`이며, id, 시각, 정해진 낱말만 담고 제목이나 경로는 담지 않습니다.
 
-**After tasks you pick, in the advanced edition.** The advanced edition can arm this same power action for
-conversations whose turn is running now, on the Advanced features page, once it is turned on there: it acts when
-every task you picked has ended - completed, or also failed or interrupted if you chose so, after any usage-limit
-recovery of it - and every other condition above holds. The card here then says the PC acts when the tasks you
-picked finish, its notice says it is for them, and everything under **Turning it off** turns it off. See
-[Sleep or shut down after tasks you pick](EDITIONS.md#sleep-or-shut-down-after-tasks-you-pick).
+**고급판에서는 고른 작업이 끝난 뒤에도.** 고급판은 이 같은 전원 동작을, 고급 기능 페이지에서 그 기능을 켠 뒤, 지금 턴이
+진행 중인 대화에 대해 켤 수 있습니다. 고른 작업이 모두 끝나고 - 완료, 또는 고른 경우 실패나 중단까지, 그 작업의 사용량
+한도 복구 뒤에 - 위의 다른 조건이 모두 맞을 때 동작합니다. 그때 이 카드는 고른 작업이 끝나면 PC가 동작한다고 말하고,
+알림은 그 작업을 위한 것이라고 말하며, **끄는 방법**에 적힌 모든 방법으로 끌 수 있습니다.
+[고른 작업이 끝나면 절전하거나 끄기](EDITIONS.md#고른-작업이-끝나면-절전하거나-끄기)를 보세요.
 
-### The watcher's memory, how it stopped, and a status file
+### 워처의 메모리, 멈춘 방식, 상태 파일
 
-From v0.6.11 the watcher asks Windows, after every check, how much memory its own process has
-committed, and keeps the most it has used; Diagnostics shows it as **Peak memory**. That is all that
-happens at the defaults. **When the watcher uses too much memory**, under General > Windows, is off by
-default. **Warn me** says so once, with one button that opens Diagnostics, and the watcher goes on.
-**Warn me, then stop the watcher** also stops it - after the check it is in has ended, never during
-one, so never while a continuation is being sent - the same way a Stop does, and Windows' own
-notification says so, with one button that opens the Overview. Nothing waiting is lost, and nothing
-starts the watcher again on its own: sign-in's launcher does not, and there is no other process that
-would. Start it again from the Dashboard, the panel or the Start Menu when you are ready. The limit is
-**Too much memory is more than**, 256 to 2048 MB - or, with Custom..., any from 128 to 16384 - 1024 by
-default.
+v0.6.11부터 워처는 확인할 때마다 자기 프로세스가 확보한 메모리가 얼마인지 Windows에 묻고, 가장 많이 쓴
+양을 기억합니다. 진단은 이를 **최대 메모리**로 보여 줍니다. 기본 설정에서 일어나는 일은 이것뿐입니다. 일반 >
+Windows의 **워처가 메모리를 너무 많이 쓸 때**는 기본으로 꺼져 있습니다. **알려 주기**는 한 번 알리고(단추는
+진단을 여는 하나뿐) 워처는 계속 실행합니다. **알려 준 뒤 워처 멈추기**는 워처도 멈춥니다. 진행 중인 확인이 끝난
+뒤에만, 멈춤 요청과 같은 방식으로 멈추므로 이어서 하기 메시지를 보내는 도중에는 멈추지 않습니다. Windows 자체
+알림이 그렇다고 알리며, 단추는 개요를 여는 하나뿐입니다. 기다리던 것은 잃지 않으며, 워처를 저절로 다시
+시작하는 것은 없습니다. 로그인 런처도 다시 시작하지 않고, 그렇게 할 다른 프로세스도 없습니다. 준비가 되면
+대시보드, 패널, 시작 메뉴에서 다시 시작하세요. 기준은 **너무 많은 메모리의 기준**으로, 256~2048MB(직접 입력...으로는
+128~16384MB)이며 기본은 1024MB입니다.
 
-A watcher that stops on purpose - a Stop, an upgrade, the memory guard - says so as it goes. One that
-is gone without having said so, in this same Windows sign-in, is shown as **stopped unexpectedly at**
-the time it was last seen, in Diagnostics and in the panel in Codex; one the memory guard stopped is
-shown as **stopped by the memory guard at** its time. The Overview's Right now says the same without
-the time, which its Last check, just under it, gives. A watcher that ended with an
-earlier sign-in, or before Windows last started, is only **not running**, as before: Windows ends it
-then, which is no surprise.
+일부러 멈추는 워처(멈춤 요청, 업그레이드, 메모리 보호)는 멈추면서 그렇다고 남깁니다. 같은 Windows 로그인에서
+그런 말 없이 사라진 워처는 진단과 Codex 안의 패널에 마지막으로 확인된 시각과 함께 **예기치 않게 멈춤**으로
+나오고, 메모리 보호가 멈춘 워처는 그 시각과 함께 **메모리 보호로 멈춤**으로 나옵니다. 개요의 지금 카드는 같은
+말을 시각 없이 하며, 시각은 바로 아래 마지막 확인이 알려 줍니다. 이전 로그인에서, 또는
+Windows가 마지막으로 시작되기 전에 끝난 워처는 전처럼 **실행 중 아님**으로만 나옵니다. 그때는 Windows가 끝낸
+것이니 뜻밖의 일이 아닙니다.
 
-**Write a status file for other tools**, under General > Windows, off by default, has the watcher write
-`status.json` in its settings folder (`config\`) after every check and once more as it stops: whether
-it runs, whether recovery is on, paused or observing only, the compatibility word for the Codex
-engine, how many recoveries are pending at each state and when the next is looked at, and Codex's
-usage as last read - each window's share used, its length and its reset, the reading the Overview's line is made from. It holds no conversation or record id, no
-name or title and no path, is written whole or not at all, and nothing in this product reads it: it
-is there for a status bar or a script of your own, which can read it without a port, a server or a
-question to this product. A file that says `running` and has not changed for minutes belongs to a
-watcher that is gone. Turned off, the file is removed.
+일반 > Windows의 **다른 도구용 상태 파일 쓰기**는 기본으로 꺼져 있습니다. 켜면 워처가 확인할 때마다, 그리고
+멈출 때 한 번 더 설정 폴더(`config\`)에 `status.json`을 씁니다. 워처가 실행 중인지, 복구가 켜져 있는지·일시
+정지했는지·지켜보기만 하는지, Codex 엔진의 호환성 단어, 상태마다 대기 중인 복구 수와 다음 확인 시각, 마지막으로 읽은
+Codex 사용량(창마다 쓴 양, 길이, 재설정 시각이며, 개요의 줄이 만들어지는 바탕의 읽기)이 들어 있습니다. 대화나 기록의 ID, 이름이나 제목, 경로는 들어 있지
+않고, 통째로 쓰거나 아예 쓰지 않으며, 이 제품은 이 파일을 읽지 않습니다. 직접 만든 상태 표시줄이나 스크립트가
+포트나 서버 없이, 이 제품에 묻지 않고 읽으라고 있는 파일입니다. `running`이라고 적힌 채 몇 분째 바뀌지 않는
+파일은 사라진 워처의 것입니다. 끄면 파일을 지웁니다.
 
-### Diagnostics: the log, the state folder, and Show me what happens
+### 진단: 로그, 상태 폴더, 어떻게 되는지 보기
 
-From v0.6.11 the Diagnostics page has three more things, each asked only when you look, and none of
-which changes anything.
+v0.6.11부터 진단 페이지에 세 가지가 더 있습니다. 모두 볼 때만 묻고, 어느 것도 아무것도 바꾸지 않습니다.
 
-**Search the log...** opens this product's own log - the one Open logs folder shows - with a search box:
-the lines that hold what you type, or every line, newest last, looked at again every five seconds while
-it is open. The log is written from a fixed table of messages, so it holds reason codes, conversation
-ids and times and never a prompt, a reply or an error's text; `errors.log`, which keeps exception
-messages as they were raised, is not read here.
+**로그 검색...**은 이 제품의 로그(로그 폴더 열기가 보여 주는 것)를 검색 상자와 함께 엽니다. 입력한 말이 든
+줄, 또는 모든 줄을 최신 줄이 맨 아래에 오게 보여 주며, 열려 있는 동안 5초마다 다시 봅니다. 로그는 정해진 문장
+표에서만 쓰므로 사유 코드, 대화 ID, 시각만 있고 프롬프트, 답변, 오류 문구는 없습니다. 예외 메시지를 그대로
+남기는 `errors.log`는 여기서 읽지 않습니다.
 
-**State folder**, under Health, says who Windows lets open the folder that holds the settings, the
-pending tasks and the logs: **only your account can open it** - with Windows itself and the
-computer's administrators, as every user folder has - or **other accounts on this PC can open it**,
-with a sentence saying what that means, or **not checked** when Windows could not be asked. It reads
-the folder's access list and changes nothing. Where the installer puts it, `.codex-auto-resume` in your
-user folder, it is your account's alone, and the sentence says to install it there. A folder elsewhere
-may not be, even one inside your user folder: where Codex's own Windows sandbox is set up, for one, its
-sandbox accounts can open folders under `AppData`, and they are other accounts on this PC.
+상태 아래의 **상태 폴더**는 설정, 대기 중인 작업, 로그가 있는 폴더를 Windows가 누구에게 열어 주는지 말합니다.
+**내 계정만 열 수 있음**(모든 사용자 폴더가 그렇듯 Windows 자체와 이 PC의 관리자와 함께), **이 PC의 다른 계정도
+열 수 있음**(무슨 뜻인지 한 문장과 함께), Windows에 물을 수 없었을 때는 **확인하지 않음**입니다. 폴더의 접근
+목록을 읽기만 하고 아무것도 바꾸지 않습니다. 설치 프로그램이 두는 곳, 곧 사용자 폴더의 `.codex-auto-resume`에
+있으면 내 계정만의 것이고, 그 문장도 거기에 설치하라고 말합니다. 다른 곳의 폴더는 사용자 폴더 안이라도 그렇지
+않을 수 있습니다. 한 예로 Codex의 Windows 샌드박스가 설정된 PC에서는 그 샌드박스 계정이 `AppData` 아래 폴더를 열
+수 있고, 이 계정들도 이 PC의 다른 계정입니다.
 
-**Show me what happens** plays a recovery with made-up words, and sends nothing. A made-up task - an
-example conversation whose ids are all zeros - waits on Pending for a minute, counting down, then shows
-in History as recovered and goes a minute later; while the watcher runs, its icon also shows the card
-an interruption gets, titled Demo, whose buttons do nothing. None of it is read from or written to the
-recovery state, no action is offered on the made-up rows, and the card is never a Windows notification,
-so nothing of it is left in Windows' notification center. The watcher's icon hears the request through
-a Windows event of its own, which can ask for that card and nothing else.
+**어떻게 되는지 보기**는 만들어 낸 문장으로 복구 하나를 보여 주며, 아무것도 보내지 않습니다. 만들어 낸 작업
+하나(ID가 모두 0인 예시 대화)가 대기 중에서 1분 동안 카운트다운하며 기다린 뒤 기록에 복구됨으로 나타나고, 1분
+뒤 사라집니다. 워처가 실행 중이면 그 아이콘도 중단 때 뜨는 카드를 데모라는 제목으로 보여 주며, 그 단추는
+아무 일도 하지 않습니다. 이 모든 것은 복구 상태에서 읽거나 거기에 쓰지 않고, 만들어 낸 행에는 아무 동작도
+없으며, 카드는 Windows 알림이 아니어서 Windows 알림 센터에 아무것도 남지 않습니다. 워처의 아이콘은 이 요청을
+자기만의 Windows 이벤트로 듣는데, 그 이벤트로는 이 카드 말고 아무것도 요청할 수 없습니다.
 
-**Install another version...**, after it, installs a release or pre-release of either edition in place
-of the one you have; [Installing another version](#installing-another-version) says what it asks and
-what it changes.
+그 뒤의 **다른 버전 설치...**는 두 판의 릴리스나 사전 릴리스를 지금 버전 대신 설치합니다. 무엇을 묻고 무엇을
+바꾸는지는 [다른 버전 설치](#다른-버전-설치)에 있습니다.
 
-**Check why a failure was not taken up...**, last, asks the watcher's own rules why a failed turn was
-not continued, and shows the answer with a Copy button - the most likely reason first, in plain words.
-Then how each conversation of the last 72 hours has its latest turn recorded and whether it would be
-taken up, or why not (another kind of conversation, before the look-back window, a newer turn, a kind
-it does not recover); for one it would take up, anything else that holds it (automatic recovery or the
-conversation switched off, that kind switched off in Settings, a record it already has, the watcher not
-running); conversations whose turns Codex records under another id, which the watcher follows; each Codex
-home with when its databases were last written; how many cloud tasks the app knows - they run on
-OpenAI's servers and cannot be recovered yet; the last usage reading, as the share of each window used, as Codex reported it; how notices reach you; the Codex
-version and its compatibility; and the watcher's last reasons from its log, which says once per turn why
-a failed turn was not taken up. It only reads: nothing of any conversation's words, and conversations
-appear as aliases valid only in that answer. Export diagnostics... includes the same check.
+맨 끝의 **실패가 이어지지 않은 이유 확인...**은 실패한 턴이 왜 이어지지 않았는지 워처 자신의 규칙에 물어, 그 답을
+복사 단추와 함께 보여 줍니다. 가장 가능성 높은 이유가 쉬운 말로 맨 위에 옵니다. 이어서 최근 72시간의 대화마다
+마지막 턴이 어떻게 기록되었는지와 이어 가는 대상인지, 아니라면 왜인지(다른 종류의 대화, 되돌아보는 시간 범위
+이전, 더 새로운 턴, 복구하지 않는 종류)를 보여 줍니다. 이어 가는 대상인 대화에는 그 밖에 막는 것(자동 복구나 그
+대화의 복구가 꺼짐, 설정에서 그 종류가 꺼짐, 이미 있는 기록, 실행 중이 아닌 워처)을 덧붙입니다. 그리고 Codex가
+턴을 다른 ID로 기록하는 대화(워처가 그쪽을 따라 읽습니다), Codex 홈마다 데이터베이스를 마지막으로 쓴 때, 앱이
+아는 클라우드 작업의 수(OpenAI 서버에서 실행되어 아직 이어 갈 수 없습니다), Codex가 알려 준 대로 창마다 쓴 양으로 말하는 마지막 사용량 확인, 알림이 어떻게
+전해지는지, Codex 버전과 호환성, 그리고 워처가 로그에 남긴 최근 이유를 보여 줍니다. 로그는 실패한 턴을 이어 가지
+않은 이유를 턴마다 한 번 씁니다. 읽기만 하며, 대화의 내용은 하나도 읽지 않고, 대화는 그 답 안에서만 통하는
+별칭으로 나옵니다. 진단 정보 내보내기...에도 같은 확인이 들어갑니다.
 
-### Settings an administrator manages
+### 관리자가 정하는 설정
 
-From v0.6.11 an administrator can set seven values under `Software\Policies\CodexAutoResume` - in
-`HKEY_LOCAL_MACHINE` for everyone who uses the PC, or in `HKEY_CURRENT_USER` for one person. This
-product reads them and never writes them, and each can only hold recovery back. A PC nobody manages
-has none, and then nothing is different.
+v0.6.11부터 관리자는 `Software\Policies\CodexAutoResume` 아래에 일곱 가지 값을 둘 수 있습니다. PC를
+쓰는 모든 사람에게는 `HKEY_LOCAL_MACHINE`에, 한 사람에게는 `HKEY_CURRENT_USER`에 둡니다. 이 제품은 그 값을
+읽기만 하고 쓰지 않으며, 각 값은 복구를 붙잡아 둘 수만 있습니다. 아무도 관리하지 않는 PC에는 이런 값이
+없고, 그때는 달라지는 것이 없습니다.
 
-| Value | Type | What it does |
+| 값 | 형식 | 하는 일 |
 | --- | --- | --- |
-| `DisableAutoResume` | DWORD, not 0 | Recovery is paused, and Resume is refused while the value is set. |
-| `ForceObserveOnly` | DWORD, not 0 | Observe only is on: every check runs, and nothing is sent. |
-| `DisableUpdateCheck` | DWORD, not 0 | The Dashboard's **Check for updates** and **Install another version...** are greyed and ask nothing. |
-| `DisableStatusFile` | DWORD, not 0 | Keeps **Write a status file for other tools** off, and the watcher removes the file it wrote. |
-| `MaxRecoveryAttempts` | DWORD, 1 to 20 | The most attempts per interruption: a ceiling on that setting. |
-| `DisablePowerAction` | DWORD, not 0 | The power action after usage-limit recoveries is off and cannot be turned on; one turned on before stays, and does nothing (from v0.6.12). |
-| `QuietHours` | String | Quiet hours that hold whatever else is set, as `22:00-07:00`, or with the days they start on: `22:00-07:00 weekdays` (or `weekends`, `every_day`). Times are on the hour or the half hour. |
+| `DisableAutoResume` | DWORD, 0이 아님 | 복구가 일시 정지되고, 값이 있는 동안 자동 복구 다시 켜기는 거절됩니다. |
+| `ForceObserveOnly` | DWORD, 0이 아님 | 지켜보기만이 켜집니다. 모든 확인은 하고 아무것도 보내지 않습니다. |
+| `DisableUpdateCheck` | DWORD, 0이 아님 | 대시보드의 **업데이트 확인**과 **다른 버전 설치...**가 흐리게 표시되고 아무것도 묻지 않습니다. |
+| `DisableStatusFile` | DWORD, 0이 아님 | **다른 도구용 상태 파일 쓰기**를 끈 채로 두며, 워처는 썼던 파일을 지웁니다. |
+| `MaxRecoveryAttempts` | DWORD, 1~20 | 중단당 시도 횟수의 최댓값으로, 그 설정의 상한입니다. |
+| `DisablePowerAction` | DWORD, 0이 아님 | 사용량 한도 복구 뒤의 전원 동작이 꺼지고 켤 수 없습니다. 그 전에 켜 둔 것은 남지만 아무것도 하지 않습니다(v0.6.12부터). |
+| `QuietHours` | 문자열 | 다른 무엇을 정했든 적용되는 조용한 시간입니다. `22:00-07:00`처럼, 또는 시작하는 요일을 붙여 `22:00-07:00 weekdays`(또는 `weekends`, `every_day`)처럼 씁니다. 시각은 정각이나 30분이어야 합니다. |
 
-Both places are read, and every restriction either one makes holds: a switch set in either is set, the
-lower ceiling is the ceiling, and quiet hours set in either place hold, beside any quiet hours of your
-own. A value of the wrong type, out of its range or not in its form is ignored, as if it were not there.
-A value that is there and cannot be read - access is denied, say, to it or to the whole key - is never
-taken for one that is not there: it holds the most it could. A switch is set, the ceiling is 1, and quiet
-hours whose times cannot be read send nothing at any hour, as `ForceObserveOnly` does.
-The watcher reads them at every check, the Dashboard and the panel whenever they read the settings.
-While any of these values but `DisablePowerAction` is there, in either place, **Install another version...** offers no
-version before v0.6.11-beta, the first that reads them: an older one would stop keeping them.
+두 곳을 모두 읽고, 어느 한쪽이 거는 제한은 모두 적용됩니다. 어느 한쪽에라도 켜진 스위치는 켜진 것이고, 더
+낮은 상한이 상한이며, 어느 쪽에 둔 조용한 시간이든 사용자가 직접 정한 조용한 시간과 함께 적용됩니다. 형식이
+틀렸거나, 범위를 벗어났거나, 모양이 맞지 않는 값은 없는 것처럼 무시합니다. 값은 있는데 읽을 수 없으면 - 그
+값이나 키 전체에 접근이 거부된 경우처럼 - 없는 값으로 여기지 않고, 그 값이 걸 수 있었던 가장 큰 제한을 겁니다.
+스위치는 켜진 것으로, 상한은 1로 보고, 시각을 읽을 수 없는 조용한 시간은 `ForceObserveOnly`처럼 어느 시각에도
+아무것도 보내지 않게 합니다. 워처는 확인할 때마다, 대시보드와 패널은 설정을 읽을 때마다 이 값을 읽습니다.
+`DisablePowerAction`을 뺀 위의 값 가운데 하나라도 어느 한쪽에 있는 동안 **다른 버전 설치...**는 이 값을 처음 읽는 v0.6.11-beta보다
+이전 버전을 제공하지 않습니다. 그보다 오래된 버전은 이 값을 지키지 않게 되기 때문입니다.
 
-What a value decides is drawn greyed, with **Set by your administrator** under it, in the Dashboard's
-Settings and in the panel in Codex. **Attempts per interruption** under `MaxRecoveryAttempts` is the
-exception: it stays yours to change up to the ceiling, which it will not go past, with **Your administrator
-allows at most** and the ceiling under it. The Overview says **managed by your administrator** beside
-Automatic recovery - or **paused by your administrator** - and Diagnostics names the values in force. A change to a setting a value decides is refused, except a number of attempts within the
-ceiling. Your own choices stay in the settings file: nothing a value holds is written there, and they
-apply again once the value is removed. A pause is the one exception: removing `DisableAutoResume` does
-not resume recovery on its own - resuming is yours to do, as after an upgrade.
+값이 정하는 설정은 대시보드의 설정과 Codex 안의 패널에서 흐리게 표시되고, 그 아래에 **관리자가 정한
+설정입니다.**라고 적힙니다. `MaxRecoveryAttempts`가 정하는 **중단당 시도 횟수**만은 예외라서, 상한까지는
+사용자가 바꿀 수 있고 상한을 넘지는 않으며, 그 아래에 **관리자가 허용하는 최대값은**과 그 상한이 적힙니다. 개요는 자동 복구 옆에 **일부 설정은 관리자가 관리**라고 하거나 **관리자가
+일시 정지함**이라고 하고, 진단은 적용 중인 값의 이름을 보여 줍니다. 값이 정하는 설정을 바꾸려 하면 거절되지만,
+상한 안에서 시도 횟수를 정하는 것은 예외입니다. 사용자가 직접 고른 설정은 설정 파일에 그대로 남습니다. 값이 붙잡아 두는
+것은 그 파일에 쓰지 않으며, 값이 없어지면 사용자 설정이 다시 적용됩니다. 일시 정지만은 예외라서,
+`DisableAutoResume`을 없애도 복구가 저절로 다시 시작되지 않습니다. 업그레이드 뒤와 마찬가지로 다시 시작은
+사용자가 합니다.
 
-These values are a statement this product obeys, not a lock. It is installed for one person, in their
-own folder, and someone who can change its program files can change what it does; a copy run from a
-source checkout reads no values at all. `DisableUpdateCheck` turns off the Dashboard's check and its
-list of versions, not a `bootstrap.ps1` you run yourself.
+이 값들은 이 제품이 따르는 약속이지 잠금 장치가 아닙니다. 제품은 한 사람을 위해 그 사람의 폴더에 설치되므로,
+프로그램 파일을 바꿀 수 있는 사람은 제품이 하는 일도 바꿀 수 있습니다. 소스 체크아웃에서 실행한 사본은 이
+값을 전혀 읽지 않습니다. `DisableUpdateCheck`는 대시보드의 확인과 버전 목록을 끌 뿐, 사용자가 직접 실행하는
+`bootstrap.ps1`까지 막지는 않습니다.
 
-### Several Codex homes
+### 여러 Codex 홈
 
-From v0.6.16 (first published as v0.6.15-beta) one watcher can recover in up to three more Codex homes besides the one it finds
-first (`CODEX_HOME`, or `%USERPROFILE%\.codex`). *Settings > Advanced > Codex homes* lists them: add a
-folder - a Codex home with its `state_<N>.sqlite` in it - and give it a short alias. A home is refused
-when it is a network (UNC) path, a link, a folder with no state database, or the same folder as one
-already listed under another name. Each home is recovered through its own reader, its own Codex process
-with `CODEX_HOME` set to it, its own lock and its own engine, and a record goes only to the home it is of;
-Pending, History, the Codex panel and the cards show the alias beside a record of an extra home.
+v0.6.16부터(처음에는 v0.6.15-beta로 공개되었습니다) 워처 하나가 처음 찾은 홈(`CODEX_HOME` 또는 `%USERPROFILE%\.codex`) 말고도 Codex 홈을 최대 세 개 더
+맡아 복구할 수 있습니다. *설정 > 고급 > Codex 홈*에 목록이 있습니다. 폴더 - 안에 `state_<N>.sqlite`가 있는 Codex 홈 - 를
+더하고 짧은 별칭을 붙이세요. 네트워크(UNC) 경로, 링크, 상태 데이터베이스가 없는 폴더, 이미 다른 이름으로 목록에 있는 같은
+폴더는 거절됩니다. 홈마다 따로 읽기, `CODEX_HOME`을 그 홈으로 둔 Codex 프로세스, 잠금, 엔진으로 복구하며, 기록은 자기 홈으로만
+갑니다. 대기 중, 기록, Codex 패널, 카드는 추가 홈의 기록 옆에 별칭을 보여 줍니다.
 
-- **Locked by path and by folder.** Each home is locked twice - by its path and by the folder itself - so
-  two installations never watch one folder, even under two spellings.
-- **Only the Dashboard changes them.** Codex's `update_settings` refuses the field and no reply to Codex
-  carries the paths; *Restore defaults* keeps them.
-- **Removing one.** The recoveries waiting in a home you remove are cancelled; one already in Codex's
-  queue there is watched until it settles, and only then is the home let go.
-- **The advanced edition acts on the default home only.** Every advanced capability sees the default
-  home's records alone; an extra home is recovered as the standard edition recovers.
-- **Measured up to 0.162.** That the desktop app reaches a second home (measurement MH) passed on
-  `codex-cli 0.158` and again on `codex-cli 0.162`. On a Codex newer than 0.162 the card says it is
-  unmeasured until it is measured again.
-- **A home it finds is suggested, never added.** From v0.6.18 the card says *Codex also uses <folder>.
-  Watch it too?* when this PC's Codex uses a Codex home that is not watched yet. It looks in two places
-  only: the `CODEX_HOME` variable of your Windows account, and the Codex app's own list of where it has
-  run (`%LOCALAPPDATA%\OpenAI\Codex\chrome-native-hosts-v2.json`). A folder is offered only if it could be
-  added - a local Codex home with its state database, not the default home or one already listed, under
-  any spelling. **Add** adds it as *Add a Codex home...* does, with the same limit of three; with three
-  added the card says so instead. **Not now** sets that folder aside for good. The switch *Suggest Codex
-  homes found on this PC*, on by default, turns the looking off.
+- **경로와 폴더로 잠급니다.** 각 홈은 경로와 폴더 자체 두 가지로 잠그므로, 두 설치가 한 폴더를 - 이름을 다르게 써도 - 함께
+  지켜보는 일은 없습니다.
+- **대시보드만 바꿉니다.** Codex의 `update_settings`는 이 항목을 거절하며 Codex로 가는 어떤 응답에도 경로가 실리지 않습니다.
+  *기본값 복원*은 이 항목을 유지합니다.
+- **홈 빼기.** 뺀 홈에서 기다리던 복구는 취소됩니다. 이미 그곳 Codex 대기열에 들어간 것은 끝날 때까지 지켜보며, 그 뒤에야 홈을
+  놓습니다.
+- **고급판은 기본 홈에서만 움직입니다.** 모든 고급 기능은 기본 홈의 기록만 봅니다. 추가 홈은 표준판처럼 복구합니다.
+- **0.162까지 측정했습니다.** 데스크톱 앱이 두 번째 홈에 닿는지(측정 MH)는 `codex-cli 0.158`에서 통과했고 `codex-cli 0.162`에서
+  다시 통과했습니다. 0.162보다 새로운 Codex에서는 다시 측정될 때까지 측정되지 않았다고 카드에 표시합니다.
+- **찾은 홈은 제안만 하고 스스로 더하지 않습니다.** 이 PC의 Codex가 아직 감시하지 않는 Codex 홈을 쓰고 있으면 카드에
+  *Codex가 <폴더>도 사용합니다. 이 홈도 감시할까요?*라고 표시합니다. 보는 곳은 두 군데뿐입니다. Windows 계정의 `CODEX_HOME`
+  변수와, Codex 앱이 실행된 위치를 적어 둔 Codex 앱 자체의 목록(`%LOCALAPPDATA%\OpenAI\Codex\chrome-native-hosts-v2.json`)입니다.
+  더할 수 있는 폴더만 제안합니다. 상태 데이터베이스가 있는 로컬 Codex 홈이어야 하고, 이름을 어떻게 쓰든 기본 홈이나 이미 목록에
+  있는 홈이 아니어야 합니다. **추가**는 *Codex 홈 추가...*와 똑같이, 같은 세 개 제한으로 더합니다. 이미 세 개를 더했으면 그렇다고
+  알려 줍니다. **나중에**를 누르면 그 폴더는 다시 제안하지 않습니다. 기본으로 켜져 있는 *이 PC에서 찾은 Codex 홈 제안* 스위치로
+  찾기를 끌 수 있습니다.
 
-### Languages
+### 언어
 
-The interface speaks English, 한국어, 日本語, 简体中文, 繁體中文, Español, Deutsch, Français,
-Português (Brasil), Русский, Italiano, Türkçe, Polski, Українська, Tiếng Việt, Bahasa Indonesia,
-العربية, עברית, فارسی, Čeština, Magyar and ไทย. **Interface language** defaults to *System*, which follows the first language
-Windows lists - in any region, Portuguese from Portugal included, and Chinese by its script - and
-falls back to English for a language this product does not ship. Arabic, Hebrew and Persian are written right
-to left, and in each every surface is mirrored - the Dashboard and its dialogs, the setup window,
-the popup, the notification card and the panel in Codex - while a version, an id, a time or a path
-keeps its own order. Thai is set in Leelawadee UI, the face Windows sets it in. Each language is named in itself in the two language
-lists, after *System* (or *Same as the interface*); about ten show and the rest scroll, and typing
-a letter goes to the next language that begins with it. A language you choose wins over Windows
-and is kept across restarts, repairs and updates. The
-`CODEX_AUTO_RESUME_LANG` environment variable replaces what Windows reports, so it decides the
-language only while the setting is *System*. A new language shows at once: the Dashboard reopens
-itself in it, the panel redraws in it, and the popup, the menu and notifications use it from the
-next time they appear.
+화면은 English, 한국어, 日本語, 简体中文, 繁體中文, Español, Deutsch, Français, Português (Brasil),
+Русский, Italiano, Türkçe, Polski, Українська, Tiếng Việt, Bahasa Indonesia, العربية, עברית, فارسی, Čeština, Magyar, ไทย로 표시됩니다.
+**화면 언어**의 기본값은 *시스템*이며, Windows가 첫 번째로 꼽는 언어를 따르고(지역은 가리지 않아 포르투갈의
+포르투갈어도 포함되며, 중국어는 문자 체계로 가립니다) 이 제품에 없는 언어면 영어로 표시합니다. 아랍어,
+히브리어, 페르시아어는 오른쪽에서 왼쪽으로 쓰는 언어라서, 이 언어로 보면 모든 화면 - 대시보드와 그 대화 상자, 설치 창,
+팝업, 알림 카드, Codex 안의 패널 - 이 좌우를 뒤집어 그려지고, 버전, ID, 시각, 경로는 제 순서를 지킵니다. 태국어는 Windows가 태국어에 쓰는 글꼴인 Leelawadee UI로 그립니다. 두 언어
+목록은 *시스템*(또는 *화면 언어와 같게*)을 맨 위에 두고 각 언어를 그 언어 자신의 이름으로만 보여 줍니다.
+열 개쯤 보이고 나머지는 스크롤되며, 글자를 치면 그 글자로 시작하는 다음 언어로 갑니다. 직접 고른 언어는
+Windows보다 우선하며 재시작·복구·업데이트 뒤에도 유지됩니다. 환경 변수 `CODEX_AUTO_RESUME_LANG`은 Windows가 알려 주는 언어를 대신하므로,
+설정이 *시스템*일 때만 언어를 정합니다. 새 언어는 곧바로 보입니다. 대시보드는 그 언어로 스스로 다시
+열리고, 패널은 그 언어로 다시 그려지며, 팝업, 메뉴, 알림은 다음에 나타날 때부터 그 언어를 씁니다.
 
-### Text size and screen readers
+### 텍스트 크기와 화면 읽기 프로그램
 
-From v0.6.11 the Dashboard, the notification-area popup, the notification card and the panel in Codex
-draw their text at Windows' text size - Settings > Accessibility > **Text size** ("Make text bigger"),
-which they read and never change. The Dashboard, the popup and the card are drawn that much larger as a
-whole - the words and everything that holds them, as a larger display scale draws them - which is what
-keeps any of it from being cut: each is laid out at every size as it is at every display scaling. None
-is made larger than the screen it opens on holds - the Dashboard at its narrowest and its tallest dialog,
-the popup whole, a card within half the screen each way - and there it is drawn at the largest size that
-fits. In the panel the type grows, with everything that holds a line of it, and every other line wraps.
-The Dashboard takes the size as it opens, the popup and a card each time they appear, and the panel each
-time Codex opens it.
+v0.6.11부터 대시보드, 알림 영역 팝업, 알림 카드, Codex 안의 패널은 Windows의 텍스트 크기로 글자를
+그립니다. 설정 > 접근성 > **텍스트 크기**("텍스트를 더 크게")로, 읽기만 하고 바꾸지 않습니다. 대시보드, 팝업,
+카드는 통째로 그만큼 크게 그립니다. 글자와 그것을 담는 모든 것을, 더 큰 디스플레이 배율이 그리듯이 그리므로
+어느 것도 잘리지 않습니다. 어느 크기에서든 모든 디스플레이 배율에서와 똑같이 배치됩니다. 어느 것도 열리는
+화면이 담을 수 있는 것보다 크게 그리지 않습니다. 대시보드는 가장 좁을 때와 가장 높은 대화 상자를, 팝업은
+통째로, 카드는 가로세로 화면의 절반 안에서 담겨야 하며, 그렇지 않으면 담기는 가장 큰 크기로 그립니다. 패널은
+글자와 한 줄을 담는 것이 함께 커지고, 나머지 줄은 줄바꿈됩니다. 대시보드는 열릴 때, 팝업과 카드는 나타날 때마다,
+패널은 Codex가 열 때마다 크기를 가져옵니다.
 
-Every control a person can act on in the Dashboard has a name a screen reader says, in every language.
-The popup draws itself, so Windows alone could tell a screen reader nothing of what is in it; from v0.6.11
-it tells Narrator and other screen readers its counts, each task's row and its switch, the notes under
-them and its two buttons - each by name, role and state, where it is, and where the keyboard is as it
-moves. Pressing a switch or a button from a screen reader is exactly a click on it, on what was drawn.
-Every focus ring stands at least 3:1 off what it is drawn on, in every design and theme.
+대시보드에서 사람이 다룰 수 있는 모든 컨트롤에는 화면 읽기 프로그램이 읽는 이름이 모든 언어로 있습니다.
+팝업은 스스로 그리기 때문에 Windows만으로는 그 안에 무엇이 있는지 화면 읽기 프로그램에 알려 줄 수 없었습니다.
+v0.6.11부터는 내레이터와 다른 화면 읽기 프로그램에 개수, 작업마다 그 행과 스위치, 그 아래 안내,
+두 버튼을 알려 줍니다. 각각의 이름, 역할, 상태, 위치와, 키보드가 움직일 때 키보드가 있는 곳까지 알려 줍니다.
+화면 읽기 프로그램에서 스위치나 버튼을 누르는 것은 그려진 것을 클릭하는 것과 똑같습니다. 모든 포커스 링은
+모든 디자인과 테마에서 그려진 바탕과 3:1 이상 대비됩니다.
 
-### The continuation message
+### 이어서 하기 메시지
 
-When the watcher resumes a task it sends Codex one short message, followed by one line it uses to
-recognise the exact turn it started. **Continuation language** decides the language of that message
-(by default, the interface language) and **Message style** its words:
+워처는 작업을 이어 갈 때 Codex에 짧은 메시지 하나와, 자기가 시작한 턴을 정확히 알아보기 위한 한
+줄을 보냅니다. **이어서 하기 언어**는 그 메시지의 언어를(기본값은 화면 언어), **메시지 스타일**은
+문장을 정합니다.
 
-| Style | What it says |
+| 스타일 | 말하는 내용 |
 | --- | --- |
-| Minimal | Only asks Codex to retry |
-| Standard (default) | Says why the task stopped, then asks Codex to retry |
-| Detailed | Also asks Codex to check the work so far and not to repeat what is already done |
-| Custom | Your own words |
+| 간단히 | 다시 시도해 달라고만 합니다 |
+| 기본(기본값) | 작업이 멈춘 이유를 말한 뒤 다시 시도해 달라고 합니다 |
+| 자세히 | 지금까지의 작업을 확인하고 이미 끝난 일은 반복하지 말라고도 요청합니다 |
+| 직접 입력 | 직접 쓴 문장 |
 
-A **Custom** message is sent exactly as you typed it and is never translated or reworded. You can
-write one message for every interruption, or one for each kind; an empty one falls back to the
-message for every interruption, then to Standard. It may use `{reason}`, `{category}`,
-`{attempt}`, `{max_attempts}` and `{reset_time}` and nothing else — a placeholder that would put
-your prompt, the reply, a title, a path, your account or a token into the message is refused by
-name — and it is at most 2000 characters. **Preview** shows the exact text that would be sent for
-each kind of interruption, built by the same code the watcher sends with.
+**직접 입력** 메시지는 쓴 그대로 보내며, 번역하거나 고쳐 쓰지 않습니다. 모든 중단에 쓸 메시지
+하나를 쓰거나 중단 종류마다 따로 쓸 수 있고, 비어 있으면 모든 중단에 쓰는 메시지로, 그다음 기본
+메시지로 대신합니다. `{reason}`, `{category}`, `{attempt}`, `{max_attempts}`, `{reset_time}`만 쓸 수
+있으며, 프롬프트·답변·제목·경로·계정·토큰을 메시지에 넣게 되는 자리표시자는 이름을 밝혀 거절하고,
+최대 2000자입니다. **미리보기**는 워처가 보낼 때 쓰는 바로 그 코드로 만든, 중단 종류별로 실제
+보내질 문장을 보여 줍니다.
 
-v0.6.11-beta had a fifth style, Careful, which asked what Detailed already asks; it is folded into
-Detailed. If you chose it, Detailed is chosen now, and its message is what is sent.
+v0.6.11-beta에는 다섯 번째 스타일인 신중하게가 있었지만, 자세히가 이미 요청하는 것을 요청했기
+때문에 자세히로 합쳤습니다. 신중하게를 골라 두었다면 이제 자세히가 골라져 있고, 자세히의 메시지를
+보냅니다.
 
-From v0.6.11 one conversation can have a message of its own: **Message for this conversation...** on
-its task's row in the Dashboard's Pending page. It is sent instead of the continuation message every
-time that conversation is continued, whatever the style - for that conversation alone, and only for
-an interruption that is recovered. It is a Custom message in every other way: the same placeholders,
-the same 2000 characters, sent exactly as typed, and the dialog's own Preview shows what it will say.
-One that fills in to nothing is not used, and that conversation gets its style's message. At most 50
-conversations can have one; **Remove message**, or Restore defaults, takes it away. The settings file
-keeps it beside the conversation's id, and the diagnostics bundle records only that one is set.
+v0.6.11부터는 대화 하나에 그 대화만의 메시지를 둘 수 있습니다. 대시보드 대기 중 페이지의 그 작업 행에서
+**이 대화에 쓸 메시지...**를 고르면 됩니다. 그 대화를 이어 갈 때마다 메시지 스타일과 상관없이 이어서 하기
+메시지 대신 보내며, 그 대화에만, 복구하는 중단에만 씁니다. 그 밖에는 모두 직접 입력 메시지와 같습니다. 같은
+자리표시자와 같은 2000자를 쓰고, 쓴 그대로 보내며, 대화 상자의 미리보기가 무엇을 보낼지 보여 줍니다. 채우고 나면
+아무것도 남지 않는 메시지는 쓰지 않고, 그 대화에는 스타일의 메시지를 보냅니다. 최대 50개 대화까지 둘 수 있으며,
+**메시지 삭제**나 기본값 복원으로 지웁니다. 설정 파일은 이를 그 대화의 ID 옆에 두고, 진단 번들에는 있다는 것만
+남습니다.
 
-#### Words for this time
+#### 이번에만 덧붙일 말
 
-From v0.6.16-beta.3 one waiting task can carry words of yours for its next continuation alone: **Add
-words for this time...** on its row in the Dashboard's Pending page. When that task's limit lifts and
-it is continued, the words are sent once, after the continuation message it would send anyway, with one
-blank line between. They start, speed up and skip nothing: the task is continued exactly when it would
-be without them, and every check still applies. Once the continuation that carries them is handed to
-Codex they are deleted, whatever then becomes of it - only when Codex's queue process never started are
-they kept for the next try - and they are deleted too when the task ends without a send: recovered
-another way, cancelled, expired or superseded. They go to that one task alone, never to another task of
-the same conversation, and never twice. They are a Custom message in every other way: the same
-placeholders, the same 2000 characters, sent exactly as typed, and the dialog's Preview shows the next
-continuation with them. The task's *Why it is waiting* note says it has some; **Change words for this
-time...** and **Remove words for this time** on the same menu change them or take them away. They are
-kept in `config/once-words.json` beside the state, never in the settings, and the diagnostics bundle
-records only how many there are.
+v0.6.16-beta.3부터는 기다리는 작업 하나에, 그 작업의 다음 이어서 하기 메시지에만 쓸 말을 덧붙일 수 있습니다.
+대시보드 대기 중 페이지의 그 작업 행에서 **이번에만 덧붙일 말 추가...**를 고르면 됩니다. 그 작업의 한도가 풀려
+이어 갈 때, 원래 보낼 이어서 하기 메시지 뒤에 빈 줄 하나를 두고 한 번만 보냅니다. 무엇을 시작하거나 앞당기거나
+건너뛰지 않습니다. 작업은 덧붙인 말이 없을 때와 똑같은 때에 이어지며, 모든 확인이 그대로 적용됩니다. 그 말을 담은
+이어서 하기 메시지를 Codex에 넘기면, 그 뒤에 어떻게 되든 지웁니다. Codex의 대기열 프로세스가 아예 시작하지 않았을
+때만 다음 시도를 위해 남겨 둡니다. 보내지 않고 작업이 끝날 때도 지웁니다. 다른 방법으로 복구되었거나, 취소되었거나,
+만료되었거나, 다른 것으로 대체되었을 때입니다. 그 작업 하나에만 가고, 같은 대화의 다른 작업에는 가지 않으며, 두 번
+가지도 않습니다. 그 밖에는 모두 직접 입력 메시지와 같습니다. 같은 자리표시자와 같은 2000자를 쓰고, 쓴 그대로
+보내며, 대화 상자의 미리보기가 그 말을 덧붙인 다음 이어서 하기 메시지를 보여 줍니다. 그 작업의 *기다리는 이유*
+설명에 덧붙인 말이 있다고 나오며, 같은 메뉴의 **이번에만 덧붙일 말 바꾸기...**와 **이번에만 덧붙일 말 지우기**로
+바꾸거나 지웁니다. 설정이 아니라 상태 옆의 `config/once-words.json`에 두며, 진단 번들에는 몇 개인지만 남습니다.
 
-Custom message text can only be written in the Dashboard. Codex can preview the message and change
-its language or style, but it cannot set the text - neither the Custom messages, nor a conversation's
-own, nor the words for this time: words sent automatically into your conversations must not be something
-a model can be talked into changing.
+직접 입력 문장은 대시보드에서만 쓸 수 있습니다. Codex는 메시지를 미리 보고 언어나 스타일을 바꿀
+수 있지만, 문장 자체는 정할 수 없습니다. 직접 입력 메시지도, 대화만의 메시지도, 이번에만 덧붙일 말도 마찬가지입니다. 대화에
+자동으로 보내지는 문장이 모델이 설득당해 바꿀 수 있는 것이어서는 안 되기 때문입니다.
 
-Nothing about the message changes what is recovered. The style and the text choose words for a
-recovery the watcher has already decided to make.
+메시지는 무엇을 복구할지를 바꾸지 않습니다. 스타일과 문장은 워처가 이미 하기로 결정한 복구에
+쓸 말을 고를 뿐입니다.
 
-## Windows startup
+## Windows 자동 시작
 
-Optional, per-user, and never required. An installation registers it unless you asked it not to
-(`-SkipStartup`, or the setup window's choice), and the Dashboard's start-at-sign-in setting turns it on
-and off. From a source checkout:
+선택 사항이고, 사용자 단위이며, 꼭 필요하지 않습니다. 설치본은 하지 말라고 하지 않았다면(`-SkipStartup`,
+또는 설치 창의 선택) 이것을 등록하고, 대시보드의 로그인 시 자동 시작 설정이 켜고 끕니다. 소스 체크아웃에서는:
 
 ```bash
 python src/auto_resume.py install --startup
 ```
 
-Either way it writes a single value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. It needs no
-administrator rights, touches nothing system-wide, and creates no service or scheduled task. In an
-installation the value starts the watcher's host, `app\bin\CodexAutoResume.exe --home <home> run`, a Windows
-program, so no console window appears; the source command starts the Python engine with `pythonw.exe` for the
-same reason. It always pins the home directory that is actually in effect so the autostarted watcher uses
-the same state and the same single-instance lock.
+어느 쪽이든 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 아래에 값 하나만 씁니다. 관리자 권한이 필요
+없고, 시스템 전역의 것은 아무것도 건드리지 않으며, 서비스나 예약 작업을 만들지 않습니다. 설치본에서는 그
+값이 워처 호스트 `app\bin\CodexAutoResume.exe --home <홈> run`을 실행합니다. Windows 프로그램이므로 콘솔
+창이 뜨지 않습니다. 소스 명령은 같은 이유로 `pythonw.exe`로 Python 엔진을 실행합니다. 실제로 적용 중인 홈
+디렉터리를 언제나 함께 고정해 두므로 자동 시작된 워처도 같은 상태와 같은 단일 인스턴스 잠금을 씁니다.
 
-Running `install --startup` repeatedly does not create duplicate entries.
+`install --startup`을 여러 번 실행해도 항목이 중복되지 않습니다.
 
-Consider running in the foreground for a while first, and enabling autostart only once you have seen a
-real resume happen.
+처음에는 한동안 포그라운드로 돌려 보고, 실제로 재개되는 것을 본 뒤에 자동 시작을 켜는 것을 권합니다.
 
-## Uninstall
+## 제거
 
-Remove it from Windows **Settings > Apps**, run the setup program again and choose **Remove**, run
-`Uninstall.cmd` from a release archive, or ask Codex to uninstall auto resume.
-`Uninstall.cmd` keeps your settings and pending recoveries by default (it deletes its main and
-error logs; `logs\launcher.log` and `logs\codex-start.log` stay), so reinstalling picks them up; `Uninstall.cmd -Purge` deletes those too, or you can delete the installation folder
-(by default `%USERPROFILE%\.codex-auto-resume\`) yourself. Asking Codex stops the watcher,
-removes its Windows registrations and the plugin, and keeps your settings and pending
-recoveries unless you ask it to delete them too; it leaves the installation folder, which still
-holds the program files, for you to delete. `Uninstall.cmd` also removes this product's
-marketplace from Codex while it still points at this installation. From v0.6.16 it, and Settings > Apps and
-`winget uninstall` with it (`-Silent` for no questions), also remove the installation's entry in Add or remove
-programs and the uninstaller kept for it - each only while it names this installation; an entry of that name that
-names another is left as it is.
+Windows **설정 > 앱**에서 제거하거나, 설치 마법사를 다시 실행해 **제거**를 고르거나, 릴리스 압축 파일의
+`Uninstall.cmd`를 실행하거나, Codex에게 auto resume 제거를 요청하면 됩니다.
+`Uninstall.cmd`는 기본적으로 설정과 대기 중인 재개를 남겨 두므로(기본 로그와 오류 로그는 지우고,
+`logs\launcher.log`와 `logs\codex-start.log`는 남습니다) 다시 설치해도 잃지 않습니다.
+이것까지 지우려면 `Uninstall.cmd -Purge`를 실행하거나 설치 폴더(기본값
+`%USERPROFILE%\.codex-auto-resume\`)를 직접 지우면 됩니다. Codex에게 요청하면 워처를 멈추고,
+Windows 등록과 플러그인을 제거하며, 함께 지워 달라고 하지 않는 한 설정과 대기 중인 재개는 남겨
+둡니다. 프로그램 파일이 남아 있는 설치 폴더는 사용자가 직접 지우도록 남겨 둡니다.
+`Uninstall.cmd`는 이 제품의 마켓플레이스가 아직 이 설치본을 가리키고 있으면 그것도 Codex에서
+제거합니다. v0.6.16부터는 `Uninstall.cmd`와 설정의 앱 목록, `winget uninstall`(질문 없이 하려면 `-Silent`)이
+이 설치본의 설정 > 앱 항목과 보관해 둔 제거 프로그램도 지웁니다. 둘 다 그것이 이 설치본을 가리킬 때만
+지우며, 같은 이름이어도 다른 설치본을 가리키는 항목은 그대로 둡니다.
 
-From a source checkout, the same command-line tool also deletes this tool's own state and logs
-(`--keep-logs` keeps the logs; `--keep-state` keeps settings and pending recoveries):
+소스 체크아웃에서는 같은 명령줄 도구가 이 도구의 상태와 로그까지 지웁니다(`--keep-logs`를 붙이면
+로그가, `--keep-state`를 붙이면 설정과 대기 중인 복구가 남습니다).
 
 ```bash
 python src/auto_resume.py uninstall
@@ -1796,293 +1606,260 @@ python src/auto_resume.py uninstall
 python src/auto_resume.py uninstall --keep-logs
 ```
 
-Uninstall is deliberately conservative:
+제거는 의도적으로 보수적입니다.
 
-- It asks the watcher to stop first. If a watcher is still running, **or if it cannot verify
-  whether one is running**, it aborts before removing anything.
-- From v0.6.16 `Uninstall.cmd`, Settings > Apps and the setup program's Remove ask an open Dashboard to close
-  first, as an update does, and before removing anything check that nothing of this installation still holds its
-  files. If something does - a Dashboard with unsaved Settings changes, one that would not close, or a program
-  still running from the installation - they stop with nothing removed and say what to close.
-- It removes the sign-in autostart value, the notification identity and the Add or remove programs
-  entry only while they belong to **this** installation. A value that starts a different copy of the tool is reported and
-  kept, never silently removed. The Start Menu entry is kept while the notification identity
-  belongs to a different installation; if no notification identity is registered at all, the
-  entry at its fixed location is removed without an ownership check. A shortcut on the Desktop goes whichever answer
-  you give about keeping your data, but only while its target is inside this installation.
-- It deletes only inside directories it can prove it owns. The source command requires this
-  tool's provenance marker (`.owned-by-codex-auto-resume`) in each directory it deletes from;
-  `Uninstall.cmd` requires the marker at the installation root or in `config/`, or a
-  `runtime.json` that names that very directory. A directory that merely contains folders called
-  `app`, `runtime`, `config` or `logs` is refused and reported, and nothing in it is deleted.
-- The source command deletes only its own file names inside its own directories, so unrelated
-  files there survive. `Uninstall.cmd` removes the program folders `app\` and `runtime\` whole,
-  and with `-Purge` also the rest of `config\` and `logs\`.
-- `Uninstall.cmd` asks the `codex` CLI to remove this plugin and its marketplace only while they
-  still point at this installation; if either points somewhere else, it leaves it configured and
-  says so. Removing the plugin makes Codex delete its own cached copy of it. The source command
-  does not touch the Codex registration.
-- None of them deletes a ChatGPT or Codex conversation, a Codex file, a user repository or a
-  parent directory itself.
+- 먼저 워처에 멈춰 달라고 요청합니다. 그 뒤에도 워처가 실행 중이거나 **실행 여부를 확인할 수
+  없으면** 아무것도 지우지 않고 중단합니다.
+- v0.6.16부터 `Uninstall.cmd`, 설정의 앱 목록, 설치 마법사의 제거는 업데이트처럼 열린 대시보드에 먼저 닫아
+  달라고 요청하고, 무엇이든 지우기 전에 이 설치본의 무엇도 파일을 붙잡고 있지 않은지 확인합니다. 저장하지 않은 설정
+  변경이 있는 대시보드, 닫히지 않는 대시보드, 설치본에서 아직 실행 중인 프로그램이 있으면 아무것도 지우지 않고
+  멈추며 무엇을 닫아야 하는지 알려 줍니다.
+- 로그인 자동 시작 값, 알림 식별자, 설정 > 앱의 항목은 **이** 설치본에 속할 때만 제거합니다. 다른 사본을 시작하는
+  값은 지우지 않고 알립니다. 시작 메뉴 항목은 알림 식별자가 다른 설치본에 속해 있으면 남겨 둡니다.
+  알림 식별자가 아예 등록되어 있지 않으면, 정해진 위치에 있는 시작 메뉴 항목을 누구의 것인지
+  확인하지 않고 제거합니다. 바탕 화면 바로 가기는 데이터를 남길지에 대한 답과 상관없이 지우되, 대상이 이 설치본 안에 있을 때만 지웁니다.
+- 자기 것임을 증명할 수 있는 디렉터리 안에서만 지웁니다. 소스 명령은 지우려는 디렉터리마다 이
+  도구의 소유 표시 파일(`.owned-by-codex-auto-resume`)가 있어야 하고, `Uninstall.cmd`는 설치
+  루트나 `config/`에 그 마커가 있거나 `runtime.json`이 바로 그 디렉터리를 가리켜야 합니다. 단지
+  `app`, `runtime`, `config`, `logs`라는 이름의 폴더가 들어 있을 뿐인 디렉터리는 거부하고 그 사실을
+  알리며, 그 안의 것은 하나도 지우지 않습니다.
+- 소스 명령은 소유한 디렉터리 안에서도 자기 파일 이름만 지우므로 그 안의 관계없는 파일은
+  남습니다. `Uninstall.cmd`는 프로그램 폴더 `app\`과 `runtime\`을 통째로 지우고, `-Purge`를 붙이면
+  `config\`와 `logs\`의 나머지도 지웁니다.
+- `Uninstall.cmd`는 이 플러그인과 마켓플레이스가 아직 이 설치본을 가리키고 있을 때에만 `codex`
+  CLI에 제거를 요청하고, 다른 곳을 가리키고 있으면 그대로 두고 알립니다. 플러그인을 제거하면
+  Codex가 자기 캐시에 있던 플러그인 사본을 지웁니다. 소스 명령은 Codex 등록을 건드리지 않습니다.
+- 어느 방법도 ChatGPT나 Codex 대화, Codex 파일, 사용자 저장소, 상위 디렉터리를 직접 지우지
+  않습니다.
 
-## Safety model
+## 안전 모델
 
-What it writes itself while running: its own `config/` and `logs/`. Turning start-at-sign-in on or off from the
-settings changes the per-user Run value, and Windows keeps the notifications it shows in its
-notification history. One thing it writes elsewhere, and only when asked: **Export
-diagnostics...** on the Diagnostics page, and `diagnostics` on the command line, write one
-redacted JSON bundle to a path you choose (ids replaced by aliases; paths, the Windows user name
-and anything shaped like an e-mail address removed); it sends nothing and refuses to overwrite an
-existing file. What it asks Codex to do, through official interfaces: queue one continuation
-message for one exact thread (`codex queue`), and withdraw that same queued message if it has
-to (the App Server's `thread/queue/delete`). Installing asks the `codex` CLI to register this
-plugin and its local marketplace, and a marketplace already registered under this product's
-name (`codex-auto-resume-windows`) is repointed at this installation. Installing also asks
-Codex to refresh marketplaces. The v0.5.7 installer refreshes every Git marketplace you have
-configured. Refreshing only `codex-auto-resume-windows` is new in v0.6.0. `Uninstall.cmd` asks
-the `codex` CLI to unregister the plugin and its marketplace, only while they still point here. From v0.6.16
-installing also writes the entry in Add or remove programs - one per-user key under
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall`, `CodexAutoResume`, to which the other edition's adds its
-word - and keeps a copy of the installer's own uninstall in the installation (`uninstall\install.ps1`) for the
-entry to name; uninstalling removes the entry, only while it names this installation.
+실행 중에 이 도구가 직접 쓰는 것은 자기 `config/`와 `logs/`입니다. 설정에서
+로그인 시 자동 시작을 켜거나 끄면 사용자 단위 Run 값이 바뀌고, 표시한 알림은 Windows 알림 기록에 남습니다. 자기 폴더 바깥에 쓰는 것은 하나뿐이고, 요청했을
+때만 씁니다. 진단 페이지의 **진단 정보 내보내기...**와 명령줄의 `diagnostics`는 ID를 별칭으로 바꾸고 경로, Windows 사용자 이름, 이메일 주소처럼 생긴 문자열을 지운 JSON 묶음
+하나를 사용자가 고른 경로에 씁니다. 아무것도 전송하지 않으며, 이미 있는 파일은 덮어쓰지 않습니다. 공식 인터페이스로 Codex에 요청하는 것은 정확한 스레드 하나에 이어서 하기
+메시지 한 건을 넣는 것(`codex queue`)과, 필요하면 그 메시지를 거둬들이는 것(App Server의 `thread/queue/delete`)입니다. 설치할
+때는 `codex` CLI에 이 플러그인과 로컬 마켓플레이스 등록을 요청하며, 이 제품의 이름(`codex-auto-resume-windows`)으로 이미 등록된
+마켓플레이스가 있으면 이 설치본을 가리키도록 바꿉니다. 또 설치할 때는 마켓플레이스를 새로 고치라고 Codex에 요청합니다. v0.5.7의 설치 프로그램은 사용자가 설정해
+둔 모든 Git 마켓플레이스를 새로 고칩니다. `codex-auto-resume-windows`만 새로 고치는 동작은 v0.6.0부터입니다. `Uninstall.cmd`는
+이 플러그인과 마켓플레이스가 아직 이 설치본을 가리킬 때에만 `codex` CLI에 등록 해제를 요청합니다. v0.6.16부터 설치는 설정 > 앱의
+항목도 씁니다. `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall` 아래의 사용자 단위 키 하나로 `CodexAutoResume`이며, 다른
+판은 거기에 판 이름이 붙습니다. 또 그 항목이 가리킬 수 있도록 설치 프로그램 자신의 제거 사본을 설치본 안(`uninstall\install.ps1`)에 보관합니다.
+제거는 그 항목이 이 설치본을 가리킬 때에만 지웁니다.
 
-Design rules enforced in code:
+코드로 강제하는 설계 규칙:
 
-- **No network code.** The recovery runtime opens no connection of its own. The Rust core's only
-  network request is car-platform's WinHTTP call, which only the advanced edition's courier makes; and
-  in the Python engine it was ported from, a test fails if an import line in a tracked Python file under
-  `src/` or `scripts/` names one of the common networking modules (`socket`, `ssl`, `http`,
-  `urllib.request` and others). What does reach the network, and through what, is listed under [Privacy](#privacy).
-- **Opens no Codex file for writing.** Codex databases are opened with `mode=ro` and
-  `query_only`, and no Codex database, rollout or configuration file is opened for writing. For a
-  database in SQLite's WAL mode, a read-only reader may still update the shared-memory index
-  (`-shm`) beside it; whether Codex's databases use WAL has not been checked. Changes to Codex's
-  state are requested from Codex itself, as above. The Codex processes it starts may update
-  Codex's own logs and caches, as any Codex process does.
-- **Fail closed.** Unknown loaded state, unknown usage, an unavailable probe, or any ambiguity results in
-  waiting, never in sending.
-- **Checked again at the last moment.** Immediately before sending, it re-reads the record and
-  checks that it is still valid and allowed, that the same app is running with the thread
-  loaded, and that usage is available (from a usage reading at most 30 seconds old). The
-  reservation is one SQLite write transaction, so only one watcher can reserve a given
-  interruption, and only one watcher at a time can run against the same state directory
-  within a Windows session.
-- **Exact thread only.** Thread ids are validated as canonical UUIDs and passed as separate argv
-  elements. The Rust core starts every process from one place, with an argument list and no
-  shell, and a test reads its source for any other start; in the Python engine no code uses
-  `shell=True`, `os.system`, `eval` or `exec`, and every subprocess gets an argument list.
-- **Only what it can classify.** A failure it cannot classify is not retried, and neither is any
-  category listed as never recovered under
-  [What is recovered, and what is not](#what-is-recovered-and-what-is-not).
-- **Values are data, not script.** Windows PowerShell runs the installer, the uninstaller and the
-  plugin's setup script. The tool's own code also uses it, each time with a fixed script, to list
-  the ChatGPT/Codex processes, raise notifications and create the Start Menu shortcut. Values such
-  as a conversation title or a folder name reach those scripts as environment variables, which the
-  scripts read as plain text and do not run. Releases v0.4.0 through v0.5.6 wrote those names into
-  the script text, where a name containing a curly quote could run PowerShell; v0.5.7 and later
-  pass them only as data.
-- **No duplicate resume.** The interruption is durably reserved before any external process can
-  accept a message. If the outcome of a send is uncertain, it is never resent: the watcher keeps
-  checking for up to 24 hours whether the message arrived, and marks it resumed if it did.
-- **Logs are built from codes, not from content.** Engine events are logged from a fixed message
-  table as reason codes, timestamps and identifiers, with any other detail masked, so no prompt
-  text, Codex error text or account identifier is written through it. The main log also records
-  its own state directory, a path that, at the default location, contains your Windows user name,
-  and the engine's version string - through v0.6.4 only for an engine this tool had not been
-  verified against, from v0.6.5 for every engine, beside the Compatibility Registry's codes for it.
-  Tracebacks go to a separate rotating `errors.log`, which also contains local paths. The launcher
-  writes its own exception messages to `logs\launcher.log`.
-- **Settings are policy only.** No setting can switch off a safety property; see
-  [Settings](#settings).
-- **Never used:** GUI automation, mouse or keyboard simulation, OCR, screen scraping, accessibility-API
-  clicking, binary patching, DLL injection, process-memory manipulation, credential extraction. From
-  v0.6.11 the popup answers a screen reader's questions about its own window (Text size and screen
-  readers); it asks nothing of any other window.
+- **네트워크 코드 없음.** 복구 런타임은 스스로 연결을 열지 않습니다. Rust 코어의 유일한 네트워크
+  요청은 car-platform의 WinHTTP 호출이며, 그것을 부르는 것은 고급판의 courier뿐입니다. 그리고 Rust 코어가
+  옮겨 온 Python 엔진에서는 `src/`나 `scripts/` 아래에서 git이 추적하는 Python 파일에 `socket`, `ssl`,
+  `http`, `urllib.request` 같은 흔한 네트워킹 모듈을 import하는 줄이 생기면 테스트가 실패합니다.
+  무엇이 무엇을 거쳐 네트워크에 닿는지는 [개인정보](#개인정보)에 있습니다.
+- **Codex 파일을 쓰기 모드로 열지 않음.** Codex 데이터베이스는 `mode=ro`와 `query_only`로 열며,
+  Codex의 데이터베이스, rollout, 설정 파일 중 어느 것도 쓰기 모드로 열지 않습니다. SQLite의 WAL
+  모드 데이터베이스라면 읽기 전용 연결도 그 옆의 공유 메모리 인덱스(`-shm`)를 갱신할 수 있으며,
+  Codex의 데이터베이스가 WAL을 쓰는지는 확인하지 않았습니다. Codex의 상태를 바꿀 때는 위에 적은
+  대로 Codex에 요청합니다. 이 도구가 실행하는 Codex 프로세스는 여느 Codex 프로세스처럼 Codex 자신의
+  로그와 캐시를 갱신할 수 있습니다.
+- **실패하면 닫힘(fail closed).** 로드 상태를 모르거나, 사용량을 모르거나, 확인 수단을 쓸 수
+  없거나, 조금이라도 모호하면 보내지 않고 기다립니다.
+- **마지막 순간에 다시 확인.** 보내기 직전에 기록을 다시 읽어, 그 기록이 여전히 유효하고 허용되어
+  있는지, 같은 앱이 실행 중이고 스레드가 로드되어 있는지, 사용량이 남아 있는지(읽은 지 30초가
+  넘지 않은 사용량 값으로)를 확인합니다. 예약은 SQLite 쓰기 트랜잭션 하나로 이루어지므로 한 중단을
+  예약할 수 있는 워처는 하나뿐이고, 하나의 Windows 세션 안에서는 같은 상태 디렉터리에 대해 한 번에
+  워처 하나만 실행될 수 있습니다.
+- **정확히 그 스레드만.** 스레드 ID는 정규 UUID인지 검증하고 별도의 argv 요소로 넘깁니다. Rust
+  코어는 모든 프로세스를 한 곳에서 셸 없이 인자 목록으로 실행하며, 테스트가 소스를 읽어 그 밖의 실행이
+  없는지 확인합니다. Python 엔진의 코드는 `shell=True`, `os.system`, `eval`, `exec`를 쓰지 않고, 모든 하위
+  프로세스를 인자 목록으로 실행합니다.
+- **분류할 수 있는 것만.** 분류하지 못한 장애는 재시도하지 않으며,
+  [무엇을 복구하고 무엇을 복구하지 않는가](#무엇을-복구하고-무엇을-복구하지-않는가)에서 복구하지
+  않는다고 적은 종류도 재시도하지 않습니다.
+- **값은 데이터일 뿐 스크립트가 아님.** Windows PowerShell은 설치 프로그램, 제거 프로그램, 플러그인 설치
+  스크립트를 실행하며, 이 도구의 코드도 프로세스 목록 조회, 알림 표시, 시작 메뉴 바로 가기 생성에
+  매번 고정된 스크립트로 PowerShell을 씁니다. 대화 제목이나 폴더 이름 같은 값은 환경 변수로 넘기며,
+  스크립트는 이를 평범한 텍스트로 읽을 뿐 실행하지 않습니다. v0.4.0부터 v0.5.6까지의 릴리스는 그런
+  이름을 스크립트 본문에 넣었기 때문에 곡선 따옴표가 든 이름이 PowerShell 코드를 실행할 수 있었고,
+  v0.5.7부터는 값을 데이터로만 넘깁니다.
+- **중복 재개 없음.** 외부 프로세스가 메시지를 받을 수 있게 되기 전에 중단 기록을 영속적으로
+  예약합니다. 전송 결과가 불확실하면 다시 보내지 않습니다. 워처는 그 메시지가 실제로 도착했는지
+  최대 24시간 동안 계속 확인하고, 도착했다면 재개된 것으로 기록합니다.
+- **로그는 내용이 아니라 코드로.** 엔진 이벤트는 고정된 메시지 표에서 사유 코드, 타임스탬프,
+  식별자로 기록하고 그 밖의 세부 값은 가리므로, 이 경로로는 프롬프트 내용, Codex 오류 본문, 계정
+  식별자가 기록되지 않습니다. 기본 로그에는 이 도구의 상태 디렉터리 경로도 기록되는데, 기본
+  위치라면 이 경로에 Windows 사용자 이름이 들어 있습니다. 엔진의 버전 문자열도 기록되는데, v0.6.4까지는
+  검증되지 않은 엔진일 때만이었고, v0.6.5부터는 어느 엔진이든 호환성 레지스트리의 코드와
+  함께입니다. Traceback은 별도의 순환 로그 `errors.log`에 기록되며, 여기에도 로컬 경로가 들어
+  있습니다. 런처는 자기 예외 메시지를 `logs\launcher.log`에 기록합니다.
+- **설정은 정책일 뿐.** 어떤 설정도 안전 속성을 끌 수 없습니다. [설정](#설정)을 참고하세요.
+- **쓰지 않는 것:** GUI 자동화, 마우스·키보드 시뮬레이션, OCR, 화면 스크래핑, 접근성 API 클릭,
+  바이너리 패치, DLL 주입, 프로세스 메모리 조작, 자격 증명 추출. v0.6.11부터 팝업은 자기 창에 대한
+  화면 읽기 프로그램의 질문에 답합니다(텍스트 크기와 화면 읽기 프로그램). 다른 어떤 창에도 아무것도 묻지
+  않습니다.
 
-## Privacy
+## 개인정보
 
-Nothing is sent to this project: there is no telemetry, analytics, crash reporting, automatic
-update check or automatic compatibility refresh, and no server of this project's to receive
-them. The tool itself transmits none of your prompts, the assistant's replies, tool input or
-output, file contents, account identifiers, credentials or error text anywhere. The recovery runtime, the Rust core,
-makes no network request in the standard edition: its only one is the advanced edition's courier's. In the
-Python engine it was ported from (`src/`, `scripts/*.py`), a test fails if an import line in a tracked
-Python file names one of the common networking modules (`socket`, `ssl`, `http`, `urllib.request` and
-others).
+이 프로젝트로 전송되는 것은 없습니다. 텔레메트리, 분석, 크래시 리포트, 자동 업데이트 확인, 자동 호환성
+데이터 새로 받기가 없으며, 그것을 받을 이 프로젝트의 서버도 없습니다. 이 도구 자체는 프롬프트, 어시스턴트 응답, 도구 입출력,
+파일 내용, 계정 식별자, 자격 증명, 오류 본문 중 어느 것도 어디로도 전송하지 않습니다. 복구
+런타임인 Rust 코어는 표준판에서 네트워크 요청을 하지 않으며, 그 유일한 요청은 고급판 courier의 것입니다. 그
+코어가 옮겨 온 Python 엔진(`src/`, `scripts/*.py`)에서는 git이 추적하는 Python 파일에 `socket`, `ssl`,
+`http`, `urllib.request` 같은 흔한 네트워킹 모듈을 import하는 줄이 생기면 테스트가 실패합니다.
 
-What this tool causes to reach the network, as far as has been checked, goes to OpenAI and
-GitHub, and, while the v0.5.7 installer runs,
-to wherever your other Git marketplaces are hosted:
+이 도구 때문에 네트워크에 닿는 것은, 지금까지 확인한 범위에서는, OpenAI와 GitHub, 그리고 v0.5.7의 설치 프로그램이 실행되는 동안에는 사용자의 다른 Git 마켓플레이스가 호스팅된 곳으로 갑니다.
 
-- **OpenAI, through Codex.** Before a resume, the official Codex process this tool starts asks
-  OpenAI for your current usage. The resumed turn runs in the desktop app under your own Codex
-  settings and sends that conversation to OpenAI, as any turn you start does. When the plugin's
-  tools or commands run inside a Codex conversation, what they return (status, pending
-  recoveries with their conversation ids, and, from commands such as `status`, `doctor` and
-  `logs`, local paths that at the default location contain your Windows user name) becomes part
-  of that conversation, and Codex sends it to OpenAI like any tool output. In v0.5.7 the
-  `get_status` and `open_settings` tools also return the installation folder's path. Removing
-  it from those tools is new in v0.6.0. The commands
-  still print local paths.
-- **GitHub, when installing.** Installing or updating from the plugin makes the setup script
-  download that version's release archive from GitHub over HTTPS (and its `.sha256` when the
-  plugin has no digest recorded for that version). Nothing is uploaded, but GitHub sees the
-  request, as with any download. Downloading the archive yourself is the same GitHub download;
-  after that, `Install.cmd` downloads nothing itself, but it does ask Codex to refresh
-  marketplaces (next item).
-- **GitHub, when you ask.** *Check for updates* on the Diagnostics page asks github.com which
-  release is newest, with one `HEAD` request that reads no page. From v0.6.11 it then reads
-  GitHub's list of this repository's ten newest releases from api.github.com, with one `GET` that
-  carries nothing about your machine, for a newer pre-release, which it only offers. *Install another
-  version...* on the same page reads that list too, all of it, with up to twenty `GET` requests of thirty
-  releases each to one more api.github.com address, when you press it and again when you confirm a
-  version; then it downloads only the archive you confirmed, and its `.sha256` where no digest is pinned.
-  Whether an administrator's policy is set it reads from this PC's registry, and sends nowhere. From v0.6.5, *Refresh
-  compatibility data* on the same page - and a *Check for updates* that github.com answered -
-  fetches the Codex compatibility data with one `GET` to one fixed address on
-  raw.githubusercontent.com, with nothing about your machine in it; this installation's own
-  validator keeps it only if it is valid, and it can only make the watcher more careful. None of
-  it happens unless you ask for it. What other people report about a Codex version is not fetched at
-  all: its counts come with the release, and your own report reaches GitHub only as a pull request
-  you open with the separate reporter.
-- **Marketplace hosts, while an installer runs.** v0.6.0 names only
-  `codex-auto-resume-windows`; if an earlier Git registration survives the local repoint,
-  Codex fetches it from wherever it points. Installers through v0.5.7 instead ask Codex to
-  refresh every configured Git marketplace, whose hosts may be neither OpenAI nor GitHub.
-  See [From the release archive](#from-the-release-archive).
+- **OpenAI, Codex를 통해서.** 재개하기 전에 이 도구가 실행한 공식 Codex 프로세스가 현재
+  사용량을 OpenAI에 묻습니다. 재개된 턴은 데스크톱 앱 안에서 사용자의 Codex 설정대로 실행되며,
+  직접 시작한 턴과 똑같이 그 대화를 OpenAI로 보냅니다. Codex 대화 안에서 이 플러그인의 도구나
+  명령을 실행하면 그 결과(상태, 대화 ID가 담긴 대기 목록, 그리고 `status`, `doctor`, `logs` 같은
+  명령이 출력하는 로컬 경로. 기본 위치라면 이 경로에 Windows 사용자 이름이 들어 있습니다)도 그
+  대화의 일부가 되어, 여느 도구 출력처럼 Codex가 OpenAI로 보냅니다. v0.5.7에서는
+  `get_status`와 `open_settings` 도구도 설치 폴더 경로를 돌려줍니다. 이 두 도구에서 경로를 빼는
+  변경은 v0.6.0부터입니다. 명령은 여전히 로컬 경로를 출력합니다.
+- **GitHub, 설치할 때.** 플러그인으로 설치하거나 업데이트하면 설치 스크립트가 GitHub에서 해당
+  버전의 릴리스 압축 파일을 HTTPS로 내려받습니다(그 버전의 다이제스트가 플러그인에 기록되어 있지 않을
+  때는 `.sha256` 파일도 함께). 올려 보내는 것은 없지만, 여느 다운로드와 마찬가지로 GitHub는 그
+  요청을 보게 됩니다. 압축 파일을 직접 내려받는 것도 같은 GitHub 다운로드이며, 그 뒤
+  `Install.cmd`는 스스로 아무것도 내려받지 않지만 마켓플레이스 새로 고침은 Codex에 요청합니다(다음
+  항목).
+- **GitHub, 사용자가 요청할 때.** 진단 페이지의 *업데이트 확인*은 페이지를 읽지 않는 `HEAD` 요청 한 번으로
+  github.com에 가장 최근 릴리스를 묻습니다. v0.6.11부터는 이어서 이 PC에 관한 것을 아무것도 싣지 않은
+  `GET` 한 번으로 api.github.com에서 이 저장소의 최신 릴리스 열 개 목록을 읽어 더 새로운 사전 릴리스를
+  찾으며, 찾은 것은 제안만 합니다. 같은 페이지의 *다른 버전 설치...*도 그 목록을 전부 읽습니다. 누를 때와
+  버전을 확인할 때, api.github.com의 주소 하나에 한 번에 릴리스 30개씩 최대 스무 번 `GET`을 보내며, 그다음
+  확인한 압축 파일만, 고정된 다이제스트가 없으면 그 `.sha256`도 함께 내려받습니다. 관리자의 정책이 있는지는
+  이 PC의 레지스트리에서 읽을 뿐 어디에도 보내지 않습니다. v0.6.5부터는 같은 페이지의 *호환성 데이터 새로
+  받기*와, github.com이 답한 *업데이트 확인*이 raw.githubusercontent.com의 고정된 주소 하나로 `GET`을 한 번
+  보내 Codex 호환성 데이터를 받아 옵니다. 요청에는 사용자의 기계에 관한 것이 들어 있지 않습니다. 이
+  설치본 자신의 검증기가 올바른 데이터일 때만 보관하며, 그 데이터는 워처를 더 조심스럽게 만들 수만
+  있습니다. 어느 것도 사용자가 요청하지 않으면 일어나지 않습니다. 다른 사람들이 어떤 Codex 버전에 대해 보고한
+  것은 아예 받아 오지 않습니다. 그 횟수는 릴리스와 함께 오며, 사용자의 보고서는 따로 있는 보고 도구로 사용자가 직접
+  풀 리퀘스트를 열 때만 GitHub에 갑니다.
+- **설치 프로그램이 실행될 때의 마켓플레이스 호스트.** v0.6.0은 `codex-auto-resume-windows`만 지정합니다.
+  로컬 등록으로 바꾼 뒤에도 예전 Git 등록이 남아 있으면 Codex는 그 등록이 가리키는 곳에서 가져옵니다.
+  v0.5.7까지의 설치 프로그램은 모든 Git 마켓플레이스를 새로 고치도록 요청하며, 그 호스트는 OpenAI나
+  GitHub가 아닐 수도 있습니다.
+  [릴리스 압축 파일로 설치](#릴리스-압축-파일로-설치)를 참고하세요.
 
-Codex's local state is opened read-only. Recovery decisions come from Codex's structured
-records (and, only where Codex recorded no error code, a short list of transport-failure
-phrases in the error message), not from what was said in the conversation, but some reads do pass over conversation content: for a
-usage limit it parses up to 8 MiB of the conversation's rollout file before the failure to find
-the reset time, keeping only the rate-limit numbers; and to confirm its own message arrived, it
-has SQLite search that conversation's user and queued messages for its own marker. That content
-is handled in memory and discarded; none of it is stored, and the main log does not record it.
+Codex의 로컬 상태는 읽기 전용으로 엽니다. 복구 판단은 Codex의 구조화된 기록(그리고 Codex가 오류
+코드를 기록하지 않은 경우에만 오류 메시지 속 전송 장애 문구의 짧은 목록)으로 하고 대화 내용으로
+하지 않지만, 대화 내용을 지나가는 읽기는 있습니다. 사용량 한도의 재설정 시각을 찾으려고 실패 직전의
+rollout 파일을 최대 8 MiB까지 메모리에서 파싱해 사용량 한도 숫자만 남기고, 자기 메시지가
+도착했는지 확인하려고 SQLite가 그 대화의 사용자 메시지와 대기 메시지에서 자기 표식을 찾게 합니다.
+그 내용은 메모리에서만 다루고 버리며, 저장하지 않고 기본 로그에도 남기지 않습니다.
 
-Its own records live in the installation folder (by default `%USERPROFILE%\.codex-auto-resume\`).
-Elsewhere it leaves a Start Menu shortcut, a Desktop shortcut if you asked for one, a sign-in entry, the Windows registrations its
-notifications need, and this plugin and its marketplace registered in Codex; `Uninstall.cmd`
-removes those that belong to this installation. Separately, Windows' notification history keeps
-the notifications it showed, and each resumed conversation keeps the continuation message and
-its marker as part of the conversation.
+이 도구가 자기 기록으로 남기는 것은 설치 폴더(기본값 `%USERPROFILE%\.codex-auto-resume\`) 아래에
+있습니다. 그 밖에는 시작 메뉴 바로가기, 요청했을 때만 바탕 화면 바로 가기, 로그인 항목, 알림에 필요한 Windows 등록, 그리고
+Codex에 등록된 이 플러그인과 마켓플레이스를 남기며, 이 중 이 설치본에 속한 것은 `Uninstall.cmd`가
+정리합니다. 이와 별개로 Windows 알림 기록에는 표시했던 알림이 남고, 재개된 대화에는 이어서 하기
+메시지와 그 표식이 대화의 일부로 남습니다.
 
-A Custom continuation message is stored only in the local settings file in the installation folder.
-Like every continuation, though, what it says is sent into the resumed conversation, becomes part
-of it and reaches OpenAI with it, so do not write anything there you would not put in that
-conversation. The interface translations are local files installed with the product; choosing or
-changing a language makes no network request. [PRIVACY.md](PRIVACY.md) has the details.
+직접 입력 메시지는 설치 폴더 안의 로컬 설정 파일에만 저장됩니다. 다만 다른 모든 이어서 하기 메시지와
+마찬가지로, 그 문장은 재개된 대화에 보내져 대화의 일부가 되고 그 대화와 함께 OpenAI로 갑니다. 그러니
+대화에 넣고 싶지 않은 내용은 쓰지 마세요. 화면 번역은 제품과 함께 설치되는 로컬 파일이며, 언어를
+고르거나 바꾸는 일로 네트워크 요청이 생기지는 않습니다. 자세한 내용은
+[PRIVACY.md](PRIVACY.md)를
+참고하세요.
 
-## Known limitations
+## 알려진 제한
 
-- Only threads already loaded in the app can be auto-resumed. Unloaded threads wait for you to open them.
-- Windows only: it works with the Windows ChatGPT/Codex desktop app, on Windows 10/11.
-- The blocking usage bucket cannot always be identified with certainty, so live availability is
-  re-checked immediately before sending rather than trusted from history.
-- Codex app updates are survivable but not guaranteed. Database files are found by schema generation
-  (`state_5` -> `state_6`) and validated by the columns actually read, and an updated engine is accepted
-  when the `codex queue` interface is unchanged. A change that removes a column this tool reads, or that
-  alters the queue interface, still stops it: it refuses rather than guessing.
-- If the watcher process dies in the narrow window after reserving but before the send result is known,
-  that interruption is deliberately left unresumed rather than risking a duplicate.
-- The full end-to-end path has now been observed once in ordinary use: a real usage limit was detected,
-  the thread was confirmed loaded, the interruption was reserved, one continuation was submitted through
-  `codex queue`, and delivery was independently confirmed 30 seconds later. That is one run, not a
-  track record. Transient-failure recovery has been exercised by tests, not yet by a real outage.
-- The notification-area popup has not been exercised with a real click on its icon in Explorer.
-- No translation has been reviewed by a native speaker: tests check that each one is complete, keeps its
-  placeholders and is current, and wording is not checked.
+- 앱에 이미 로드된 스레드만 자동 재개할 수 있습니다. 로드되지 않은 스레드는 사용자가 열 때까지 기다립니다.
+- Windows 전용입니다. Windows 10/11의 Windows ChatGPT/Codex 데스크톱 앱과 함께 동작합니다.
+- 사용량을 막은 버킷이 어느 것인지 언제나 확실히 가려낼 수는 없습니다. 그래서 기록을 믿지 않고,
+  보내기 직전에 지금 사용량이 남아 있는지 실시간으로 다시 확인합니다.
+- Codex 앱 업데이트는 대개 견디지만 보장하지는 않습니다. 데이터베이스 파일은 스키마 세대(`state_5` ->
+  `state_6`)로 찾고 실제로 읽는 열로 검증하며, 업데이트된 엔진은 `codex queue` 인터페이스가 그대로면
+  받아들입니다. 이 도구가 읽는 열을 없애거나 queue 인터페이스를 바꾸는 변화는 여전히 이 도구를
+  멈춥니다. 잘못 추측하는 대신 거부합니다.
+- 예약한 뒤 전송 결과를 알기 전의 좁은 구간에서 워처 프로세스가 죽으면, 중복을 무릅쓰는 대신 그
+  중단은 일부러 재개하지 않은 채 남깁니다.
+- 전체 경로는 이제 일상적인 사용에서 한 번 관찰되었습니다. 실제 사용량 한도가 감지되었고, 스레드가
+  로드되어 있음이 확인되었고, 중단이 예약되었고, `codex queue`로 이어서 하기 메시지 한 건이
+  제출되었고, 30초 뒤 전달이 따로 확인되었습니다. 한 번의 실행일 뿐 쌓인 실적은 아닙니다. 일시적
+  장애의 복구는 테스트로만 확인했고, 실제 장애로는 아직 겪어 보지 않았습니다.
+- 알림 영역 팝업은 탐색기에서 실제로 아이콘을 클릭해 여는 방식으로는 아직 확인하지 않았습니다.
+- 어떤 번역도 원어민의 검토를 거치지 않았습니다. 테스트는 각 번역이 빠짐없는지, 자리표시자를 지키는지,
+  최신인지를 확인하며 문구는 확인하지 않습니다.
 
-## Testing
+## 테스트
 
-The tests are written in Python, and the same suite runs on two subjects: the Python engine in `src/`,
-and the Rust core, where a shim sends the product's entry points and its engine to the Rust builds. Run it
-on the Python engine:
+테스트는 Python으로 쓰여 있고, 같은 테스트 묶음을 두 대상에 돌립니다. `src/`의 Python 엔진과, 심(shim)이
+제품의 진입점과 엔진을 Rust 빌드로 보내는 Rust 코어입니다. Python 엔진에 돌리기:
 
 ```powershell
 $env:PYTHONPATH = 'src'
 python -m unittest discover -s tests
 ```
 
-These tests use fakes and temporary directories. They never contact the ChatGPT app and never send a
-message to any conversation, so they are safe to run anywhere and are what CI runs. CI runs every one
-of them on the Python engine on Python 3.13, 3.14 and 3.15, each of which has to pass, and each job takes
-the newest release of its line there is, so the source is always tested on the newest Python. A second
-workflow builds the Rust core and runs the same suite on it (`tests/rustdiff/rust_lanes.py`), the advanced
-edition's own tests file by file against the Python engine, beside the Rust workspaces' own checks - `cargo fmt --check`,
-`cargo clippy`, `cargo test` and `cargo deny` - and the installer's proofs on scratch folders. The Rust
-workspaces' own tests run with `cargo test --locked` in `rust/` and in `advanced/rust/`.
+이 테스트들은 가짜 객체와 임시 디렉터리를 씁니다. ChatGPT 앱에 접속하지 않고 어떤 대화에도 메시지를
+보내지 않으므로 어디서든 안전하게 실행할 수 있으며, CI가 돌리는 것도 이 테스트입니다. CI는 이 테스트를
+모두 Python 엔진에 대해 Python 3.13, 3.14, 3.15에서 반드시 통과해야 하는 작업으로 돌리며, 작업마다 그 계열의
+가장 최신 릴리스를 받아 소스를 늘 가장 새 Python으로 시험합니다. 두 번째 워크플로는 Rust 코어를 빌드해 같은
+묶음을 거기에 돌리고(`tests/rustdiff/rust_lanes.py`), 고급판 자신의 테스트는 파일마다 Python 엔진과 맞춰
+보며, 그 곁에서 Rust 작업 공간 자체의 점검(`cargo fmt --check`, `cargo clippy`, `cargo test`, `cargo deny`)과
+임시 폴더에서 하는 설치 프로그램 증명을 돌립니다. Rust 작업 공간 자체의 테스트는 `rust/`와 `advanced/rust/`에서
+`cargo test --locked`로 돌립니다.
 
-There is also an opt-in live check against your real environment. It verifies binary discovery,
-app pairing, loaded-state classification, and usage reading. It sends no message to any
-conversation; reading usage does ask OpenAI for your current usage through Codex, as the watcher
-does before a resume. It runs on the Python engine:
+실제 환경을 상대로 하는 점검도 있으며, 직접 켜야만 실행됩니다. 바이너리 탐색, 앱 페어링, 로드 상태
+분류, 사용량 읽기를 검증합니다. 어떤 대화에도 메시지를 보내지 않지만, 사용량을 읽을 때는 워처가
+재개하기 전에 하듯이 Codex를 통해 OpenAI에 현재 사용량을 묻습니다. Python 엔진에 대해 돌립니다.
 
 ```powershell
 $env:CODEX_AR_LIVE = '1'; $env:PYTHONPATH = 'src'; python -m unittest tests.test_integration_live
 ```
 
-## Security
+## 보안
 
-See [SECURITY.md](SECURITY.md) for the full model, the review process, and the issues that were
-found and fixed. In short: the recovery runtime has no network code and reads no credentials;
-it reads Codex's state read-only, opens none of Codex's files for writing, and makes its
-changes to Codex's state by asking Codex through official interfaces; what reaches OpenAI is
-Codex's own traffic; it fails closed; and uninstall is conservative. The only download the
-shipped code makes itself is the plugin's setup script fetching the matching release from
-GitHub, which it checks before installing; the v0.5.7 installer also asks Codex to refresh your
-configured Git marketplaces (see [From the release archive](#from-the-release-archive)).
-Release archives from v0.5.4 on also carry a GitHub build provenance attestation, and
-[docs/VERIFY.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md)
-shows how to check a download yourself. Archives v0.5.0 through v0.5.7
-were built by the earlier single-job release workflow, with GitHub Actions referred to by
-floating tags and executables that cannot be rebuilt byte for byte; the split into build and
-publish jobs, commit-pinned actions and reproducible executables are new in v0.6.0. Nothing
-this project builds is Authenticode-signed, and from v0.6.27 the installation carries no Python
-interpreter: the watcher is the project's own unsigned `CodexAutoResume.exe`.
+전체 보안 모델, 검토 과정, 발견되어 고친 문제는 [SECURITY.md](SECURITY.md)에 있습니다.
+요약하면, 복구 런타임에는 네트워크 코드가 없고 자격 증명을 읽지 않습니다. Codex의 상태는 읽기 전용으로 읽고, Codex의 파일은 어느 것도 쓰기 모드로 열지
+않으며, Codex의 상태를 바꿀 때는 공식 인터페이스로 Codex에 요청합니다. OpenAI에 닿는 것은 Codex 자신의 통신이고, 불확실하면 보내지 않고 멈추며,
+제거는 보수적입니다. 배포되는 코드가 스스로 하는 다운로드는 플러그인 설치 스크립트가 GitHub에서 해당 릴리스를 가져오는 것뿐이며, 설치하기 전에 그 파일을
+확인합니다. v0.5.7의 설치 프로그램은 사용자가 설정한 Git 마켓플레이스를 새로 고치라고 Codex에 요청하기도 합니다 ([릴리스 압축 파일로
+설치](#릴리스-압축-파일로-설치) 참고). v0.5.4 이후의 릴리스 압축 파일에는 GitHub 빌드 출처 증명(attestation)도 있으며, 내려받은 파일을 직접
+확인하는 방법은
+[docs/VERIFY.md](VERIFY.md)에
+있습니다. v0.5.0부터 v0.5.7까지의 압축 파일은 모두 예전의 단일 작업 릴리스 워크플로가 GitHub Actions를 고정되지 않은
+태그로 참조해 빌드했고, 그 실행 파일은 바이트 단위로 똑같이 다시 빌드할 수 없습니다. 빌드와 공개 작업의 분리, 커밋에 고정한 action, 재현 가능한 실행 파일은
+v0.6.0부터입니다. 이 프로젝트가 빌드하는 것은 어느 것도 Authenticode 서명이 되어 있지 않고, 이번 릴리스부터 설치본에는 Python
+인터프리터가 없습니다. 워처는 이 프로젝트의 서명 없는 프로그램 `CodexAutoResume.exe`입니다.
 
-The project went through three adversarial review rounds plus mutation testing, a crash-window matrix,
-and a cross-process race test. Confirmed issues were fixed and covered by regression tests.
+이 프로젝트는 세 차례의 적대적 검토와 뮤테이션 테스트, 크래시 구간 매트릭스, 프로세스 간 경합
+테스트를 거쳤습니다. 확인된 문제는 고쳤고 회귀 테스트로 덮었습니다.
 
-If you find a security issue, please open an issue on this repository. Do not paste
-credentials, tokens, private conversation text or private repository content into a public
-issue; diagnosing a problem does not need them.
+보안 문제를 발견하면 이 저장소에 이슈를 열어 주세요. 공개 이슈에 자격 증명, 토큰, 비공개 대화
+전문, 비공개 저장소 내용을 붙여넣지 말아 주세요. 진단에 필요하지 않습니다.
 
-## Documentation
+## 그 밖의 문서
 
-| | |
-| --- | --- |
-| [docs/EDITIONS.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/EDITIONS.md) | The standard and the advanced edition: what each is, what each advanced capability does and risks, and how to choose and switch. |
-| [docs/STANDARDS.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/STANDARDS.md) | Every rule the product keeps, by id, with how each is held and the tests that hold it. |
-| [docs/PLUGIN.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/PLUGIN.md) | The Codex plugin layer: what the setup script may fetch and what it checks, the update and removal lifecycle, and why the usage-limit notice cannot get a checkbox. |
-| [docs/VERIFY.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/VERIFY.md) | How to check that a downloaded archive is the one this project published, how to rebuild a release, and what those checks do and do not prove. |
-| [docs/FEATURE_MATRIX.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/FEATURE_MATRIX.md) | Every capability this product claims, beside the evidence it has actually earned - what is tested through the real store and engine, what is only implemented, and what nobody has watched work. |
-| [docs/LIVE_ACCEPTANCE.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/LIVE_ACCEPTANCE.md) | The acceptance a person runs on a real Windows machine against a real Codex before a release: each step, what a pass looks like, and what to write down. |
-| [docs/COMPARISON.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/COMPARISON.md) | Other projects in this space, and every feature adopted, adapted, rejected or deferred — with the reason. |
-| [docs/BRAND.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/BRAND.md) | The palette, the mark, and why each is what it is. |
-| [docs/DEVELOPMENT.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/DEVELOPMENT.md) | How it was built, including the measurements behind the loaded/notLoaded limitation. |
-| [docs/ROADMAP.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/ROADMAP.md) | Where the project is heading, release by release: a planned direction, not a promise. |
-| [CHANGELOG.md](CHANGELOG.md) | What each release changed. |
-| [PRIVACY.md](PRIVACY.md) | What is read, what is stored, and what is sent anywhere. |
-| [SECURITY.md](SECURITY.md) | The threat model and how to report a vulnerability. |
-| [SUPPORT.md](SUPPORT.md) | Where to report each kind of problem, and what not to paste into a public issue. |
-| [CONTRIBUTORS.md](CONTRIBUTORS.md) | Who built it, the tools that helped, and the people who reported, suggested and tested. |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Tests, the release build, fixture conventions, and the safety properties a change has to keep. |
+- 표준판과 고급판이 각각 무엇인지, 고급 기능 하나하나가 무엇을 하고 무엇을 감수하는지, 판을 고르고 바꾸는 법: [docs/EDITIONS.md](EDITIONS.md)
+- 이 제품이 지키는 모든 기준을 id별로, 저마다 어떻게 지켜지는지와 그것을 지키는 테스트와 함께: [docs/STANDARDS.md](STANDARDS.md)
+- 플러그인 계층, 설치 스크립트가 가져올 수 있는 것과 확인하는 것, 업데이트와 제거의 수명 주기, 사용량 한도 안내에 체크박스를 넣지 못하는 이유: [docs/PLUGIN.md](PLUGIN.md)
+- 내려받은 압축 파일을 확인하고 릴리스를 직접 다시 빌드하는 방법, 그리고 그 확인이 증명하는 것과 증명하지 못하는 것: [docs/VERIFY.md](VERIFY.md)
+- 이 제품이 한다고 말하는 모든 것과, 그 하나하나가 실제로 확보한 근거 등급(실제 저장소와 엔진으로 시험한 것, 구현만 된 것, 아무도 동작을 지켜보지 못한 것): [docs/FEATURE_MATRIX.md](FEATURE_MATRIX.md)
+- 릴리스 전에 사람이 실제 Windows 기계에서 실제 Codex를 상대로 밟는 인수 절차와, 단계마다 통과는 어떤 모습인지, 무엇을 적어 두어야 하는지: [docs/LIVE_ACCEPTANCE.md](LIVE_ACCEPTANCE.md)
+- 같은 영역의 다른 프로젝트들, 그리고 채택·변형·거부·보류한 기능 하나하나와 그 이유: [docs/COMPARISON.md](COMPARISON.md)
+- 팔레트와 마크, 그리고 각각이 왜 그런 모습인지: [docs/BRAND.md](BRAND.md)
+- 어떻게 만들었는지, loaded/notLoaded 제한 뒤의 실측까지: [docs/DEVELOPMENT.md](DEVELOPMENT.md)
+- 앞으로 릴리스마다 나아갈 방향(약속이 아니라 계획): [docs/ROADMAP.md](ROADMAP.md)
+- 릴리스마다 무엇이 바뀌었는지: [CHANGELOG.md](CHANGELOG.md)
+- 무엇을 읽고, 무엇을 저장하고, 무엇이 어디로 가는지: [PRIVACY.md](PRIVACY.md)
+- 위협 모델, 취약점을 알리는 방법: [SECURITY.md](SECURITY.md)
+- 문제 종류마다 어디에 알릴지, 공개 이슈에 붙여넣으면 안 되는 것: [SUPPORT.md](SUPPORT.md)
+- 만든 사람과 도운 도구, 그리고 문제를 알려 주고 기능을 제안하고 시험해 준 분들: [CONTRIBUTORS.md](CONTRIBUTORS.md)
+- 테스트, 릴리스 빌드, fixture 규칙, 그리고 변경이 지켜야 할 안전 속성: [CONTRIBUTING.md](CONTRIBUTING.md)
 
-## Development and credits
+## 개발과 기여
 
-Built by **songyb111-gachon** with the assistance of two AI development tools:
+**songyb111-gachon**이 두 AI 개발 도구의 도움을 받아 만들었습니다.
 
-- **OpenAI Codex** — initial Windows/Codex architecture and protocol investigation, the exact-thread
-  queue proof of concept, loaded/notLoaded verification, usage-limit and reset research, and the initial
-  implementation.
-- **Anthropic Claude Code** — took over that prototype, completed the watcher, CLI, Windows integration
-  and persistence, expanded the tests, fixed correctness bugs, and ran the security and adversarial audits.
+- **OpenAI Codex** — 초기 Windows/Codex 아키텍처와 프로토콜 조사, exact-thread queue 개념 증명,
+  loaded/notLoaded 검증, 사용량 한도와 재설정 조사, 그리고 초기 구현을 맡았습니다.
+- **Anthropic Claude Code** — 그 프로토타입을 넘겨받아 워처, CLI, Windows 통합, 영속성을 완성하고,
+  테스트를 넓히고, 정확성 버그를 고치고, 보안 감사와 적대적 감사를 했습니다.
 
-OpenAI Codex and Anthropic Claude Code are AI development tools, not human contributors or GitHub
-accounts. See [CONTRIBUTORS.md](CONTRIBUTORS.md) for the full breakdown and
-[docs/DEVELOPMENT.md](https://github.com/songyb111-gachon/codex-auto-resume-windows/blob/main/docs/DEVELOPMENT.md) for the development history, including the measurements behind
-the loaded/notLoaded limitation.
+OpenAI Codex와 Anthropic Claude Code는 AI 개발 도구이지, 사람 기여자나 GitHub 계정이 아닙니다.
+자세한 역할 구분은 [CONTRIBUTORS.md](CONTRIBUTORS.md)에, loaded/notLoaded 제한 뒤의 실측을
+포함한 개발 과정은 [docs/DEVELOPMENT.md](DEVELOPMENT.md)에 있습니다.
 
-## License
+## 라이선스
 
-MIT. See [LICENSE](../LICENSE).
+MIT. [LICENSE](../LICENSE)를 참고하세요.
