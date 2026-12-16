@@ -1078,10 +1078,10 @@
         "76878b81f",
         "c355cf25a",
         "67d7a0f15",
-        "1dcf7fea1"
+        "5646d0800"
       ],
       "sha256": "61908a7744ccf8f768fbaeece2ce96bf512dc2b696ccc26d54108eb68bc822ba",
-      "keeps": "the tag's golden of the bridge's strings reply with one line added, power.unavailable.no_power_action after power.unavailable.privilege (O4, seat auditleft); every other string is the tag's; and, under decision 'beta-features' (6de56802b): the eight keys of the Worked here and Send route lines (compat.local, .counts, .none_yet, .meaning; compat.route, .queue, .app_server, .meaning, seat nusurf, NU13 and NU11) and the extended compat.meaning.COMPATIBLE are added, every tag string unchanged; and, under decision 'catjson' (44fa089e3): the three words car-words' beta.rs had held and seat catjson moved into every catalog - selfcheck.unknown_label and selfcheck.unknown_label.pointer after selfcheck.unpaired_after_update, reason.channel_not_taken after reason.usage_limit - are added, every tag string unchanged; and, under decision 'codex-wait' (43eccb34d): the three installer words installer.step.codex_wait, installer.steps.codex_wait and installer.done.plugin_left in their catalog places; and, under decision 'setupfive': installer.options.advanced_help_kept after installer.options.advanced_help; and, under decision '#76' (76878b81f, seat hist76): History's six filter words history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day and .none after history.empty; and, under decision 'beta-features' (c355cf25a; DECISIONS.md 'Discussion #76 goes into beta.8', seat logs76): logs.view, a feature card's View logs... button, after logs.note, every tag string unchanged; and, under decision 'relay-mode' (67d7a0f15, 1dcf7fea1): relay mode's field.relay_mode and help.relay_mode added (67d7a0f15), and help.relay_mode's English then saying that a paused goal is set active only in a conversation the running Codex app does not have open, the usual continuation waiting up to 10 minutes while it carries the conversation on (1dcf7fea1, the fork's relay-mode review fixes), every tag string unchanged"
+      "keeps": "the tag's golden of the bridge's strings reply with one line added, power.unavailable.no_power_action after power.unavailable.privilege (O4, seat auditleft); every other string is the tag's; and, under decision 'beta-features' (6de56802b): the eight keys of the Worked here and Send route lines (compat.local, .counts, .none_yet, .meaning; compat.route, .queue, .app_server, .meaning, seat nusurf, NU13 and NU11) and the extended compat.meaning.COMPATIBLE are added, every tag string unchanged; and, under decision 'catjson' (44fa089e3): the three words car-words' beta.rs had held and seat catjson moved into every catalog - selfcheck.unknown_label and selfcheck.unknown_label.pointer after selfcheck.unpaired_after_update, reason.channel_not_taken after reason.usage_limit - are added, every tag string unchanged; and, under decision 'codex-wait' (43eccb34d): the three installer words installer.step.codex_wait, installer.steps.codex_wait and installer.done.plugin_left in their catalog places; and, under decision 'setupfive': installer.options.advanced_help_kept after installer.options.advanced_help; and, under decision '#76' (76878b81f, seat hist76): History's six filter words history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day and .none after history.empty; and, under decision 'beta-features' (c355cf25a; DECISIONS.md 'Discussion #76 goes into beta.8', seat logs76): logs.view, a feature card's View logs... button, after logs.note, every tag string unchanged; and, under decision 'relay-mode' (67d7a0f15, 5646d0800): relay mode's field.relay_mode and help.relay_mode added (67d7a0f15), and help.relay_mode's English then saying that a paused goal is set active only in a conversation the running Codex app does not have open, the usual continuation waiting up to 10 minutes while it carries the conversation on (5646d0800, the fork's relay-mode review fixes), every tag string unchanged"
     },
     "advanced/tests/test_advanced_page_accounts.py": {
       "class": "W-i",
@@ -2613,10 +2613,10 @@
       "commits": [
         "d0da80e95",
         "67d7a0f15",
-        "821e11b0c"
+        "7036ce89a"
       ],
       "sha256": "bea2ab8c6f12f64653057fb8420727f05cc1f5f5cdfe0f4b11c1d6a358d876a0",
-      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner; and, under decision 'relay-mode' (821e11b0c, fork only): one comment says the relay goal pass acts on conversations the app does not hold"
+      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner; and, under decision 'relay-mode' (7036ce89a, fork only): one comment says the relay goal pass acts on conversations the app does not hold"
     },
     "tests/test_mcp.py": {
       "class": "W-i",
@@ -2785,10 +2785,10 @@
       "decision": "maintainerword",
       "commits": [
         "d0da80e95",
-        "1dcf7fea1"
+        "5646d0800"
       ],
       "sha256": "99b888c9bd5f5ec132eb8385a0688d8005f9e1bc2344ec9e6bfb251ee0b24651",
-      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner; and, under decision 'relay-mode' (1dcf7fea1, fork only): RuleTests' read of a refused value takes a later Custom wait that relay mode alone allows (retry_wait_2 m14 and s930, retry_wait_5 m10) as kept as stored while relay mode is off - so turning it off loses nothing - and read by ladder.custom_steps as its step's default; every other refused value is still the default on a read, and every write of one still refused"
+      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner; and, under decision 'relay-mode' (5646d0800, fork only): RuleTests' read of a refused value takes a later Custom wait that relay mode alone allows (retry_wait_2 m14 and s930, retry_wait_5 m10) as kept as stored while relay mode is off - so turning it off loses nothing - and read by ladder.custom_steps as its step's default; every other refused value is still the default on a read, and every write of one still refused"
     },
     "tests/test_package_tool_not_main.py": {
       "class": "W-i",
