@@ -9,6 +9,11 @@ import math
 
 from .. import machine
 
+# Relay mode: the reason of a usage read Codex refused because no account is signed in (codex/appserver.no_account) - an
+# API key behind a relay. Still neither available nor not; impossible.usage_reason reads it as usage_unknown, so no
+# record, log or History line ever carries it. Only the dispatch's usage gate reads it, with relay mode on.
+NO_ACCOUNT = "usage_no_account"
+
 
 def parse_usage(value):
     """Allowlist numeric usage fields. Never retain account IDs, banners or credits."""

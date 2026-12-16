@@ -942,6 +942,8 @@
   "choice.mb2048": "2048 MB",
   "help.memory_guard_limit": "After every check, the memory the watcher has committed is compared with this. Warn me says so once and goes on; Warn me, then stop the watcher also stops it before its next check - nothing waiting is lost - and it stays stopped until you start it again. Diagnostics shows the most it has used. Nothing is compared while this is Off.",
   "help.status_file": "After every check the watcher writes status.json in its settings folder, for a tool of your own to read: whether it runs, whether recovery is on, how many tasks wait and when the next is looked at, and Codex's usage as last read. It holds no conversation, name or path. Nothing in this product reads it, and it is removed when this is off.",
+  "field.relay_mode": "Relay mode (API key + relay service)",
+  "help.relay_mode": "For Codex signed in with an API key through a relay service, where no ChatGPT usage can be read. While it is on: a task is continued even though Codex has no account to read usage from; one conversation may be continued every 15 seconds and up to 96 times a day, and the second to fifth Custom waits can be as short as 15 seconds; and a paused goal - one you paused yourself included - in a conversation open in the Codex app is set active again. Turn it off and every usual protection is back.",
   "msg.toast_memory_warning": "The watcher is using a lot of memory",
   "msg.toast_memory_stopped": "The watcher stopped: it used too much memory",
   "msg.toast_memory_body": "It uses {used} MB; the memory guard allows {limit} MB.",

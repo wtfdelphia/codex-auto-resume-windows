@@ -361,6 +361,15 @@ impl Backend for Caught<dyn Backend> {
     fn holder(&self, _thread_id: &str) -> Option<Py<Value>> {
         catch(|| self.0.holder(_thread_id)).unwrap_or(Some(Err("Exception")))
     }
+    fn paused_goals(&self) -> Option<Py<Value>> {
+        catch(|| self.0.paused_goals()).unwrap_or(Some(Err("Exception")))
+    }
+    fn goal(&self, thread_id: &str) -> Py<Value> {
+        car_scheduler::caught(|| self.0.goal(thread_id))
+    }
+    fn set_goal_active(&self, thread_id: &str) -> Py<Value> {
+        car_scheduler::caught(|| self.0.set_goal_active(thread_id))
+    }
 }
 
 impl OnceWords for Caught<dyn OnceWords> {

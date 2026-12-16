@@ -295,6 +295,7 @@ FIELDS["notice_click"] = ("page", lambda v, d: _choice(v, d, NOTICE_CLICKS))
 # v0.6.16: the kinds of notice that stay on screen until clicked (notice_kinds.py) - none by default, each going away
 # by itself after a while as before. Offered in the Dashboard's Notifications card alone (settings_schema).
 FIELDS[notice_kinds.FIELD] = ([], notice_kinds.coerce)
+FIELDS[ladder.RELAY_FIELD] = (False, _boolean)  # relay mode: off by default, off changes nothing (ladder.py)
 
 
 def is_custom_text(name) -> bool:
@@ -328,7 +329,7 @@ RANGES = {
     "max_chain_continuations": {"min": 1, "max": 10, "high": HIGH_LIMITS["max_chain_continuations"]},
     "detection_lookback_hours": {"min": 0.0, "max": float(24 * 7)},
     # Each preset's waits as a person is shown them (ladder.preview), for the surfaces to look up.
-    "retry_timing": {"choices": list(RETRY_TIMINGS), "waits": ladder.previews()},
+    "retry_timing": {"choices": list(RETRY_TIMINGS), "waits": ladder.previews(), "relay_waits": ladder.previews(True)},
     "theme": {"choices": list(THEMES)},
     "panel_theme": {"choices": list(PANEL_THEMES)},
     "design": {"choices": list(DESIGNS)},
@@ -343,9 +344,7 @@ RANGES = {
     "objection_minutes": {"min": 1, "max": 60},
     "new_conversation_policy": {"choices": list(NEW_CONVERSATION_POLICIES)},
     "project_policy": {"choices": list(PROJECT_POLICIES)},
-    **{field: {"choices": list(ladder.choices_for(field)),
-               "seconds": {wait: ladder.WAIT_SECONDS[wait] for wait in ladder.choices_for(field)}}
-       for field in ladder.STEP_FIELDS},
+    **{field: ladder.step_ranges(field) for field in ladder.STEP_FIELDS},
     "chain_time_ceiling": {"choices": list(CHAIN_CEILINGS)},
     "task_changed_guard": {"choices": list(TASK_GUARDS)},
     "context_guard": {"choices": list(CONTEXT_GUARDS)},
@@ -447,23 +446,24 @@ def coerce(raw) -> dict:
         for name, (default, coercer) in FIELDS.items():
             if name in raw:
                 values[name] = _storable(coercer(raw[name], default), default)
+        values.update(ladder.relay_coerced(raw, values, DEFAULTS, _storable))  # relay mode's later Custom waits
     return values
 
 
-def validate_update(changes) -> dict:
+def validate_update(changes, relay=None) -> dict:
     """Strictly validate an explicit user edit. Unlike `coerce`, this rejects.
 
     A write is a deliberate act, so a bad value is reported rather than quietly
-    replaced - otherwise a user would set 999 and be told it worked.
+    replaced - otherwise a user would set 999 and be told it worked. Relay mode: ladder.relay_for.
     """
     if not isinstance(changes, dict):
         raise SettingsError("settings must be an object")
     unknown = sorted(set(changes) - set(FIELDS))
     if unknown:
         raise SettingsError("unknown setting: %s" % ", ".join(unknown))
-    clean = {}
+    relay_on, clean = ladder.relay_for(changes, relay), {}
     for name, value in changes.items():
-        default, coercer = FIELDS[name]
+        default, coercer = FIELDS[name][0], (relay_on and ladder.RELAY_COERCERS.get(name)) or FIELDS[name][1]
         # The type first, and only then the value. A coercer answers a value it does not
         # like with the field's default, and this used to decide by comparing that answer
         # with the value supplied - so a wrong type that happened to equal the default was
@@ -479,7 +479,7 @@ def validate_update(changes) -> dict:
                                 % name)
         coerced = coercer(value, default)
         if (coerced != value and not (name == "codex_exe" and value is None)
-                and not (name in OWN and ownvalues.canonical(OWN[name], value) == coerced)):
+                and not (name in OWN and ownvalues.canonical(ladder.own_of(OWN, name, relay_on), value) == coerced)):
             _refuse(name, value)
         clean[name] = coerced
     return clean
@@ -661,7 +661,7 @@ def save(path: Path, values: dict) -> dict:
 
 def update(path: Path, changes: dict) -> dict:
     """Validate and merge an edit into the stored settings."""
-    clean = validate_update(changes)
+    clean = validate_update(changes, relay=ladder.relay(load(path)) if ladder.relay_matters(changes) else None)
     return save(path, dict(kept(path), **clean))
 
 

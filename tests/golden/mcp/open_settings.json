@@ -217,7 +217,8 @@
                 "memory_guard": "off",
                 "memory_guard_limit": "mb1024",
                 "status_file": false,
-                "notices_stay": []
+                "notices_stay": [],
+                "relay_mode": false
               }
             },
             "schema": [
@@ -279,6 +280,29 @@
                     903,
                     903,
                     903
+                  ]
+                },
+                "relay_waits": {
+                  "conservative": [
+                    15,
+                    30,
+                    30,
+                    30,
+                    30
+                  ],
+                  "normal": [
+                    5,
+                    20,
+                    20,
+                    20,
+                    20
+                  ],
+                  "aggressive": [
+                    3,
+                    18,
+                    18,
+                    18,
+                    18
                   ]
                 },
                 "group": "limits"
@@ -916,6 +940,45 @@
                   "h3": 10800,
                   "h6": 21600
                 },
+                "relay_choices": [
+                  "s15",
+                  "s30",
+                  "m1",
+                  "m2",
+                  "m5",
+                  "m10",
+                  "m15",
+                  "m30",
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h6"
+                ],
+                "relay_seconds": {
+                  "s15": 15,
+                  "s30": 30,
+                  "m1": 60,
+                  "m2": 120,
+                  "m5": 300,
+                  "m10": 600,
+                  "m15": 900,
+                  "m30": 1800,
+                  "h1": 3600,
+                  "h2": 7200,
+                  "h3": 10800,
+                  "h6": 21600
+                },
+                "relay_custom": {
+                  "kind": "duration",
+                  "pattern": "^[smh][1-9][0-9]*$",
+                  "min": 15,
+                  "max": 21600,
+                  "units": [
+                    "s",
+                    "m",
+                    "h"
+                  ]
+                },
                 "custom": {
                   "kind": "duration",
                   "pattern": "^[smh][1-9][0-9]*$",
@@ -947,6 +1010,45 @@
                   "h2": 7200,
                   "h3": 10800,
                   "h6": 21600
+                },
+                "relay_choices": [
+                  "s15",
+                  "s30",
+                  "m1",
+                  "m2",
+                  "m5",
+                  "m10",
+                  "m15",
+                  "m30",
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h6"
+                ],
+                "relay_seconds": {
+                  "s15": 15,
+                  "s30": 30,
+                  "m1": 60,
+                  "m2": 120,
+                  "m5": 300,
+                  "m10": 600,
+                  "m15": 900,
+                  "m30": 1800,
+                  "h1": 3600,
+                  "h2": 7200,
+                  "h3": 10800,
+                  "h6": 21600
+                },
+                "relay_custom": {
+                  "kind": "duration",
+                  "pattern": "^[smh][1-9][0-9]*$",
+                  "min": 15,
+                  "max": 21600,
+                  "units": [
+                    "s",
+                    "m",
+                    "h"
+                  ]
                 },
                 "custom": {
                   "kind": "duration",
@@ -980,6 +1082,45 @@
                   "h3": 10800,
                   "h6": 21600
                 },
+                "relay_choices": [
+                  "s15",
+                  "s30",
+                  "m1",
+                  "m2",
+                  "m5",
+                  "m10",
+                  "m15",
+                  "m30",
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h6"
+                ],
+                "relay_seconds": {
+                  "s15": 15,
+                  "s30": 30,
+                  "m1": 60,
+                  "m2": 120,
+                  "m5": 300,
+                  "m10": 600,
+                  "m15": 900,
+                  "m30": 1800,
+                  "h1": 3600,
+                  "h2": 7200,
+                  "h3": 10800,
+                  "h6": 21600
+                },
+                "relay_custom": {
+                  "kind": "duration",
+                  "pattern": "^[smh][1-9][0-9]*$",
+                  "min": 15,
+                  "max": 21600,
+                  "units": [
+                    "s",
+                    "m",
+                    "h"
+                  ]
+                },
                 "custom": {
                   "kind": "duration",
                   "pattern": "^[smh][1-9][0-9]*$",
@@ -1011,6 +1152,45 @@
                   "h2": 7200,
                   "h3": 10800,
                   "h6": 21600
+                },
+                "relay_choices": [
+                  "s15",
+                  "s30",
+                  "m1",
+                  "m2",
+                  "m5",
+                  "m10",
+                  "m15",
+                  "m30",
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h6"
+                ],
+                "relay_seconds": {
+                  "s15": 15,
+                  "s30": 30,
+                  "m1": 60,
+                  "m2": 120,
+                  "m5": 300,
+                  "m10": 600,
+                  "m15": 900,
+                  "m30": 1800,
+                  "h1": 3600,
+                  "h2": 7200,
+                  "h3": 10800,
+                  "h6": 21600
+                },
+                "relay_custom": {
+                  "kind": "duration",
+                  "pattern": "^[smh][1-9][0-9]*$",
+                  "min": 15,
+                  "max": 21600,
+                  "units": [
+                    "s",
+                    "m",
+                    "h"
+                  ]
                 },
                 "custom": {
                   "kind": "duration",
@@ -1230,6 +1410,12 @@
                   "power": "power.title"
                 },
                 "labels": {}
+              },
+              {
+                "name": "relay_mode",
+                "default": false,
+                "type": "boolean",
+                "group": "windows"
               }
             ],
             "settings": {
@@ -1302,7 +1488,8 @@
               "memory_guard": "off",
               "memory_guard_limit": "mb1024",
               "status_file": false,
-              "notices_stay": []
+              "notices_stay": [],
+              "relay_mode": false
             },
             "pending": [
               {

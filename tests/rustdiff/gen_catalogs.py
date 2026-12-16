@@ -52,6 +52,9 @@ AMENDED += HISTORY_WORDS
 # logs... button, right after the Log dialog's own words (logs.note).
 LOGS76_WORDS = ("logs.view",)
 AMENDED += LOGS76_WORDS
+# The relay-mode branch (2026-12-16): relay mode's switch and its help, added to every catalog.
+RELAY_WORDS = ("field.relay_mode", "help.relay_mode")
+AMENDED += RELAY_WORDS
 # The maintainer's word of 2026-12-08 (makerword): Korean alone names the maintainer ‘관리자’ in the compatibility card's
 # Checked sentence where the tag said ‘제작자’ (nu13.MAKER, intended.json makerword-*). A value changed in place, in one catalog.
 CHANGED_IN = {"ko": ("compat.meaning.CHECKED",)}

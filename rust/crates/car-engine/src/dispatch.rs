@@ -364,7 +364,7 @@ impl Engine {
         }
         let usage = self.usage()?;
         let available = field(&usage, "available")?.clone();
-        if !matches!(available, Value::Bool(true)) {
+        if self.usage_holds(&usage, early)? {
             let unavailable = matches!(available, Value::Bool(false));
             vector.set(
                 "usage",
@@ -478,7 +478,7 @@ impl Engine {
             return Ok(());
         }
         let usage = self.usage()?;
-        if !matches!(field(&usage, "available")?, Value::Bool(true)) {
+        if self.usage_holds(&usage, relaxed == Some("early"))? {
             if !resend && !self.parked(&current, vector)? {
                 self.transition(
                     &current,

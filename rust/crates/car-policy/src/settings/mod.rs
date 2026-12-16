@@ -162,8 +162,49 @@ pub fn coerce(os: &dyn Os, raw: &Value) -> Map {
                 );
             }
         }
+        if matches!(values.get(ladder::RELAY_FIELD), Some(Value::Bool(true))) {
+            // Relay mode: the later Custom waits read as relay mode takes them. Off, nothing here runs.
+            for field in FIELDS {
+                let (Some(found), Some(coerce)) = (given.get(field.name), relay_coerce(field.name))
+                else {
+                    continue;
+                };
+                let relayed = Field { coerce, ..*field };
+                let coerced = coerce_field(os, &relayed, found);
+                values.insert(
+                    Str::from(field.name),
+                    storable(coerced, field.default.value()),
+                );
+            }
+        }
     }
     values
+}
+
+/// `_relay_for(changes, relay)`: whether an edit is checked as relay mode takes it - as the edit itself sets relay
+/// mode, else as `relay` says (the stored settings', where the caller read them). Never on by default.
+fn relay_for(changes: &Map, relay: Option<bool>) -> bool {
+    match changes.get(ladder::RELAY_FIELD) {
+        Some(value) => matches!(value, Value::Bool(true)),
+        None => relay == Some(true),
+    }
+}
+
+/// `relay_matters(changes)`: whether an edit holds a later Custom wait without saying whether relay mode is on.
+pub fn relay_matters(changes: &Value) -> bool {
+    let Value::Object(changes) = changes else {
+        return false;
+    };
+    !changes.contains_key(ladder::RELAY_FIELD)
+        && changes.keys().any(|name| {
+            name.as_str()
+                .is_some_and(|name| relay_coerce(name).is_some())
+        })
+}
+
+/// `relay_stored(path)`: whether relay mode is on in the settings stored at `path`, read as `load` reads them.
+pub fn relay_stored(os: &dyn Os, path: &Path) -> bool {
+    load(os, path).is_ok_and(|values| ladder::relay(&Value::Object(values)))
 }
 
 /// `_right_type(name, value)`: whether `value` is of this field's type, asked before anything looks at the value.
@@ -210,6 +251,16 @@ fn refuse(name: &str, value: &Value) -> SettingsError {
 
 /// `validate_update(changes)`: strictly validate an explicit edit - a bad value is refused, never replaced.
 pub fn validate_update(os: &dyn Os, changes: &Value) -> Result<Map, SettingsError> {
+    validate_update_relay(os, changes, None)
+}
+
+/// `validate_update(changes, relay=)`: with relay mode on - set by the edit, or `relay`, the stored settings' - the
+/// later Custom waits are checked as relay mode takes them; otherwise exactly as `validate_update`.
+pub fn validate_update_relay(
+    os: &dyn Os,
+    changes: &Value,
+    relay: Option<bool>,
+) -> Result<Map, SettingsError> {
     let Value::Object(changes) = changes else {
         return Err(SettingsError::refused("settings must be an object"));
     };
@@ -231,9 +282,14 @@ pub fn validate_update(os: &dyn Os, changes: &Value) -> Result<Map, SettingsErro
             Str::from_surrogatepass(message).expect("whole names"),
         ));
     }
+    let relay_on = relay_for(changes, relay);
     let mut clean = Map::new();
     for (name, value) in changes {
-        let field = field_named(name.as_str().unwrap_or_default()).expect("known names only");
+        let named = field_named(name.as_str().unwrap_or_default()).expect("known names only");
+        let relayed = relay_coerce(named.name)
+            .filter(|_| relay_on)
+            .map(|coerce| Field { coerce, ..*named });
+        let field = relayed.as_ref().unwrap_or(named);
         if !right_type(field, value) {
             return Err(refuse(field.name, value));
         }
@@ -251,6 +307,10 @@ pub fn validate_update(os: &dyn Os, changes: &Value) -> Result<Map, SettingsErro
         let same = pyval::eq(&coerced, value)
             || (field.name == "codex_exe" && matches!(value, Value::Null))
             || own(field.name)
+                .map(|spec| match field.coerce {
+                    Coerce::Own(_, relayed) if relay_on => relayed,
+                    _ => spec,
+                })
                 .and_then(|spec| ownvalues::canonical(Some(spec), value, &[]))
                 .is_some_and(|spelled| pyval::eq(&spelled, &coerced));
         if !same {
@@ -564,7 +624,8 @@ pub fn save(os: &dyn Os, path: &Path, values: &Value) -> Result<Map, SettingsErr
 
 /// `update(path, changes)`: validate and merge an edit into the stored settings.
 pub fn update(os: &dyn Os, path: &Path, changes: &Value) -> Result<Map, SettingsError> {
-    let clean = validate_update(os, changes)?;
+    let relay = relay_matters(changes).then(|| relay_stored(os, path));
+    let clean = validate_update_relay(os, changes, relay)?;
     let mut merged = kept(os, path)?;
     for (name, value) in clean {
         merged.insert(name, value);

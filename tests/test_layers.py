@@ -166,7 +166,9 @@ LAYER = {_q(name): layer for layer, names in {
                  # v0.6.16-beta.4: which kinds of conversation are taken up (P18), pure.
                  "codex.eligibility",
                  # v0.6.26: the Codex app's process layout counted by role, and the watcher's look when it changes.
-                 "codex.layout"),
+                 "codex.layout",
+                 # relay mode (relay-mode branch, 2026-12-16): which conversations have a paused goal, read-only.
+                 "codex.goals"),
     "engine": ("engine", "engine.announce", "engine.detect", "engine.dispatch",
                "engine.freshness", "engine.options", "engine.outcome", "engine.reconcile",
                # v0.6.11: the waits and the two guards, as the engine asks them.
@@ -177,6 +179,8 @@ LAYER = {_q(name): layer for layer, names in {
                "engine.delivery",
                # v0.6.14: what the edition's plug may relax, within core's own bounds.
                "engine.relaxed",
+               # relay mode: a paused goal in a conversation the app holds, set active again.
+               "engine.relaygoals",
                # and an uncertain continuation sent once more, where the plug asks and core may.
                "engine.resend",
                # and records of the edition's own, tried like core's.

@@ -173,7 +173,7 @@ class DispatchMixin:
         if self._plugged("attempt_budget", row, vector) or self._offline(row, vector, now):  # v0.6.11
             return
         usage = self.usage()
-        if usage.get("available") is not True:
+        if ladder.usage_holds(self.policy_values, usage, early):
             vector["usage"] = machine.gate(
                 machine.WAIT if usage.get("available") is False else machine.UNKNOWN,
                 "usage_unavailable" if usage.get("available") is False else "usage_unknown")
@@ -233,7 +233,7 @@ class DispatchMixin:
                     if not resend and not self._parked(current, vector):
                         self.transition(current, "waiting_for_loaded_thread", "loaded_recheck_failed", delay=60)
                     return
-                if self.usage().get("available") is not True:
+                if ladder.usage_holds(self.policy_values, self.usage(), relaxed == "early"):
                     if not resend and not self._parked(current, vector):
                         self.transition(current, "waiting_for_usage", "usage_recheck_failed", delay=900)
                     return

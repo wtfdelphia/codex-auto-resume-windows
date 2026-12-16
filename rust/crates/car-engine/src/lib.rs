@@ -47,6 +47,7 @@ pub mod plugrecords;
 pub mod py;
 pub mod recordchannel;
 pub mod relaxed;
+pub mod relaygoals;
 pub mod resend;
 pub mod routes;
 pub mod seam;
@@ -157,6 +158,9 @@ pub struct Engine {
     /// asked in car-engine's own last look's place before the one send of a record of the plug's.
     pub record_problem_replaced: Option<RecordProblem>,
     pub(crate) off_told: bool,
+    /// Relay mode (`engine/relaygoals.py` `_relay_goal_asked`): when each conversation's goal was last asked to be
+    /// set active, forgotten all at once past `relaygoals::GOALS_REMEMBERED`.
+    pub(crate) relay_goal_asked: std::collections::HashMap<String, f64>,
     pub(crate) passed_since: Option<f64>,
     pub(crate) unadmitted: HashMap<String, f64>,
     /// v0.6.27 beta (seat nu-a, NU6): the failures with an unknown error tag already looked at and not corroborated
@@ -306,6 +310,7 @@ impl Engine {
             passed_known: py::Kept::new(),
             seen_failed: None,
             off_told: false,
+            relay_goal_asked: std::collections::HashMap::new(),
             passed_since: None,
             unadmitted: HashMap::new(),
             uncorroborated: HashSet::new(),
@@ -453,6 +458,9 @@ impl Engine {
         if let Some(pool) = self.pool.take() {
             pool.close(&mut |current, response| self.settle_launch(&current, &response, true));
         }
+        // Relay mode: a paused goal in a conversation the app holds, set active again (relaygoals.rs). Off, the default,
+        // nothing is read or asked.
+        self.relay_goals();
         // v0.6.14: what the watch found no trace of, put to the plug for one more send (P7).
         if !self.plug.is_null() {
             self.resend_uncertain();

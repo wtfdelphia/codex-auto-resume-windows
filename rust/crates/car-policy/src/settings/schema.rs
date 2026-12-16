@@ -22,6 +22,8 @@ const WINDOWS: &[&str] = &[
     memguard::GUARD_FIELD,
     memguard::LIMIT_FIELD,
     statusfile::FIELD,
+    // Relay mode lifts protections, so it is written in the Dashboard by the person alone, never over MCP.
+    crate::classify::ladder::RELAY_FIELD,
 ];
 const LIMITS: &[&str] = &[
     "max_recovery_attempts",

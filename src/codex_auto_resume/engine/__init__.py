@@ -19,6 +19,7 @@ they did:
     resend      an uncertain continuation sent once more, where the plug asks and core may (v0.6.14)
     plugrecords records of the edition's own, tried like core's: gates, the one claim, the one send (v0.6.14)
     notices     the needs-you notices of v0.6.11, told once, and off at the defaults
+    relaygoals  relay mode's paused goals set active again, in conversations the app holds (off at the defaults)
 
 `tick` is here rather than in any of them: one pass of the loop is the whole of what this
 package does, and reading it should not mean opening seven files.
@@ -44,6 +45,7 @@ from .outcome import OutcomeMixin
 from .plugrecords import PlugRecordsMixin
 from .reconcile import SETTLED, UNSENT, ReconcileMixin, _UNDETERMINED  # noqa: F401
 from .relaxed import RelaxedMixin
+from .relaygoals import RelayGoalsMixin
 from .resend import ResendMixin
 from .tosession import ToSessionMixin
 from .compaction import CompactionMixin
@@ -56,7 +58,7 @@ from .storeview import StoreView
 class Engine(OptionsMixin, AnnounceMixin, FreshnessMixin, DetectMixin, ReconcileMixin, OutcomeMixin, DispatchMixin,
              DeliveryMixin, GuardMixin, NoticeMixin, RelaxedMixin, ResendMixin, PlugRecordsMixin,
              ForOpenMixin, RoutesMixin, KindsMixin, ToSessionMixin, CompactionMixin,
-             RecordChannelMixin):
+             RecordChannelMixin, RelayGoalsMixin):
     """The part that decides.
     """
 
@@ -138,6 +140,9 @@ class Engine(OptionsMixin, AnnounceMixin, FreshnessMixin, DetectMixin, Reconcile
                             self.log(row["thread_id"], "eligibility_check_failed_no_submission", None)
                 finally:
                     self._pool = None
+            # Relay mode: a paused goal in a conversation the app holds, set active again (engine/relaygoals.py). Off,
+            # the default, nothing is read or asked.
+            self.relay_goals()
             # v0.6.14: what the watch found no trace of, put to the plug for one more send (P7).
             if not self.plug.null:
                 self.resend_uncertain()

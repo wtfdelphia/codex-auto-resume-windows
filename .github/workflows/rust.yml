@@ -74,7 +74,7 @@ jobs:
   rust:
     # Only in the public repository, where every v0.6.27 release is built and published (a fork or a private copy runs none
     # of it).
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows'
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows'
     runs-on: windows-latest
     timeout-minutes: 60
     strategy:
@@ -157,7 +157,7 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
   rebuild:
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows'
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows'
     # The standard binaries do not depend on the advanced folder: build them from an archive with it and one without,
     # in two different folders, and compare the bytes (PLAN.md 1.1, the edition audit's check (e)).
     runs-on: windows-latest
@@ -181,7 +181,7 @@ jobs:
         run: bash advanced/rust/tools/check_rebuild.sh HEAD
 
   package:
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows'
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows'
     # The release check of the Rust payload (seat S8.2): both editions' archives and one-file Setup exes built from the
     # cargo build, the edition audit with (h), every published updater against them (and the v0.6.26 final's,
     # `--ref v0.6.26`, asked once among the tags), and the installer's proofs on scratch homes: install, the update
@@ -240,7 +240,7 @@ jobs:
   # every worker's environment (tests/rustdiff/shim.py routes the product's entry points, the engine, the popup's halves and
   # the advanced package to the Rust builds). Nothing here publishes anything.
   rust-build:
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows'
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows'
     # Both release builds with fat LTO, cold: about 25 minutes on a runner.
     runs-on: windows-latest
     timeout-minutes: 90
@@ -279,7 +279,7 @@ jobs:
 
   rust-core:
     needs: rust-build
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows'
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows'
     # The standard suite on the Rust core, in each edition's lane (the advanced lane is scripts/test_parts.py's, with the
     # advanced package beside core; its own suite is the proxy job's). Seven parts each, dealt by the Rust seconds: the standard lane
     # is 12117 s of tests on Rust (1731 s a part), the advanced 14124 s (run 47100024302), and in the advanced lane one file,
@@ -369,7 +369,7 @@ jobs:
 
   rust-proxy:
     needs: rust-build
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows'
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows'
     # The advanced half (P7 Q3 (c), over the files left after D8: the maintainer's Q2 of 2026-11-29): every GREEN file of
     # tests/rustdiff/advproxy/ledger.py, unedited, on the reference lane and on Rust, test by test, each reaching car-adv's
     # advserve, both on the reference's bundled Python 3.14.10 (refpython.py fetches it on CI: a few seconds). 218 files
@@ -451,7 +451,7 @@ jobs:
   # which rust-durations.yml does not read: the tables are dealt by dev's tree's seconds.
   rust-main-view:
     needs: rust-build
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows' && inputs.main_view
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows' && inputs.main_view
     runs-on: windows-latest
     timeout-minutes: 90
     strategy:
@@ -502,7 +502,7 @@ jobs:
 
   rust-main-view-proxy:
     needs: rust-build
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows' && inputs.main_view
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows' && inputs.main_view
     runs-on: windows-latest
     timeout-minutes: 90
     strategy:
@@ -563,7 +563,7 @@ jobs:
   # matrix; release.yml's build asks for it, so a call whose jobs were all skipped (a fork, where the guard is false) is not
   # taken for a tested one. Outside a release's call it is skipped and starts no runner. It runs nothing of the repository's.
   release-gate:
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows' && inputs.release
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows' && inputs.release
     needs: [rust, rebuild, package, rust-build, rust-core, rust-proxy]
     runs-on: ubuntu-latest
     timeout-minutes: 5

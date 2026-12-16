@@ -295,6 +295,26 @@ impl Engine {
 
     /// `caps(relaxed)`: (claims a day, seconds between two) for one conversation.
     pub fn caps(&self, relaxed: Option<&str>) -> (f64, f64) {
+        let found = self.caps_of(relaxed);
+        if !self.relay() {
+            return found;
+        }
+        // Relay mode (ladder.py): at least RELAY_PER_DAY a day and at most RELAY_SPACING apart - only ever wider.
+        (
+            found.0.max(ladder::RELAY_PER_DAY as f64),
+            found.1.min(ladder::RELAY_SPACING as f64),
+        )
+    }
+
+    /// `relay()`: whether relay mode is on in the policy last adopted (settings `relay_mode`; off by default).
+    pub fn relay(&self) -> bool {
+        matches!(
+            self.policy_values.get(ladder::RELAY_FIELD),
+            Some(Value::Bool(true))
+        )
+    }
+
+    fn caps_of(&self, relaxed: Option<&str>) -> (f64, f64) {
         match relaxed {
             Some("capacity") => (
                 ladder::CAPACITY_PER_DAY as f64,

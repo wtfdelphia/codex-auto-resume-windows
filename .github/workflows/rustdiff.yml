@@ -75,7 +75,7 @@ env:
 jobs:
   build:
     # Only in the public repository, where every release is built (a fork or a private copy runs none of it).
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows'
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows'
     # Both release builds with fat LTO and every example a diff starts, cold: about 30 minutes on a runner.
     runs-on: windows-latest
     timeout-minutes: 90
@@ -132,7 +132,7 @@ jobs:
 
   diff:
     needs: build
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows'
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows'
     # Every family against v0.6.26, in eight parts dealt by each family's seconds (tests/rustdiff/run.py --part; until the
     # first refresh of tests/data/rustdiff_durations.json, by its test count at 35 s a test - the alpha's whole run, 574
     # tests in 20,085 s on one PC - so about 45 minutes a part). A part fails when any of its cases differs, errs or leaves an
@@ -190,7 +190,7 @@ jobs:
 
   live-wmi:
     needs: build
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows'
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows'
     # The one case that runs only with CODEX_AR_LIVE_WMI=1: tests/rustdiff/diffs_advmw.py MwLiveTests, the reference's
     # probe() and car-adv's chain (codex-auto-resume-measure) both through the real WMI escape on this runner, which must
     # agree. It is the held ledger's holder of advanced test_advanced_measure's live WMI test (the advanced proxy cannot run
@@ -241,7 +241,7 @@ jobs:
   # (a fork) says nothing, and release.yml's publish refuses that. Outside a release's call it is skipped and starts no
   # runner. It runs nothing of the repository's.
   release-gate:
-    if: github.repository == 'songyb111-gachon/codex-auto-resume-windows' && inputs.release
+    if: github.repository == 'wtfdelphia/codex-auto-resume-windows' && inputs.release
     needs: [build, diff, live-wmi]
     runs-on: ubuntu-latest
     timeout-minutes: 5

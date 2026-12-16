@@ -30,9 +30,9 @@ use crate::layout;
 use crate::pairing;
 use crate::refold::{self, points};
 use crate::system::{System, object};
-use crate::usage::parse_usage;
 
 mod output;
+mod relay;
 mod route;
 pub(crate) use output::*;
 pub use route::*;
@@ -613,29 +613,6 @@ impl Backend {
                 | Error::Os
                 | Error::Python("ValueError" | "KeyError" | "TypeError"),
             ) => Ok("unknown"),
-            Err(other) => Err(other),
-        }
-    }
-
-    /// `usage()`: the usage the App Server reports, or the one answer that says it could not be read.
-    pub fn usage(&mut self) -> Result<Map> {
-        let read = (|| -> Result<Map> {
-            let mut client = Protocol::open(self)?;
-            let result = client.call("account/rateLimits/read", None)?;
-            let parsed = parse_usage(&result).map_err(Error::Python)?;
-            client.close();
-            Ok(parsed)
-        })();
-        match read {
-            Ok(found) => Ok(found),
-            Err(Error::Adapter(_) | Error::Os | Error::Python("ValueError")) => {
-                let mut answer = Map::new();
-                answer.insert("available".into(), Value::Null);
-                answer.insert("reset_at".into(), Value::Null);
-                answer.insert("limit_type".into(), Value::from("unknown"));
-                answer.insert("reason".into(), Value::from("usage_probe_unavailable"));
-                Ok(answer)
-            }
             Err(other) => Err(other),
         }
     }

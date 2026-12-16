@@ -212,10 +212,15 @@ class OptionsMixin:
         the plug vouches for (ladder.py). Read by the gates and again inside the claim (v0.6.15-beta,
         store/claims.py `_caps_refusal`), so a claim committed between the two is counted."""
         if relaxed == "capacity":
-            return ladder.CAPACITY_PER_DAY, ladder.CAPACITY_SPACING
-        if relaxed == "reset":                          # v0.6.22 (#59): a verified reset's day, the spacing kept
-            return ladder.RESET_PER_DAY, self.options["thread_cooldown_seconds"]
-        return self.options["max_submissions_per_thread_per_day"], self.options["thread_cooldown_seconds"]
+            found = ladder.CAPACITY_PER_DAY, ladder.CAPACITY_SPACING
+        elif relaxed == "reset":                        # v0.6.22 (#59): a verified reset's day, the spacing kept
+            found = ladder.RESET_PER_DAY, self.options["thread_cooldown_seconds"]
+        else:
+            found = self.options["max_submissions_per_thread_per_day"], self.options["thread_cooldown_seconds"]
+        if not ladder.relay(self.policy_values):
+            return found
+        # Relay mode (ladder.py): at least RELAY_PER_DAY a day and at most RELAY_SPACING apart - only ever wider.
+        return max(found[0], ladder.RELAY_PER_DAY), min(found[1], ladder.RELAY_SPACING)
 
     def recovers(self, category) -> bool:
         """Whether the user has left this category of failure switched on.

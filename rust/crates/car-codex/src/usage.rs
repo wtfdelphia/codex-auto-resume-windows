@@ -7,6 +7,11 @@ use car_machine::domain::states;
 use car_machine::json::{Map, Str, Value};
 use car_machine::pyval::{self, Py};
 
+/// Relay mode: the reason of a usage read Codex refused because no account is signed in (`appserver::no_account`) - an
+/// API key behind a relay. Still neither available nor not; `impossible::usage_reason` reads it as usage_unknown, so no
+/// record, log or History line ever carries it. Only the dispatch's usage gate reads it, with relay mode on.
+pub const NO_ACCOUNT: &str = car_policy::classify::ladder::USAGE_NO_ACCOUNT;
+
 fn entry(pairs: Vec<(&str, Value)>) -> Map {
     let mut map = Map::new();
     for (key, value) in pairs {
