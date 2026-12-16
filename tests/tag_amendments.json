@@ -2612,10 +2612,11 @@
       "decision": "maintainerword",
       "commits": [
         "d0da80e95",
-        "67d7a0f15"
+        "67d7a0f15",
+        "821e11b0c"
       ],
-      "sha256": "46da48a81643594720ff52b101c70de751b79520c7bc2f1657758b513dbaf0b1",
-      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner"
+      "sha256": "bea2ab8c6f12f64653057fb8420727f05cc1f5f5cdfe0f4b11c1d6a358d876a0",
+      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner; and, under decision 'relay-mode' (821e11b0c, fork only): one comment says the relay goal pass acts on conversations the app does not hold"
     },
     "tests/test_mcp.py": {
       "class": "W-i",
