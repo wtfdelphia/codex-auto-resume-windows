@@ -19,7 +19,7 @@ they did:
     resend      an uncertain continuation sent once more, where the plug asks and core may (v0.6.14)
     plugrecords records of the edition's own, tried like core's: gates, the one claim, the one send (v0.6.14)
     notices     the needs-you notices of v0.6.11, told once, and off at the defaults
-    relaygoals  relay mode's paused goals set active again, in conversations the app holds (off at the defaults)
+    relaygoals  relay mode's paused goals set active where the running app does not hold the conversation (off)
 
 `tick` is here rather than in any of them: one pass of the loop is the whole of what this
 package does, and reading it should not mean opening seven files.
@@ -140,8 +140,8 @@ class Engine(OptionsMixin, AnnounceMixin, FreshnessMixin, DetectMixin, Reconcile
                             self.log(row["thread_id"], "eligibility_check_failed_no_submission", None)
                 finally:
                     self._pool = None
-            # Relay mode: a paused goal in a conversation the app holds, set active again (engine/relaygoals.py). Off,
-            # the default, nothing is read or asked.
+            # Relay mode: a paused goal where the running app does not hold the conversation, set active again
+            # (engine/relaygoals.py). Off, the default, nothing is read or asked.
             self.relay_goals()
             # v0.6.14: what the watch found no trace of, put to the plug for one more send (P7).
             if not self.plug.null:

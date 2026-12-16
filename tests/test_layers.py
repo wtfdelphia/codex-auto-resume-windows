@@ -179,7 +179,7 @@ LAYER = {_q(name): layer for layer, names in {
                "engine.delivery",
                # v0.6.14: what the edition's plug may relax, within core's own bounds.
                "engine.relaxed",
-               # relay mode: a paused goal in a conversation the app holds, set active again.
+               # relay mode: a paused goal in a conversation the app does not hold, set active again.
                "engine.relaygoals",
                # and an uncertain continuation sent once more, where the plug asks and core may.
                "engine.resend",
