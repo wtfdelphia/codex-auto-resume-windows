@@ -174,23 +174,26 @@ class GateTests(EngineCase):
     def test_the_recheck_before_the_send_passes_no_account_only_with_relay_on(self):
         reads = []
 
-        def usage():
-            reads.append(1)
-            # The gate's read is available; the re-check before the send finds no account.
-            return {"available": True, "reset_at": None, "limit_type": "exposed_windows", "reason": "ok"} \
-                if len(reads) == 1 else dict(NO_ACCOUNT_READ)
         for on, sent in ((False, 0), (True, 1)):
             with self.subTest(relay=on):
                 h = self.h = self.fresh()
                 h.engine.apply_policy(relay(on))
                 self.ready_after_reset(h)
                 reads.clear()
+
+                def usage(h=h):
+                    reads.append(1)
+                    if len(reads) == 1:
+                        # The gate's read is available; the clock then moves past the 30-second reading, so the
+                        # re-check before the send reads afresh (both cores: no engine attribute is replaced) and finds
+                        # no account.
+                        h.now += 31
+                        return {"available": True, "reset_at": None, "limit_type": "exposed_windows", "reason": "ok"}
+                    return dict(NO_ACCOUNT_READ)
                 h.backend.usage = usage
                 h.engine._usage_cache = None
-                original = h.engine.usage
-                h.engine.usage = lambda: h.backend.usage()
                 h.tick()
-                h.engine.usage = original
+                self.assertEqual(len(reads), 2)
                 self.assertEqual(len(h.backend.send_calls), sent)
                 if not sent:
                     self.assertEqual(h.record()["last_error"], "usage_recheck_failed")
