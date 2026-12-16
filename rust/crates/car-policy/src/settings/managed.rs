@@ -265,12 +265,19 @@ pub fn ceilings(managed: &Managed) -> Map {
     held
 }
 
-/// `clamp(values, managed)`: the settings as the keys leave them; with no key set, `values` itself.
+/// `clamp(values, managed)`: the settings as the keys leave them; with no key set, `values` itself. Relay mode
+/// (`ladder::RELAY_FIELD`) is off under any key at all: it lifts protections no administrator's policy is taken to allow.
 pub fn clamp(values: &Map, managed: &Managed) -> Map {
     if !managed.active() {
         return values.clone();
     }
     let mut held = values.clone();
+    if held.contains_key(crate::classify::ladder::RELAY_FIELD) {
+        held.insert(
+            Str::from(crate::classify::ladder::RELAY_FIELD),
+            Value::Bool(false),
+        );
+    }
     if managed.force_observe_only {
         held.insert(Str::from("observe_only"), Value::Bool(true));
     }

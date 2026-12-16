@@ -161,6 +161,12 @@ pub struct Engine {
     /// Relay mode (`engine/relaygoals.py` `_relay_goal_asked`): when each conversation's goal was last asked to be
     /// set active, forgotten all at once past `relaygoals::GOALS_REMEMBERED`.
     pub(crate) relay_goal_asked: std::collections::HashMap<String, f64>,
+    /// Relay mode (`_relay_goal_tries`): each conversation's last pause tried - its goal, marker and count.
+    pub(crate) relay_goal_tries: std::collections::HashMap<String, relaygoals::Tried>,
+    /// Relay mode (`_relay_goal_ours`): the goal relay mode set active and read back, by conversation, for the hold.
+    pub(crate) relay_goal_ours: std::collections::HashMap<String, String>,
+    /// Relay mode (`_relay_goal_held`): since when each conversation's standard continuation has been held.
+    pub(crate) relay_goal_held: std::collections::HashMap<String, f64>,
     pub(crate) passed_since: Option<f64>,
     pub(crate) unadmitted: HashMap<String, f64>,
     /// v0.6.27 beta (seat nu-a, NU6): the failures with an unknown error tag already looked at and not corroborated
@@ -311,6 +317,9 @@ impl Engine {
             seen_failed: None,
             off_told: false,
             relay_goal_asked: std::collections::HashMap::new(),
+            relay_goal_tries: std::collections::HashMap::new(),
+            relay_goal_ours: std::collections::HashMap::new(),
+            relay_goal_held: std::collections::HashMap::new(),
             passed_since: None,
             unadmitted: HashMap::new(),
             uncorroborated: HashSet::new(),
@@ -458,8 +467,8 @@ impl Engine {
         if let Some(pool) = self.pool.take() {
             pool.close(&mut |current, response| self.settle_launch(&current, &response, true));
         }
-        // Relay mode: a paused goal in a conversation the app holds, set active again (relaygoals.rs). Off, the default,
-        // nothing is read or asked.
+        // Relay mode: a paused goal in a conversation the running app does not hold, set active again (relaygoals.rs).
+        // Off, the default, nothing is read or asked.
         self.relay_goals();
         // v0.6.14: what the watch found no trace of, put to the plug for one more send (P7).
         if !self.plug.is_null() {

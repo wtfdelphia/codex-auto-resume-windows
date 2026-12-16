@@ -146,7 +146,7 @@ class DispatchMixin:
             return
         if route is None:
             vector["thread_available"] = machine.gate(machine.PASS)
-            if self._plugged("thread_available", row, vector):
+            if self._plugged("thread_available", row, vector) or self._relay_goal_holds(row, vector):  # relaygoals
                 return
             if row["state"] != "waiting_for_usage":
                 self.log(row["thread_id"], "loaded", None)

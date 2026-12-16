@@ -166,6 +166,16 @@ class OptionsMixin:
         settings file can do through this method is make recovery more conservative,
         because every value it reads has already been coerced to a sane default.
 
+        The one explicit exception is relay mode (settings `relay_mode`, ladder.py): off by
+        default, offered in the Dashboard alone (never Codex's panel or MCP), and held off by
+        any administrator's policy (managed.clamp). Only a stored True turns it on, and then it
+        lifts exactly these: the usage gate and its re-check before the send pass a read Codex
+        refused for want of a signed-in account (ladder.relay_passes); one conversation's floor
+        becomes RELAY_SPACING seconds and RELAY_PER_DAY a day (`caps`); the second to fifth
+        Custom waits may be as short as that floor; and a paused goal in a conversation the
+        running app does not hold is set active again (engine/relaygoals.py). Every other gate,
+        the claim and the pre-send look stay as they are.
+
         v0.6.11: `managed` is what an administrator's policy keys hold (managed.py), applied after
         the coercion, so it can only hold back; with none, the values are the ones adopted.
         """

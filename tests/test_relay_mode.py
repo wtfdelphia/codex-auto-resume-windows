@@ -2,15 +2,17 @@
 
 On, four things change, and only these: a usage read Codex refuses because no account is signed in no longer holds a
 recovery back at the usage gate or the re-check before the send; one conversation may be continued every 15 seconds and
-96 times a day; the second to fifth Custom waits may be that short; and a paused goal in a conversation the app holds is
-set active again. Off, every one of them is as it was - which tests/test_engine.py 15d,
-tests/test_usage_probe_broken.py and the ladder's own tests hold, unchanged.
+96 times a day; the second to fifth Custom waits may be that short; and a paused goal in a conversation the running app
+does not hold is set active again, the standard continuation held back while it carries the conversation on. Off, every
+one of them is as it was - which tests/test_engine.py 15d, tests/test_usage_probe_broken.py and the ladder's own tests
+hold, unchanged; and a later Custom wait only relay mode allows is kept, unused, while it is off.
 
 No real Codex runs: the engine runs over codexsim's stand-ins, and the usage helper is played over two pipes
 (test_usage_refusal's).
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import shutil
 import sqlite3
@@ -255,7 +257,10 @@ class LadderTests(unittest.TestCase):
             settings.validate_update({"retry_wait_3": "m5", "relay_mode": False}, relay=True)
         self.assertEqual(ladder.preview(dict(settings.defaults(), retry_timing="custom")),
                          [5, 900, 900, 900, 900])
-        self.assertEqual(settings.coerce({"retry_wait_2": "s15"})["retry_wait_2"], "m15")
+        # A wait only relay mode allows is kept as stored with it off - and read as its step's default.
+        kept = settings.coerce({"retry_timing": "custom", "retry_wait_2": "s15", "retry_wait_3": "s5"})
+        self.assertEqual((kept["retry_wait_2"], kept["retry_wait_3"]), ("s15", "m15"))
+        self.assertEqual(ladder.custom_steps(kept), (5, 900, 900, 900, 900))
 
     def test_on_the_later_waits_start_at_15_seconds(self):
         later = ladder.choices_for("retry_wait_2", True)
@@ -293,7 +298,46 @@ class LadderTests(unittest.TestCase):
         self.assertEqual(settings.update(path, {"retry_wait_2": "s15"})["retry_wait_2"], "s15")
         self.assertEqual(settings.load(path)["retry_wait_2"], "s15")
         settings.update(path, {"relay_mode": False})
-        self.assertEqual(settings.load(path)["retry_wait_2"], "m15")
+        self.assertEqual(settings.load(path)["retry_wait_2"], "s15")      # kept, unused (finding 3)
+
+    def test_turning_relay_mode_off_keeps_a_relay_only_wait_and_on_again_it_returns(self):
+        folder = Path(tempfile.mkdtemp(prefix="car-relay-kept-"))
+        self.addCleanup(shutil.rmtree, folder, True)
+        path = folder / "settings.json"
+        settings.update(path, {"relay_mode": True, "retry_timing": "custom", "retry_wait_2": "s15",
+                               "retry_wait_3": "m20"})
+        self.assertEqual(ladder.custom_steps(settings.load(path))[1:3], (15, 1200))
+        settings.update(path, {"relay_mode": False})
+        off = settings.load(path)
+        self.assertEqual((off["retry_wait_2"], off["retry_wait_3"]), ("s15", "m20"))
+        self.assertEqual(ladder.custom_steps(off)[1:3], (900, 1200))     # computed as the default while off
+        self.assertEqual(ladder.preview(off)[1], 900)
+        # Another edit and a save with relay mode off keep it too; an edit to 15 seconds is still refused.
+        settings.update(path, {"max_recovery_attempts": 4})
+        settings.save(path, settings.kept(path))
+        self.assertEqual(settings.load(path)["retry_wait_2"], "s15")
+        with self.assertRaises(settings.SettingsError):
+            settings.update(path, {"retry_wait_4": "s15"})
+        # The engine adopts the default wait while off.
+        self.assertEqual(settings.timing_ladder(settings.coerce(off))[1], 900)
+        # The surfaces still describe it.
+        from codex_auto_resume import settings_schema
+        self.assertTrue(settings_schema.describe(settings))
+        settings.update(path, {"relay_mode": True})
+        on = settings.load(path)
+        self.assertEqual(on["retry_wait_2"], "s15")
+        self.assertEqual(ladder.custom_steps(on)[1:3], (15, 1200))
+
+    def test_an_administrators_policy_holds_relay_mode_off(self):
+        from codex_auto_resume import managed
+        values = relay()
+        self.assertIs(managed.clamp(values, managed.NONE)["relay_mode"], True)
+        for held in (managed.Managed(disable_update_check=True), managed.Managed(max_recovery_attempts=3),
+                     managed.Managed(force_observe_only=True)):
+            with self.subTest(held=held):
+                self.assertIs(managed.clamp(values, held)["relay_mode"], False)
+        self.assertNotIn("relay_mode", managed.clamp({"observe_only": False},
+                                                     managed.Managed(disable_update_check=True)))
 
     def test_the_dashboards_check_reads_the_stored_relay_mode(self):
         from codex_auto_resume.control import policy
@@ -324,21 +368,25 @@ class LadderTests(unittest.TestCase):
 
 
 def goals_database(home, rows):
+    """Rows of (thread, goal, status) or (thread, goal, status, updated_at_ms) - the marker 1 where none is given."""
     path = Path(home) / "goals_1.sqlite"
     with sqlite3.connect(path) as db:
         db.execute("CREATE TABLE IF NOT EXISTS thread_goals (thread_id TEXT PRIMARY KEY, goal_id TEXT, "
                    "objective TEXT, status TEXT, updated_at_ms INTEGER)")
-        for thread, goal, status in rows:
-            db.execute("INSERT OR REPLACE INTO thread_goals VALUES (?, ?, 'the words', ?, 1)", (thread, goal, status))
+        for row in rows:
+            thread, goal, status, marker = (tuple(row) + (1,))[:4]
+            db.execute("INSERT OR REPLACE INTO thread_goals VALUES (?, ?, 'the words', ?, ?)",
+                       (thread, goal, status, marker))
     return path
 
 
 T2 = "22222222-2222-7222-8222-222222222222"
 T3 = "33333333-3333-7333-8333-333333333333"
+T4 = "44444444-4444-7444-8444-444444444444"
 
 
-class GoalTests(EngineCase):
-    """10: a paused goal in a conversation the app holds, set active again - with relay mode on alone."""
+class GoalCase(EngineCase):
+    """The engine over a goals database of the test's own, and a stand-in set."""
 
     def setUp(self):
         super().setUp()
@@ -348,57 +396,117 @@ class GoalTests(EngineCase):
         backend = self.h.backend
         backend.codex_home = self.goals_home
         # The real transport's two reads (codex/goals.py), on the stand-in backend.
-        backend.paused_goals = lambda: goals_db.paused_pairs(self.goals_home)
+        backend.paused_goals = lambda: goals_db.paused_marked(self.goals_home)
         backend.goal = lambda thread_id: goals_db.goal_pair(self.goals_home, thread_id)
         backend.set_goal_active = self.set_goal_active
         self.answer = True
+        self.app_takes_it = False
 
     def set_goal_active(self, thread_id):
         self.set_calls.append(thread_id)
         if self.answer:
             with sqlite3.connect(self.goals_home / "goals_1.sqlite") as db:
                 db.execute("UPDATE thread_goals SET status='active' WHERE thread_id=?", (thread_id,))
+        if self.app_takes_it:
+            self.h.backend.loaded_map[thread_id] = "loaded"
         return self.answer
 
     def status(self, thread_id):
         return goals_db.Goals(self.goals_home).read(thread_id).status
 
+
+class GoalTests(GoalCase):
+    """10: a paused goal in a conversation the running app does NOT hold, set active again - with relay mode on alone
+    (advanced's M2: a goal set from another app server is not seen while the app holds the conversation)."""
+
     def test_off_nothing_is_read_or_asked(self):
         goals_database(self.goals_home, [(T1, "g1", "paused")])
-        self.h.backend.loaded_map[T1] = "loaded"
+        self.h.backend.loaded_map[T1] = "notLoaded"
         self.h.tick()
         self.assertEqual(self.set_calls, [])
         self.assertEqual(self.status(T1), "paused")
 
-    def test_on_a_paused_goal_the_app_holds_is_set_active_once_a_minute_at_most(self):
-        goals_database(self.goals_home, [(T1, "g1", "paused"), (T2, "g2", "paused"), (T3, "g3", "usage_limited")])
-        self.h.backend.loaded_map.update({T1: "loaded", T2: "notLoaded", T3: "loaded"})
+    def test_on_only_a_paused_goal_the_running_app_does_not_hold_is_set_active(self):
+        goals_database(self.goals_home, [(T1, "g1", "paused"), (T2, "g2", "paused"), (T3, "g3", "usage_limited"),
+                                         (T4, "g4", "paused")])
+        self.h.backend.loaded_map.update({T1: "notLoaded", T2: "loaded", T3: "notLoaded", T4: "elsewhere"})
         self.h.engine.apply_policy(relay())
         self.h.tick()
         self.assertEqual(self.set_calls, [T1])
         self.assertEqual(self.status(T1), "active")
-        self.assertEqual(self.status(T2), "paused")                  # not held by the app: left alone
+        self.assertEqual(self.status(T2), "paused")                  # the app holds it: M2, left alone
         self.assertEqual(self.status(T3), "usage_limited")           # paused only
+        self.assertEqual(self.status(T4), "paused")                  # another Codex session holds it
         self.assertIn((T1, "relay_goal_resumed", None), self.h.logs)
-        # Paused again (by a person): not asked again within the spacing, then asked.
-        goals_database(self.goals_home, [(T1, "g1", "paused")])
+        # Paused again (by a person) - a new pause: not asked again within the spacing, then asked.
+        goals_database(self.goals_home, [(T1, "g1", "paused", 2)])
         self.h.tick(advance=30)
         self.assertEqual(self.set_calls, [T1])
         self.h.tick(advance=relaygoals.GOAL_SPACING)
         self.assertEqual(self.set_calls, [T1, T1])
 
-    def test_a_set_codex_did_not_bear_out_is_said_unconfirmed(self):
+    def test_with_the_app_closed_or_a_look_that_cannot_tell_nothing_is_asked(self):
+        goals_database(self.goals_home, [(T1, "g1", "paused"), (T2, "g2", "paused")])
+        self.h.backend.loaded_map.update({T1: "notLoaded", T2: "unknown"})
+        self.h.engine.apply_policy(relay())
+        app = self.h.backend.app
+        self.h.backend.app = None
+        self.h.tick()
+        self.assertEqual(self.set_calls, [])
+        self.h.backend.app = app
+        self.h.tick(advance=120)
+        self.assertEqual(self.set_calls, [T1])                       # "unknown" is never app-free
+
+    def test_the_look_is_asked_again_right_before_the_set(self):
         goals_database(self.goals_home, [(T1, "g1", "paused")])
+        self.h.engine.apply_policy(relay())
+        # Core's cached look still says not held; the app has just opened it.
+        self.h.engine._loaded_cache[T1] = (self.h.now, "notLoaded")
         self.h.backend.loaded_map[T1] = "loaded"
+        self.h.tick()
+        self.assertEqual(self.set_calls, [])
+        self.assertEqual(self.status(T1), "paused")
+
+    def test_the_app_taking_the_conversation_during_the_set_is_unconfirmed(self):
+        goals_database(self.goals_home, [(T1, "g1", "paused")])
+        self.h.backend.loaded_map[T1] = "notLoaded"
+        self.h.engine.apply_policy(relay())
+        self.app_takes_it = True
+        self.h.tick()
+        self.assertEqual(self.set_calls, [T1])
+        self.assertEqual(self.status(T1), "active")
+        self.assertIn((T1, "relay_goal_unconfirmed", None), self.h.logs)
+        self.assertNotIn((T1, "relay_goal_resumed", None), self.h.logs)
+
+    def test_a_set_codex_did_not_bear_out_is_said_unconfirmed_and_tried_twice_a_pause(self):
+        goals_database(self.goals_home, [(T1, "g1", "paused", 7)])
+        self.h.backend.loaded_map[T1] = "notLoaded"
         self.h.engine.apply_policy(relay())
         self.answer = False
         self.h.tick()
         self.assertEqual(self.set_calls, [T1])
         self.assertIn((T1, "relay_goal_unconfirmed", None), self.h.logs)
+        for _ in range(3):
+            self.h.tick(advance=relaygoals.GOAL_SPACING + 1)
+        self.assertEqual(self.set_calls, [T1] * relaygoals.ATTEMPTS_PER_PAUSE)
+        # A new pause - the goal changed since - is tried afresh; another goal too.
+        goals_database(self.goals_home, [(T1, "g1", "paused", 8)])
+        self.h.tick(advance=relaygoals.GOAL_SPACING + 1)
+        self.assertEqual(self.set_calls, [T1] * (relaygoals.ATTEMPTS_PER_PAUSE + 1))
+
+    @unittest.skipIf(os.environ.get("CODEX_AR_CORE") == "rust", "the Python engine's own memory (relaygoals.rs bounds "
+                     "Rust's the same way, GOALS_REMEMBERED)")
+    def test_what_is_remembered_is_bounded(self):
+        self.h.engine._relay_goal_tries = {str(n): ("g", 1, 2) for n in range(relaygoals.GOALS_REMEMBERED + 1)}
+        goals_database(self.goals_home, [(T1, "g1", "paused")])
+        self.h.backend.loaded_map[T1] = "notLoaded"
+        self.h.engine.apply_policy(relay())
+        self.h.tick()
+        self.assertEqual(len(self.h.engine._relay_goal_tries), 1)
 
     def test_paused_recovery_observe_only_or_a_conversation_switched_off_asks_nothing(self):
         goals_database(self.goals_home, [(T1, "g1", "paused")])
-        self.h.backend.loaded_map[T1] = "loaded"
+        self.h.backend.loaded_map[T1] = "notLoaded"
         self.h.engine.apply_policy(relay(observe_only=True))
         self.h.tick()
         self.h.engine.apply_policy(relay())
@@ -410,7 +518,7 @@ class GoalTests(EngineCase):
         self.assertEqual(self.set_calls, [])
 
     def test_no_goals_database_is_nothing_to_do(self):
-        self.h.backend.loaded_map[T1] = "loaded"
+        self.h.backend.loaded_map[T1] = "notLoaded"
         self.h.engine.apply_policy(relay())
         self.h.tick()
         self.assertEqual(self.set_calls, [])
@@ -418,6 +526,73 @@ class GoalTests(EngineCase):
     def test_thread_goal_set_is_relay_modes_alone_and_never_the_generic_calls(self):
         self.assertEqual(appserver.RELAY_METHODS, ("thread/goal/set",))
         self.assertNotIn("thread/goal/set", appserver.PROTOCOL_METHODS)
+
+    def test_the_hold_is_the_advanced_editions(self):
+        source = (Path(_HERE).parent / "advanced" / "src" / "codex_auto_resume_advanced" / "engine" / "goal.py")
+        self.assertIn("\nHOLD_SECONDS = %d\n" % relaygoals.HOLD_SECONDS, source.read_text(encoding="utf-8"))
+
+
+class GoalHoldTests(GoalCase):
+    """10b: while a goal relay mode set active carries the conversation on, the standard continuation is held back - no
+    send, no claim - for HOLD_SECONDS at most, and not at all once the goal no longer reads active."""
+
+    def resumed_then_opened(self):
+        goals_database(self.goals_home, [(T1, "g1", "paused")])
+        self.h.engine.apply_policy(relay())
+        self.h.home.fail_transient(T1)
+        self.h.backend.loaded_map[T1] = "notLoaded"
+        self.h.tick()                                   # the record waits for the app; the goal is set active
+        self.assertIn((T1, "relay_goal_resumed", None), self.h.logs)
+        self.h.backend.loaded_map[T1] = "loaded"        # the app opens it: Codex's goal runtime carries it on
+
+    def claims(self):
+        return self.h.store.recent_claim_count(T1, self.h.now - 86400)
+
+    def test_held_while_active_then_sent_once_the_window_is_over(self):
+        self.resumed_then_opened()
+        self.h.tick(advance=120)
+        self.assertEqual(self.h.backend.send_calls, [])
+        self.assertEqual(self.claims(), 0)
+        self.assertIn((T1, "relay_goal_held", None), self.h.logs)
+        self.h.tick(advance=relaygoals.HOLD_SECONDS - 200)
+        self.assertEqual(self.h.backend.send_calls, [])
+        self.assertEqual(sum(1 for entry in self.h.logs if entry[:2] == (T1, "relay_goal_held")), 1)
+        self.h.tick(advance=200)
+        self.assertEqual(len(self.h.backend.send_calls), 1)
+
+    def test_not_held_once_the_goal_no_longer_reads_active(self):
+        self.resumed_then_opened()
+        goals_database(self.goals_home, [(T1, "g1", "complete")])
+        self.h.tick(advance=120)
+        self.assertEqual(len(self.h.backend.send_calls), 1)
+
+    def test_not_held_with_relay_mode_turned_off(self):
+        self.resumed_then_opened()
+        self.h.engine.apply_policy(relay(False))
+        self.h.tick(advance=1000)
+        self.assertEqual(len(self.h.backend.send_calls), 1)
+        self.assertNotIn((T1, "relay_goal_held", None), self.h.logs)
+
+    def test_a_set_the_app_may_not_have_seen_is_never_held_for(self):
+        goals_database(self.goals_home, [(T1, "g1", "paused")])
+        self.h.engine.apply_policy(relay())
+        self.h.home.fail_transient(T1)
+        self.h.backend.loaded_map[T1] = "notLoaded"
+        self.app_takes_it = True                        # the app opens it between the set and the read-back
+        self.h.tick()
+        self.assertIn((T1, "relay_goal_unconfirmed", None), self.h.logs)
+        self.h.tick(advance=120)
+        self.assertEqual(len(self.h.backend.send_calls), 1)
+        self.assertNotIn((T1, "relay_goal_held", None), self.h.logs)
+
+    def test_a_goal_this_did_not_set_is_never_held_for(self):
+        goals_database(self.goals_home, [(T1, "g1", "active")])
+        self.h.engine.apply_policy(relay())
+        self.h.home.fail_transient(T1)
+        self.h.backend.loaded_map[T1] = "loaded"
+        self.h.tick()
+        self.h.tick(advance=120)
+        self.assertEqual(len(self.h.backend.send_calls), 1)
 
 
 class BackendGoalTests(unittest.TestCase):

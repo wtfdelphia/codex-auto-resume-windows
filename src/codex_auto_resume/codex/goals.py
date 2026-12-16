@@ -102,9 +102,10 @@ class Goals:
                 if _shaped(thread, goal, PAUSED, updated)]
 
 
-def paused_pairs(home) -> list:
-    """The paused goals of the Codex home `home` as (thread_id, goal_id) (codex/transport.paused_goals)."""
-    return [(goal.thread_id, goal.goal_id) for goal in Goals(home).paused()]
+def paused_marked(home) -> list:
+    """The paused goals of the Codex home `home` as (thread_id, goal_id, updated_at_ms) (codex/transport.paused_goals):
+    when the goal last changed marks one pause apart from the next, for relay mode's tries (engine/relaygoals.py)."""
+    return [(goal.thread_id, goal.goal_id, goal.updated_at_ms) for goal in Goals(home).paused()]
 
 
 def goal_pair(home, thread_id):

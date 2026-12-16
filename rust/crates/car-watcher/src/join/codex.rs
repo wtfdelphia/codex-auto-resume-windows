@@ -316,6 +316,7 @@ impl Backend for Transport {
                         Value::Array(vec![
                             Value::from(goal.thread_id.as_str()),
                             Value::from(goal.goal_id.as_str()),
+                            Value::from(goal.updated_at_ms),
                         ])
                     })
                     .collect(),

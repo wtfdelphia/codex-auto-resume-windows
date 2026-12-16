@@ -872,6 +872,23 @@ impl Backend for AskBackend {
             Err(raised) => Some(Err(raised)),
         }
     }
+    /// Relay mode (`engine/relaygoals.py`): the test's backend's paused goals - `[has the three relay calls, what
+    /// paused_goals() answered]`, as `holder` - and its `goal` and `set_goal_active`, asked back.
+    fn paused_goals(&self) -> Option<Py<Value>> {
+        match backend("paused_goals", Vec::new()) {
+            Ok(Value::Array(pair)) if pair.first().is_some_and(truthy) => {
+                Some(Ok(pair.get(1).cloned().unwrap_or(Value::Null)))
+            }
+            Ok(_) => None,
+            Err(raised) => Some(Err(raised)),
+        }
+    }
+    fn goal(&self, thread_id: &str) -> Py<Value> {
+        backend("goal", vec![s(thread_id)])
+    }
+    fn set_goal_active(&self, thread_id: &str) -> Py<Value> {
+        backend("set_goal_active", vec![s(thread_id)])
+    }
     /// P12 (seat proxy5h2): the test's backend's send from a worker of car-engine's pool, asked on that worker's own
     /// Python thread with the worker's own store's launch guard (`workers.rs`), as the reference's workers send.
     fn worker_send(&self) -> Option<car_engine::seam::WorkerSend> {

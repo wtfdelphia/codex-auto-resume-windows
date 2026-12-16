@@ -182,12 +182,20 @@ def own_of(own: dict, field: str, relay_on: bool):
 
 
 def relay_coerced(raw, values, defaults, storable) -> dict:
-    """Relay mode's later Custom waits of `raw` as relay mode takes them (settings.coerce), where `values` has it on;
-    nothing with it off. `defaults` are the settings' defaults and `storable` their own last step."""
-    if not relay(values) or not isinstance(raw, dict):
+    """Relay mode's later Custom waits of `raw` as relay mode takes them (settings.coerce), where `values` has it on.
+    With it off, only a wait relay mode alone allows (one the usual coercion turned into the default, and relay mode's
+    does not) - kept as stored, so turning relay mode off and on again loses nothing; `custom_steps` reads it as the
+    step's default while relay mode is off. `defaults` are the settings' defaults and `storable` their own last step."""
+    if not isinstance(raw, dict):
         return {}
-    return {name: storable(coerce(raw[name], defaults[name]), defaults[name])
-            for name, coerce in RELAY_COERCERS.items() if name in raw}
+    on, found = relay(values), {}
+    for name, coerce in RELAY_COERCERS.items():
+        if name not in raw:
+            continue
+        relayed = storable(coerce(raw[name], defaults[name]), defaults[name])
+        if on or (values.get(name) == defaults[name] and relayed != defaults[name]):
+            found[name] = relayed
+    return found
 
 
 def step_ranges(field: str) -> dict:

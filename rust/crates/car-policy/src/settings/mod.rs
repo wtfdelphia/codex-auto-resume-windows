@@ -162,19 +162,23 @@ pub fn coerce(os: &dyn Os, raw: &Value) -> Map {
                 );
             }
         }
-        if matches!(values.get(ladder::RELAY_FIELD), Some(Value::Bool(true))) {
-            // Relay mode: the later Custom waits read as relay mode takes them. Off, nothing here runs.
-            for field in FIELDS {
-                let (Some(found), Some(coerce)) = (given.get(field.name), relay_coerce(field.name))
-                else {
-                    continue;
-                };
-                let relayed = Field { coerce, ..*field };
-                let coerced = coerce_field(os, &relayed, found);
-                values.insert(
-                    Str::from(field.name),
-                    storable(coerced, field.default.value()),
-                );
+        // Relay mode (`ladder.relay_coerced`): on, the later Custom waits read as relay mode takes them. Off, only a
+        // wait relay mode alone allows - one the usual coercion made the default and relay mode's does not - is kept as
+        // stored, so turning relay mode off and on again loses nothing; `custom_steps` reads it as the default meanwhile.
+        let on = matches!(values.get(ladder::RELAY_FIELD), Some(Value::Bool(true)));
+        for field in FIELDS {
+            let (Some(found), Some(coerce)) = (given.get(field.name), relay_coerce(field.name))
+            else {
+                continue;
+            };
+            let default = field.default.value();
+            let relayed = Field { coerce, ..*field };
+            let relayed = storable(coerce_field(os, &relayed, found), default.clone());
+            let usual_default = values
+                .get(field.name)
+                .is_some_and(|usual| pyval::eq(usual, &default));
+            if on || (usual_default && !pyval::eq(&relayed, &default)) {
+                values.insert(Str::from(field.name), relayed);
             }
         }
     }

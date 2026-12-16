@@ -290,7 +290,7 @@ pub trait Backend {
         None
     }
     /// Relay mode (`engine/relaygoals.py`): `Goals(backend.codex_home).paused()` - each paused goal as
-    /// `[thread_id, goal_id]`, never what it says - or `None` for a backend with no Codex home or no `set_goal_active`
+    /// `[thread_id, goal_id, updated_at_ms]`, never what it says - or `None` for a backend with no Codex home or no `set_goal_active`
     /// (then relay mode sets nothing). An error is `GoalsUnavailable`.
     fn paused_goals(&self) -> Option<Py<Value>> {
         None

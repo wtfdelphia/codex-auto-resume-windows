@@ -458,8 +458,8 @@ class Backend:
 
     def paused_goals(self) -> list:
         """Relay mode (engine/relaygoals.py): every paused goal in this Codex home's goals database, as
-        (thread_id, goal_id) - never what it says. GoalsUnavailable where it cannot be read."""
-        return goals.paused_pairs(self.codex_home)
+        (thread_id, goal_id, updated_at_ms) - never what it says. GoalsUnavailable where it cannot be read."""
+        return goals.paused_marked(self.codex_home)
 
     def goal(self, thread_id):
         """Relay mode: conversation `thread_id`'s goal as (goal_id, status), or None. GoalsUnavailable as above."""

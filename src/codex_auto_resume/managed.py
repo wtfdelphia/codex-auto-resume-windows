@@ -42,7 +42,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import re
 
-from . import quiet, settings
+from . import ladder, quiet, settings
 
 KEY = r"Software\Policies\CodexAutoResume"
 
@@ -196,10 +196,13 @@ def ceilings(managed: Managed) -> dict:
 def clamp(values: dict, managed: Managed) -> dict:
     """The settings as the keys leave them: Observe only on, the attempts no higher than the
     ceiling, the quiet hours the settings show the first administrator's window, and the status
-    file off. With no key set, `values` itself, untouched."""
+    file off. And relay mode (ladder.RELAY_FIELD) off under any key at all: it lifts protections,
+    which no administrator's policy is taken to allow. With no key set, `values` itself, untouched."""
     if not managed.active:
         return values
     held = dict(values)
+    if ladder.RELAY_FIELD in held:
+        held[ladder.RELAY_FIELD] = False
     if managed.force_observe_only:
         held["observe_only"] = True
     ceiling, own = managed.max_recovery_attempts, held.get("max_recovery_attempts")

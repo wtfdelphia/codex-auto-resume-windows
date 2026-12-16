@@ -313,7 +313,7 @@ impl Engine {
         }
         if route.is_none() {
             vector.set("thread_available", gate(PASS, "ok"));
-            if self.plugged("thread_available", &row, &mut vector)? {
+            if self.available_held(&row, &mut vector)? {
                 return Ok(());
             }
             if text_of(&row, "state") != Some("waiting_for_usage") {

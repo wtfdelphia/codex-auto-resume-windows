@@ -756,7 +756,7 @@ namespace CodexAutoResume
                     // Relay mode: what it lifts, and that turning it off brings it all back, under its switch.
                     if (name == "relay_mode")
                         host.Controls.Add(HelpText(S("help.relay_mode",
-                            "For Codex signed in with an API key through a relay service, where no ChatGPT usage can be read. While it is on: a task is continued even though Codex has no account to read usage from; one conversation may be continued every 15 seconds and up to 96 times a day, and the second to fifth Custom waits can be as short as 15 seconds; and a paused goal - one you paused yourself included - in a conversation open in the Codex app is set active again. Turn it off and every usual protection is back.")));
+                            "For Codex signed in with an API key through a relay service, where no ChatGPT usage can be read. While it is on: a task is continued even though Codex has no account to read usage from; one conversation may be continued every 15 seconds and up to 96 times a day, and the second to fifth Custom waits can be as short as 15 seconds; and a paused goal - one you paused yourself included - in a conversation the running Codex app does not have open is set active again, and while it carries that conversation on, the usual continuation waits, for up to 10 minutes. Turn it off and every usual protection is back.")));
                     // v0.6.11: what observe only does, under its switch.
                     if (name == "observe_only")
                         host.Controls.Add(HelpText(S("help.observe_only",
