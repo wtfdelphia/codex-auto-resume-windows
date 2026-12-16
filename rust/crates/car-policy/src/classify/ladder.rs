@@ -379,14 +379,11 @@ mod relay_tests {
             choices_for(STEP_FIELDS[1])
         );
         assert_eq!(choices_for_relay(STEP_FIELDS[1], true), RELAY_LATER_WAITS);
-        assert!(std::ptr::eq(
-            own_for(STEP_FIELDS[0], true).unwrap(),
-            own(STEP_FIELDS[0]).unwrap()
-        ));
-        assert!(std::ptr::eq(
-            own_for(STEP_FIELDS[2], true).unwrap(),
-            &OWN_RELAY_LATER
-        ));
+        // By value: a `const`'s address is not one place (each use may be its own copy, and the release test
+        // build's was not), so `std::ptr::eq` said no to the very same bounds.
+        assert_eq!(own_for(STEP_FIELDS[0], true), own(STEP_FIELDS[0]));
+        assert_eq!(own_for(STEP_FIELDS[2], true), Some(&OWN_RELAY_LATER));
+        assert_ne!(own_for(STEP_FIELDS[2], true), own(STEP_FIELDS[2]));
         assert_eq!(previews(), previews_relay(false));
     }
 
