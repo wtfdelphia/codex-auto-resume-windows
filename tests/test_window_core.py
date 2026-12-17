@@ -191,11 +191,11 @@ class SourceTests(unittest.TestCase):
         # strings.json carries the date filter's words of the person's own period (seat histrange), and from 343b7cc25 the
         # fourteen of its Custom period dialog - added words of the strings reply, every other bridge golden still
         # 0622dbeb3's.
-        # From MERGEHASH (the fork merging upstream 888136c2f into its relay mode; first 5646d0800, the fork's relay
+        # From d17607dc7 (the fork merging upstream 888136c2f into its relay mode; first 5646d0800, the fork's relay
         # mode, decision relay-mode, tests/tag_amendments.json): the settings, defaults, describe, status, dashboard and
         # update goldens carry the one relay_mode field (default false) and strings.json its two words - an added field
         # the window reads only for its own switch; every other value is as it was.
-        for base, paths in (("109b2b939", ["tests/test_consumer_fields.py"]), ("MERGEHASH", ["tests/golden/bridge"])):
+        for base, paths in (("109b2b939", ["tests/test_consumer_fields.py"]), ("d17607dc7", ["tests/golden/bridge"])):
             done = subprocess.run(["git", "diff", "--quiet", base, "--", *paths], cwd=ROOT, capture_output=True,
                                   timeout=60, creationflags=NO_WINDOW)
             if done.returncode not in (0, 1):
