@@ -3369,6 +3369,15 @@
       ],
       "sha256": "701ebd4f9dc122d9e6c18a60628958857a0dbdb9bf1bdaaf6ee04b8e3f38bb27",
       "keeps": "every test and assertion is the tag's; two anchors follow the changed source (W4, seat w4fin): the pick follows its window until it was closed (while (!window.Shut && !window.IsDisposed && !IsDisposed)) where it followed it while its run went on, and the owner-hide guard holds on the finished page too ((running || Modal), its line read in two parts) - the order and every check after them kept"
+    },
+    "tests/data/release_budget.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "22ffe44a7"
+      ],
+      "sha256": "59a65821e78cbd61df7de20a7edd040ff5367ef1f54ca1e17d48f6bb30ceba90",
+      "keeps": "the tag's budget file with the standard app's number raised 2.5 -> 2.6 by its own margin rule (relay mode's tree, the pictures made again, measured 2.506 MiB) and the measurement added to 'about'; the advanced number and the test that holds both are the tag's"
     }
   },
   "restored": {},
