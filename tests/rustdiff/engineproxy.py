@@ -732,6 +732,11 @@ class Engine(metaclass=_ReferenceNames):
         if method == "holder":
             holder = getattr(backend, "holder", None)
             return [False, None] if holder is None else [True, holder(args[0])]
+        if method == "paused_goals":
+            # Relay mode (engine/relaygoals.py): a backend without its three relay calls sets nothing.
+            if any(getattr(backend, name, None) is None for name in ("paused_goals", "goal", "set_goal_active")):
+                return [False, None]
+            return [True, backend.paused_goals()]
         return getattr(backend, method)(*args)
 
     def _once_call(self, method, args):

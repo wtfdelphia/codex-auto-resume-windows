@@ -80,7 +80,8 @@
           "home_suggestions": true,
           "home_suggestions_dismissed": [],
           "notice_click": "page",
-          "notices_stay": []
+          "notices_stay": [],
+          "relay_mode": false
         }
       }
     }

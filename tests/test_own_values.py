@@ -100,7 +100,17 @@ class RuleTests(unittest.TestCase):
                 with self.subTest(name=name, value=value):
                     with self.assertRaises(settings.SettingsError):
                         settings.validate_update({name: value})
-                    self.assertEqual(settings.coerce({name: value})[name], settings.DEFAULTS[name])
+                    read = settings.coerce({name: value})[name]
+                    relayed = settings.coerce({name: value, ladder.RELAY_FIELD: True})[name]
+                    if relayed != settings.DEFAULTS[name]:
+                        # relay-mode (fork): a later Custom wait relay mode alone allows is kept as stored while it is
+                        # off, and read as its step's default - so turning relay mode off loses nothing.
+                        self.assertEqual(read, relayed)
+                        at = ladder.STEP_FIELDS.index(name)
+                        self.assertEqual(ladder.custom_steps({"retry_timing": "custom", name: read})[at],
+                                         ladder.custom_steps({"retry_timing": "custom"})[at])
+                        continue
+                    self.assertEqual(read, settings.DEFAULTS[name])
 
     def test_each_bound_is_taken_and_one_step_past_it_is_not(self):
         for name, spec in settings.OWN.items():

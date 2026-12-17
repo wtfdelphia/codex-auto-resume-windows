@@ -87,7 +87,8 @@
               "memory_guard": "off",
               "memory_guard_limit": "mb1024",
               "status_file": false,
-              "notices_stay": []
+              "notices_stay": [],
+              "relay_mode": false
             }
           }
         }

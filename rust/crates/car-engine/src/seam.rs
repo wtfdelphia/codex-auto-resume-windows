@@ -289,6 +289,21 @@ pub trait Backend {
     fn worker_send(&self) -> Option<WorkerSend> {
         None
     }
+    /// Relay mode (`engine/relaygoals.py`): `Goals(backend.codex_home).paused()` - each paused goal as
+    /// `[thread_id, goal_id, updated_at_ms]`, never what it says - or `None` for a backend with no Codex home or no `set_goal_active`
+    /// (then relay mode sets nothing). An error is `GoalsUnavailable`.
+    fn paused_goals(&self) -> Option<Py<Value>> {
+        None
+    }
+    /// Relay mode: `Goals(backend.codex_home).read(thread_id)` as `[goal_id, status]`, `None` (`Value::Null`) where the
+    /// conversation has no goal. An error is `GoalsUnavailable`.
+    fn goal(&self, _thread_id: &str) -> Py<Value> {
+        Ok(Value::Null)
+    }
+    /// Relay mode: `backend.set_goal_active(thread_id)` - only `True` is an answer without an error.
+    fn set_goal_active(&self, _thread_id: &str) -> Py<Value> {
+        Ok(Value::Bool(false))
+    }
 }
 
 /// The backend's send as a worker calls it: `send(thread_id, prompt, launch_guard=...)`.
@@ -333,6 +348,15 @@ impl<T: Backend + ?Sized> Backend for std::sync::Arc<T> {
     }
     fn worker_send(&self) -> Option<WorkerSend> {
         (**self).worker_send()
+    }
+    fn paused_goals(&self) -> Option<Py<Value>> {
+        (**self).paused_goals()
+    }
+    fn goal(&self, thread_id: &str) -> Py<Value> {
+        (**self).goal(thread_id)
+    }
+    fn set_goal_active(&self, thread_id: &str) -> Py<Value> {
+        (**self).set_goal_active(thread_id)
     }
 }
 

@@ -51,13 +51,15 @@ def describe(settings) -> list:
             entry["keys"] = {kind.id: kind.key for kind in notice_kinds.kinds() if kind.key is not None}
             entry["labels"] = notice_kinds.edition_labels(l10n.current())
         elif name in ("show_tray", "notification_card", "start_with_codex", power.KEEP_AWAKE_FIELD,
-                      power.AWAKE_CAP_FIELD, memguard.GUARD_FIELD, memguard.LIMIT_FIELD, statusfile.FIELD):
+                      power.AWAKE_CAP_FIELD, memguard.GUARD_FIELD, memguard.LIMIT_FIELD, statusfile.FIELD,
+                      ladder.RELAY_FIELD):
             # A desktop preference, beside "run at sign-in" - not a notification, and
             # not something the notifications switch governs. The card only chooses how a
             # notification looks on this desktop, so it lives here too, and like the icon it is
             # outside what the Codex panel and MCP may change (mcpserver.USER_GROUPS). v0.6.11: so is
             # keeping this PC awake while a task waits - a question of this PC's power, not of recovery -
-            # and the watcher's own memory guard, and a status file written for other tools.
+            # and the watcher's own memory guard, and a status file written for other tools. Relay mode too: it lifts
+            # protections, so it is written in the Dashboard by the person alone, never by Codex or a model over MCP.
             entry["group"] = "windows"
         elif name in ("max_recovery_attempts", "max_no_progress", "max_chain_continuations",
                       "retry_timing", "quiet_hours_start", "quiet_hours_end", "quiet_hours_days",

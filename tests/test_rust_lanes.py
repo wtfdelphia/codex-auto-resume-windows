@@ -25,7 +25,7 @@ import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "rust.yml"
-GUARD = "github.repository == 'songyb111-gachon/codex-auto-resume-windows'"
+GUARD = "github.repository == 'wtfdelphia/codex-auto-resume-windows'"
 
 
 def _load(name: str, path: Path):
@@ -465,7 +465,7 @@ class RustSmokeTests(unittest.TestCase):
 # --- the release run (seat relrust) ------------------------------------------------------------------------------------
 
 RELEASE = ROOT / ".github" / "workflows" / "release.yml"
-PUBLIC = "songyb111-gachon/codex-auto-resume-windows"
+PUBLIC = "wtfdelphia/codex-auto-resume-windows"
 conditions = _load("workflow_conditions_for_rust_lanes", ROOT / "tests" / "workflow_conditions.py")
 
 

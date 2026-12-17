@@ -305,6 +305,42 @@ impl Backend for Transport {
         )
     }
 
+    fn paused_goals(&self) -> Option<Py<Value>> {
+        let home = self.held().codex_home.clone();
+        let read = car_codex::goals::Goals::new(&home).and_then(|goals| goals.paused());
+        Some(match read {
+            Ok(paused) => Ok(Value::Array(
+                paused
+                    .into_iter()
+                    .map(|goal| {
+                        Value::Array(vec![
+                            Value::from(goal.thread_id.as_str()),
+                            Value::from(goal.goal_id.as_str()),
+                            Value::from(goal.updated_at_ms),
+                        ])
+                    })
+                    .collect(),
+            )),
+            Err(_) => Err("GoalsUnavailable"),
+        })
+    }
+
+    fn goal(&self, thread_id: &str) -> Py<Value> {
+        let home = self.held().codex_home.clone();
+        match car_codex::goals::Goals::new(&home).and_then(|goals| goals.read(thread_id)) {
+            Ok(Some(goal)) => Ok(Value::Array(vec![
+                Value::from(goal.goal_id.as_str()),
+                Value::from(goal.status.as_str()),
+            ])),
+            Ok(None) => Ok(Value::Null),
+            Err(_) => Err("GoalsUnavailable"),
+        }
+    }
+
+    fn set_goal_active(&self, thread_id: &str) -> Py<Value> {
+        Ok(Value::Bool(self.held().set_goal_active(thread_id)))
+    }
+
     fn worker_send(&self) -> Option<WorkerSend> {
         let backend = Arc::clone(&self.0);
         Some(Arc::new(

@@ -81,6 +81,8 @@ MODULES = ("test_compat_characterization", "test_compat_io", "test_correlation",
            # waiting record and applies what they find - an advanced installation with nothing on finds the same.
            "test_rescan")
 NOT_SCENARIOS = {
+    "test_relay_mode": "drives the engine only with relay mode, off by default, set on (relay-mode branch, 2026-12-16): "
+                       "a setting v0.6.10 never had",
     "test_plug_record_queue_held": "drives the engine only to hand a plug's record into a queue Codex paused (v0.6.26, "
                                    "third-round B1): a hold v0.6.10 never had",
     "test_plug_record_restarts": "drives the engine only to restart its watcher over a plug's record gone from a queue "

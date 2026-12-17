@@ -218,7 +218,7 @@ class GateVectorTests(unittest.TestCase):
 # v0.6.10 writes no recover_ or custom_message_ key for auth_service_transient, which nothing
 # produces (failures.RESERVED); a file that still has them reads as it did (test_settings). v0.6.16 adds two
 # settings, and nothing else moved: notice_click (what a click on a notice opens) and notices_stay (the kinds of
-# notice that stay until clicked, none by default).
+# notice that stay until clicked, none by default). The relay-mode branch (2026-12-16) adds relay_mode, off.
 DEFAULT_FILE = """{
   "ask_after_sleep_minutes": "off",
   "chain_time_ceiling": "off",
@@ -281,6 +281,7 @@ DEFAULT_FILE = """{
   "recover_timeout": true,
   "recover_usage_limit": true,
   "reduce_motion": false,
+  "relay_mode": false,
   "retry_jitter": false,
   "retry_timing": "normal",
   "retry_wait_1": "s5",

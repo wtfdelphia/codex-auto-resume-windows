@@ -20,6 +20,7 @@ pub mod compat;
 pub mod compatio;
 pub mod eligibility;
 pub mod errors;
+pub mod goals;
 pub mod labels;
 pub mod layout;
 pub mod pairing;

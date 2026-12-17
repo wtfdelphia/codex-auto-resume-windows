@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import time
 
-from .. import config, homefind, homes, managed, notice_kinds, settings
+from .. import config, homefind, homes, ladder, managed, notice_kinds, settings
 from ..store import StoreError
 from ..win import folderid, policykeys, userenv
 from .errors import ControlError, _thread_id
@@ -63,7 +63,7 @@ class SettingsMixin:
             if held.active:
                 # Checked as ever first, so a wrong value is refused in the validator's own words;
                 # then a setting a key decides keeps what the key says (managed.admit).
-                settings.validate_update(changes)
+                settings.validate_update(changes, relay=_relay_for(self.settings_path(), changes))
                 effective = managed.clamp(settings.kept(self.settings_path()), held)
                 changes, refused = managed.admit(changes, effective, held)
                 if refused is not None:
@@ -91,7 +91,7 @@ class SettingsMixin:
         if not isinstance(name, str):
             raise ControlError("name a setting", code="request_failed")
         try:
-            clean = settings.validate_update({name: value})
+            clean = settings.validate_update({name: value}, relay=_relay_for(self.settings_path(), {name: value}))
         except settings.SettingsError as exc:
             raise ControlError(str(exc), code="request_failed") from None
         return {"name": name, "value": clean[name]}
@@ -271,3 +271,9 @@ def set_aside(path) -> Path | None:
         except OSError as exc:
             raise settings.SettingsError("the settings file could not be set aside; nothing was written") from exc
     raise settings.SettingsError("the settings file could not be set aside; nothing was written")
+
+
+def _relay_for(path, changes):
+    """Relay mode as stored, for checking an edit that holds a later Custom wait and does not set relay mode itself
+    (settings.validate_update); None - checked as ever - for every other edit, so nothing else is read for it."""
+    return ladder.relay(settings.load(path)) if ladder.relay_matters(changes) else None

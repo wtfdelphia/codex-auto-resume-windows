@@ -684,6 +684,9 @@ namespace CodexAutoResume
                 // General and Continuation are laid out by hand; the "advanced" fields - which
                 // engine binary to run, how far back to look - stay out of the window.
                 if (host == null) continue;
+                // Relay mode: with it on as the page opens, the Custom waits offer relay mode's lists, bounds and
+                // previews (settings RANGES relay_*); a change of it takes effect here from the next Save and reload.
+                if (group == "limits" && Equals(Get(current, "relay_mode"), true)) field = RelayView(field);
                 // v0.6.11: what the retry preview and the high-limit notice read of the limits' schema.
                 if (group == "limits") limitSchema[name] = field;
                 // v0.6.16: which kinds of notice stay on screen until clicked (notice_kinds.py) - in the Notifications
@@ -750,6 +753,10 @@ namespace CodexAutoResume
                     if (name == "status_file")
                         host.Controls.Add(HelpText(S("help.status_file",
                             "After every check the watcher writes status.json in its settings folder, for a tool of your own to read: whether it runs, whether recovery is on, how many tasks wait and when the next is looked at, and Codex's usage as last read. It holds no conversation, name or path. Nothing in this product reads it, and it is removed when this is off.")));
+                    // Relay mode: what it lifts, and that turning it off brings it all back, under its switch.
+                    if (name == "relay_mode")
+                        host.Controls.Add(HelpText(S("help.relay_mode",
+                            "For Codex signed in with an API key through a relay service, where no ChatGPT usage can be read. While it is on: a task is continued even though Codex has no account to read usage from; one conversation may be continued every 15 seconds and up to 96 times a day, and the second to fifth Custom waits can be as short as 15 seconds; and a paused goal - one you paused yourself included - in a conversation the running Codex app does not have open is set active again, and while it carries that conversation on, the usual continuation waits, for up to 10 minutes. Turn it off and every usual protection is back.")));
                     // v0.6.11: what observe only does, under its switch.
                     if (name == "observe_only")
                         host.Controls.Add(HelpText(S("help.observe_only",
@@ -1172,6 +1179,29 @@ namespace CodexAutoResume
                 foreach (object value in (List<object>)list)
                     if (value is double) found.Add((double)value);
             return found;
+        }
+
+        /// Relay mode: each list a Custom wait or the retry timing draws, and the schema's name for it while relay mode is on.
+        static readonly string[][] RelayKeys =
+        {
+            new[] { "choices", "relay_choices" }, new[] { "seconds", "relay_seconds" },
+            new[] { "custom", "relay_custom" }, new[] { "waits", "relay_waits" },
+        };
+
+        /// Relay mode: a limits field's schema as relay mode draws it - each of "choices", "seconds", "custom" and
+        /// "waits" replaced by its "relay_" counterpart where the schema carries one; the field itself where it has none.
+        internal static Dictionary<string, object> RelayView(Dictionary<string, object> field)
+        {
+            if (field == null) return null;
+            Dictionary<string, object> view = null;
+            foreach (string[] pair in RelayKeys)
+            {
+                object relay;
+                if (!field.TryGetValue(pair[1], out relay) || relay == null) continue;
+                if (view == null) view = new Dictionary<string, object>(field);
+                view[pair[0]] = relay;
+            }
+            return view ?? field;
         }
 
         /// Whether any limit in `values` is above the "high" the limits' schema gives it.

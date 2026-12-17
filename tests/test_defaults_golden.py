@@ -82,6 +82,8 @@ ADDED: dict = {
     "notice_click": ("page", "not v0.6.10's: a click on a notice opens its Dashboard page, the maintainer's deliberate "
                              "change of 2026-10-15/16, offered nowhere in v0.6.16"),
     "notices_stay": ([], "none: no kind of notice stays until clicked, so each goes away by itself as in v0.6.10"),
+    "relay_mode": (False, "off: a usage read that cannot be read waits, one conversation gets a continuation at most "
+                          "every 15 minutes and 5 a day, and no goal is touched, as in v0.6.10"),
 }
 
 

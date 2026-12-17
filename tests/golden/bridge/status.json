@@ -137,7 +137,8 @@
             "home_suggestions": true,
             "home_suggestions_dismissed": [],
             "notice_click": "page",
-            "notices_stay": []
+            "notices_stay": [],
+            "relay_mode": false
           },
           "codex_homes": {
             "homes": [
@@ -289,7 +290,8 @@
             "home_suggestions": true,
             "home_suggestions_dismissed": [],
             "notice_click": "page",
-            "notices_stay": []
+            "notices_stay": [],
+            "relay_mode": false
           },
           "managed": [
             "DisableAutoResume",
@@ -447,7 +449,8 @@
             "home_suggestions": true,
             "home_suggestions_dismissed": [],
             "notice_click": "page",
-            "notices_stay": []
+            "notices_stay": [],
+            "relay_mode": false
           },
           "codex_homes": {
             "homes": [

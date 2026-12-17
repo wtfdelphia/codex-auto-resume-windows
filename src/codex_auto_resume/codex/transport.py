@@ -20,10 +20,10 @@ from ..win.inventory import resource_users
 from ..win.kernel import NO_WINDOW
 from .pairing import (app_running, desktop_pair, engines_instead, forget_inventory, inventory, official_engine,
                       own_holder, session_kind)
-from . import layout
+from . import goals, layout
 from .appserver import PROTOCOL_METHODS, Protocol
 from .errors import AdapterError
-from .usage import parse_usage
+from .usage import NO_ACCOUNT as USAGE_NO_ACCOUNT, parse_usage
 
 # The longest command line Windows starts a process with, in UTF-16 code units, less its end (the measurement of
 # 2026-11-10, plans/measure-20261110-limits-result.md) - continuation's, which counts a person's message by the same
@@ -378,11 +378,17 @@ class Backend:
             return "unknown"
 
     def usage(self):
+        client = None
         try:
-            with Protocol(self) as client:
+            client = Protocol(self)
+            with client:
                 return parse_usage(client.call("account/rateLimits/read"))
         except (AdapterError, OSError, S.SubprocessError, ValueError):
-            return {"available": None, "reset_at": None, "limit_type": "unknown", "reason": "usage_probe_unavailable"}
+            # Relay mode: Codex refusing the read because no account is signed in (an API key behind a relay) is told
+            # apart by its reason alone - still neither available nor not, and nothing of its words is kept.
+            return {"available": None, "reset_at": None, "limit_type": "unknown",
+                    "reason": (USAGE_NO_ACCOUNT if getattr(client, "no_account", False) is True
+                               else "usage_probe_unavailable")}
 
     def send(self, thread_id, prompt, *, launch_guard=None):
         """Only spawn failure permits retry. Every post-spawn uncertainty is terminal."""
@@ -449,6 +455,27 @@ class Backend:
         finally:
             if process.stdout:
                 process.stdout.close()
+
+    def paused_goals(self) -> list:
+        """Relay mode (engine/relaygoals.py): every paused goal in this Codex home's goals database, as
+        (thread_id, goal_id, updated_at_ms) - never what it says. GoalsUnavailable where it cannot be read."""
+        return goals.paused_marked(self.codex_home)
+
+    def goal(self, thread_id):
+        """Relay mode: conversation `thread_id`'s goal as (goal_id, status), or None. GoalsUnavailable as above."""
+        return goals.goal_pair(self.codex_home, thread_id)
+
+    def set_goal_active(self, thread_id) -> bool:
+        """Relay mode (engine/relaygoals.py): ask Codex's app server to set conversation `thread_id`'s existing goal
+        active - thread/goal/set with the thread and the status alone. True where Codex answered without an error;
+        whether the goal is active is read back from the goals database by the caller. Never raises."""
+        try:
+            canonical_uuid(thread_id)
+            with Protocol(self) as client:
+                client.set_goal_active(thread_id)
+            return True
+        except (AdapterError, ValueError, OSError, S.SubprocessError):
+            return False
 
     def delete_queue(self, thread_id, queue_id):
         try:

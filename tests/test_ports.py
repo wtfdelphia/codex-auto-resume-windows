@@ -139,7 +139,10 @@ ENGINE_TO_BACKEND = {"app_identity", "delete_queue", "holder", "loaded", "send",
                      "protocol_results",
                      # v0.6.26 (update resilience #9): which kind of unmatched server the last look found (the named
                      # engine is not the app's), read where a record waits for the app - read, never set.
-                     "app_unmatched_reason"}
+                     "app_unmatched_reason",
+                     # fork relay mode (engine/relaygoals.py): the paused goals Codex keeps, one goal's status read back,
+                     # and a paused goal set active - asked only while relay_mode is on, never by default.
+                     "paused_goals", "goal", "set_goal_active"}
 BACKEND_NAMES = ("backend", "sender")
 # What it reads out of Codex's own files, through the source: the turns, the markers that say a
 # continuation of ours is in the queue, what a recovered turn produced, and the projection's age.

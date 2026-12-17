@@ -260,7 +260,19 @@ pub static FIELDS: &[Field] = &[
         C::Choice(words::NOTICE_CLICKS),
     ),
     field(notice_kinds::FIELD, D::EmptyList, C::NoticeKinds),
+    // Relay mode (`ladder::RELAY_FIELD`): off by default, and off changes nothing at all. A desktop preference: the
+    // Dashboard alone writes it (its group, schema.rs).
+    field(ladder::RELAY_FIELD, D::Bool(false), C::Boolean),
 ];
+
+/// With relay mode on, the second to fifth Custom waits are coerced by these instead (`settings.RELAY_STEP_COERCERS`).
+pub fn relay_coerce(name: &str) -> Option<Coerce> {
+    if ladder::STEP_FIELDS[1..].contains(&name) {
+        Some(C::Own(ladder::RELAY_LATER_WAITS, &ladder::OWN_RELAY_LATER))
+    } else {
+        None
+    }
+}
 
 /// `FIELDS[name]`.
 pub fn field_named(name: &str) -> Option<&'static Field> {
@@ -304,8 +316,13 @@ pub fn field_type(name: &str) -> &'static str {
 
 /// `ladder.previews()` as a surface is told it: each preset's waits, in the presets' order.
 fn previews() -> Value {
+    previews_of(false)
+}
+
+/// `ladder.previews(relay_on)` as a surface is told it.
+fn previews_of(relay_on: bool) -> Value {
     Value::Object(
-        ladder::previews()
+        ladder::previews_relay(relay_on)
             .into_iter()
             .map(|(name, waits)| {
                 (
@@ -340,13 +357,13 @@ pub fn ranges(name: &str) -> Option<Map> {
         ("retry_timing", C::Choice(choices)) => {
             put("choices", list(choices));
             put("waits", previews());
+            put("relay_waits", previews_of(true));
         }
         ("notice_click", _) => return None,
         (_, C::Choice(choices)) => put("choices", list(choices)),
         (_, C::Style) => put("choices", list(continuation::STYLES)),
         (_, C::Own(choices, _)) => {
-            put("choices", list(choices));
-            if ladder::STEP_FIELDS.contains(&name) {
+            let seconds_of = |choices: &[&str]| {
                 let mut seconds = Map::new();
                 for choice in choices {
                     let wait = ladder::WAIT_SECONDS
@@ -355,7 +372,20 @@ pub fn ranges(name: &str) -> Option<Map> {
                         .map_or(0, |(_, s)| *s);
                     seconds.insert(Str::from(*choice), Value::from(wait));
                 }
-                put("seconds", Value::Object(seconds));
+                Value::Object(seconds)
+            };
+            put("choices", list(choices));
+            if ladder::STEP_FIELDS.contains(&name) {
+                put("seconds", seconds_of(choices));
+            }
+            // Relay mode's lists, for the surfaces to draw while it is on, beside the above.
+            if ladder::STEP_FIELDS[1..].contains(&name) {
+                put("relay_choices", list(ladder::RELAY_LATER_WAITS));
+                put("relay_seconds", seconds_of(ladder::RELAY_LATER_WAITS));
+                put(
+                    "relay_custom",
+                    ownvalues::published(&ladder::OWN_RELAY_LATER),
+                );
             }
         }
         _ => return None,

@@ -27,9 +27,12 @@ use crate::usage::parse_usage;
 mod helper;
 mod oversize;
 mod reader;
+mod relay;
+
 pub use helper::*;
 pub use oversize::*;
 pub use reader::*;
+pub use relay::{NO_ACCOUNT_MESSAGES, RELAY_METHODS, no_account};
 
 /// The only App Server methods the finite helper may call.
 pub const PROTOCOL_METHODS: [&str; 3] = [
@@ -274,6 +277,8 @@ pub struct Protocol<'a> {
     sequence: i64,
     /// What the last error answer was: METHOD_UNKNOWN or REFUSED.
     pub refusal: Option<&'static str>,
+    /// Relay mode: whether the last error answer was a refusal for no account ([`no_account`]).
+    pub no_account: bool,
 }
 
 impl<'a> Protocol<'a> {
@@ -289,6 +294,7 @@ impl<'a> Protocol<'a> {
             closed: Arc::new(AtomicBool::new(false)),
             sequence: 0,
             refusal: None,
+            no_account: false,
         };
         match session.start() {
             Ok(()) => Ok(session),
@@ -428,6 +434,7 @@ impl<'a> Protocol<'a> {
     /// `_call(method, params)`: one request, and its answer within CALL_SECONDS.
     fn exchange(&mut self, method: &str, params: Option<Value>) -> Result<Value> {
         self.refusal = None;
+        self.no_account = false;
         self.sequence += 1;
         let sequence = Value::from(self.sequence);
         let mut request = Map::new();
@@ -469,6 +476,8 @@ impl<'a> Protocol<'a> {
                         REFUSED
                     },
                 );
+                self.no_account = self.refusal == Some(REFUSED)
+                    && no_account(response.get("error").unwrap_or(&Value::Null));
                 return Err(Error::Adapter("protocol_request_failed"));
             }
             return Ok(response.get("result").cloned().unwrap_or(Value::Null));
@@ -596,6 +605,7 @@ mod tests {
             closed: Arc::new(AtomicBool::new(false)),
             sequence: 0,
             refusal: None,
+            no_account: false,
         };
         let began = Instant::now();
         for _ in 0..2 {

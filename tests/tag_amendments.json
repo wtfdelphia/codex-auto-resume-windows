@@ -39,7 +39,8 @@
     "tests-rust-centred": "maintainer 2026-12-06 (DECISIONS.md 'Tests Rust-centred', T1/T2/T7/T10; seat gate, v0.6.27-beta.3): test.yml, the README badge's workflow, becomes the Rust gate - it calls rust.yml (the suite on the Rust core in each edition's lane, the advanced proxy, and on main's tree too), runs the release lane's files no Rust job runs on both trees and one tooling job on the newest Python - and the Python-core lanes leave CI once `scripts/test_parts.py --held` proves every test id they ran is held; a tag test that pins test.yml's or python_support.json's shape reads the new shape, every assertion on what gates a merge kept or made stricter (it continues first-beta-release, 2026-12-04)",
     "final-fixes": "the v0.6.27 final's fixes from the beta.6 live check go into the final (maintainer 2026-12-12: beta.6 is the last beta; after its check the final ships)",
     "#76": "the maintainer 2026-12-14, Discussion #76 (DECISIONS.md 'Discussion #76 goes into beta.8', \"0.6.27 beta.8\uc5d0 \uac19\uc774 \ub123\uc790\"): History is one timeline of the recoveries and the advanced edition's completed messages, sortable by a column's heading and filtered by conversation, kind, outcome and date (seat hist76); History's filter words join every catalog (history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), and a tag file that holds a whole catalog carries them, every tag string kept",
-    "picspeed": "maintainer 2026-12-14 ('이건 릴리즈랑은 상관없는 작업 아니야? / 지금 해두자', '생성 자체를 빠르게 할 방법은 없나'): the motion pictures are drawn stale-only and several plans at once, the scheduling in build/motion_pass.py outside the pictures' inputs; a tag test that reads the motion tool's source follows the code to its new file, every check kept"
+    "picspeed": "maintainer 2026-12-14 ('이건 릴리즈랑은 상관없는 작업 아니야? / 지금 해두자', '생성 자체를 빠르게 할 방법은 없나'): the motion pictures are drawn stale-only and several plans at once, the scheduling in build/motion_pass.py outside the pictures' inputs; a tag test that reads the motion tool's source follows the code to its new file, every check kept",
+    "relay-mode": "fork owner (wtfdelphia) 2026-12-16, fork only and not an upstream maintainer decision: the default-off relay_mode setting (API key + relay setups); a tag test that pins the settings list, the catalogs or the wire shape counts the one field it adds, every assertion kept"
   },
   "classes": {
     "W-i": "the input or anchor follows a maintainer-decided interface change; every behavioural assertion is kept",
@@ -107,6 +108,60 @@
       ],
       "sha256": "92d22bca552c2afda959c37196962f9d64c894879ee2a0397614bc2ed245e8eb",
       "keeps": "the busy-window cases are the tag's; the stand-in sits at the core's path and refuses every start but `bridge ...`, so a window put back on python fails; clean-up names widened"
+    },
+    "tests/golden/bridge/dashboard.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "3abab3fbd5ecf705e4fb529a38283df07ec6eb8b691aac27d52d2033e2126015",
+      "keeps": "the tag's golden answer with the one relay_mode field (default false) added to the settings, schema and strings it carries; every other value is the tag's"
+    },
+    "tests/golden/bridge/update.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "ccd8890ca4c46bc379257a4f745f0d24aeb9291f080c1d711bbed47c56971110",
+      "keeps": "the tag's golden answer with the one relay_mode field (default false) added to the settings, schema and strings it carries; every other value is the tag's"
+    },
+    "tests/golden/mcp/get_status.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "64458f4cf74fb266245d8fca6248013493509458f2b2064fb87ffec9742cb0a1",
+      "keeps": "the tag's golden answer with the one relay_mode field (default false) added to the settings, schema and strings it carries; every other value is the tag's"
+    },
+    "tests/golden/mcp/open_settings.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "7451416072c697940cb78938279044d18558a9ede70b00bf814dce660751af8d",
+      "keeps": "the tag's golden answer with the one relay_mode field (default false) added to the settings, schema and strings it carries; every other value is the tag's"
+    },
+    "tests/golden/mcp/restore_default_settings.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "5e43a51ba7b5c1afb4d9fffa0dbe79173309f8303355d85cf8d6897b6e742a99",
+      "keeps": "the tag's golden answer with the one relay_mode field (default false) added to the settings, schema and strings it carries; every other value is the tag's"
+    },
+    "tests/golden/mcp/update_settings.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "c14262c3dbf10b2683dcb9b4f549560f29369a97f3f035d7e4a013ce696da669",
+      "keeps": "the tag's golden answer with the one relay_mode field (default false) added to the settings, schema and strings it carries; every other value is the tag's"
     },
     "tests/guiscan.py": {
       "class": "H",
@@ -323,6 +378,15 @@
       "also": [
         "maintainerword"
       ]
+    },
+    "tests/test_domain_vectors.py": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "da4952b09d1f02cba4819dea5c90855bebd12acdf5ec63eb4f9a2b1ac6e65b7b",
+      "keeps": "every test and assertion is the tag's; the lists it pins count the one relay_mode setting the fork adds"
     },
     "tests/test_downgrade.py": {
       "class": "W-d",
@@ -678,6 +742,15 @@
       "keeps": "every check is the tag's on the Python lane; on the Rust core Utf8Tests' MCP reconfigure check (round 2) and InstalledHomeTests, which reads the home the patched Control was made with, are skipped",
       "twin": "rust/crates/car-control/tests/twin_utf8_streams.rs (UTF-8 lines ending LF alone; a CRLF input line is the MCP server's line) and rust/crates/car-bin/tests/twin_installed_home.rs (installed_home is the folder above app, nothing for a checkout; the bridge and MCP roles both take it where no --home is given)"
     },
+    "tests/test_stack.py": {
+      "class": "S",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "08f5296ee93f4fcfa43362f8d8192d8eba43ecce17ea8ed55a4ffa4d8c9f6991",
+      "keeps": "every test and assertion is the tag's; ITEM places the fork's two relay-mode modules, as every new module is placed"
+    },
     "tests/test_start_with_codex.py": {
       "class": "W-d",
       "decision": "rust twins",
@@ -957,6 +1030,42 @@
         "maintainerword"
       ]
     },
+    "tests/golden/bridge/defaults.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "17c088e30a8ba01552901ac4f32c47c6c137d5a3ed7a5cab108c530e4274e793",
+      "keeps": "the tag's golden answer with the one relay_mode field (default false) added to the settings, schema and strings it carries; every other value is the tag's"
+    },
+    "tests/golden/bridge/describe.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "22094d2670c9536c4fdcabbe7bba765526bff9b1902e40efa8c3812d2771fa5f",
+      "keeps": "the tag's golden answer with the one relay_mode field (default false) added to the settings, schema and strings it carries; every other value is the tag's"
+    },
+    "tests/golden/bridge/settings.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "f3bf80c96f4449280355dcc88dc46e333adc4ecf37d1e02b04d7bc8c976643e2",
+      "keeps": "the tag's golden answer with the one relay_mode field (default false) added to the settings, schema and strings it carries; every other value is the tag's"
+    },
+    "tests/golden/bridge/status.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "e1eb61f9fbb34a9acc8ca248fbda8a879d5decd322c55e4c6bcef604c3560184",
+      "keeps": "the tag's golden answer with the one relay_mode field (default false) added to the settings, schema and strings it carries; every other value is the tag's"
+    },
     "tests/golden/bridge/strings.json": {
       "class": "W-i",
       "decision": "audit-O",
@@ -967,10 +1076,12 @@
         "43eccb34d",
         "e02231221",
         "76878b81f",
-        "c355cf25a"
+        "c355cf25a",
+        "67d7a0f15",
+        "5646d0800"
       ],
-      "sha256": "28f40e5bf91c24d2e83778cca0930f413defbb48748259d2dd10bcfcd2a24381",
-      "keeps": "the tag's golden of the bridge's strings reply with one line added, power.unavailable.no_power_action after power.unavailable.privilege (O4, seat auditleft); every other string is the tag's; and, under decision 'beta-features' (6de56802b): the eight keys of the Worked here and Send route lines (compat.local, .counts, .none_yet, .meaning; compat.route, .queue, .app_server, .meaning, seat nusurf, NU13 and NU11) and the extended compat.meaning.COMPATIBLE are added, every tag string unchanged; and, under decision 'catjson' (44fa089e3): the three words car-words' beta.rs had held and seat catjson moved into every catalog - selfcheck.unknown_label and selfcheck.unknown_label.pointer after selfcheck.unpaired_after_update, reason.channel_not_taken after reason.usage_limit - are added, every tag string unchanged; and, under decision 'codex-wait' (43eccb34d): the three installer words installer.step.codex_wait, installer.steps.codex_wait and installer.done.plugin_left in their catalog places; and, under decision 'setupfive': installer.options.advanced_help_kept after installer.options.advanced_help; and, under decision '#76' (76878b81f, seat hist76): History's six filter words history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day and .none after history.empty; and, under decision 'beta-features' (c355cf25a; DECISIONS.md 'Discussion #76 goes into beta.8', seat logs76): logs.view, a feature card's View logs... button, after logs.note, every tag string unchanged"
+      "sha256": "61908a7744ccf8f768fbaeece2ce96bf512dc2b696ccc26d54108eb68bc822ba",
+      "keeps": "the tag's golden of the bridge's strings reply with one line added, power.unavailable.no_power_action after power.unavailable.privilege (O4, seat auditleft); every other string is the tag's; and, under decision 'beta-features' (6de56802b): the eight keys of the Worked here and Send route lines (compat.local, .counts, .none_yet, .meaning; compat.route, .queue, .app_server, .meaning, seat nusurf, NU13 and NU11) and the extended compat.meaning.COMPATIBLE are added, every tag string unchanged; and, under decision 'catjson' (44fa089e3): the three words car-words' beta.rs had held and seat catjson moved into every catalog - selfcheck.unknown_label and selfcheck.unknown_label.pointer after selfcheck.unpaired_after_update, reason.channel_not_taken after reason.usage_limit - are added, every tag string unchanged; and, under decision 'codex-wait' (43eccb34d): the three installer words installer.step.codex_wait, installer.steps.codex_wait and installer.done.plugin_left in their catalog places; and, under decision 'setupfive': installer.options.advanced_help_kept after installer.options.advanced_help; and, under decision '#76' (76878b81f, seat hist76): History's six filter words history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day and .none after history.empty; and, under decision 'beta-features' (c355cf25a; DECISIONS.md 'Discussion #76 goes into beta.8', seat logs76): logs.view, a feature card's View logs... button, after logs.note, every tag string unchanged; and, under decision 'relay-mode' (67d7a0f15, 5646d0800): relay mode's field.relay_mode and help.relay_mode added (67d7a0f15), and help.relay_mode's English then saying that a paused goal is set active only in a conversation the running Codex app does not have open, the usual continuation waiting up to 10 minutes while it carries the conversation on (5646d0800, the fork's relay-mode review fixes), every tag string unchanged"
     },
     "advanced/tests/test_advanced_page_accounts.py": {
       "class": "W-i",
@@ -1779,9 +1890,10 @@
       "class": "H",
       "decision": "maintainerword",
       "commits": [
-        "d0da80e95"
+        "d0da80e95",
+        "67d7a0f15"
       ],
-      "sha256": "b01d6637e59fb3d351a4306dd973004c3329bdc838c255fd2c5e444ff51ad40e",
+      "sha256": "025cec1e5265005c4da88ff94a471e64015bc369a03b67ab012297f479cbf4f3",
       "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner"
     },
     "tests/no_real_toast.py": {
@@ -1819,6 +1931,15 @@
       ],
       "sha256": "3e538c515aba19aca7da6be079d61ff68ace714e59c835659057b5d43b9e6f09",
       "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner"
+    },
+    "tests/test_codex_schema.py": {
+      "class": "S",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "51e7772588d09d67289d37582ed64832cc6eaf3eecd3605928243f971b09f9bf",
+      "keeps": "every test and assertion is the tag's; ALLOWED names one more read-only module, the fork's relay-mode goals reader"
     },
     "tests/test_codex_start_log_no_loss.py": {
       "class": "W-i",
@@ -1905,9 +2026,10 @@
       "class": "W-i",
       "decision": "maintainerword",
       "commits": [
-        "d0da80e95"
+        "d0da80e95",
+        "67d7a0f15"
       ],
-      "sha256": "4c581f0a9b3fd459a11f1581ccd5a242e8618ce30db29b17038123461fac1cbf",
+      "sha256": "3f335030bc5b743039245ea3889d5c3f7860671f2026db6432bdb71324fa065c",
       "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner"
     },
     "tests/test_delivery_timeout.py": {
@@ -2489,10 +2611,21 @@
       "class": "W-i",
       "decision": "maintainerword",
       "commits": [
-        "d0da80e95"
+        "d0da80e95",
+        "67d7a0f15",
+        "7036ce89a"
       ],
-      "sha256": "6baa3a7997eb0e9e8f1f47278b7e06e46862919c152b96743ad90657830b4000",
-      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner"
+      "sha256": "bea2ab8c6f12f64653057fb8420727f05cc1f5f5cdfe0f4b11c1d6a358d876a0",
+      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner; and, under decision 'relay-mode' (7036ce89a, fork only): one comment says the relay goal pass acts on conversations the app does not hold"
+    },
+    "tests/test_mcp.py": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "67d7a0f15"
+      ],
+      "sha256": "81c345691616958a438b5dbae66a5e013725c88ab7e7d5b0df5a97dbc9fd33d9",
+      "keeps": "every test and assertion is the tag's; the lists it pins count the one relay_mode setting the fork adds"
     },
     "tests/test_mcpui_v065.py": {
       "class": "W-i",
@@ -2651,10 +2784,11 @@
       "class": "W-i",
       "decision": "maintainerword",
       "commits": [
-        "d0da80e95"
+        "d0da80e95",
+        "5646d0800"
       ],
-      "sha256": "48bbe62350100b188fb2b33ffe48427bab3c06ad81168ea53e8a26adbdd7aa59",
-      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner"
+      "sha256": "99b888c9bd5f5ec132eb8385a0688d8005f9e1bc2344ec9e6bfb251ee0b24651",
+      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner; and, under decision 'relay-mode' (5646d0800, fork only): RuleTests' read of a refused value takes a later Custom wait that relay mode alone allows (retry_wait_2 m14 and s930, retry_wait_5 m10) as kept as stored while relay mode is off - so turning it off loses nothing - and read by ladder.custom_steps as its step's default; every other refused value is still the default on a read, and every write of one still refused"
     },
     "tests/test_package_tool_not_main.py": {
       "class": "W-i",
@@ -2763,9 +2897,10 @@
       "class": "W-i",
       "decision": "maintainerword",
       "commits": [
-        "d0da80e95"
+        "d0da80e95",
+        "67d7a0f15"
       ],
-      "sha256": "2e72d78e86e1a05e894da10738d0b933e76d0a1954d0beffc1eaba5c98cc29c0",
+      "sha256": "05c6635d1c922079c35a92bf5b800bb98d3fd4b39b4b48aa0f8d6b0462a6d0bb",
       "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner"
     },
     "tests/test_power_action_boot.py": {
@@ -3234,6 +3369,15 @@
       ],
       "sha256": "701ebd4f9dc122d9e6c18a60628958857a0dbdb9bf1bdaaf6ee04b8e3f38bb27",
       "keeps": "every test and assertion is the tag's; two anchors follow the changed source (W4, seat w4fin): the pick follows its window until it was closed (while (!window.Shut && !window.IsDisposed && !IsDisposed)) where it followed it while its run went on, and the owner-hide guard holds on the finished page too ((running || Modal), its line read in two parts) - the order and every check after them kept"
+    },
+    "tests/data/release_budget.json": {
+      "class": "W-i",
+      "decision": "relay-mode",
+      "commits": [
+        "22ffe44a7"
+      ],
+      "sha256": "59a65821e78cbd61df7de20a7edd040ff5367ef1f54ca1e17d48f6bb30ceba90",
+      "keeps": "the tag's budget file with the standard app's number raised 2.5 -> 2.6 by its own margin rule (relay mode's tree, the pictures made again, measured 2.506 MiB) and the measurement added to 'about'; the advanced number and the test that holds both are the tag's"
     }
   },
   "restored": {},

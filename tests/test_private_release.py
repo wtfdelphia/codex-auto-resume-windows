@@ -34,6 +34,12 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 PUBLIC = "songyb111-gachon/codex-auto-resume-windows"
 PUBLIC_URL = "https://github.com/" + PUBLIC
 GUARD = "github.repository == '%s'" % PUBLIC
+# The fork's own Rust CI (relay-mode branch, 2026-12-16): rust.yml and rustdiff.yml run in wtfdelphia's copy alone.
+FORK_GUARD = "github.repository == 'wtfdelphia/codex-auto-resume-windows'"
+
+
+def _guard(name: str) -> str:
+    return FORK_GUARD if name in ("rust.yml", "rustdiff.yml") else GUARD
 PRIVATE = "someone-else/private-prereleases"
 
 
@@ -349,9 +355,9 @@ class EveryOtherWorkflowStaysInThePublicRepositoryTests(unittest.TestCase):
                         needed = re.search(r"^    needs: \[?([A-Za-z0-9_, -]+)\]?\s*$", block, re.M)
                         self.assertIsNotNone(needed, "%s's %s has no guard and waits for nothing" % (name, job))
                         for each in re.split(r"[ ,]+", needed.group(1).strip()):
-                            self.assertIn(GUARD, _condition(_jobs(name)[each]) or "", "%s's %s" % (name, each))
+                            self.assertIn(_guard(name), _condition(_jobs(name)[each]) or "", "%s's %s" % (name, each))
                     else:
-                        self.assertTrue(condition.startswith(GUARD), condition)
+                        self.assertTrue(condition.startswith(_guard(name)), condition)
 
     def test_the_guard_is_a_condition_on_the_repository_and_nothing_else_alone(self):
         # `startswith`: a trigger's own conditions follow it with `&&`, never with `||` outside the parentheses.
@@ -361,7 +367,7 @@ class EveryOtherWorkflowStaysInThePublicRepositoryTests(unittest.TestCase):
                 if condition is None:
                     continue
                 with self.subTest(workflow=name, job=job):
-                    rest = condition[len(GUARD):].strip()
+                    rest = condition[len(_guard(name)):].strip()
                     self.assertTrue(rest == "" or rest.startswith("&&"), condition)
 
     def test_the_test_workflows_do_not_run_the_suite_in_the_private_repository_twice(self):
@@ -373,7 +379,7 @@ class EveryOtherWorkflowStaysInThePublicRepositoryTests(unittest.TestCase):
         for name in ("rust.yml",):
             for job, block in _jobs(name).items():
                 with self.subTest(workflow=name, job=job):
-                    self.assertIn(GUARD, _condition(block))
+                    self.assertIn(_guard(name), _condition(block))
         # From the v0.6.27 first beta the release's tests are rust.yml's jobs (`rust`) and the rest of the release lane
         # (`test`): both are the public repository's only, and the build in a private one waits for neither.
         for name in ("rust", "test"):

@@ -543,6 +543,11 @@ class SchemaField(TypedDict):
     ceiling: NotRequired[int]
     # v0.6.11: Custom... - a value of the person's own it takes besides its choices.
     custom: NotRequired[OwnValue]
+    # Relay mode (ladder.py): what `waits`, `choices`, `seconds` and `custom` are while it is on, beside them.
+    relay_waits: NotRequired[dict[str, list[int]]]
+    relay_choices: NotRequired[list[str]]
+    relay_seconds: NotRequired[dict[str, int]]
+    relay_custom: NotRequired[OwnValue]
     # v0.6.16: the kinds of notice that may stay on screen until clicked (notice_kinds): their ids in the order
     # listed, the catalog key each of core's is named by, and the words an edition registered its own with.
     kinds: NotRequired[list[str]]

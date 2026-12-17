@@ -96,6 +96,7 @@ const DEFAULTS: &[(&str, V)] = &[
     ("home_suggestions_dismissed", V::EmptyList),
     ("notice_click", V::Str("page")),
     ("notices_stay", V::EmptyList),
+    ("relay_mode", V::Bool(false)),
 ];
 
 /// Every setting at its default, in the Python's order.

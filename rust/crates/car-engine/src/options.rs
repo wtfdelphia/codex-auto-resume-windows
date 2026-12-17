@@ -213,6 +213,13 @@ impl Engine {
     // ------------------------------------------------------------------ policy
     /// `apply_policy(values, managed)`: adopt the user's configurable policy - and, from v0.6.11, an administrator's
     /// policy keys, applied after the coercion, so they can only hold back.
+    ///
+    /// Policy only: nothing here lifts a safety gate - with one explicit exception, relay mode (settings `relay_mode`,
+    /// `ladder::RELAY_FIELD`): off by default, written in the Dashboard alone, and held off by any administrator's
+    /// policy (`managed::clamp`). On, it lifts exactly these: the usage gate and its re-check pass a read Codex refused
+    /// for want of a signed-in account (`relay_passes`); one conversation's floor becomes `RELAY_SPACING` seconds and
+    /// `RELAY_PER_DAY` a day (`caps`); the second to fifth Custom waits may be that short; and a paused goal in a
+    /// conversation the running app does not hold is set active again (relaygoals.rs). Every other gate stays.
     pub fn apply_policy(&mut self, values: &Value, managed: Option<managed::Managed>) {
         let own = policy::coerce(self.os.as_ref(), values);
         self.managed = managed.unwrap_or_default();
@@ -295,6 +302,26 @@ impl Engine {
 
     /// `caps(relaxed)`: (claims a day, seconds between two) for one conversation.
     pub fn caps(&self, relaxed: Option<&str>) -> (f64, f64) {
+        let found = self.caps_of(relaxed);
+        if !self.relay() {
+            return found;
+        }
+        // Relay mode (ladder.py): at least RELAY_PER_DAY a day and at most RELAY_SPACING apart - only ever wider.
+        (
+            found.0.max(ladder::RELAY_PER_DAY as f64),
+            found.1.min(ladder::RELAY_SPACING as f64),
+        )
+    }
+
+    /// `relay()`: whether relay mode is on in the policy last adopted (settings `relay_mode`; off by default).
+    pub fn relay(&self) -> bool {
+        matches!(
+            self.policy_values.get(ladder::RELAY_FIELD),
+            Some(Value::Bool(true))
+        )
+    }
+
+    fn caps_of(&self, relaxed: Option<&str>) -> (f64, f64) {
         match relaxed {
             Some("capacity") => (
                 ladder::CAPACITY_PER_DAY as f64,

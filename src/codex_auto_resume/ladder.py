@@ -105,10 +105,117 @@ OWN = {STEP_FIELDS[0]: ownvalues.Own(ownvalues.DURATION, 5, 2 * 3600, ("s", "m",
        **{field: ownvalues.Own(ownvalues.DURATION, SPACING, 6 * 3600, ("m", "h")) for field in STEP_FIELDS[1:]},
        "chain_time_ceiling": ownvalues.Own(ownvalues.DURATION, SPACING, ownvalues.WEEK, ("m", "h"))}
 
+# Relay mode (settings `relay_mode`, off by default): an API key behind a relay, where Codex's 503s come often and no
+# usage window can be read. Only while it is on, the engine's floor for one conversation is a continuation at most every
+# RELAY_SPACING seconds and RELAY_PER_DAY in 24 hours (engine/options.py caps), and the second to fifth Custom waits may
+# be as short as that floor, in seconds, minutes or hours, up to the same six hours. The first wait is as it always is.
+# Off, every list, bound and preview here is the one above, unchanged (tests/test_ladder_and_guards.py).
+RELAY_FIELD = "relay_mode"
+RELAY_SPACING = 15
+RELAY_PER_DAY = 96
+# The reason of a usage read Codex refused because no account is signed in (codex/usage.NO_ACCOUNT).
+USAGE_NO_ACCOUNT = "usage_no_account"
+RELAY_LATER_WAITS = tuple(wait.value for wait in WAITS if RELAY_SPACING <= WAIT_SECONDS[wait] <= 6 * 3600)
+RELAY_OWN = {field: ownvalues.Own(ownvalues.DURATION, RELAY_SPACING, 6 * 3600, ("s", "m", "h"))
+             for field in STEP_FIELDS[1:]}
 
-def choices_for(field: str) -> tuple:
-    """The waits one step of the Custom ladder may be."""
-    return FIRST_WAITS if field == STEP_FIELDS[0] else LATER_WAITS
+
+def relay(values) -> bool:
+    """Whether relay mode is on in `values`: only a stored True is."""
+    return _values(values).get(RELAY_FIELD) is True
+
+
+def relay_passes(values, usage) -> bool:
+    """Relay mode: whether a usage read that said neither available nor not passes the usage gate anyway (engine/
+    dispatch.py, the gate and the recheck before a send) - only where relay mode is on in `values` and Codex refused
+    the read because no account is signed in (USAGE_NO_ACCOUNT): an API key behind a relay, whose usage no read can
+    ever give. Every other unknown read, and every read that says unavailable, waits as it always did; the schedule
+    gate before it is untouched, and so is a look early, which only a reading that shows room may send from."""
+    return (relay(values) and isinstance(usage, dict) and usage.get("available") is None
+            and usage.get("reason") == USAGE_NO_ACCOUNT)
+
+
+def usage_holds(values, usage, early) -> bool:
+    """Whether a usage read holds a continuation back: one that does not say available, unless relay_passes lets it
+    through - never in a look early (`early`)."""
+    return usage.get("available") is not True and (bool(early) or not relay_passes(values, usage))
+
+
+def spacing(values) -> int:
+    """The engine's floor between two continuations to one conversation, as `values` set it: SPACING, or RELAY_SPACING
+    with relay mode on."""
+    return RELAY_SPACING if relay(values) else SPACING
+
+
+def choices_for(field: str, relay_on: bool = False) -> tuple:
+    """The waits one step of the Custom ladder may be; with relay mode on, the second to fifth from RELAY_SPACING."""
+    if field == STEP_FIELDS[0]:
+        return FIRST_WAITS
+    return RELAY_LATER_WAITS if relay_on is True else LATER_WAITS
+
+
+def own_for(field: str, relay_on: bool = False):
+    """What one step of the Custom ladder (or the ceiling) takes of a person's own; with relay mode on, the second to
+    fifth from RELAY_SPACING, in seconds too."""
+    if relay_on is True and field in RELAY_OWN:
+        return RELAY_OWN[field]
+    return OWN[field]
+
+
+# With relay mode on, the second to fifth Custom waits are coerced by these instead (settings.coerce, validate_update).
+RELAY_COERCERS = {field: ownvalues.coercer(choices_for(field, True), own_for(field, True)) for field in STEP_FIELDS[1:]}
+
+
+def relay_ranges(field: str) -> dict:
+    """Relay mode's lists of one Custom step, for the surfaces to draw while it is on (settings.RANGES): what the
+    second to fifth take then, beside what they take off; nothing for the first."""
+    if field not in RELAY_OWN:
+        return {}
+    return {"relay_choices": list(choices_for(field, True)),
+            "relay_seconds": {wait: WAIT_SECONDS[wait] for wait in choices_for(field, True)},
+            "relay_custom": ownvalues.published(own_for(field, True))}
+
+
+def own_of(own: dict, field: str, relay_on: bool):
+    """`own[field]`, a person's own of any setting - but with relay mode on, a later Custom wait's relay one."""
+    return RELAY_OWN[field] if relay_on is True and field in RELAY_OWN else own[field]
+
+
+def relay_coerced(raw, values, defaults, storable) -> dict:
+    """Relay mode's later Custom waits of `raw` as relay mode takes them (settings.coerce), where `values` has it on.
+    With it off, only a wait relay mode alone allows (one the usual coercion turned into the default, and relay mode's
+    does not) - kept as stored, so turning relay mode off and on again loses nothing; `custom_steps` reads it as the
+    step's default while relay mode is off. `defaults` are the settings' defaults and `storable` their own last step."""
+    if not isinstance(raw, dict):
+        return {}
+    on, found = relay(values), {}
+    for name, coerce in RELAY_COERCERS.items():
+        if name not in raw:
+            continue
+        relayed = storable(coerce(raw[name], defaults[name]), defaults[name])
+        if on or (values.get(name) == defaults[name] and relayed != defaults[name]):
+            found[name] = relayed
+    return found
+
+
+def step_ranges(field: str) -> dict:
+    """One Custom step's waits as a surface is told them (settings.RANGES), relay mode's beside them."""
+    return {"choices": list(choices_for(field)),
+            "seconds": {wait: WAIT_SECONDS[wait] for wait in choices_for(field)}, **relay_ranges(field)}
+
+
+def relay_for(changes, relay_stored) -> bool:
+    """Whether an edit is checked as relay mode takes it: as the edit itself sets relay mode, else as `relay_stored`
+    says (the stored settings', where the caller read them). Never on by default."""
+    if isinstance(changes, dict) and RELAY_FIELD in changes:
+        return changes[RELAY_FIELD] is True
+    return relay_stored is True
+
+
+def relay_matters(changes) -> bool:
+    """Whether an edit holds a later Custom wait without saying whether relay mode is on: only then is the stored
+    relay mode read for it."""
+    return isinstance(changes, dict) and RELAY_FIELD not in changes and any(name in changes for name in RELAY_COERCERS)
 
 
 def _values(values) -> dict:
@@ -125,11 +232,12 @@ def custom_steps(values) -> tuple:
     """The five Custom waits in seconds; a step that is neither one of its choices nor a wait of the person's
     own within its bounds is its default."""
     found = []
+    relay_on = relay(values)
     for field, default in zip(STEP_FIELDS, DEFAULT_STEPS):
         chosen = _values(values).get(field)
-        own = ownvalues.amount(OWN[field], chosen)
+        own = ownvalues.amount(own_for(field, relay_on), chosen)
         if own is None:
-            own = WAIT_SECONDS[RetryWait(chosen if chosen in choices_for(field) else default)]
+            own = WAIT_SECONDS[RetryWait(chosen if chosen in choices_for(field, relay_on) else default)]
         found.append(own)
     return tuple(found)
 
@@ -164,14 +272,17 @@ def preview(values) -> list:
     it was asked for. Not a rate limit (whose first wait is a minute at least) and without jitter,
     which each surface says in words beside it."""
     steps = ladder(values)
+    floor = spacing(values)
     if walks(values):
-        return [steps[0]] + [max(step, SPACING) for step in steps[1:]]
-    return [steps[0]] + [steps[0] + SPACING] * (len(steps) - 1)
+        return [steps[0]] + [max(step, floor) for step in steps[1:]]
+    return [steps[0]] + [steps[0] + floor] * (len(steps) - 1)
 
 
-def previews() -> dict:
-    """Every preset's preview, for the surfaces to look up (settings.describe): Custom's is the steps."""
-    return {name: preview({"retry_timing": name}) for name in PRESETS}
+def previews(relay_on: bool = False) -> dict:
+    """Every preset's preview, for the surfaces to look up (settings.describe): Custom's is the steps. With
+    `relay_on`, as relay mode keeps them."""
+    extra = {RELAY_FIELD: True} if relay_on is True else {}
+    return {name: preview(dict(extra, retry_timing=name)) for name in PRESETS}
 
 
 def jittered(delay, values, draw) -> int:

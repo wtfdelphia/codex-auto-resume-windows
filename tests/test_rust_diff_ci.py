@@ -32,7 +32,7 @@ import workflow_conditions
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 HARNESS = ROOT / "tests" / "rustdiff"
-REPOSITORY_GUARD = "github.repository == 'songyb111-gachon/codex-auto-resume-windows'"
+REPOSITORY_GUARD = "github.repository == 'wtfdelphia/codex-auto-resume-windows'"
 CHECKOUT_REF = "${{ inputs.ref || (github.event_name == 'schedule' && 'dev' || '') }}"
 # The guards that are "1" for every job (the workflow's env); the two that name a path are set per job (GITHUB_ENV).
 FLAG_GUARDS = ("CAR_NO_POWER_ACTION", "CAR_NO_REAL_ENGINE", "CAR_NO_REAL_POWER", "CAR_NO_REAL_LAUNCH",

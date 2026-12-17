@@ -98,6 +98,8 @@ ITEM = {_q(name): item for item, names in {
                "engine.launches",
                # and a continuation queued for when its conversation is opened (P16's QUEUE_FOR_OPEN).
                "engine.foropen",
+               # fork relay mode: paused goals on loaded conversations set active again.
+               "engine.relaygoals",
                # v0.6.16-beta.3: the store as a plug is shown it, off options.py's page.
                "engine.storeview",
                # v0.6.16-beta.4: a route the plug names for a conversation not held (P16), out of engine/delivery.py.
@@ -169,6 +171,8 @@ ITEM = {_q(name): item for item, names in {
     "codex": ("codex", "codex.appserver", "codex.errors", "codex.history", "codex.labels",
               "codex.pairing", "codex.paths", "codex.payload", "codex.schema", "codex.transport",
               "codex.usage", "codex.values", "compat", "compatio", "windows",
+              # fork relay mode: the goals database, read-only.
+              "codex.goals",
               "compat.model", "compat.standing", "compat.report", "compat.files", "compat.cache", "compat.probes", "compat.views", "compat.evaluator",
               # v0.6.10: what others report, read beside the registry and never by it.
               "compat.reported",

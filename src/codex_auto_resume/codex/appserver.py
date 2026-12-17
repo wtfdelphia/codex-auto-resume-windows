@@ -1,7 +1,7 @@
-"""The App Server, spoken to for exactly three things and closed again.
+"""The App Server, spoken to for exactly three things and closed again - and, with relay mode on, a fourth.
 
 A finite separate stdio server, opened for one call and shut: it reads the usage or deletes
-one queued message this product itself queued. `PROTOCOL_METHODS` is the whole of what it may
+one queued message this product itself queued - or, with relay mode on, sets a paused goal active. `PROTOCOL_METHODS` is the whole of what it may
 be asked, and `tests/test_privacy_claims.py` holds it to that list.
 """
 from __future__ import annotations
@@ -23,6 +23,11 @@ from .usage import parse_usage
 
 # The only App Server methods the finite helper may call.
 PROTOCOL_METHODS = ("initialize", "account/rateLimits/read", "thread/queue/delete")
+# Relay mode's one method (engine/relaygoals.py), NOT a member of PROTOCOL_METHODS - `call("thread/goal/set")` stays
+# protocol_method_not_allowed - and written only by `Protocol.set_goal_active`, which sets an existing goal of one
+# conversation active: the thread and the status alone, never a goal created, never its words.
+RELAY_METHODS = ("thread/goal/set",)
+GOAL_SET = RELAY_METHODS[0]
 # v0.6.26 (update resilience, proposal 7): what the helper last met, by method - "ok", or the AdapterError's code - with
 # a count that orders them, in this process (RESULTS) and on the backend it served (`protocol_results`): the
 # compatibility report's protocol checks read the one (compat/probes.py), the engine's usage wait the other
@@ -42,6 +47,10 @@ METHOD_UNKNOWN = "protocol_method_unknown"
 REFUSED = "protocol_request_refused"
 BROKEN = frozenset({"protocol_home_mismatch", "protocol_platform_mismatch", METHOD_UNKNOWN,
                     "protocol_reply_unknown"})
+# Relay mode: the words of Codex's refusal of account/rateLimits/read when no ChatGPT account is signed in - an API key
+# behind a relay. Matched case-blind as a part of the error answer's message, which is then dropped: never kept, logged
+# or written anywhere. The one place to change if a real Codex words it otherwise. RESULTS still keeps REFUSED for it.
+NO_ACCOUNT_MESSAGES = ("codex account authentication required to read rate limits",)
 # JSON-RPC's "Method not found".
 _METHOD_NOT_FOUND = -32601
 # JSON-RPC's "Invalid request", which a Codex app server built on serde gives a method it has no variant for, naming it
@@ -62,6 +71,18 @@ def _unknown(error, method) -> bool:
         return True
     return (code == _INVALID_REQUEST and isinstance(message, str) and "unknown variant" in message
             and ("`%s`" % method) in message)
+
+
+def no_account(error) -> bool:
+    """Whether Codex's error answer `error` says no account is signed in to read the usage with (NO_ACCOUNT_MESSAGES).
+    Only whether one of those words is in its message is read; the message is dropped."""
+    if not isinstance(error, dict):
+        return False
+    message = error.get("message")
+    if not isinstance(message, str):
+        return False
+    folded = message.casefold()
+    return any(words.casefold() in folded for words in NO_ACCOUNT_MESSAGES)
 
 
 def _note(backend, method, code):
@@ -212,6 +233,7 @@ class Protocol:
         self.responses = queue.Queue(maxsize=64)
         self.write_lock = threading.Lock()
         self.refusal = None             # what the last error answer was (_call): METHOD_UNKNOWN or REFUSED
+        self.no_account = False         # relay mode: the last error answer was a refusal for no account (no_account)
 
     def __enter__(self):
         self.backend._compatible()
@@ -281,6 +303,17 @@ class Protocol:
         _note(self.backend, method, "protocol_reply_unknown" if unread else "ok")
         return result
 
+    def set_goal_active(self, thread_id):
+        """Relay mode (RELAY_METHODS): thread/goal/set for conversation `thread_id`, status active - the one call that
+        writes it. Its answer, or the AdapterError of the call; noted like every other call."""
+        try:
+            result = self._call(GOAL_SET, {"threadId": thread_id, "status": "active"})
+        except AdapterError as error:
+            _note(self.backend, GOAL_SET, self._noted(error))
+            raise
+        _note(self.backend, GOAL_SET, "ok")
+        return result
+
     def _noted(self, error):
         """What the helper met, as RESULTS keeps it: the AdapterError's code, where an error answer is METHOD_UNKNOWN or
         REFUSED (`_unknown`)."""
@@ -289,6 +322,7 @@ class Protocol:
 
     def _call(self, method, params=None):
         self.refusal = None
+        self.no_account = False
         self.sequence += 1
         sequence = self.sequence
         request = {"id": sequence, "method": method}
@@ -303,6 +337,7 @@ class Protocol:
                     continue
                 if "error" in response:
                     self.refusal = METHOD_UNKNOWN if _unknown(response.get("error"), method) else REFUSED
+                    self.no_account = self.refusal == REFUSED and no_account(response.get("error"))
                     raise AdapterError("protocol_request_failed")
                 return response.get("result")
         except (queue.Empty, OSError, ValueError):
