@@ -877551,7 +877551,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings ko [hist76]": {
@@ -877559,7 +877559,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings ja [hist76]": {
@@ -877567,7 +877567,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings zh-CN [hist76]": {
@@ -877575,7 +877575,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings zh-TW [hist76]": {
@@ -877583,7 +877583,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings es [hist76]": {
@@ -877591,7 +877591,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings de [hist76]": {
@@ -877599,7 +877599,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings fr [hist76]": {
@@ -877607,7 +877607,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings pt-BR [hist76]": {
@@ -877615,7 +877615,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings ru [hist76]": {
@@ -877623,7 +877623,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings it [hist76]": {
@@ -877631,7 +877631,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings tr [hist76]": {
@@ -877639,7 +877639,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings pl [hist76]": {
@@ -877647,7 +877647,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings uk [hist76]": {
@@ -877655,7 +877655,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings vi [hist76]": {
@@ -877663,7 +877663,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings id [hist76]": {
@@ -877671,7 +877671,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings ar [hist76]": {
@@ -877679,7 +877679,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings he [hist76]": {
@@ -877687,7 +877687,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings fa [hist76]": {
@@ -877695,7 +877695,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings cs [hist76]": {
@@ -877703,7 +877703,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings hu [hist76]": {
@@ -877711,7 +877711,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings th [hist76]": {
@@ -877719,11 +877719,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-bridge-commands-a-huge-home",
@@ -877739,11 +877739,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-bridge-commands-no-home-and-no-state",
@@ -877759,7 +877759,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "fresh, watcher False [hist76]": {
@@ -877767,7 +877767,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "fresh, watcher None [hist76]": {
@@ -877775,7 +877775,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "empty, watcher True [hist76]": {
@@ -877783,7 +877783,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "empty, watcher False [hist76]": {
@@ -877791,7 +877791,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "empty, watcher None [hist76]": {
@@ -877799,11 +877799,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-bridge-commands-older-watchers-states",
@@ -877819,7 +877819,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "v0.6.10 under the install lock=False [hist76]": {
@@ -877827,7 +877827,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "v0.6.13 under the install lock=True [hist76]": {
@@ -877835,7 +877835,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "v0.6.13 under the install lock=False [hist76]": {
@@ -877843,11 +877843,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-bridge-commands-settings-files",
@@ -877863,7 +877863,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "empty [hist76]": {
@@ -877871,7 +877871,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "a list [hist76]": {
@@ -877879,7 +877879,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "null [hist76]": {
@@ -877887,7 +877887,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "a folder [hist76]": {
@@ -877895,7 +877895,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "missing [hist76]": {
@@ -877903,7 +877903,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "nested 100 [hist76]": {
@@ -877911,7 +877911,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "nested 100000 [hist76]": {
@@ -877919,7 +877919,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "huge [hist76]": {
@@ -877927,7 +877927,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "NaN [hist76]": {
@@ -877935,7 +877935,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "a lone surrogate [hist76]": {
@@ -877943,7 +877943,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "wrong types [hist76]": {
@@ -877951,7 +877951,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "an older config_version [hist76]": {
@@ -877959,7 +877959,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "a newer config_version [hist76]": {
@@ -877967,7 +877967,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "unknown fields [hist76]": {
@@ -877975,7 +877975,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "not UTF-8 [hist76]": {
@@ -877983,7 +877983,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "a byte order mark [hist76]": {
@@ -877991,11 +877991,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-bridge-commands-states-of-other-schemas",
@@ -878011,7 +878011,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "schema 99 [hist76]": {
@@ -878019,7 +878019,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "schema 0 [hist76]": {
@@ -878027,7 +878027,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "schema 4 of the golden installation [hist76]": {
@@ -878035,11 +878035,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-bridge-commands-states-that-cannot-be-opened",
@@ -878055,7 +878055,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "empty file [hist76]": {
@@ -878063,7 +878063,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "a header only [hist76]": {
@@ -878071,11 +878071,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-bridge-commands-the-one-shot-form",
@@ -878091,11 +878091,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-bridge-commands-every-golden-case",
@@ -878111,7 +878111,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "strings (watcher not running) [hist76]": {
@@ -878119,11 +878119,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-bridge-commands-languages-and-environment",
@@ -878139,7 +878139,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    },
    "world {\"languages\": [\"ja\", \"en\"]} [hist76]": {
@@ -878147,7 +878147,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    },
    "world {\"languages\": [\"zh-Hant-TW\"]} [hist76]": {
@@ -878155,7 +878155,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    },
    "world {\"languages\": [\"pt-BR\"]} [hist76]": {
@@ -878163,7 +878163,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    },
    "world {\"languages\": [\"xx-YY\"]} [hist76]": {
@@ -878171,7 +878171,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    },
    "world {\"languages\": []} [hist76]": {
@@ -878179,7 +878179,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    },
    "world {\"environ\": {\"CODEX_AUTO_RESUME_LANG\": \"de\"}} [hist76]": {
@@ -878187,7 +878187,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    },
    "world {\"environ\": {\"CODEX_AUTO_RESUME_LANG\": \" fr \"}} [hist76]": {
@@ -878195,7 +878195,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    },
    "world {\"environ\": {\"LANG\": \"ru_RU.UTF-8\"}} [hist76]": {
@@ -878203,7 +878203,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    },
    "world {\"environ\": {\"LANG\": \"es_ES.UTF-8\", \"LC_ALL\": \"C\"}} [hist76]": {
@@ -878211,7 +878211,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    },
    "world {\"environ\": {\"LANG\": \"ar_SA.UTF-8\"}, \"languages\": [\"he\"]} [hist76]": {
@@ -878219,11 +878219,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 24
+     "history_words": 80
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-leaves-words-catalogs",
@@ -878239,7 +878239,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#78a0576fb0d6 [hist76]": {
@@ -878247,7 +878247,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#1b5a3f182593 [hist76]": {
@@ -878255,7 +878255,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#25dde3a33835 [hist76]": {
@@ -878263,7 +878263,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#908d8b5227cf [hist76]": {
@@ -878271,7 +878271,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#87f8a698b5a8 [hist76]": {
@@ -878279,7 +878279,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#ff6db795aa64 [hist76]": {
@@ -878287,7 +878287,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#c39126e086f7 [hist76]": {
@@ -878295,7 +878295,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#e7e3a4c3442d [hist76]": {
@@ -878303,7 +878303,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#1704516d4337 [hist76]": {
@@ -878311,7 +878311,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#667a2d87c02d [hist76]": {
@@ -878319,7 +878319,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#e57cf0807083 [hist76]": {
@@ -878327,7 +878327,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#bcc683c8f678 [hist76]": {
@@ -878335,7 +878335,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#491d4ddec8a8 [hist76]": {
@@ -878343,7 +878343,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#de4e818697c6 [hist76]": {
@@ -878351,7 +878351,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#0e8e2430b28a [hist76]": {
@@ -878359,7 +878359,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#8688a0fbc361 [hist76]": {
@@ -878367,7 +878367,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#894e4a0ae1bf [hist76]": {
@@ -878375,7 +878375,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#33e30b3c3a89 [hist76]": {
@@ -878383,7 +878383,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#6b061a70a169 [hist76]": {
@@ -878391,7 +878391,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#20d839c76675 [hist76]": {
@@ -878399,7 +878399,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#95ce0b37a109 [hist76]": {
@@ -878407,7 +878407,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#5c6245a00a97 [hist76]": {
@@ -878415,7 +878415,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#820575cb7e4d [hist76]": {
@@ -878423,7 +878423,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#a909eee0ac79 [hist76]": {
@@ -878431,7 +878431,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#802a0fd58485 [hist76]": {
@@ -878439,7 +878439,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#8736d0ff04a9 [hist76]": {
@@ -878447,7 +878447,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#d7028969f9fa [hist76]": {
@@ -878455,7 +878455,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#b036b6127dfa [hist76]": {
@@ -878463,7 +878463,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#c01e38164d31 [hist76]": {
@@ -878471,7 +878471,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#8c79ebafe5ed [hist76]": {
@@ -878479,7 +878479,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#a58c70674c0d [hist76]": {
@@ -878487,7 +878487,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#af05fc84786e [hist76]": {
@@ -878495,7 +878495,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#b2716c7579a6 [hist76]": {
@@ -878503,7 +878503,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#302dec598ecf [hist76]": {
@@ -878511,7 +878511,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#9ba2adbabd2e [hist76]": {
@@ -878519,7 +878519,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#d1d1f8e09107 [hist76]": {
@@ -878527,7 +878527,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#f03420b72004 [hist76]": {
@@ -878535,7 +878535,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#fee2253a8713 [hist76]": {
@@ -878543,7 +878543,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#4567007c8791 [hist76]": {
@@ -878551,7 +878551,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#8ddb998e8cbb [hist76]": {
@@ -878559,7 +878559,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#9a867a4ba893 [hist76]": {
@@ -878567,7 +878567,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#a0a4cf42887a [hist76]": {
@@ -878575,7 +878575,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#d416bb6b9378 [hist76]": {
@@ -878583,7 +878583,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "catalogs#f3214cf00432 [hist76]": {
@@ -878591,11 +878591,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-mcp-pieces-and-pages",
@@ -878611,7 +878611,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"light\"} (world 0) [hist76]": {
@@ -878619,7 +878619,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"dark\"} (world 0) [hist76]": {
@@ -878627,7 +878627,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"Dark\"} (world 0) [hist76]": {
@@ -878635,7 +878635,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"soft\"} (world 0) [hist76]": {
@@ -878643,7 +878643,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"classic\"} (world 0) [hist76]": {
@@ -878651,7 +878651,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\"} (world 0) [hist76]": {
@@ -878659,7 +878659,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"still\"} (world 0) [hist76]": {
@@ -878667,7 +878667,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\", \"theme\": \"dark\"} (world 0) [hist76]": {
@@ -878675,7 +878675,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1} (world 0) [hist76]": {
@@ -878683,7 +878683,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.25} (world 0) [hist76]": {
@@ -878691,7 +878691,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.5} (world 0) [hist76]": {
@@ -878699,7 +878699,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 2.25} (world 0) [hist76]": {
@@ -878707,7 +878707,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 3} (world 0) [hist76]": {
@@ -878715,7 +878715,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": true} (world 0) [hist76]": {
@@ -878723,7 +878723,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": \"2\"} (world 0) [hist76]": {
@@ -878731,7 +878731,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 0.5} (world 0) [hist76]": {
@@ -878739,7 +878739,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.001} (world 0) [hist76]": {
@@ -878747,7 +878747,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": null} (world 0) [hist76]": {
@@ -878755,7 +878755,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Segoe UI\"} (world 0) [hist76]": {
@@ -878763,7 +878763,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Malgun Gothic\"} (world 0) [hist76]": {
@@ -878771,7 +878771,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"  \"} (world 0) [hist76]": {
@@ -878779,7 +878779,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Some Face\"} (world 0) [hist76]": {
@@ -878787,7 +878787,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": {\"note\": \"</script><b>\", \"settings\": {\"theme\": \"dark\"}}} (world 0) [hist76]": {
@@ -878795,7 +878795,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": null} (world 0) [hist76]": {
@@ -878803,7 +878803,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"birthday\"} (world 0) [hist76]": {
@@ -878811,7 +878811,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"new_year\"} (world 0) [hist76]": {
@@ -878819,7 +878819,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"christmas\"} (world 0) [hist76]": {
@@ -878827,7 +878827,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"seollal\"} (world 0) [hist76]": {
@@ -878835,7 +878835,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"chuseok\"} (world 0) [hist76]": {
@@ -878843,7 +878843,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {} (world 1) [hist76]": {
@@ -878851,7 +878851,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"light\"} (world 1) [hist76]": {
@@ -878859,7 +878859,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"dark\"} (world 1) [hist76]": {
@@ -878867,7 +878867,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"Dark\"} (world 1) [hist76]": {
@@ -878875,7 +878875,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"soft\"} (world 1) [hist76]": {
@@ -878883,7 +878883,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"classic\"} (world 1) [hist76]": {
@@ -878891,7 +878891,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\"} (world 1) [hist76]": {
@@ -878899,7 +878899,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"still\"} (world 1) [hist76]": {
@@ -878907,7 +878907,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\", \"theme\": \"dark\"} (world 1) [hist76]": {
@@ -878915,7 +878915,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1} (world 1) [hist76]": {
@@ -878923,7 +878923,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.25} (world 1) [hist76]": {
@@ -878931,7 +878931,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.5} (world 1) [hist76]": {
@@ -878939,7 +878939,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 2.25} (world 1) [hist76]": {
@@ -878947,7 +878947,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 3} (world 1) [hist76]": {
@@ -878955,7 +878955,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": true} (world 1) [hist76]": {
@@ -878963,7 +878963,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": \"2\"} (world 1) [hist76]": {
@@ -878971,7 +878971,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 0.5} (world 1) [hist76]": {
@@ -878979,7 +878979,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.001} (world 1) [hist76]": {
@@ -878987,7 +878987,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": null} (world 1) [hist76]": {
@@ -878995,7 +878995,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Segoe UI\"} (world 1) [hist76]": {
@@ -879003,7 +879003,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Malgun Gothic\"} (world 1) [hist76]": {
@@ -879011,7 +879011,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"  \"} (world 1) [hist76]": {
@@ -879019,7 +879019,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Some Face\"} (world 1) [hist76]": {
@@ -879027,7 +879027,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": {\"note\": \"</script><b>\", \"settings\": {\"theme\": \"dark\"}}} (world 1) [hist76]": {
@@ -879035,7 +879035,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": null} (world 1) [hist76]": {
@@ -879043,7 +879043,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"birthday\"} (world 1) [hist76]": {
@@ -879051,7 +879051,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"new_year\"} (world 1) [hist76]": {
@@ -879059,7 +879059,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"christmas\"} (world 1) [hist76]": {
@@ -879067,7 +879067,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"seollal\"} (world 1) [hist76]": {
@@ -879075,7 +879075,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"chuseok\"} (world 1) [hist76]": {
@@ -879083,7 +879083,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {} (world 2) [hist76]": {
@@ -879091,7 +879091,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"light\"} (world 2) [hist76]": {
@@ -879099,7 +879099,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"dark\"} (world 2) [hist76]": {
@@ -879107,7 +879107,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"Dark\"} (world 2) [hist76]": {
@@ -879115,7 +879115,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"soft\"} (world 2) [hist76]": {
@@ -879123,7 +879123,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"classic\"} (world 2) [hist76]": {
@@ -879131,7 +879131,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\"} (world 2) [hist76]": {
@@ -879139,7 +879139,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"still\"} (world 2) [hist76]": {
@@ -879147,7 +879147,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\", \"theme\": \"dark\"} (world 2) [hist76]": {
@@ -879155,7 +879155,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1} (world 2) [hist76]": {
@@ -879163,7 +879163,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.25} (world 2) [hist76]": {
@@ -879171,7 +879171,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.5} (world 2) [hist76]": {
@@ -879179,7 +879179,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 2.25} (world 2) [hist76]": {
@@ -879187,7 +879187,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 3} (world 2) [hist76]": {
@@ -879195,7 +879195,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": true} (world 2) [hist76]": {
@@ -879203,7 +879203,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": \"2\"} (world 2) [hist76]": {
@@ -879211,7 +879211,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 0.5} (world 2) [hist76]": {
@@ -879219,7 +879219,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.001} (world 2) [hist76]": {
@@ -879227,7 +879227,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": null} (world 2) [hist76]": {
@@ -879235,7 +879235,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Segoe UI\"} (world 2) [hist76]": {
@@ -879243,7 +879243,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Malgun Gothic\"} (world 2) [hist76]": {
@@ -879251,7 +879251,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"  \"} (world 2) [hist76]": {
@@ -879259,7 +879259,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Some Face\"} (world 2) [hist76]": {
@@ -879267,7 +879267,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": {\"note\": \"</script><b>\", \"settings\": {\"theme\": \"dark\"}}} (world 2) [hist76]": {
@@ -879275,7 +879275,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": null} (world 2) [hist76]": {
@@ -879283,7 +879283,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"birthday\"} (world 2) [hist76]": {
@@ -879291,7 +879291,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"new_year\"} (world 2) [hist76]": {
@@ -879299,7 +879299,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"christmas\"} (world 2) [hist76]": {
@@ -879307,7 +879307,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"seollal\"} (world 2) [hist76]": {
@@ -879315,7 +879315,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"chuseok\"} (world 2) [hist76]": {
@@ -879323,7 +879323,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {} (world 3) [hist76]": {
@@ -879331,7 +879331,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"light\"} (world 3) [hist76]": {
@@ -879339,7 +879339,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"dark\"} (world 3) [hist76]": {
@@ -879347,7 +879347,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"Dark\"} (world 3) [hist76]": {
@@ -879355,7 +879355,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"soft\"} (world 3) [hist76]": {
@@ -879363,7 +879363,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"classic\"} (world 3) [hist76]": {
@@ -879371,7 +879371,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\"} (world 3) [hist76]": {
@@ -879379,7 +879379,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"still\"} (world 3) [hist76]": {
@@ -879387,7 +879387,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\", \"theme\": \"dark\"} (world 3) [hist76]": {
@@ -879395,7 +879395,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1} (world 3) [hist76]": {
@@ -879403,7 +879403,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.25} (world 3) [hist76]": {
@@ -879411,7 +879411,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.5} (world 3) [hist76]": {
@@ -879419,7 +879419,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 2.25} (world 3) [hist76]": {
@@ -879427,7 +879427,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 3} (world 3) [hist76]": {
@@ -879435,7 +879435,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": true} (world 3) [hist76]": {
@@ -879443,7 +879443,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": \"2\"} (world 3) [hist76]": {
@@ -879451,7 +879451,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 0.5} (world 3) [hist76]": {
@@ -879459,7 +879459,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.001} (world 3) [hist76]": {
@@ -879467,7 +879467,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": null} (world 3) [hist76]": {
@@ -879475,7 +879475,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Segoe UI\"} (world 3) [hist76]": {
@@ -879483,7 +879483,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Malgun Gothic\"} (world 3) [hist76]": {
@@ -879491,7 +879491,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"  \"} (world 3) [hist76]": {
@@ -879499,7 +879499,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Some Face\"} (world 3) [hist76]": {
@@ -879507,7 +879507,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": {\"note\": \"</script><b>\", \"settings\": {\"theme\": \"dark\"}}} (world 3) [hist76]": {
@@ -879515,7 +879515,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": null} (world 3) [hist76]": {
@@ -879523,7 +879523,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"birthday\"} (world 3) [hist76]": {
@@ -879531,7 +879531,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"new_year\"} (world 3) [hist76]": {
@@ -879539,7 +879539,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"christmas\"} (world 3) [hist76]": {
@@ -879547,7 +879547,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"seollal\"} (world 3) [hist76]": {
@@ -879555,7 +879555,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"chuseok\"} (world 3) [hist76]": {
@@ -879563,7 +879563,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {} (world 4) [hist76]": {
@@ -879571,7 +879571,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"light\"} (world 4) [hist76]": {
@@ -879579,7 +879579,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"dark\"} (world 4) [hist76]": {
@@ -879587,7 +879587,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"Dark\"} (world 4) [hist76]": {
@@ -879595,7 +879595,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"soft\"} (world 4) [hist76]": {
@@ -879603,7 +879603,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"classic\"} (world 4) [hist76]": {
@@ -879611,7 +879611,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\"} (world 4) [hist76]": {
@@ -879619,7 +879619,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"still\"} (world 4) [hist76]": {
@@ -879627,7 +879627,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\", \"theme\": \"dark\"} (world 4) [hist76]": {
@@ -879635,7 +879635,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1} (world 4) [hist76]": {
@@ -879643,7 +879643,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.25} (world 4) [hist76]": {
@@ -879651,7 +879651,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.5} (world 4) [hist76]": {
@@ -879659,7 +879659,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 2.25} (world 4) [hist76]": {
@@ -879667,7 +879667,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 3} (world 4) [hist76]": {
@@ -879675,7 +879675,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": true} (world 4) [hist76]": {
@@ -879683,7 +879683,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": \"2\"} (world 4) [hist76]": {
@@ -879691,7 +879691,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 0.5} (world 4) [hist76]": {
@@ -879699,7 +879699,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.001} (world 4) [hist76]": {
@@ -879707,7 +879707,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": null} (world 4) [hist76]": {
@@ -879715,7 +879715,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Segoe UI\"} (world 4) [hist76]": {
@@ -879723,7 +879723,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Malgun Gothic\"} (world 4) [hist76]": {
@@ -879731,7 +879731,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"  \"} (world 4) [hist76]": {
@@ -879739,7 +879739,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Some Face\"} (world 4) [hist76]": {
@@ -879747,7 +879747,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": {\"note\": \"</script><b>\", \"settings\": {\"theme\": \"dark\"}}} (world 4) [hist76]": {
@@ -879755,7 +879755,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": null} (world 4) [hist76]": {
@@ -879763,7 +879763,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"birthday\"} (world 4) [hist76]": {
@@ -879771,7 +879771,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"new_year\"} (world 4) [hist76]": {
@@ -879779,7 +879779,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"christmas\"} (world 4) [hist76]": {
@@ -879787,7 +879787,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"seollal\"} (world 4) [hist76]": {
@@ -879795,7 +879795,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"chuseok\"} (world 4) [hist76]": {
@@ -879803,7 +879803,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {} (world 5) [hist76]": {
@@ -879811,7 +879811,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"light\"} (world 5) [hist76]": {
@@ -879819,7 +879819,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"dark\"} (world 5) [hist76]": {
@@ -879827,7 +879827,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"Dark\"} (world 5) [hist76]": {
@@ -879835,7 +879835,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"soft\"} (world 5) [hist76]": {
@@ -879843,7 +879843,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"classic\"} (world 5) [hist76]": {
@@ -879851,7 +879851,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\"} (world 5) [hist76]": {
@@ -879859,7 +879859,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"still\"} (world 5) [hist76]": {
@@ -879867,7 +879867,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\", \"theme\": \"dark\"} (world 5) [hist76]": {
@@ -879875,7 +879875,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1} (world 5) [hist76]": {
@@ -879883,7 +879883,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.25} (world 5) [hist76]": {
@@ -879891,7 +879891,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.5} (world 5) [hist76]": {
@@ -879899,7 +879899,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 2.25} (world 5) [hist76]": {
@@ -879907,7 +879907,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 3} (world 5) [hist76]": {
@@ -879915,7 +879915,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": true} (world 5) [hist76]": {
@@ -879923,7 +879923,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": \"2\"} (world 5) [hist76]": {
@@ -879931,7 +879931,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 0.5} (world 5) [hist76]": {
@@ -879939,7 +879939,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.001} (world 5) [hist76]": {
@@ -879947,7 +879947,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": null} (world 5) [hist76]": {
@@ -879955,7 +879955,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Segoe UI\"} (world 5) [hist76]": {
@@ -879963,7 +879963,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Malgun Gothic\"} (world 5) [hist76]": {
@@ -879971,7 +879971,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"  \"} (world 5) [hist76]": {
@@ -879979,7 +879979,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Some Face\"} (world 5) [hist76]": {
@@ -879987,7 +879987,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": {\"note\": \"</script><b>\", \"settings\": {\"theme\": \"dark\"}}} (world 5) [hist76]": {
@@ -879995,7 +879995,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": null} (world 5) [hist76]": {
@@ -880003,7 +880003,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"birthday\"} (world 5) [hist76]": {
@@ -880011,7 +880011,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"new_year\"} (world 5) [hist76]": {
@@ -880019,7 +880019,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"christmas\"} (world 5) [hist76]": {
@@ -880027,7 +880027,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"seollal\"} (world 5) [hist76]": {
@@ -880035,7 +880035,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"chuseok\"} (world 5) [hist76]": {
@@ -880043,7 +880043,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {} (world 6) [hist76]": {
@@ -880051,7 +880051,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"light\"} (world 6) [hist76]": {
@@ -880059,7 +880059,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"dark\"} (world 6) [hist76]": {
@@ -880067,7 +880067,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"Dark\"} (world 6) [hist76]": {
@@ -880075,7 +880075,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"soft\"} (world 6) [hist76]": {
@@ -880083,7 +880083,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"classic\"} (world 6) [hist76]": {
@@ -880091,7 +880091,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\"} (world 6) [hist76]": {
@@ -880099,7 +880099,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"still\"} (world 6) [hist76]": {
@@ -880107,7 +880107,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\", \"theme\": \"dark\"} (world 6) [hist76]": {
@@ -880115,7 +880115,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1} (world 6) [hist76]": {
@@ -880123,7 +880123,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.25} (world 6) [hist76]": {
@@ -880131,7 +880131,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.5} (world 6) [hist76]": {
@@ -880139,7 +880139,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 2.25} (world 6) [hist76]": {
@@ -880147,7 +880147,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 3} (world 6) [hist76]": {
@@ -880155,7 +880155,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": true} (world 6) [hist76]": {
@@ -880163,7 +880163,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": \"2\"} (world 6) [hist76]": {
@@ -880171,7 +880171,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 0.5} (world 6) [hist76]": {
@@ -880179,7 +880179,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.001} (world 6) [hist76]": {
@@ -880187,7 +880187,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": null} (world 6) [hist76]": {
@@ -880195,7 +880195,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Segoe UI\"} (world 6) [hist76]": {
@@ -880203,7 +880203,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Malgun Gothic\"} (world 6) [hist76]": {
@@ -880211,7 +880211,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"  \"} (world 6) [hist76]": {
@@ -880219,7 +880219,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Some Face\"} (world 6) [hist76]": {
@@ -880227,7 +880227,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": {\"note\": \"</script><b>\", \"settings\": {\"theme\": \"dark\"}}} (world 6) [hist76]": {
@@ -880235,7 +880235,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": null} (world 6) [hist76]": {
@@ -880243,7 +880243,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"birthday\"} (world 6) [hist76]": {
@@ -880251,7 +880251,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"new_year\"} (world 6) [hist76]": {
@@ -880259,7 +880259,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"christmas\"} (world 6) [hist76]": {
@@ -880267,7 +880267,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"seollal\"} (world 6) [hist76]": {
@@ -880275,7 +880275,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"chuseok\"} (world 6) [hist76]": {
@@ -880283,7 +880283,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {} (world 7) [hist76]": {
@@ -880291,7 +880291,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"light\"} (world 7) [hist76]": {
@@ -880299,7 +880299,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"dark\"} (world 7) [hist76]": {
@@ -880307,7 +880307,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"theme\": \"Dark\"} (world 7) [hist76]": {
@@ -880315,7 +880315,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"soft\"} (world 7) [hist76]": {
@@ -880323,7 +880323,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"classic\"} (world 7) [hist76]": {
@@ -880331,7 +880331,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\"} (world 7) [hist76]": {
@@ -880339,7 +880339,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"still\"} (world 7) [hist76]": {
@@ -880347,7 +880347,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"design\": \"plain\", \"theme\": \"dark\"} (world 7) [hist76]": {
@@ -880355,7 +880355,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1} (world 7) [hist76]": {
@@ -880363,7 +880363,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.25} (world 7) [hist76]": {
@@ -880371,7 +880371,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.5} (world 7) [hist76]": {
@@ -880379,7 +880379,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 2.25} (world 7) [hist76]": {
@@ -880387,7 +880387,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 3} (world 7) [hist76]": {
@@ -880395,7 +880395,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": true} (world 7) [hist76]": {
@@ -880403,7 +880403,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": \"2\"} (world 7) [hist76]": {
@@ -880411,7 +880411,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 0.5} (world 7) [hist76]": {
@@ -880419,7 +880419,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"text\": 1.001} (world 7) [hist76]": {
@@ -880427,7 +880427,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": null} (world 7) [hist76]": {
@@ -880435,7 +880435,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Segoe UI\"} (world 7) [hist76]": {
@@ -880443,7 +880443,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Malgun Gothic\"} (world 7) [hist76]": {
@@ -880451,7 +880451,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"  \"} (world 7) [hist76]": {
@@ -880459,7 +880459,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"face\": \"Some Face\"} (world 7) [hist76]": {
@@ -880467,7 +880467,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": {\"note\": \"</script><b>\", \"settings\": {\"theme\": \"dark\"}}} (world 7) [hist76]": {
@@ -880475,7 +880475,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"data\": null} (world 7) [hist76]": {
@@ -880483,7 +880483,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"birthday\"} (world 7) [hist76]": {
@@ -880491,7 +880491,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"new_year\"} (world 7) [hist76]": {
@@ -880499,7 +880499,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"christmas\"} (world 7) [hist76]": {
@@ -880507,7 +880507,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"seollal\"} (world 7) [hist76]": {
@@ -880515,7 +880515,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "page {\"day\": \"chuseok\"} (world 7) [hist76]": {
@@ -880523,11 +880523,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-mcp-resource-read",
@@ -880543,7 +880543,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 12
+     "history_words": 40
     }
    },
    "resources/read 1 [hist76]": {
@@ -880551,7 +880551,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 12
+     "history_words": 40
     }
    },
    "resources/read 2 [hist76]": {
@@ -880559,7 +880559,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 12
+     "history_words": 40
     }
    },
    "resources/read 3 [hist76]": {
@@ -880567,7 +880567,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 12
+     "history_words": 40
     }
    },
    "resources/read 4 [hist76]": {
@@ -880575,7 +880575,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 12
+     "history_words": 40
     }
    },
    "resources/read 5 [hist76]": {
@@ -880583,7 +880583,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 12
+     "history_words": 40
     }
    },
    "resources/read 6 [hist76]": {
@@ -880591,7 +880591,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 12
+     "history_words": 40
     }
    },
    "resources/read 7 [hist76]": {
@@ -880599,11 +880599,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 12
+     "history_words": 40
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-surface-popup-tray",
@@ -880619,7 +880619,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#72bf3a09ba32 [hist76]": {
@@ -880627,7 +880627,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#4c8e6e7fc04b [hist76]": {
@@ -880635,7 +880635,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#ef528e18d4f3 [hist76]": {
@@ -880643,7 +880643,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#7e33edcc10aa [hist76]": {
@@ -880651,7 +880651,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#51a222fd3420 [hist76]": {
@@ -880659,7 +880659,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#b73285663805 [hist76]": {
@@ -880667,7 +880667,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#53d5ce3adff7 [hist76]": {
@@ -880675,7 +880675,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#a2c4027b1a34 [hist76]": {
@@ -880683,7 +880683,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#45ed5ed0dc52 [hist76]": {
@@ -880691,7 +880691,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#be863bead12f [hist76]": {
@@ -880699,7 +880699,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#cddf02b79b7c [hist76]": {
@@ -880707,7 +880707,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#1ffd117d7980 [hist76]": {
@@ -880715,7 +880715,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#8b950631b8d3 [hist76]": {
@@ -880723,7 +880723,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#ae51a441a16f [hist76]": {
@@ -880731,7 +880731,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#907f0f833fbd [hist76]": {
@@ -880739,7 +880739,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#86e8ddec15cd [hist76]": {
@@ -880747,7 +880747,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#c7b95eb1f40b [hist76]": {
@@ -880755,7 +880755,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#662e5548c410 [hist76]": {
@@ -880763,7 +880763,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#9565218e767f [hist76]": {
@@ -880771,7 +880771,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#1afc6df92427 [hist76]": {
@@ -880779,7 +880779,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#1d72f6225fc3 [hist76]": {
@@ -880787,7 +880787,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#01d58a37ae2f [hist76]": {
@@ -880795,7 +880795,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#f92fa8bd1a06 [hist76]": {
@@ -880803,7 +880803,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#05a1abd7e121 [hist76]": {
@@ -880811,7 +880811,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#af8b9bcd0ea1 [hist76]": {
@@ -880819,7 +880819,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#b316367c800b [hist76]": {
@@ -880827,7 +880827,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#64c0a9026aa5 [hist76]": {
@@ -880835,7 +880835,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 12
+     "history_words": 40
     }
    },
    "tray#4bcdab027d48 [hist76]": {
@@ -880843,7 +880843,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#c501fea265f2 [hist76]": {
@@ -880851,7 +880851,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#07a5ea7d2c19 [hist76]": {
@@ -880859,7 +880859,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#3292021da28a [hist76]": {
@@ -880867,7 +880867,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#e4ce42f5950d [hist76]": {
@@ -880875,7 +880875,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#ed7de7d12f84 [hist76]": {
@@ -880883,7 +880883,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#9fb9688cc3ee [hist76]": {
@@ -880891,7 +880891,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#84ce382c2e85 [hist76]": {
@@ -880899,7 +880899,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#0683adddfcff [hist76]": {
@@ -880907,7 +880907,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#e0690874eb0d [hist76]": {
@@ -880915,7 +880915,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#c5bc6e476699 [hist76]": {
@@ -880923,7 +880923,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#53837114108d [hist76]": {
@@ -880931,7 +880931,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#b15420eedd4d [hist76]": {
@@ -880939,7 +880939,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#b33557d196e3 [hist76]": {
@@ -880947,7 +880947,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#83d1c9bdb379 [hist76]": {
@@ -880955,7 +880955,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#74f432990212 [hist76]": {
@@ -880963,7 +880963,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#25b41e4e4da1 [hist76]": {
@@ -880971,7 +880971,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#992ed6882da8 [hist76]": {
@@ -880979,7 +880979,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#6b05eef6a4f2 [hist76]": {
@@ -880987,7 +880987,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#ae5a6ea5113a [hist76]": {
@@ -880995,7 +880995,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#daf9e6d6fda5 [hist76]": {
@@ -881003,7 +881003,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#0dca41c114b4 [hist76]": {
@@ -881011,7 +881011,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#88f40c128528 [hist76]": {
@@ -881019,7 +881019,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#bfeea07565bd [hist76]": {
@@ -881027,7 +881027,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#8181198cdb4e [hist76]": {
@@ -881035,7 +881035,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#81a7ad2330b7 [hist76]": {
@@ -881043,7 +881043,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#a831bf9e030b [hist76]": {
@@ -881051,7 +881051,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#b2467336420e [hist76]": {
@@ -881059,7 +881059,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#d9e72557a754 [hist76]": {
@@ -881067,7 +881067,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#73bf77daacfa [hist76]": {
@@ -881075,7 +881075,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#6f3fc442a6ad [hist76]": {
@@ -881083,7 +881083,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#3aab6754a36a [hist76]": {
@@ -881091,7 +881091,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#afbff28cedfc [hist76]": {
@@ -881099,7 +881099,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#987cc7d4ce6e [hist76]": {
@@ -881107,7 +881107,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#7c241113abe5 [hist76]": {
@@ -881115,7 +881115,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#e5b3408dc565 [hist76]": {
@@ -881123,7 +881123,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#cf4ef2c66a74 [hist76]": {
@@ -881131,7 +881131,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#029ea8d9c70f [hist76]": {
@@ -881139,7 +881139,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#f7f33a2ed73e [hist76]": {
@@ -881147,7 +881147,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#865fc43e3d9e [hist76]": {
@@ -881155,7 +881155,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#aa9d1413655d [hist76]": {
@@ -881163,7 +881163,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#5f80cf9603f8 [hist76]": {
@@ -881171,7 +881171,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#178731a014be [hist76]": {
@@ -881179,7 +881179,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#4932ac0ae9d0 [hist76]": {
@@ -881187,7 +881187,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#888c21591eb4 [hist76]": {
@@ -881195,7 +881195,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#0cea5ad964d5 [hist76]": {
@@ -881203,7 +881203,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "tray#21e2eabd82cc [hist76]": {
@@ -881211,11 +881211,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "hist76-words-surface-popup-words",
@@ -881231,7 +881231,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#ff6dc29d87f7 [hist76]": {
@@ -881239,7 +881239,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#73153d63da6c [hist76]": {
@@ -881247,7 +881247,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#617474c0fea3 [hist76]": {
@@ -881255,7 +881255,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#162328a6055e [hist76]": {
@@ -881263,7 +881263,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#f4c6fd6a5b71 [hist76]": {
@@ -881271,7 +881271,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#fdb0f893483e [hist76]": {
@@ -881279,7 +881279,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#970dccbc7261 [hist76]": {
@@ -881287,7 +881287,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#69be745d4e83 [hist76]": {
@@ -881295,7 +881295,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#04a382f611fb [hist76]": {
@@ -881303,7 +881303,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#431368a6fc78 [hist76]": {
@@ -881311,7 +881311,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#1a1337c0a0c2 [hist76]": {
@@ -881319,7 +881319,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#54d2bde9ebc1 [hist76]": {
@@ -881327,7 +881327,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#657fcf5bdd1a [hist76]": {
@@ -881335,7 +881335,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#9561c62b1c18 [hist76]": {
@@ -881343,7 +881343,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#8ddd18433258 [hist76]": {
@@ -881351,7 +881351,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#487d08213af4 [hist76]": {
@@ -881359,7 +881359,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#bc19d7765c5a [hist76]": {
@@ -881367,7 +881367,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#4caf596c97bc [hist76]": {
@@ -881375,7 +881375,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#89608050ce8d [hist76]": {
@@ -881383,7 +881383,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#b0b2304b9ac7 [hist76]": {
@@ -881391,7 +881391,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#e9a64e0997a9 [hist76]": {
@@ -881399,7 +881399,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#93dc5a678853 [hist76]": {
@@ -881407,7 +881407,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#b1de3561cda6 [hist76]": {
@@ -881415,7 +881415,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#b784ffa7e12f [hist76]": {
@@ -881423,7 +881423,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#9d8981718f1f [hist76]": {
@@ -881431,7 +881431,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#0af908109c80 [hist76]": {
@@ -881439,7 +881439,7 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    },
    "popup-words#9012012f6e55 [hist76]": {
@@ -881447,11 +881447,11 @@
      "history_words": 0
     },
     "rust": {
-     "history_words": 6
+     "history_words": 20
     }
    }
   },
-  "summary": "A stream that carries a whole catalog carries the six words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
+  "summary": "A stream that carries a whole catalog carries the twenty words of History's filter row (Discussion #76: history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none; and seat histrange's, the maintainer 2026-12-15, the date filter's period of the person's own: .apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), which v0.6.26's catalogs do not have; the core never says them, the stream is v0.6.26's to the byte once they are taken out (tests/rustdiff/nu13.py), and each case's rust value counts what was taken out."
  },
  {
   "id": "logs76-words-auditleft-the-strings-answer-in-every-language",
@@ -885368,5 +885368,65 @@
    }
   },
   "summary": "A stream that carries a whole catalog carries the word of a feature card's View logs... button (logs.view, seat logs76, Discussion #76), which v0.6.26's catalogs do not have; the stream is v0.6.26's to the byte once it is taken out (tests/rustdiff/nu13.py LOGS76), and each case's rust value counts what was taken out."
+ },
+ {
+  "id": "sqlcache-state-page-cache",
+  "source": {
+   "file": "DECISIONS.md",
+   "text": "The state database's page cache is capped at 256 KiB (the maintainer, 2026-12-15 ~17:50 KST)"
+  },
+  "family": "diffs_store",
+  "test": "ConnectionDiff.test_pragmas",
+  "cases": {
+   "pragmas": {
+    "reference": {
+     "migrated_from": null,
+     "open": null,
+     "results": [
+      1,
+      2,
+      0,
+      "delete",
+      10000,
+      "normal",
+      0,
+      -2000,
+      0,
+      0,
+      0,
+      1,
+      1128334597,
+      5,
+      4096,
+      0,
+      "UTF-8"
+     ]
+    },
+    "rust": {
+     "migrated_from": null,
+     "open": null,
+     "results": [
+      1,
+      2,
+      0,
+      "delete",
+      10000,
+      "normal",
+      0,
+      -256,
+      0,
+      0,
+      0,
+      1,
+      1128334597,
+      5,
+      4096,
+      0,
+      "UTF-8"
+     ]
+    }
+   }
+  },
+  "summary": "The state database connection's page cache is capped at 256 KiB (PRAGMA cache_size -256) where v0.6.26's has SQLite's default of -2000; nothing a person sees changes, only the memory the watcher holds."
  }
 ]

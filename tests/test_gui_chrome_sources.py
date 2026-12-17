@@ -38,6 +38,7 @@ PAIR_MAXIMISE = (True, False, True, True)
 TABLE = {
     ("gui/DashboardActions.cs", 'dialog.Text = "Codex Auto Resume";'): CLOSE_ONLY,
     ("gui/DashboardActions.cs", 'S("timeline.title", "Timeline")'): PAIR_MAXIMISE,
+    ("gui/DashboardData.cs", 'S("history.filter.period"'): CLOSE_ONLY,
     ("gui/DashboardOwnReport.cs", 'S("ownreport.title"'): PAIR_MAXIMISE,
     ("gui/DashboardTools.cs", 'S("conversation.title"'): CLOSE_ONLY,
     ("gui/DashboardTools.cs", 'S("once.title"'): CLOSE_ONLY,

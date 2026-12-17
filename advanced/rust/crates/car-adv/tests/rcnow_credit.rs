@@ -765,15 +765,21 @@ fn rt1_a_lagging_windows_second_reading_never_holds_up_the_check() {
     let mut code = ResetCredit::new(home.paths.clone(), made.open.clone(), made.keys.clone());
     code.bind_to(home.bound());
     code.narrow_with(narrowed.clone());
-    let started = std::time::Instant::now();
+    // Each check on its own, not the three together: the hold this guards against is one 30 s wait inside one check,
+    // which a 20 s limit per check still catches on any runner. A limit on the whole loop measured the runner instead:
+    // beta.8's first release run (49295216440) took 13.7 s for the three looks on a runner that ran this whole test
+    // binary in 38 s, where every other run took 15.6 s.
+    let mut slowest = std::time::Duration::ZERO;
     for at in LOOKS {
         home.at(at);
+        let started = std::time::Instant::now();
         look(&code, &shared);
+        slowest = slowest.max(started.elapsed());
     }
     assert!(
-        started.elapsed() < std::time::Duration::from_secs(10),
-        "the check returned promptly: {:?}",
-        started.elapsed()
+        slowest < std::time::Duration::from_secs(20),
+        "every check returned promptly: the slowest took {:?}",
+        slowest
     );
     assert_eq!(home.spends().len(), 1);
     assert_eq!(

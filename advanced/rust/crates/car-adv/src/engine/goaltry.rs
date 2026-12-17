@@ -549,7 +549,7 @@ pub fn load(file: &dyn TriesFile) -> Option<Tries> {
 /// as v0.6.26's store never resets a state file it cannot read; P5 then defers, v0.6.26's ordinary continuation.
 pub struct GoalTries {
     file: Box<dyn TriesFile>,
-    held: Mutex<Option<Tries>>,
+    pub(crate) held: Mutex<Option<Tries>>,
     broken: std::sync::atomic::AtomicBool,
     refused: std::sync::atomic::AtomicBool,
 }

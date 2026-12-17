@@ -2,7 +2,7 @@
 //! History, the timeline and the statistics. `describe_record` is the wire shape the window, the panel and the
 //! command line all read, held to the byte by `tests/golden/`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use car_codex::LocalSource;
 use car_machine::domain::public;
@@ -249,7 +249,27 @@ impl Control {
             .cloned()
             .unwrap_or(Value::Null);
         let others = other_homes(self, values.get(homes::FIELD).unwrap_or(&Value::Null));
-        let mut readers: Vec<(Str, Option<LocalSource>)> = Vec::new();
+        // Each home's reader with the labels of every conversation listed from it, read at once (`LocalSource::identities`).
+        let mut readers: Vec<(Str, BTreeMap<String, Map>)> = Vec::new();
+        let home_of = |row: &Row| {
+            let wanted = text_of(row, "home_key").unwrap_or_default();
+            others
+                .iter()
+                .find(|(key, _)| key == wanted)
+                .map(|(_, found)| found.clone())
+        };
+        let named = |reader: &LocalSource, path: Option<&Str>| -> BTreeMap<String, Map> {
+            reader
+                .identities(
+                    rows.iter()
+                        .filter(|row| home_of(row).map(|(_, each)| each).as_ref() == path)
+                        .map(|row| text_of(row, "thread_id").unwrap_or_default()),
+                )
+                .into_iter()
+                .map(|(thread, labels)| (thread.to_owned(), labels))
+                .collect()
+        };
+        let own = source.map(|reader| named(reader, None)).unwrap_or_default();
         let worded: Vec<String> = OnceWords::of(&self.paths.once_words_file, &*self.host)
             .held()
             .map(|entries| entries.into_iter().map(|(key, _)| key).collect())
@@ -259,36 +279,33 @@ impl Control {
             .unwrap_or_default();
         let enabled = get(&settings_row, "enabled").clone();
         let mut listed = Vec::new();
-        for row in rows {
-            let thread = text_of(&row, "thread_id").unwrap_or_default().to_owned();
-            let wanted = text_of(&row, "home_key").unwrap_or_default();
-            let home = others
-                .iter()
-                .find(|(key, _)| key == wanted)
-                .map(|(_, found)| found.clone());
-            let mut identity = Map::new();
-            let mut reader: Option<&LocalSource> = source;
+        for row in &rows {
+            let thread = text_of(row, "thread_id").unwrap_or_default().to_owned();
+            let home = home_of(row);
+            let mut labels = &own;
             if let (Some((_, path)), Some(base)) = (&home, source) {
                 let at = readers.iter().position(|(each, _)| each == path);
                 let at = match at {
                     Some(at) => at,
                     None => {
                         let made = path.as_str().and_then(|text| base.elsewhere(text).ok());
-                        readers.push((path.clone(), made));
+                        let found = made.map(|reader| named(&reader, Some(path)));
+                        readers.push((path.clone(), found.unwrap_or_default()));
                         readers.len() - 1
                     }
                 };
-                reader = readers[at].1.as_ref();
+                labels = &readers[at].1;
             }
-            if let Some(reader) = reader
-                && let Ok(found) = reader.identity(&thread)
-            {
-                identity = found;
-            }
+            let identity = labels.get(&thread);
             let thread_enabled = !disabled.contains(&thread);
-            let mut item = describe_record(&row, &enabled, thread_enabled, &watcher)?;
-            let said = |name: &str| identity.get(name).cloned().unwrap_or(Value::Null);
-            let key = text_of(&row, "interruption_id").unwrap_or_default();
+            let mut item = describe_record(row, &enabled, thread_enabled, &watcher)?;
+            let said = |name: &str| {
+                identity
+                    .and_then(|labels| labels.get(name))
+                    .cloned()
+                    .unwrap_or(Value::Null)
+            };
+            let key = text_of(row, "interruption_id").unwrap_or_default();
             item.insert(Str::from("thread_enabled"), Value::Bool(thread_enabled));
             item.insert(
                 Str::from("tier"),
@@ -296,7 +313,7 @@ impl Control {
             );
             item.insert(
                 Str::from("attempt_limit"),
-                if text_of(&row, "category") == Some("usage_limit") {
+                if text_of(row, "category") == Some("usage_limit") {
                     Value::Null
                 } else {
                     attempts.clone()
@@ -314,10 +331,7 @@ impl Control {
                 Str::from("once_words"),
                 Value::Bool(worded.iter().any(|each| each == key)),
             );
-            item.insert(
-                Str::from("usage_check"),
-                usage_check(checked.get(key), &row),
-            );
+            item.insert(Str::from("usage_check"), usage_check(checked.get(key), row));
             listed.push(Value::Object(item));
         }
         Ok(listed)

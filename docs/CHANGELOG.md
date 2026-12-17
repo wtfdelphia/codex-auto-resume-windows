@@ -1,5 +1,44 @@
 # Changelog
 
+## v0.6.27-beta.9 — A watcher that stays light, a period of your own in History, and a quicker Dashboard
+
+> **The watcher no longer grows while it waits.** History's date filter takes any period you choose, and the Dashboard refreshes much faster with a long list of recoveries.
+
+**Kind:** New features · Bug fixes · Performance
+
+[The commits in this pre-release](https://github.com/songyb111-gachon/codex-auto-resume-windows/compare/v0.6.27-beta.8...v0.6.27-beta.9)
+
+**A pre-release: the tenth of v0.6.27.** It is a GitHub pre-release, so `releases/latest` stays v0.6.26. An installation is
+offered it by *Check for updates* where pre-releases are offered - the check asks first and says it is tested less - and
+*Install another version...* lists it, in the edition you pick. It is a beta because it carries things you can notice: the
+memory fix, the period of your own in History and the quicker refresh. It runs on the alpha's Rust core, and like the alpha it
+is not signed. Both editions change in the first group; the second is the advanced edition's alone.
+
+**From v0.6.26, the alpha and the first eight betas.** All of them install it as they install the eighth beta, keeping your
+settings, history, armed choices and waiting recoveries.
+
+**Going back.** Nothing that v0.6.26, the alpha or the first eight betas read changes shape; *Install another version...* takes you
+back with everything kept.
+
+### Both editions
+
+- **The watcher no longer grows while the tray icon's light moves.** The icon is drawn anew for every step of the light, and the
+  watcher kept the name of each one it had drawn, also while it only waited for a usage limit to reset: about 4 MB an hour, 76 MB
+  in under a day on one PC with beta.8. It now forgets each one as it goes. In a test that draws eight hours of the light, that
+  part stays at 2.5 MB, where it reached 25.7 MB. The earlier pre-releases of v0.6.27 had this; v0.6.26 did not.
+- **History's date filter also takes a period of your own.** *Custom...* opens a small window where you choose the last hours or
+  days, as many as you set, or two dates with every day between them, both included.
+- **The Dashboard refreshes much faster with many saved recoveries.** A refresh opened Codex's records twice for every saved
+  recovery; it now opens them twice in all. With 150 saved recoveries a refresh took about 0.2 seconds here instead of 2.
+- **After a sort, History shows the row you had selected,** and with none selected it starts at its top.
+- **The Log window's time column is always shown whole,** beside lines of any length, in every language.
+- **The watcher keeps at most 256 KB of its record file in memory for reading again,** where it could reach 2 MB.
+
+### Advanced edition
+
+- **The forced stop near a usage limit, and the switch to another model while Codex is at capacity, forget a conversation once it
+  can no longer matter.** v0.6.26 kept what they noted of it for as long as the watcher ran.
+
 ## v0.6.27-beta.8 — History as one timeline, each feature's last run and its logs, and steady memory
 
 > **Discussion #76's three suggestions and the memory fix.** History is one timeline you can sort and filter, features say when they last ran and open their own log lines, and the watcher no longer grows in memory through the day.

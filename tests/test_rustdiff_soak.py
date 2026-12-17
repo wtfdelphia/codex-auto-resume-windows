@@ -7,6 +7,9 @@
   by name, and its environment keeps the guards (the real-engine switch, the scratch engine path, ProgramW6432 and
   LOCALAPPDATA inside the scratch tree);
 * the Codex stand-in (SoakWorld.cs) compiled by csc answers `--version`, `queue --help` and a request over stdio;
+* the advanced edition (AdvancedTests; soak_advanced.py): every capability of both registries is armed or left out with a reason,
+  the arming sends what the Dashboard sends, the proof names what is missing, the reference of a pair proves itself too, and a
+  standard core or a watcher that journalled nothing never passes it;
 * the self-check, five minutes: `soak.py --engine rust --hours 0.08` on this tree's built core, every event answered,
   no crash and no second send, and the memory "not judged" (a Rust run alone never is, by the maintainer's parity rule) (skipped where there is no csc, no built `car_core.dll`, or CAR_SOAK_SELFCHECK=0).
 
@@ -30,6 +33,7 @@ RUSTDIFF = ROOT / "tests" / "rustdiff"
 sys.path[:0] = [str(RUSTDIFF), str(ROOT / "tests")]
 
 import soak  # noqa: E402
+import soak_advanced  # noqa: E402
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 CORE = ROOT / "rust" / "target" / "release"
@@ -227,6 +231,7 @@ class MemoryRuleTests(unittest.TestCase):
         self.assertNotIn("--paired", command)
         self.assertNotIn("--probe", command)
         self.assertEqual(kwargs["creationflags"], NO_WINDOW)
+        self.assertNotIn("--edition", command)
         # the reference is a tag's Python, v0.6.26 unless named: this tree's src is v0.6.27's, which pairs with this PC's
         # own Codex app where one runs (seat soakfix)
         self.assertEqual(command[command.index("--reference") + 1], "v0.6.26")
@@ -711,7 +716,7 @@ class SharedWriteTests(unittest.TestCase):
 
 
 class SourceTests(unittest.TestCase):
-    text = (RUSTDIFF / "soak.py").read_text(encoding="utf-8")
+    text = (RUSTDIFF / "soak.py").read_text(encoding="utf-8") + (RUSTDIFF / "soak_advanced.py").read_text(encoding="utf-8")
     world = (RUSTDIFF / "SoakWorld.cs").read_text(encoding="utf-8")
 
     def code(self) -> str:
@@ -775,6 +780,222 @@ class SourceTests(unittest.TestCase):
         self.assertNotIn("USERNAME", self.text)
 
 
+class FakeBridge:
+    """The bridge as arming asks it: a listing whose generation moves with each change, and what was asked of it."""
+
+    def __init__(self, refuse=None, ids=None):
+        self.refuse, self.asked, self.generation = refuse, [], 3
+        self.states = {each: "off" for each in (ids or soak_advanced.armed_ids())}
+
+    def ask(self, name, argument=None):
+        self.asked.append((name, argument))
+        if name == "advanced-list":
+            return {"ok": True, "result": {"generation": self.generation, "engine_version": "codex-cli 0.153.4", "capabilities": [
+                {"id": each, "state": state, "revision": len(each), "warnings": ["unmeasured"]}
+                for each, state in self.states.items()]}}
+        if argument["generation"] != self.generation:
+            return {"ok": True, "result": {"done": False, "refusal": "changed_since"}}
+        if name == "advanced-arm":
+            if argument["capability"] == self.refuse:
+                return {"ok": True, "result": {"done": False, "refusal": "not_allowed"}}
+            self.states[argument["capability"]] = "armed"
+        self.generation += 1
+        return {"ok": True, "result": {"done": True}}
+
+
+class AdvancedTests(unittest.TestCase):
+    """--edition advanced: soak_advanced.py's tables, layout, arming and proof."""
+
+    def report(self, held=True, edition="advanced", engine="python"):
+        verdict = soak.verdict_of([], samples(60), None, 3600.0, [], engine=engine)
+        report = {"engine": engine, "edition": edition, "hours": 1.0, "slot_seconds": 150.0, "samples": samples(60),
+                  "verdict": verdict}
+        if edition == "advanced":
+            report["advanced"] = {"held": held}
+        return report
+
+    def test_every_capability_of_both_registries_is_armed_or_left_out_with_a_reason(self):
+        rust = (ROOT / "advanced" / "rust" / "crates" / "car-adv" / "src" / "registry_gen.rs").read_text(encoding="utf-8")
+        ids = set(re.findall(r'\bid: "([a-z_]+)"', rust))
+        self.assertGreater(len(ids), 50)
+        armed, left = soak_advanced.armed_ids(), soak_advanced.LEFT_OUT
+        self.assertEqual(len(set(armed)), len(armed))
+        self.assertEqual(set(armed) & set(left), set())
+        self.assertEqual(set(armed) | set(left), ids)
+        for capability, why in [*soak_advanced.ARMED, *left.items()]:
+            self.assertGreater(len(why), 10, capability)
+
+    def test_nothing_that_needs_something_real_is_armed(self):
+        for capability in ("compat_report", "idle_update_check", "push_notices", "telegram_remote", "telegram_continue", "status_feed",
+                           "account_switch", "account_auto_switch", "window_anchor", "reset_credit", "power_after_tasks",
+                           "wake_for_reset", "start_with_codex", "crash_restart", "local_api", "local_api_actions",
+                           "local_api_lan", "codex_chat", "steer_send", "usage_pause", "open_to_send", "headless_run",
+                           "model_fallback"):
+            with self.subTest(capability):
+                self.assertNotIn(capability, soak_advanced.armed_ids())
+
+    def test_arming_sends_what_the_dashboard_sends(self):
+        bridge = FakeBridge()
+        with tempfile.TemporaryDirectory(prefix="car-soak-test-") as folder:
+            shown = soak_advanced.arm(bridge, Path(folder) / "fleet")
+            self.assertTrue((Path(folder) / "fleet").is_dir())
+        self.assertEqual(set(soak_advanced.standing(shown).values()), {"armed"})
+        arms = [argument for name, argument in bridge.asked if name == "advanced-arm"]
+        self.assertEqual([each["capability"] for each in arms], list(soak_advanced.armed_ids()))
+        self.assertEqual(arms[0], {"capability": arms[0]["capability"], "state": "armed", "revision": len(arms[0]["capability"]),
+                                   "generation": 3, "engine_version": "codex-cli 0.153.4", "warnings": ["unmeasured"],
+                                   "keep_on": False})
+        self.assertIn(("usage_meter", "poll_minutes", 5),
+                      [(a["capability"], a["key"], a["value"]) for name, a in bridge.asked if name == "advanced-option"])
+
+    def test_a_style_s_length_is_the_same_with_the_marker_and_without_it(self):
+        import types
+        words = "\ub2e4\uc2dc \uc2dc\ub3c4"
+        marked = words + "\n\n[codex-auto-resume:0123456789abcdef]"
+        self.assertEqual((soak_advanced.words_of(marked), soak_advanced.words_of(words)), (words, words))
+        for edition, expected in (("advanced", (5, 5)), ("standard", (len(marked), 5))):
+            codex = types.SimpleNamespace(world=types.SimpleNamespace(edition=edition))
+            self.assertEqual((soak.Codex.length(codex, marked), soak.Codex.length(codex, words)), expected)
+
+    def test_a_capability_that_is_refused_or_not_offered_ends_the_run(self):
+        with tempfile.TemporaryDirectory(prefix="car-soak-test-") as folder:
+            with self.assertRaisesRegex(soak_advanced.NotAdvanced, "early_reset was not turned on: not_allowed"):
+                soak_advanced.arm(FakeBridge(refuse="early_reset"), Path(folder))
+            with self.assertRaisesRegex(soak_advanced.NotAdvanced, "this edition offers no"):
+                soak_advanced.arm(FakeBridge(ids=["usage_meter"]), Path(folder))
+
+        class Standard:
+            def ask(self, *_):
+                return {"ok": False, "error_code": "unknown_command"}
+        with self.assertRaisesRegex(soak_advanced.NotAdvanced, "advanced-list was refused: unknown_command"):
+            soak_advanced.arm(Standard(), Path("unused"))
+
+    def test_the_proof_names_what_is_missing(self):
+        on = {capability: "armed" for capability in soak_advanced.armed_ids()}
+        proof = soak_advanced.proof_missing
+        self.assertIsNone(proof("advanced", on, ["usage_meter"]))
+        for edition in ("standard", None, "advanced_not_loaded"):
+            self.assertIn("its edition is", proof(edition, on, ["usage_meter"]))
+        self.assertIn("not on: usage_meter", proof("advanced", dict(on, usage_meter="off"), ["fleet_view"]))
+        # everything armed through the bridge, and a watcher that never asked the plug anything: the hollow soak
+        self.assertIn("no armed capability's tick", proof("advanced", on, []))
+        self.assertIn("no armed capability's tick", proof("advanced", on, ["push_notices"]))
+
+    def test_the_watcher_s_own_tick_is_read_from_the_journal_and_the_bridge_s_lines_are_not_it(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory(prefix="car-soak-test-") as folder:
+            home = Path(folder)
+            self.assertEqual(soak_advanced.acted_at_tick(home), [])
+            self.assertEqual(soak_advanced.turned_off(home), {})
+            path = soak_advanced.database(home)
+            path.parent.mkdir(parents=True)
+            db = sqlite3.connect(path)
+            db.execute("CREATE TABLE journal (at REAL, capability TEXT, code TEXT, point TEXT)")
+            db.execute("CREATE TABLE arming (capability TEXT, state TEXT, reason TEXT)")
+            db.executemany("INSERT INTO arming VALUES (?, 'armed', NULL)", [(each,) for each in soak_advanced.armed_ids()])
+            db.execute("INSERT INTO journal VALUES (1, 'usage_meter', 'armed', NULL)")
+            db.commit()
+            self.assertEqual(soak_advanced.acted_at_tick(home), [])
+            self.assertEqual(soak_advanced.activity(home), {})
+            self.assertEqual(soak_advanced.turned_off(home), {})
+            db.execute("INSERT INTO journal VALUES (2, 'usage_meter', 'acted', 'tick')")
+            db.execute("UPDATE arming SET state = 'off', reason = 'code_error' WHERE capability = 'fleet_view'")
+            db.commit()
+            self.assertEqual(soak_advanced.acted_at_tick(home), ["usage_meter"])
+            self.assertEqual(soak_advanced.activity(home), {"usage_meter": [1, 2.0]})
+            self.assertEqual(soak_advanced.turned_off(home), {"fleet_view": "code_error"})
+            db.close()
+
+    def test_a_pair_s_reference_is_the_same_edition(self):
+        import argparse
+        started = []
+        options = argparse.Namespace(hours=24.0, slot_seconds=150.0, sample_seconds=60.0, drain=300.0, reference=None, work=None,
+                                     edition="advanced")
+        with tempfile.TemporaryDirectory(prefix="car-soak-test-") as folder:
+            real = soak.subprocess.Popen
+            soak.subprocess.Popen = lambda command, **kwargs: started.append((command, kwargs))
+            try:
+                soak.start_reference(options, Path(folder), "x")
+            finally:
+                soak.subprocess.Popen = real
+            command, kwargs = started[0]
+            kwargs["stdout"].close()
+            self.assertEqual(command[command.index("--edition") + 1], "advanced")
+            self.assertEqual(Path(command[command.index("--stop-file") + 1]), Path(folder) / "x-reference.stop")
+            self.assertEqual(command[command.index("--reference") + 1], "v0.6.26")
+
+    def test_a_pair_ends_at_its_start_where_the_reference_did_not_prove_itself(self):
+        class Pair:
+            def __init__(self, code):
+                self.code = code
+
+            def poll(self):
+                return self.code
+        with tempfile.TemporaryDirectory(prefix="car-soak-test-") as folder:
+            log = Path(folder) / "reference.log"
+            with self.assertRaises(soak_advanced.NotAdvanced):
+                soak_advanced.wait_for_reference(Pair(2), log, pause=lambda _: None)
+            log.write_text("FAILED AT THE START: nothing\n", encoding="utf-8")
+            with self.assertRaisesRegex(soak_advanced.NotAdvanced, "FAILED AT THE START: nothing"):
+                soak_advanced.wait_for_reference(Pair(2), log, pause=lambda _: None)
+            ticks = iter(range(0, 10000, 100))
+            with self.assertRaises(soak_advanced.NotAdvanced):
+                soak_advanced.wait_for_reference(Pair(None), log, pause=lambda _: None, clock=lambda: next(ticks))
+            log.write_text("[ 1 s] %s: 3 capabilities on\n" % soak_advanced.PROVEN, encoding="utf-8")
+            soak_advanced.wait_for_reference(Pair(None), log, pause=lambda _: None)
+
+    def test_a_run_whose_capability_turned_itself_off_never_passes_and_no_pair_is_judged_by_it(self):
+        self.assertTrue(soak.edition_held({"engine": "rust"}), "a standard report names no edition")
+        self.assertEqual(soak.edition_of({}), "standard")
+        self.assertFalse(soak.edition_held({"edition": "advanced"}))
+        for reference, judged in ((self.report(), True), (self.report(held=False), False),
+                                  (self.report(edition="standard"), False)):
+            rust = self.report(engine="rust")
+            verdict = soak.apply_reference(rust, reference)["verdict"]
+            self.assertEqual(verdict["passed"], judged, verdict["memory"])
+        off = soak.apply_reference(self.report(held=False, engine="rust"), self.report())["verdict"]
+        self.assertFalse(off["passed"])
+
+    def test_the_guards_are_the_advanced_run_s_alone_and_name_the_scratch_tree(self):
+        with tempfile.TemporaryDirectory(prefix="car-soak-test-") as folder:
+            base = soak.long_path(folder)
+            standard = soak.World(base / "s", "rust", CORE, None).environment()
+            env = soak.World(base / "a", "rust", CORE, None, "advanced").environment()
+            for name in ("CAR_NO_REAL_SECRETS", "CAR_NO_REAL_NETWORK", "CAR_NO_REAL_TOAST"):
+                self.assertTrue(Path(env[name]).is_relative_to(base / "a"), name)
+            for name in ("CAR_NO_REAL_ENGINE", "CAR_NO_REAL_POWER", "CAR_NO_REAL_LAUNCH", "CAR_NO_REAL_IPC"):
+                self.assertEqual(env[name], "1", name)
+            added = set(env) - set(standard)
+            self.assertLessEqual(added, {"CAR_NO_REAL_SECRETS", "CAR_NO_REAL_NETWORK", "CAR_NO_REAL_TOAST", "CAR_NO_REAL_IPC"})
+            driver = base / "a" / "driver"
+            driver.mkdir(parents=True, exist_ok=True)
+            (driver / "refused-network.txt").write_text("a\nb\n", encoding="utf-8")
+            self.assertEqual(soak_advanced.refused(driver), {"secrets": 0, "network": 2, "toast": 0})
+
+    def test_the_reference_is_the_tag_s_core_and_advanced_package_side_by_side(self):
+        with tempfile.TemporaryDirectory(prefix="car-soak-test-") as folder:
+            try:
+                src = soak_advanced.reference_tree(soak.PARITY_REFERENCE, Path(folder))
+            except SystemExit as why:
+                self.skipTest(str(why))
+            self.assertEqual(sorted(each.name for each in src.iterdir()), ["codex_auto_resume", soak_advanced.PACKAGE])
+            self.assertTrue((src.parent / ".codex-plugin" / "plugin.json").is_file())
+            self.assertTrue((src / soak_advanced.PACKAGE / "registry.py").is_file())
+
+    def test_the_rust_layout_is_the_release_script_s_own(self):
+        with tempfile.TemporaryDirectory(prefix="car-soak-test-") as folder:
+            base = Path(folder)
+            for name in soak_advanced.core_files():
+                (base / name).write_bytes(name.encode("ascii"))
+            soak_advanced.install_package(base / "home", base, base / "work")
+            app = base / "home" / "app"
+            self.assertTrue((app / "src" / soak_advanced.PACKAGE / "__init__.py").is_file())
+            self.assertTrue((app / ".codex-plugin" / "plugin.json").is_file())
+            for name in soak_advanced.core_files():
+                self.assertEqual((app / "bin" / name).read_bytes(), name.encode("ascii"))
+            self.assertFalse((base / "work" / "stage").exists())
+
+
 @unittest.skipUnless(soak.CSC.is_file(), "needs the in-box C# compiler")
 class StandInTests(unittest.TestCase):
     @classmethod
@@ -792,7 +1013,8 @@ class StandInTests(unittest.TestCase):
         (folder / "soakworld.txt").write_text("version=0.153.4\nworld=%s\noutbox=%s\n" % (self.work, self.work / "out"),
                                               encoding="utf-8")
         target = folder / "codex.exe"
-        shutil.copyfile(self.exe, target)
+        if not target.is_file():          # once: a copy over a program that has just ended can still be refused
+            shutil.copyfile(self.exe, target)
         return target
 
     def run_engine(self, *arguments, stdin=None):
@@ -845,6 +1067,46 @@ class StandInTests(unittest.TestCase):
                 process.kill()
         self.assertEqual(process.returncode, 0)
         self.assertRegex(out.decode("utf-8"), r"^Queued message [0-9a-f-]{36} for thread %s\.\n$" % thread)
+
+    def test_only_the_advanced_stand_in_takes_thread_queue_add(self):
+        """Compiled for the advanced edition it hands the request to the driver and answers its submission; the standard one
+        answers as before, an unknown method."""
+        import time
+        ask = json.dumps({"id": 2, "method": "thread/queue/add", "params": {
+            "threadId": "t1", "clientUserMessageId": "c1", "input": [{"type": "text", "text": "\ub2e4\uc2dc"}]}},
+            ensure_ascii=False).encode("utf-8") + b"\n"
+        done = subprocess.run([str(self.engine()), "app-server", "--stdio"], input=ask, capture_output=True, timeout=60,
+                              creationflags=NO_WINDOW, cwd=str(self.work))
+        self.assertIn("error", json.loads(done.stdout))
+        folder = self.work / "advanced"
+        folder.mkdir()
+        exe = soak.compile_world(folder, "advanced")
+        for ack, key in (("ok", "result"), ("exit:1", "error")):
+            box = folder / ("box-" + key)
+            (folder / "soakworld.txt").write_text("version=0.153.4\nworld=%s\noutbox=%s\n" % (folder, box), encoding="utf-8")
+            process = subprocess.Popen([str(exe), "app-server", "--stdio"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                       creationflags=NO_WINDOW, cwd=str(folder))
+            try:
+                process.stdin.write(ask)
+                process.stdin.flush()
+                deadline, requests = time.monotonic() + 20, []
+                while time.monotonic() < deadline and not requests:
+                    requests = list(box.glob("*.req")) if box.is_dir() else []
+                    time.sleep(0.05)
+                request = json.loads(requests[0].read_text(encoding="utf-8"))
+                self.assertEqual(request, {"op": "add", "id": requests[0].stem})
+                params = json.loads(requests[0].with_suffix(".msg").read_text(encoding="utf-8"))["params"]
+                # the words as they were sent, whatever the console's code page is
+                self.assertEqual((params["threadId"], params["input"][0]["text"]), ("t1", "\ub2e4\uc2dc"))
+                requests[0].with_suffix(".ack").write_text(ack, encoding="ascii")
+                out, _ = process.communicate(timeout=30)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+            answer = json.loads(out)
+            self.assertIn(key, answer)
+            if key == "result":
+                self.assertEqual(answer["result"], {"queuedSubmissionId": request["id"]})
 
     def test_an_exit_answer_is_the_exit_code(self):
         engine = self.engine()

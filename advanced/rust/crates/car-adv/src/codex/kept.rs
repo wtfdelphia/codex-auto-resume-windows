@@ -128,6 +128,12 @@ pub fn live<T>(act: impl FnOnce(&Discovery) -> T) -> T {
     })
 }
 
+/// The soak probe's look: how many found Codexes are kept.
+#[cfg(feature = "soak-probe")]
+pub(crate) fn probe_kept() -> usize {
+    kept().len()
+}
+
 /// Forget every kept Codex (for tests, and wherever a new process is stood for).
 pub fn forget() {
     kept().clear();

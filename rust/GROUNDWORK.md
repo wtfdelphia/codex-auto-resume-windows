@@ -24625,3 +24625,218 @@ maintainer's "0.6.27 beta.8에 같이 넣자"); item 1 (History) is seat hist76'
 * **Stale, expected.** The pictures that show the power card, the anchor or the tasks card (README/docs stills, the
   advanced page's stills): beta.8's picture pass remakes them. `gen_catalogs.py --check` reports ko.json's
   compat.meaning.CHECKED (makerword) beside the amended keys - before this seat too.
+
+## Seat advmem: what memory the ADVANCED watcher grows (branch `car-v0627-advmem`, from `3d0a5b688`, 2026-12-15)
+
+Seat memfix2b's question, asked of the advanced edition before its first 24-hour soak. Answer: no layer climbs without a
+named ceiling, and the one ceiling above the standard edition's - the attached advanced state's page cache - is now core's.
+
+* **Probe (`7f47f20e7`).** car-adv and car-adv-host forward the feature `soak-probe`; `car_watcher::probe::more` lets the plug add
+  its sizes to a probe line: every capped collection of the runtime and the capabilities (`Runtime::probe_sizes`,
+  `Code::probe_sizes`), the advanced state connection's page cache (`adv_cache`) and file (`adv_file`). The shipped DLL has none
+  of it: `car-adv-host/tests/panic_feature.rs` `the_release_dll_has_no_soak_probe` reads the DLL `CAR_CORE_DLL` names.
+* **Runs.** `soak.py --edition advanced --paired --slot-seconds 25 --hours 1.5 --probe` with `CAR_SOAK_HOST_LEAVE=1`, 21
+  capabilities armed: adv1 before the fix, adv2 after it (the size cap; the spill point below came later and holds no memory).
+  Private commit, windows [450 s, 2100 s] against [3750 s, 5400 s]: adv1 22.1 -> 23.1 MiB (+0.92; v0.6.26 +2.68), adv2 22.3 -> 22.9
+  (+0.63; v0.6.26 +2.38). With 25-s slots not every event is answered on either side (Rust 169 and 151 of 204, v0.6.26 147 and
+  153), so these runs judge memory, not the events.
+
+| Layer (adv2, 216 slots) | Start -> end | Rate | Ceiling, and what sets it | v0.6.26 advanced |
+|---|---|---|---|---|
+| Rust's live bytes | 4.98 -> 5.17 MiB (about 4.9 is the fixed catalogs and tables) | about 1 KiB a slot | the sets below | Python's blocks 259.8 -> 263.8 thousand |
+| - `announced` | 0 -> 408 | 1.9 a slot | 4096, then cleared | 0 -> 408, same cap |
+| - the runtime's `noted` | 0 -> 393 | 1.8 a slot | 4096 (`NOTED_LIMIT`) | 0 -> 404, same cap |
+| - `passed_known`, `unadmitted`, `loaded_cache`, `seen_queued` | 0 -> 145, 17, 19, 20 | under 1 a slot | 20000 (`SKIPS_KEPT`), 512, 512, 4096 (`REMEMBERED`) | 145, 17, 19, 20, same caps |
+| - the capabilities' own sets, kept lists, proofs | flat (0 to 24 entries) | 0 | 4 to 4096 each, as v0.6.26's | same |
+| SQLite, all connections | 0.90 -> 1.1-1.2 MiB, flat from slot 100 | 0 in the second half | 256 KiB a file (`CACHE_SIZE_KIB`) | 1.16 -> 2.33 MiB and climbing; 2 MiB a file |
+| - core's connection, its attached file included | 0.12 -> 0.27 MiB, flat | 0 | 256 KiB for each of the two files | in the line above |
+| - the advanced state's own connection | 0.18 -> 0.20 MiB, flat | 0 | 256 KiB | in the line above |
+| The host's .NET gen0 budget | 0.28 -> 1.04 MiB, flat from the first gen0 collection (2281 s) | once | about 1.04 MiB, the CLR's budget | none |
+| The segment heap's committed pages | 10.4 -> 11.4-12.3 MiB, noisy | follows the layers above | no fragmentation climb | none |
+
+* **The fix (`9257d3564`, `389bf3b40`, `8a915cd03`).** `PRAGMA cache_size` is each file's, and advanced.sqlite stays attached to
+  core's connection from the first claim on, with SQLite's own 2 MiB. `ledger.rs` `cap_attached` gives every attached file
+  `session::cap_page_cache` (the size and the spill point) once the ledger has answered: the ledger's own statements may set no
+  pragma. So seat sqlcache's note that an attached file keeps the default no longer holds. Test
+  `ledger::attached_cache::a_file_a_ledger_attached_keeps_cores_cap`: a 3 MB file attached by a plug reports `cache_size` -256
+  and main's own `cache_spill` (433 pages) after each claim, and every row is read. Mutations, each red: no call (-2000), only the
+  size (spill 61 pages), the cap on `main` instead (-2000), a positive size (256 pages).
+* **What an accelerated hour does not show.** A slot of 25 s is six real ones: recoveries are over-sampled six times, and the jobs
+  that run by the clock (analytics every 10 minutes, the meter and the fleet every 5) are under-sampled by as much for each
+  recovery: about 9 and 18 runs here, 144 and 288 in a day. What those leave in memory is the caches and the flat sets above.
+* **Handles.** The climb in both runs (about 300 to 660, back to about 300 at each gen0 collection) is the probe host's own: every
+  probe line leaves about 5 managed handles to the finalizer, and `CAR_SOAK_HOST_LEAVE=1` forces no collection. The shipped host has
+  no such lines and stays at 278-283. A probed run's handle verdict therefore says nothing.
+* **The 24-hour pair, expected to pass on memory.** Between its second and its last hour (528 real slots): Rust's sets about 0.5-0.75
+  MiB, SQLite at most 0.25, the gen0 budget 0.3-0.6, so 1.1 to 1.6 MiB and the heap's slack. v0.6.26's advanced edition rose 2.4-2.7
+  MiB in a quarter of those slots and was still rising, so at least 3.4 MiB should be allowed. An expectation, not a result.
+* **Gates on `8a915cd03`.** fmt, clippy and cargo test in both workspaces: the advanced one green, the standard one red only in the 7
+  tests the CAR_NO_REAL guards refuse (credman 1, detached 1, inherit 2, listed 2, car-watcher's api 1); cargo deny green on
+  `9257d3564`, no dependency changed since; car-platform's unsafe stays 218; check_rebuild.sh: every binary the same, no profile path.
+  Diffs against v0.6.26 (store, store ledger, store values, advanced store, engine plug, portfixa): 52 tests, 47 equal, 3 intended,
+  2 red and neither new: `ConnectionDiff.test_pragmas` (-2000 against -256; intended since seat sqlcache's entry was merged) and
+  `PortFixAGhDiff.test_the_runner_answers_as_communicate` (the network guard).
+
+## Seat sqlcache: the state connection keeps at most 256 KiB of pages (branch `car-v0627-sqlcache`, from dev `904094e01`, 2026-12-15)
+
+The one layer of the watcher's memory that still climbed (memfix2b, layer 2) was the state connection's SQLite page
+cache, which grows with `state.sqlite` up to SQLite's default `cache_size` of -2000 (2 MiB). The maintainer approved
+capping it (DECISIONS.md "The state database's page cache is capped at 256 KiB").
+
+* **What.** `car_store::session::cap_page_cache(connection, schema)` sets `PRAGMA <schema>.cache_size=-256` (KiB, per
+  connection, never written to the file) and `cache_spill=-1791`; `connect` calls it for `main`. The constants are
+  `CACHE_SIZE_KIB` and `CACHE_SPILL_KIB`, each with its reason. No `shrink_memory` (diagB: no effect), no new dependency,
+  no unsafe in the product. Codex's own databases (`car-codex/src/sql.rs`) and Python's `src/` are as they were.
+  `connect` is also what the downgrade, the legacy import, the harness bridge's reads and **the advanced edition's
+  `advanced.sqlite`** (`car-adv/src/state/session.rs` `open_connection`) open through, so all of them hold the cap.
+  **For seat advmem:** an ATTACHed file has a cache of its own, so the advanced state attached to core's connection
+  calls `cap_page_cache(connection, "<the attach name>")` after the ATTACH (the pragma runs through SQLite's
+  authorizer: ledger.rs's allowed PRAGMA names must let `cache_size` and `cache_spill` through for that schema).
+* **Why the spill setting.** SQLite writes a write transaction's dirty pages out early once the cache is over its spill
+  threshold, and writing them takes the exclusive lock before the commit, so every other connection's read is refused
+  ("database is locked", or a wait of the ten-second busy timeout in the product) until the commit. With the cap alone
+  that began at 53 pages of a transaction, where v0.6.26's default cache begins at 433 (measured on the bundled SQLite
+  3.54.1, a reader on a second connection, the first row whose insert makes it fail). 90 % of 2000 KiB is 1800, but
+  SQLite counts a page with its header overhead: -1800 lands two pages late (435), and -1790 to -1793 land on 433.
+  The value is -1791 and the memory is unaffected: the cache is 256 KiB once the transaction is over (a large
+  transaction's own dirty pages are held in either case; measured after a 900-row commit 270 KB against 2.1 MB).
+  No difference in locking is left, to the page.
+* **Numbers (measured before this seat, on a copy of the soak's scratch database).** -256 against -2000: the same at
+  0.7 MB (175 recoveries), +3 ms on a whole-table read at 1,750 recoveries, +7 ms at 8,750.
+* **The reference diff.** `tests/rustdiff/diffs_store.py` `ConnectionDiff.test_pragmas` compares `cache_size` with
+  Python's and reads -2000 against -256: the intended difference `sqlcache-state-page-cache` of intended.json (case
+  "pragmas"), resting on DECISIONS.md. Nothing else in the store families differs.
+* **Tests.** `rust/crates/car-store/tests/sqlcache.rs`: the store opened the product's way, and `connect`, report -256
+  where Python's way reports -2000, and the next connection does not inherit it; a 3 MB state read whole holds at most
+  twice the cap where Python's connection holds over four times as much (SQLite's `SQLITE_DBSTATUS_CACHE_USED`, read
+  in the test: no soak-probe feature); a sweep of write-transaction sizes (under 64 pages, 64 to 440, every size from 425
+  to 442 around the 433, and far past) gives a second connection exactly what it gets beside a default-cache connection
+  (the same refusal from the same row, the same rows after the commit); after a 900-row commit the capped cache holds
+  little and the default's still holds its 2 MB; an attached file is capped by its schema name alone. Mutations red:
+  no `cache_spill`, -1800, -1500, -2000, the cap on the wrong schema. Advanced: `car-adv`
+  `state::session::tests::the_advanced_state_connection_reports_the_capped_cache`.
+
+## Seat advsoak: the soak runs the advanced edition too (2026-12-15)
+
+Branch `car-v0627-advsoak`, from dev `904094e01`. Gate check 6 had only ever run the standard edition, whose core, database and
+long-lived state are not the advanced watcher's. No product code changed.
+
+* **What runs.** `soak.py --edition advanced` (standard is the default, and its world, stand-in, script, timing and verdict are as
+  they were). Rust: the same host, the advanced workspace's `car_core.dll` and `codex-auto-resume.exe` (`--core-dir`: its
+  release folder) in an `app` laid out by build/rust_release.py's own `collect_app` and `declare`. Reference: v0.6.26's core and
+  advanced package out of git, side by side as its archive has them, on the bundled Python. `tests/rustdiff/soak_advanced.py`
+  holds all of it; the memory rule, windows and thresholds are untouched. The report names the edition and the armed set.
+* **The proof, before t = 0.** The installation's status says `advanced`; every capability of ARMED reads on; and the watcher
+  itself journalled an armed capability's answer at its tick (advanced.sqlite, code `acted`, point `tick`), which only a watcher
+  holding the plug writes. Missing after 180 s: "FAILED AT THE START", exit 2, no report. `--paired` waits for the reference's
+  proof too, and either one ending at its start ends the other. At each sample and at the end the armed set is read again: one
+  that turned itself off fails the run and is named.
+* **Armed (21)**, through each engine's own bridge as the Dashboard does it (`advanced-list`, then `advanced-arm` with what the
+  list showed), in one order: the table ARMED says what each does here. Left out (32): LEFT_OUT has each one's reason; a test holds the
+  two tables to the registry. A network, an account or its secrets, a reset credit, power, a launched or listening program, the
+  real app or a second chat client; two buttons; three not offered; and four that would change what an event is answered with
+  (`usage_wrap_up`, `unknown_failure_budget`, `sign_in_retry`, `silent_continuation`). So no event's expectation changed.
+* **Guards.** CAR_NO_REAL_ENGINE, _POWER and _LAUNCH as before; the advanced run adds _SECRETS, _NETWORK, _TOAST (each names a
+  scratch file, so a refused attempt is counted in the report) and _IPC. CAR_NO_REAL_PROCESSES stays unset as in the standard
+  run: with it no watcher sees the scratch app, and every recovery waits. v0.6.26 reads none of them, so nothing was armed that
+  would rest on one.
+* **Stand-in.** SoakWorld.cs answers `thread/queue/add` (marker_free_continuation's send) only where it is compiled with
+  `ADVANCED`; the driver keeps its client id on the message. `--fault queue-fails` refuses it too.
+
+### The advanced watcher's long-lived collections (read, not changed)
+
+Rust keeps each as v0.6.26's Python does, unless said.
+
+* `engine/emptyreply.rs seen`: bounded, cleared past 256, an entry dropped once judged.
+* `engine/subagent.rs first_seen`: bounded, rebuilt at each look from what was sighted, at most 256.
+* `engine/goal.rs seen`: bounded, cleared at 4096; removed when the goal is no longer active.
+* `engine/foropen.rs noted`, `runtime noted` and `skipped`: bounded, cleared at 4096.
+* `runtime acted`, `pooled`, `texted`: cleared at every tick. `since`, `down_at`, `code`: one per capability.
+* `routes` of compact, fallback and headless: one entry, replaced by the next route.
+* `engine/fallback.rs on_default`: pruned by age. **`tried`: never pruned** - one time per conversation whose model was owed back;
+  the same in Python (`_tried`).
+* `engine/usagestop.rs notices`, `stopped`: capped (NOTICES_KEPT). **`missing`, `unsure`: no cap** - popped when the stop's row moves
+  on, so one whose row ends another way stays; the same in Python. All are usage_pause's, which the soak cannot arm.
+* `engine/credits.rs tried`: pruned by age; `owed`: taken whole at each look. `engine/earlyreset.rs released`: emptied at each probe.
+* `engine/localproof.rs`, `engine/goaltry.rs` (Rust only): at most 8 engines and 32 attempts each; one store per installation.
+* `arming.rs owed`: cleared at each settle, kept only while advanced.sqlite cannot be written. Its leaked words: the registry's ids, once each.
+* `codex/kept.rs`: at most 4, for 30 s. `courier/launch.rs` children: reaped at the next start; `STARTED`, `codex/inuse.rs`,
+  `autocheck.rs`, `control/account.rs`, `control/autoswitch.rs`: one per installation.
+* `surfaces.rs KINDS`: one per conversation shown, never pruned - the bridge process's, not the watcher's; the same in Python.
+
+### The runs (scratchpad `car-v0627-advsoak-*`; release cores of this tree, `codex_exe` guard and scratch worlds)
+
+* **Five minutes, paired** (`--hours 0.08 --sample-seconds 10`). Advanced: 7 of 7 events in both engines, all 21 armed at the end,
+  the same journal counts but one line or two. Standard: 7 of 7. Both "not judged" for memory, as every paired five-minute run is
+  (its first recovery is answered at 230-280 s, seat soakgrow), so exit 1.
+* **The hollow soak.** The standard `car_core.dll` beside the advanced bridge: the bridge says advanced and takes every
+  arming, and the run ends at its start, "the watcher wrote no armed capability's tick into advanced.sqlite", exit 2. The standard
+  workspace as `--core-dir`: no codex-auto-resume.exe, ends at once.
+* **Faults, advanced.** `crash`: FAILED (no crash False). `queue-fails`: FAILED, 4 events unanswered, and marker_free_continuation and
+  capacity_retry named as having turned themselves off.
+* **The accelerated hour** (`--hours 1 --slot-seconds 25`, 132 events, other seats' work and this seat's tests beside it): memory at
+  parity, rose 0.82 MiB against v0.6.26's 1.25 (allowed 2.25). Ten-minute medians, MiB: Rust 20.9, 21.4, 21.6, 21.8, 22.1, 22.35;
+  v0.6.26 43.7, 44.35, 45.1, 44.9, 44.65, 45.3. Handles max 286, threads 11 and all 21 armed in the end. Events: 97 of 132, v0.6.26
+  91 of 132, mostly the same ones: at six times the script's rate failures queue behind each closed app past the 300 s an answer has (the
+  earlier accelerated standard runs answered about 72 %, seat soakmem), so its verdict is FAILED and its answers are no evidence.
+  There is no standard hour at 25 s in this file to set it beside; seat memfix2b's diagE (the probe core, 5900 s) went 17.37,
+  17.81, 17.49 MiB, and the four real hours rose 0.58.
+* Two of those events were this seat's own fault, mended after it: past marker_free_continuation's ceilings a send goes with
+  the marker again, so a style had two lengths (the settings event now measures the words alone, advanced only), and the stand-in read
+  the words by the console's code page (now UTF-8).
+* **An hour at the script's own rate, after it** (`--hours 1`, 22 events): PASSED. 22 of 22 events in both engines, all 21 armed at the end,
+  rose 0.23 MiB against v0.6.26's 0.11 (allowed 1.11); ten-minute medians, MiB: Rust 20.7, 20.9, 21.0, 21.1, 21.1, 21.1; v0.6.26 44.6, 45.15,
+  45.55, 45.0, 44.0, 45.0. Handles max 280, threads 11. CPU 140 s in the hour, v0.6.26 110 s. No guard refused anything in any run.
+
+Mutations, each alone, all caught (16): the proof without the tick, the edition or the armed set; any journal line taken for the tick;
+a refused arming let through; the reference without its advanced package; the layout declared standard; the pair not waiting for the
+reference; a capability in neither table; a capability that turned itself off passed; a standard reference judging an advanced run; the
+pair's reference standard; the standard stand-in taking thread/queue/add; the guards unset; the marker counted in a length;
+the words read by the code page.
+
+For the 24-hour pair: `python -X utf8 tests/rustdiff/soak.py --edition advanced --engine rust --paired --hours 24 --report-dir <folder
+outside the repository>`, after `cargo build --release --locked -p car-adv-host` and `-p car-adv-bin` in advanced/rust.
+
+## Seat memdiag: what the watcher host's C# side kept (branch `car-v0627-memdiag`, from dev `3c2457b24`, 2026-12-16)
+
+The maintainer's watcher (v0.6.27-beta.8, advanced edition, read only) grew from 85.7 to 162.1 MB private in 19.5 hours while
+it only ticked - Codex at its weekly limit, no log line after 23:53, the status light breathing, the Dashboard open in its own
+process. Its '.NET CLR Memory' counters: 126.7 MB in all heaps after 23 gen-2 collections, the large object heap 82.8 MB, gen 2
+43.5 MB, handles, GDI and USER objects flat. The soaks' watchers never move the light (no tray), so they held 0.12 MB.
+
+* **Cause.** `gui/TrayIcon.cs` `MakeIcon` wrote every frame icon's probe-record name into `iconNames` (`Dictionary<long, string>`,
+  the handle's value to "frameN"), live as well as in the probe, and `DestroyIcon` never took it out. While the light moves
+  (`watching`: monitoring, waiting and checking, so the weekly-limit wait too; `attention`, `recovering`, `failed`) `FrameFor`
+  makes a new HICON whenever the head or the breathing level changes and destroys the one before: 36,900 frames a simulated hour.
+  Each kept one entry (24 bytes in the entries array, 4 in the buckets) and one string (about 50 bytes): the dictionary's arrays
+  doubling on the large object heap (it is never compacted: the old arrays stay as free space the counter includes), the strings
+  in gen 2. 31,600 frames an hour over the real 24.7 hours give about 780,000 entries: arrays of about 1.6 M slots (45 MB) beside
+  the 0.8 M ones they replaced (22 MB), plus the strings - the 82.8 and 43.5 MB the counters read.
+* **Fix (`3a3fd8345`).** `DestroyIcon` removes the destroyed handle's name after the probe has recorded it: the names hold the
+  icons alive (1 to 3). Nothing drawn changed (the frames, `Compose` and its 256-entry cache are untouched); the probe's records
+  name every icon before it is destroyed, and no record names a destroyed one (`ShownName` reads "None" after the end).
+* **Numbers** (`tests/test_host_tray_memory.py`, its `main()` with `--hours 8 --steps 8 --size 20 --look christmas --counters`, managed bytes after
+  `GC.GetTotalMemory(true)`, LOH and gen 2 by the runtime's counters):
+
+| Simulated hour | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| frames made | 0 | 36,896 | 73,885 | 110,892 | 147,784 | 184,788 | 221,752 | 258,687 | 295,679 |
+| before: managed MB | 0.17 | 6.30 | 8.07 | 12.12 | 13.89 | 20.38 | 22.16 | 23.93 | 25.71 |
+| before: LOH / gen 2 MB | 9.30 / 0.29 | 5.57 / 2.97 | 5.57 / 5.05 | 9.32 / 7.06 | 9.32 / 8.83 | 17.11 / 10.93 | 17.11 / 12.87 | 17.11 / 14.74 | 17.11 / 16.81 |
+| before: names kept | 0 | 36,896 | 73,885 | 110,892 | 147,784 | 184,788 | 221,752 | 258,687 | 295,679 |
+| after: managed MB | 0.17 | 2.42 | 2.44 | 2.44 | 2.46 | 2.46 | 2.46 | 2.46 | 2.46 |
+| after: LOH / gen 2 MB | 9.29 / 0.29 | 3.11 / 1.20 | 2.16 / 1.51 | 2.16 / 1.20 | 3.15 / 1.30 | 3.15 / 1.20 | 3.15 / 1.45 | 3.15 / 1.20 | 3.15 / 1.54 |
+| after: names kept | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+
+  Before: about 3.2 MB an hour, in steps (the real watcher: 3.9 MB an hour, +17 MB in one hour at 02h - a doubling). After:
+  flat from the first hour (its 2.2 MB are the counters' own reading caches and the composed frames). The hour-0 LOH reading
+  is the runtime's start-up figure, before its first collection.
+* **Guard.** `tests/test_host_tray_memory.py` compiles gui/host.sources with a console entry of its own (as test_host_memory),
+  makes a `TrayIcon` that is never created (no window, no notification-area icon, no shell call) and drives its own `FrameFor`
+  and `DestroyIcon` at the frame timer's pace through one simulated hour, with real icon handles (CreateIconIndirect,
+  offscreen): at most 4 names kept and under 512 KiB of managed growth. With the removal reverted it fails (36,896 names).
+* **Not proven.** Only the frame path ran; the popup's, menu's, tip's and cards' caches (`SurfaceRenderer.images`, keyed by
+  scale, theme and design; `SurfaceAccess.made`, one per live window; `SurfaceFonts` calcs and metrics; the menu and popup
+  reused, not remade) grow with what is opened, not with time, and the real watcher was not touched in those hours. The rate
+  above accounts for the real one within the timer's own pace (`WM_TIMER` is coalesced and the light holds still while the
+  session is locked), so nothing else is needed to explain it; a 24-hour real run of the fixed build settles it.

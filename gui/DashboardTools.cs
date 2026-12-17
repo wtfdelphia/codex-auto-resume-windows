@@ -553,6 +553,9 @@ namespace CodexAutoResume
             var view = List(S("logs.title", "Log"),
                             Col(S("logs.col_time", "Time"), 150),
                             Col(S("logs.col_entry", "Entry"), 560));
+            // v0.6.27 (the final's live check, 2026-12-15): the time always whole, as it is written everywhere else - never
+            // squeezed by long lines (FitColumns, WholeColumn).
+            wholeColumns[view] = 0;
             // On History's card, on the soft scroll bar, as the lists in the window are (DialogListCard).
             Control listGround = DialogListCard(view);
 

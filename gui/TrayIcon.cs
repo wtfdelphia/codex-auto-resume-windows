@@ -216,7 +216,7 @@ namespace CodexAutoResume
         internal double[] TipMoves;
         internal int TipSilent;
         internal bool TipFallback;
-        /// The names the probe's record gives the icons it is shown with.
+        /// The names the probe's record gives the icons it is shown with: only the icons not yet destroyed.
         private readonly Dictionary<long, string> iconNames = new Dictionary<long, string>();
         private int iconsMade;
 
@@ -409,6 +409,9 @@ namespace CodexAutoResume
         {
             if (SurfaceScreen.Probing) SurfaceScreen.Record("DestroyIcon", NameOf(handle));
             else SurfaceNative.DestroyIcon(handle);
+            // A destroyed icon's name goes with it: a moving light makes a frame icon several times a second, and their
+            // names kept were the watcher's growing heap (seat memdiag: 37,000 an hour, +3 MB an hour, LOH and gen 2).
+            iconNames.Remove(handle.ToInt64());
         }
 
         /// _shown: the last tick's snapshot as the icon shows it, with whether a failure nobody has seen is on it.

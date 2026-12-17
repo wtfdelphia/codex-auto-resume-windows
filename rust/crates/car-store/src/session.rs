@@ -25,6 +25,26 @@ use crate::value::{Row, execute, get, integer, rows, string};
 /// Python sqlite3's `timeout=10`.
 pub const BUSY_TIMEOUT: Duration = Duration::from_secs(10);
 
+/// The most this connection's page cache holds, in KiB: SQLite's `cache_size` is negative for "this many KiB" (-256 is
+/// 64 pages of 4 KiB). SQLite's default is -2000 (2 MiB), and the cache grows with `state.sqlite` up to it; over a day
+/// that was the largest layer of the watcher's memory that still climbed (rust/GROUNDWORK.md, "memfix2b"). The state is
+/// read in short transactions and is well under a megabyte, so a cache of a quarter of that costs a few milliseconds
+/// on a whole-table read (rust/GROUNDWORK.md, "sqlcache"). A setting of this connection only: it is never written to
+/// the file, and no row it reads or writes depends on it.
+pub const CACHE_SIZE_KIB: i64 = 256;
+
+/// How many KiB of dirty pages a write transaction may hold before SQLite writes them out early (`PRAGMA cache_spill`,
+/// negative for KiB), set to where the default cache starts to. Spilling takes the exclusive lock before the commit and
+/// so locks every other connection's read out until then; with only the smaller cache that began at 64 pages, where
+/// v0.6.26's default cache begins at 433 pages (a transaction's dirty pages, measured on SQLite 3.54.1 with a reader on a
+/// second connection, in the first row whose insert makes the reader fail). SQLite spills at 90 % of the cache the
+/// default holds, 90 % of 2000 KiB being 1800 KiB, but it counts each page with its header overhead, so the setting that
+/// lands on the same page as the default is -1791 (-1790 to -1793 all do; -1800 is two pages late). The test in
+/// `tests/sqlcache.rs` sweeps the transaction size across that page against a default connection, so a SQLite whose
+/// counting moves fails it. Memory is unaffected: the cache is still 256 KiB once a transaction is over (the pages
+/// held in an open large transaction are dirty and are held in either case).
+pub const CACHE_SPILL_KIB: i64 = 1791;
+
 /// The store's clock: seconds since 1970, as `time.time()`.
 pub type Clock = Box<dyn Fn() -> f64 + Send>;
 
@@ -55,13 +75,29 @@ pub trait Links: Send + Sync {
     }
 }
 
-/// Open a connection as Python's `sqlite3.connect(path, timeout=10, isolation_level=None)` does.
+/// Cap one database's page cache at [`CACHE_SIZE_KIB`] and keep SQLite's spill threshold where the default cache has
+/// it ([`CACHE_SPILL_KIB`]), so that the memory is smaller and nothing else differs: the rows, the errors, the file and
+/// when another connection is locked out are the same as with SQLite's default cache. `schema` is `main` for the
+/// connection's own file, or the name a file was ATTACHed under (each database has a cache of its own).
+pub fn cap_page_cache(connection: &Connection, schema: &str) -> rusqlite::Result<()> {
+    let schema = schema.replace('"', "\"\"");
+    connection.execute_batch(&format!(
+        "PRAGMA \"{schema}\".cache_size=-{CACHE_SIZE_KIB}; PRAGMA \"{schema}\".cache_spill=-{CACHE_SPILL_KIB}"
+    ))
+}
+
+/// Open a connection as Python's `sqlite3.connect(path, timeout=10, isolation_level=None)` does, with one difference:
+/// its page cache is capped at [`CACHE_SIZE_KIB`] where Python's keeps SQLite's default of 2 MiB (`PRAGMA cache_size`
+/// answers -256 here and -2000 there), see [`cap_page_cache`]. The cap changes no answer: the rows, the errors, the
+/// file and the moment another connection is locked out by a large transaction are the same; only the memory the
+/// connection holds is smaller.
 pub fn connect(path: &Path) -> rusqlite::Result<Connection> {
     let flags = OpenFlags::SQLITE_OPEN_READ_WRITE
         | OpenFlags::SQLITE_OPEN_CREATE
         | OpenFlags::SQLITE_OPEN_NO_MUTEX;
     let connection = Connection::open_with_flags(path, flags)?;
     connection.busy_timeout(BUSY_TIMEOUT)?;
+    cap_page_cache(&connection, "main")?;
     Ok(connection)
 }
 

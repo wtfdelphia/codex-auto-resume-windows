@@ -371,7 +371,10 @@ $out.veiled = $null -ne $veil
 $out.steps = @()
 $out.following = $null -ne $veil -and $null -ne $veil.GetType().GetProperty('Following', $instance)
 $clock = [Diagnostics.Stopwatch]::StartNew()
-while ($clock.ElapsedMilliseconds -lt 900) {
+# The fade's whole course however slow the machine: 900 ms at least, then on until the dialog is opaque (10 s at most).
+# A slow release runner (v0.6.27-beta.8, run 49315815861) spent the 900 ms before the fade's first step: one sample.
+while ($clock.ElapsedMilliseconds -lt 900 -or
+       ($veil -and $clock.ElapsedMilliseconds -lt 10000 -and [int](P $dialog 'FadeAlpha') -lt 255)) {
     [Windows.Forms.Application]::DoEvents()
     if ($veil) { $out.steps += ,@([int](P $dialog 'FadeAlpha'), [int](P $veil 'Alpha'), [int](P $veil 'Full')) }
     Start-Sleep -Milliseconds 3

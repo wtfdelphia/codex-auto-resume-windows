@@ -228,7 +228,7 @@ fn set_params(thread_id: &str) -> Value {
 /// What the route and the channel do (`resume`, `send`), over the code's seams.
 #[derive(Clone)]
 pub struct GoalHands {
-    world: GoalWorld,
+    pub(crate) world: GoalWorld,
 }
 
 impl GoalHands {
@@ -474,8 +474,8 @@ impl Channel for GoalChannel {
 /// `GoalContinuation(paths, session=None, home=None, view=None, measured=None, clock=time.time)`.
 pub struct GoalContinuation {
     pub paths: Paths,
-    hands: GoalHands,
-    seen: Arc<Mutex<BTreeMap<String, f64>>>,
+    pub(crate) hands: GoalHands,
+    pub(crate) seen: Arc<Mutex<BTreeMap<String, f64>>>,
 }
 
 impl GoalContinuation {

@@ -134,8 +134,12 @@ impl AdvancedPlug {
 
     /// `self.runtime`: made at the first hook that needs it.
     pub fn runtime(&self) -> &Arc<Shared> {
-        self.runtime
-            .get_or_init(|| Shared::new(self.paths.clone(), (self.options)()))
+        self.runtime.get_or_init(|| {
+            let made = Shared::new(self.paths.clone(), (self.options)());
+            #[cfg(feature = "soak-probe")]
+            crate::memprobe::watch(&made);
+            made
+        })
     }
 
     /// The runtime if one was made (`self._runtime`).

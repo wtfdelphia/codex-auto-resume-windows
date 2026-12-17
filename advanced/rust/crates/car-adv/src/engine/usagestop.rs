@@ -19,6 +19,7 @@ use car_policy::plug::{Errand, Guards, HookFailed, View};
 
 use super::continued::{answer_key, words_pass};
 use super::resetwatch::{self, Family, Resets, Row, num};
+use super::stopkept::{eq, find, forget, pop, put};
 use super::usage::{
     AFTER_RESET_KEY, Bound, NOTICE_FOR, ON, PauseCore, Source, TurnSeen, WRAP_UP, World, cell,
     codex_home, enabled_latest, is_time, is_word, meter_rows, reset_since, source_of, windows,
@@ -144,10 +145,6 @@ fn record_key(row: &Row) -> Value {
     cell(row, "record_id").clone()
 }
 
-fn eq(one: &Value, other: &Value) -> bool {
-    car_machine::pyval::eq(one, other)
-}
-
 /// A notice for the icon (`_notices`): its key, kind, window and reset, and when.
 #[derive(Clone, Debug)]
 pub struct Notice {
@@ -171,7 +168,7 @@ pub struct StopInner {
 
 /// `UsageStop(paths)`: usage_pause's code - the pause's holding, the forced stop and its continuation after the reset.
 pub struct UsageStop {
-    inner: Arc<Mutex<StopInner>>,
+    pub(crate) inner: Arc<Mutex<StopInner>>,
 }
 
 struct StopErrand {
@@ -189,22 +186,14 @@ impl Errand for StopErrand {
     }
 }
 
-fn find<'a, T>(list: &'a [(Value, T)], key: &Value) -> Option<&'a T> {
-    list.iter()
-        .find(|(held, _)| eq(held, key))
-        .map(|(_, found)| found)
-}
-
-fn put<T>(list: &mut Vec<(Value, T)>, key: &Value, value: T) {
-    match list.iter_mut().find(|(held, _)| eq(held, key)) {
-        Some(slot) => slot.1 = value,
-        None => list.push((key.clone(), value)),
-    }
-}
-
-fn pop<T>(list: &mut Vec<(Value, T)>, key: &Value) -> Option<T> {
-    let at = list.iter().position(|(held, _)| eq(held, key))?;
-    Some(list.remove(at).1)
+/// Of those turns, the ones that wait for a reset.
+fn waiting_of(rows: Vec<Row>) -> Vec<Row> {
+    rows.into_iter()
+        .filter(|row| {
+            is_word(cell(row, "record_state"), "waiting")
+                && is_word(cell(row, "kind"), "after_reset")
+        })
+        .collect()
 }
 
 /// The window a notice names: `{"minutes": chain, "reset_at": None, "bucket": "codex"}`.
@@ -520,24 +509,27 @@ impl StopInner {
 
     /// `_waiting()`: the continuations after a reset that wait - with words, or held with none.
     pub fn waiting(&self) -> Vec<Row> {
-        let Some(bound) = self.bound() else {
-            return Vec::new();
-        };
-        bound
+        waiting_of(self.unfinished().unwrap_or_default())
+    }
+
+    /// Every turn of its own not finished yet, whatever its state; None where they cannot be read.
+    fn unfinished(&self) -> Option<Vec<Row>> {
+        self.bound()?
             .call(|scoped| {
                 scoped
                     .state
                     .continuations(&scoped.capability, &Value::Null, &Value::Bool(true))
             })
-            .map(|rows| {
-                rows.into_iter()
-                    .filter(|row| {
-                        is_word(cell(row, "record_state"), "waiting")
-                            && is_word(cell(row, "kind"), "after_reset")
-                    })
-                    .collect()
-            })
-            .unwrap_or_default()
+            .ok()
+    }
+
+    /// What is kept of a stop whose turn is finished, however it ended, is forgotten: a finished record never waits
+    /// again (v0.6.26 dropped an entry on some of those ends only, so the rest stayed as long as the watcher ran).
+    fn forget_finished(&mut self, unfinished: &[Row]) {
+        let going: Vec<Value> = unfinished.iter().map(record_key).collect();
+        forget(&mut self.missing, &going);
+        forget(&mut self.unsure, &going);
+        forget(&mut self.backoff, &going);
     }
 
     fn end_superseded(&self, thread: &Value) -> Result<(), Raised> {
@@ -584,7 +576,11 @@ impl StopInner {
         let Some(bound) = self.bound().cloned() else {
             return Err(Raised::new("AttributeError"));
         };
-        let waiting = self.waiting();
+        let unfinished = self.unfinished();
+        if let Some(unfinished) = &unfinished {
+            self.forget_finished(unfinished);
+        }
+        let waiting = waiting_of(unfinished.unwrap_or_default());
         if waiting.is_empty() {
             return Ok(());
         }

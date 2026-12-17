@@ -3,7 +3,8 @@
 //! It lives in `config/advanced/` (`Paths.advanced_dir`) with the provenance marker core's purge reads. The same
 //! rules as core's store: no link on the way, nothing outside the home, one connection opened the first time it
 //! is needed (Python's `sqlite3.connect(path, timeout=10, isolation_level=None)`, then `trusted_schema=OFF`,
-//! `foreign_keys=ON`, `synchronous=FULL`), `BEGIN IMMEDIATE` for every write; a file whose tables, columns or
+//! `foreign_keys=ON`, `synchronous=FULL`; the one difference is core's, `car_store::session::connect`: the page cache is
+//! capped at 256 KiB where Python's keeps SQLite's 2 MiB, which changes no answer), `BEGIN IMMEDIATE` for every write; a file whose tables, columns or
 //! version are not exactly these is refused - but a file of an earlier version, exactly as it made it, is brought to
 //! this one at its opening, and a later version's file marked readable from this one is used as it is. A read
 //! never creates the file.
@@ -460,6 +461,16 @@ impl AdvancedState {
         (self.clock)()
     }
 
+    /// The soak probe's look: the bytes this state's own connection holds in its page cache; 0 where it is not open or a
+    /// transaction has it now.
+    #[cfg(feature = "soak-probe")]
+    pub(crate) fn probe_cache(&self) -> usize {
+        let held = self.connection.try_lock();
+        held.ok()
+            .and_then(|held| held.as_ref().and_then(car_store::memprobe::cache_used))
+            .map_or(0, |bytes| bytes.max(0) as usize)
+    }
+
     // ---------------------------------------------------------------- the one claim
     /// `attach(connection)`: this file attached to `connection` - core's, inside its one claim - as ATTACHED, once
     /// per connection. The file is opened and checked on its own connection first, so a file that would be refused
@@ -594,6 +605,54 @@ pub(crate) fn begin<T>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[derive(Debug)]
+    struct StdLinks;
+
+    impl car_config::Links for StdLinks {
+        fn is_symlink(&self, path: &Path) -> bool {
+            std::fs::symlink_metadata(path).is_ok_and(|found| found.file_type().is_symlink())
+        }
+    }
+
+    struct Fixed;
+
+    impl Tokens for Fixed {
+        fn hex(&self, count: usize) -> String {
+            "0".repeat(count * 2)
+        }
+    }
+
+    /// The advanced state opens through `car_store::session::connect`, so it keeps core's cap on the page cache
+    /// (seat sqlcache; the maintainer wanted advanced.sqlite capped too).
+    #[test]
+    fn the_advanced_state_connection_reports_the_capped_cache() {
+        let home = std::env::temp_dir().join(format!("car-adv-sqlcache-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        std::fs::create_dir_all(&home).expect("a scratch home");
+        let text = home.to_string_lossy().into_owned();
+        let no_env = |_: &str| None;
+        let paths = car_config::Paths::new(
+            Some(&text),
+            &text,
+            &no_env,
+            car_config::Os::here(false, Arc::new(StdLinks)),
+        )
+        .expect("the home's paths");
+        let state = AdvancedState::new(
+            paths,
+            Arc::new(crate::registry::shipped(false).expect("the shipped registry")),
+            Box::new(|| 1_800_000_000.0),
+            Arc::new(Fixed) as Arc<dyn Tokens>,
+        );
+        let size = state
+            .writing(|connection| sql::scalar(connection, "PRAGMA cache_size", &[]))
+            .expect("the state opens");
+        state.close();
+        drop(state);
+        let _ = std::fs::remove_dir_all(&home);
+        assert_eq!(size, Value::from(-256i64));
+    }
 
     #[test]
     fn a_panic_in_a_body_rolls_back() {

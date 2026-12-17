@@ -90,6 +90,16 @@ pub fn rust_heap() -> (usize, usize, u64) {
     )
 }
 
+/// What another edition's plug holds, by name: asked at each line, beside the engine's own sizes (seat advmem).
+pub type More = Box<dyn Fn() -> Vec<(&'static str, usize)> + Send>;
+
+static MORE: Mutex<Option<More>> = Mutex::new(None);
+
+/// From now on each line carries what `look` answers too (the advanced edition's collections and its state's cache).
+pub fn more(look: More) {
+    *MORE.lock().unwrap_or_else(|held| held.into_inner()) = Some(look);
+}
+
 struct Last {
     origin: Instant,
     written: Option<Instant>,
@@ -185,10 +195,16 @@ fn line(t: f64, sizes: &[(&'static str, usize)], store: &car_store::Store) -> St
     text.push_str("], \"sizes\": {");
     let codex = car_codex::rollout::probe_sizes();
     let memories = [("chain_memories", car_codex::chains::probe_memories())];
+    let more = MORE
+        .lock()
+        .unwrap_or_else(|held| held.into_inner())
+        .as_ref()
+        .map_or_else(Vec::new, |look| look());
     for (at, (name, count)) in sizes
         .iter()
         .chain(codex.iter())
         .chain(memories.iter())
+        .chain(more.iter())
         .enumerate()
     {
         let _ = write!(

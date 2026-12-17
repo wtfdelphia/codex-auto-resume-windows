@@ -47,6 +47,13 @@ AMENDED += SETUP_WORDS
 # right after history.empty. The Dashboard alone says them; the core never does.
 HISTORY_WORDS = ("history.filter.all_conversations", "history.filter.all_kinds", "history.filter.all_outcomes",
                  "history.filter.clear", "history.filter.day", "history.filter.none")
+# Seat histrange (v0.6.27; the maintainer 2026-12-15: History's date filter takes a period of the person's own, set in a
+# pop-up): the date filter's Custom... and the words it says a period in, and the Custom period dialog's title, its two
+# choices, their inputs' names and units, the line that refuses a first day after the last and Apply - in key order among
+# History's filter words. The Dashboard alone says them.
+HISTORY_WORDS += tuple("history.filter." + _word for _word in (
+    "apply", "count", "custom", "days", "from", "last", "last_days", "last_days_one", "last_hours", "last_hours_one",
+    "period", "range", "range_refused", "to"))
 AMENDED += HISTORY_WORDS
 # Seat logs76 (v0.6.27-beta.8, Discussion #76; the maintainer's "0.6.27 beta.8에 같이 넣자", 2026-12-14): a feature card's View
 # logs... button, right after the Log dialog's own words (logs.note).

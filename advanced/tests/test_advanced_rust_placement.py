@@ -104,6 +104,9 @@ PLACED = {
     # seat page: the test seam control::steer and control::sendnow ask first (a test's patch of steer.latest_status or
     # sendnow.wake, while car-adv answers the page's bridge; the product installs none) - beside its only two callers
     "asked": CONTROL,
+    # seat advmem: the soak's look at what the runtime and its codes hold (feature `soak-probe`, never in a shipped
+    # build), asked by the plug - beside the runtime it reads
+    "memprobe": ENGINE,
 }
 
 # Item edges the Rust paths make that the Python imports do not: (from, to) -> what makes it.

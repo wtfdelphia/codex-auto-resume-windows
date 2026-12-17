@@ -53,7 +53,9 @@ Everyone below is a person outside the project who helped it, in the order they 
   ([discussion #57](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/57)). They then found their
   antivirus blocking PowerShell when the app raised notifications, which led to the app no longer handing PowerShell encoded
   command lines ([#65](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/65)), and came back to confirm the
-  fix on v0.6.25, with the power action tried end to end.
+  fix on v0.6.25, with the power action tried end to end. They later suggested History as one timeline with sorting and filters, a line telling when each
+  scheduled feature last ran, and a button that opens the log at that feature's lines
+  ([discussion #76](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/76)).
 - [@barkshah2002-pixel](https://github.com/barkshah2002-pixel) reported a usage-limit interruption that was not
   detected ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)) and suggested logging every failed turn the watcher does not take up, with why.
 - [@ZionZhang42](https://github.com/ZionZhang42) proved the cause of that missed detection ([#27](https://github.com/songyb111-gachon/codex-auto-resume-windows/issues/27)).

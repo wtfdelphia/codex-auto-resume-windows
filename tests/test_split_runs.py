@@ -395,8 +395,9 @@ class LaneDurationsTests(unittest.TestCase):
         files = parts.lane_files("advanced")
         first, last = parts.lane_files("standard")[0], files[-1]
         self.assertEqual(set(files), set(parts.lane_files("standard")) | set(parts.lane_files("release")))
-        path = self.durations({"seconds": dict({name: 1 for name in files}, **{first: 1000}),
-                               "lanes": {"advanced": {last: 1000, first: 1}}})
+        rest = 10 * len(files)      # longer than all the others together, however many files there are
+        path = self.durations({"seconds": dict({name: 1 for name in files}, **{first: rest}),
+                               "lanes": {"advanced": {last: rest, first: 1}}})
         worker = lambda suite, names, env, verbose: (0, b"", {"ok": True, "outcomes": {}, "counts": {"run": 1}})
 
         class Child:
@@ -416,8 +417,8 @@ class LaneDurationsTests(unittest.TestCase):
                     with mock.patch.object(parts.subprocess, "Popen", Child):
                         self.assertEqual(parts.run_parallel(lane, 2)[0]["deal"][0], [alone])
             self.assertEqual(parts.main(["--list", "--lane", "advanced", "--parts", "2"]), 0)
-        self.assertIn("part 1 of 2, lane advanced: 1 files, 1000 s measured, 0 not measured", said)
-        self.assertIn("  %s  1000.0 s" % last, said)
+        self.assertIn("part 1 of 2, lane advanced: 1 files, %d s measured, 0 not measured" % rest, said)
+        self.assertIn("  %s  %.1f s" % (last, rest), said)
 
     def test_a_recorded_run_writes_its_own_lane_and_keeps_the_rest(self):
         a, b, c = parts.lane_files("standard")[:3]

@@ -225,7 +225,7 @@ pub struct HeadlessRunCode {
     pub paths: Paths,
     binding: Option<Binding>,
     world: RunWorld,
-    routes: BTreeMap<String, SharedRoute>,
+    pub(crate) routes: BTreeMap<String, SharedRoute>,
 }
 
 impl HeadlessRunCode {

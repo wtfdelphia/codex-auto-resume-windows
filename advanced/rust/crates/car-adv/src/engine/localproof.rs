@@ -738,7 +738,7 @@ pub fn peek(file: &dyn ProofFile) -> Option<Proofs> {
 /// restarts (the memory may be ahead of the file: nothing it opened may be trusted).
 pub struct LocalProof {
     file: Box<dyn ProofFile>,
-    held: Mutex<Option<Proofs>>,
+    pub(crate) held: Mutex<Option<Proofs>>,
     broken: AtomicBool,
     refused: AtomicBool,
 }
