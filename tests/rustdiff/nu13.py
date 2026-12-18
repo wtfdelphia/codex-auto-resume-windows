@@ -416,6 +416,35 @@ def without_relay(data, reference=None):
     # status streams through settle; here it comes out exactly as take_out takes it, or the file could never match.
     for level in LEVELS:
         text = local_pattern(level).sub("", text)
+        # Pretty-printed (a bundle's indent): the same object, member by member.
+        q = quote(level)
+        needle = q + "local" + q
+        at = 0
+        while True:
+            found = text.find(needle, at)
+            if found < 0:
+                break
+            at = found + len(needle)
+            if found and text[found - 1] == "\\":
+                continue
+            colon = re.match(r"[ ]*:[ ]*", text[at:])
+            if not colon:
+                continue
+            start = at + colon.end()
+            end = _value_span(text, start, level)
+            value = _unwrapped(text[start:end], level) if end is not None else None
+            if not (isinstance(value, dict) and set(value) == {"state", "recovered", "failed", "neither", "last_day"}
+                    and value.get("state") in ("unavailable", "none_yet", "counted")):
+                continue
+            following = _SEPARATOR.match(text[end:])
+            leading = _LEADING.search(text[:found])
+            if following and following.end():
+                text = text[:found] + text[end + following.end():]
+            elif leading:
+                text = text[:leading.start()] + text[end:]
+            else:
+                text = text[:found] + text[end:]
+            at = found
     for ours, _old in pairs():
         for key in RELAY_WORDS:
             value = ours.get(key)
