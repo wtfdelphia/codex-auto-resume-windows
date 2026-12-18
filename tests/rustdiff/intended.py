@@ -33,7 +33,7 @@ families takes exactly that `, "<key>": <sentence>` out of Rust's bytes before c
 other difference there - and a sentence that drifted from its entry - still fails.
 
 The fork's relay mode (nu13.py) is taken out the same way at this entry: where the reference's answer has no
-`relay_mode` and no entry names the case, Rust's answer is judged with relay mode's fields and catalog words removed
+`relay_mode`, Rust's answer is judged with relay mode's fields and catalog words removed
 exactly as they stand (`without_relay`), so a case that differs only by relay mode is EQUAL and anything else - a
 drifted relay value included - still differs. A count relay mode moves (a catalog's words) is not removed here; it is
 an intended entry's, judged where the count is made (nu13.settle_counts).
@@ -219,8 +219,7 @@ def held(test, case: str, reference, rust, message: str = "", entries=None) -> s
     """Judge one case of the running unittest `test`; fail it on DIFFER or STALE. Returns the verdict."""
     family, name = test_name(test)
     entry = entry_for(family, name, case, entries)
-    if entry is None:
-        rust = without_relay(rust, reference)
+    rust = without_relay(rust, reference)
     found, why = verdict(entry, case, reference, rust)
     TALLY[found] += 1
     if entry is not None:

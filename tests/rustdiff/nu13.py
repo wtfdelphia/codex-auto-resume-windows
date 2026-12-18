@@ -412,6 +412,10 @@ def without_relay(data, reference=None):
         return data
     text = text_of(data)
     text, _fields = without_relay_fields(text)
+    # A whole file (a diagnostics bundle) also carries the compatibility view's `local` object, judged in the
+    # status streams through settle; here it comes out exactly as take_out takes it, or the file could never match.
+    for level in LEVELS:
+        text = local_pattern(level).sub("", text)
     for ours, _old in pairs():
         for key in RELAY_WORDS:
             value = ours.get(key)
