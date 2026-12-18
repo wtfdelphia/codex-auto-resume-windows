@@ -31,7 +31,7 @@ import tempfile
 
 from rustdiff import actworld as aw
 from rustdiff import bridgeworld as bw
-from rustdiff import core, maintainerword, nopy, nu13, reference
+from rustdiff import core, intended, maintainerword, nopy, nu13, reference
 from rustdiff.diffs import RECORD
 from rustdiff.diffs_bridge import TEMPLATES
 from rustdiff.diffs_bridge_acting import ActingBase, first_difference, now, write_file
@@ -165,7 +165,7 @@ class McpBase(ActingBase):
         self.assertEqual(code2, code, "%s: the exit code differs (reference stderr %r)" % (label, err[-600:]))
         for what, mine, theirs in (("the files written", files2, files), ("the state written", state2, state),
                                    ("the Host calls", calls2, calls)):
-            if mine != theirs:
+            if mine != theirs and intended.without_relay(mine, theirs) != theirs:
                 self.fail("%s: %s differ at %s (reference stderr %r)" % (label, what, first_difference(theirs, mine),
                                                                        err[-600:]))
         COUNTS["streams"] += 1

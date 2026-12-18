@@ -30,7 +30,7 @@ from pathlib import Path
 import re
 import sqlite3
 
-from rustdiff import core, diffs, reference
+from rustdiff import core, diffs, intended, reference
 
 T0 = 1_700_000_000
 STAMP0 = 1_750_000_000 * 10**9
@@ -301,7 +301,7 @@ class ReloadDiff(diffs.Base):
                 call("app.close")
                 want = expected["results"][number]
                 for index, (step, mine, theirs) in enumerate(zip(scenario["steps"], actual, want), start=1):
-                    if diffs.encode(mine) != diffs.encode(theirs):
+                    if diffs.encode(intended.without_relay(mine, theirs)) != diffs.encode(theirs):
                         apart = {field: [theirs.get(field), mine.get(field)] for field in sorted(set(mine) | set(theirs))
                                  if diffs.encode(mine.get(field)) != diffs.encode(theirs.get(field))}
                         self.fail("scenario %d step %d differs\n  step  %s\n  [reference, rust] by field  %s" % (

@@ -143,7 +143,7 @@ class BridgeBase(Base):
         if files:
             self.assertEqual(sorted(mine), sorted(theirs), "%s: the files written differ" % label)
             for name, data in theirs.items():
-                self.assertEqual(mine[name], data, "%s: %s differs" % (label, name))
+                self.assertEqual(nu13.without_relay(mine[name], data), data, "%s: %s differs" % (label, name))
         return expected
 
     def _stream(self, code: int, output: bytes, files: dict) -> dict:

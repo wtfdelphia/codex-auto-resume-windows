@@ -214,7 +214,7 @@ class ActingBase(BridgeBase):
                 # has landed, so its calls may be an entry's.
                 intended.held(self, label, theirs, mine)
                 continue
-            if mine != theirs:
+            if mine != theirs and intended.without_relay(mine, theirs) != theirs:
                 self.fail("%s: %s differ at %s (reference stderr %r)" % (label, what, first_difference(theirs, mine),
                                                                        err[-600:]))
         COUNTS["streams"] += 1

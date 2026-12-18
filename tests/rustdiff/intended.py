@@ -31,6 +31,12 @@ A word a beta lays into the bridge's `strings` (car-words `beta::TRANSLATED`, se
 Its own diff (diffs_auditleft `O4WordsDiff`) judges it in every language through `held`; every other stream of the bridge
 families takes exactly that `, "<key>": <sentence>` out of Rust's bytes before comparing (`without_added_words`), so any
 other difference there - and a sentence that drifted from its entry - still fails.
+
+The fork's relay mode (nu13.py) is taken out the same way at this entry: where the reference's answer has no
+`relay_mode` and no entry names the case, Rust's answer is judged with relay mode's fields and catalog words removed
+exactly as they stand (`without_relay`), so a case that differs only by relay mode is EQUAL and anything else - a
+drifted relay value included - still differs. A count relay mode moves (a catalog's words) is not removed here; it is
+an intended entry's, judged where the count is made (nu13.settle_counts).
 """
 from __future__ import annotations
 
@@ -155,10 +161,56 @@ def verdict(entry, case: str, reference, rust) -> tuple[str, str]:
     return "INTENDED", entry["id"]
 
 
+def without_relay(rust, reference):
+    """Rust's answer with relay mode's fields and catalog words taken out exactly, where the reference's answer has
+    no relay mode; the answer itself otherwise. Objects are walked, text and bytes go through nu13's removal."""
+    from rustdiff import nu13
+    if "relay_mode" in json.dumps(_json(reference), default=repr):
+        return rust
+    return _without_relay(rust, reference)
+
+
+def _without_relay(rust, reference):
+    from rustdiff import nu13
+    if isinstance(rust, (bytes, bytearray, str)):
+        return nu13.without_relay(rust, reference)
+    if isinstance(rust, dict):
+        out = {}
+        for key, value in rust.items():
+            if key in nu13.RELAY_FIELDS:
+                if key == "relay_mode" and isinstance(value, bool):
+                    continue
+                if _json(value) == nu13.RELAY_VALUES.get(key):
+                    continue
+            if key in nu13.RELAY_WORDS and value in _relay_sentences(key):
+                continue
+            out[key] = _without_relay(value, reference)
+        return out
+    if isinstance(rust, (list, tuple)):
+        return [_without_relay(each, reference) for each in rust
+                if not (isinstance(each, dict) and _json(each) == nu13.RELAY_DESCRIPTOR)]
+    return rust
+
+
+_RELAY_SENTENCES: dict | None = None
+
+
+def _relay_sentences(key: str) -> set:
+    """Every language's sentence for a relay catalog word, as this checkout's catalogs say it."""
+    global _RELAY_SENTENCES
+    if _RELAY_SENTENCES is None:
+        from rustdiff import nu13
+        _RELAY_SENTENCES = {word: {ours[word] for ours, _old in nu13.pairs() if word in ours}
+                            for word in nu13.RELAY_WORDS}
+    return _RELAY_SENTENCES.get(key, set())
+
+
 def held(test, case: str, reference, rust, message: str = "", entries=None) -> str:
     """Judge one case of the running unittest `test`; fail it on DIFFER or STALE. Returns the verdict."""
     family, name = test_name(test)
     entry = entry_for(family, name, case, entries)
+    if entry is None:
+        rust = without_relay(rust, reference)
     found, why = verdict(entry, case, reference, rust)
     TALLY[found] += 1
     if entry is not None:

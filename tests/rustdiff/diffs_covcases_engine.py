@@ -83,6 +83,19 @@ ONLY = tuple(each for each in os.environ.get("CODEX_AR_COVCASES_ONLY", "").split
 # so the Rust side's driver (the checkout's src) holds it as the product does, and any difference it makes in a trace
 # is held to intended.json like every other.
 DECIDED = {
+    # The fork's relay mode (settings relay_mode, off by default; DECISIONS.md "Relay mode for API-key relay
+    # services (fork)"): the Python reference carries it as the Rust core does, so the driver holds it too; a trace
+    # it moves is held to intended.json like every other, and the fields it adds to an answer come out at the
+    # comparison entry (nu13/intended without_relay).
+    "src/codex_auto_resume/codex/appserver.py": "relay mode (fork): the goal methods relay goal resume asks",
+    "src/codex_auto_resume/codex/goals.py": "relay mode (fork): a paused goal set active again",
+    "src/codex_auto_resume/codex/transport.py": "relay mode (fork): the goal methods on the wire",
+    "src/codex_auto_resume/codex/usage.py": "relay mode (fork): no account to read usage from, told apart",
+    "src/codex_auto_resume/engine/__init__.py": "relay mode (fork): its parts wired in",
+    "src/codex_auto_resume/engine/dispatch.py": "relay mode (fork): the no-account exemption and its floors",
+    "src/codex_auto_resume/engine/relaygoals.py": "relay mode (fork): the paused-goal resume itself",
+    "src/codex_auto_resume/managed.py": "relay mode (fork): an administrator's policy holds it off",
+    "src/codex_auto_resume/settings.py": "relay mode (fork): the field, its waits and their keeping",
     "src/codex_auto_resume/store/claims.py": "issue #73 (maintainer, 2026-12-05): the claim's price read with its parent",
     "src/codex_auto_resume/store/validate.py": "issue #73 (maintainer, 2026-12-05): a usage limit after progress spends no "
                                                "link of its chain (progress_link)",

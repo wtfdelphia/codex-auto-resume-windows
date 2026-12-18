@@ -69,7 +69,7 @@ class O4WordsDiff(BridgeBase):
                 # Compatible sentence (b3w) and the words seat catjson moved into the catalogs, which the strings carry
                 # as every catalog key: nu13.settle judges those bytes (intended.json NU13-meaning-compatible-auditleft,
                 # catjson-moved-words-auditleft-*), and anything else left over fails here.
-                beside = (O4_KEY,) + nu13.ADDED + nu13.MOVED + nu13.SETUP + nu13.HISTORY + nu13.LOGS76
+                beside = (O4_KEY,) + nu13.ADDED + nu13.MOVED + nu13.SETUP + nu13.HISTORY + nu13.LOGS76 + nu13.RELAY_WORDS
                 rest = {key: value for key, value in mine["strings"].items() if key not in beside}
                 self.assertEqual(list(rest), list(theirs["strings"]))
                 # The Compatible sentence (NU13) and, in Korean, the Checked one (makerword) are judged by nu13.settle.
