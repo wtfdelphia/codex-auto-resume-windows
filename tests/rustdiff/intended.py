@@ -172,6 +172,16 @@ def without_relay(rust, reference):
 
 def _without_relay(rust, reference):
     from rustdiff import nu13
+    if isinstance(rust, str) and len(rust) > 40 and len(rust) % 2 == 0 and all(
+            each in "0123456789abcdef" for each in rust):
+        # A file's bytes as hex (the settings families): relay mode's pieces come out of the file, then it is hex again.
+        try:
+            raw = bytes.fromhex(rust)
+        except ValueError:
+            raw = b""
+        if b"relay_mode" in raw:
+            return nu13.without_relay(raw, reference).hex()
+        return rust
     if isinstance(rust, (bytes, bytearray, str)):
         return nu13.without_relay(rust, reference)
     if isinstance(rust, dict):

@@ -405,7 +405,8 @@ def without_relay_fields(text: str) -> tuple[str, int]:
 def without_relay(data, reference=None):
     """Rust's `data` (bytes or text) with relay mode's fields and catalog words taken out exactly, where the
     reference's side has no relay mode; for a file or a reply a family compares whole rather than through `settle`."""
-    want = text_of(reference) if reference is not None else None
+    want = text_of(reference) if isinstance(reference, (bytes, bytearray, str)) else (
+        json.dumps(reference, default=repr) if reference is not None else None)
     # Only relay mode's own pieces come out here, not NU13's: a whole-file comparison must not lose those unjudged.
     if want is not None and "relay_mode" in want:
         return data
@@ -483,7 +484,8 @@ def added_per_catalog() -> dict | None:
         added = [key for key in ours if key not in old]
         kinds = {"catalog_entries": sum(key in ADDED for key in added), "moved_words": sum(key in MOVED for key in added),
                  "setup_words": sum(key in SETUP for key in added), "history_words": sum(key in HISTORY for key in added),
-                 "logs76_words": sum(key in LOGS76 for key in added)}
+                 "logs76_words": sum(key in LOGS76 for key in added),
+                 "relay_words": sum(key in RELAY_WORDS for key in added)}
         if sum(kinds.values()) != len(added) or any(key not in ours for key in old) or found not in (None, kinds):
             return None
         found = kinds
