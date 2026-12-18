@@ -165,7 +165,8 @@ class McpBase(ActingBase):
         self.assertEqual(code2, code, "%s: the exit code differs (reference stderr %r)" % (label, err[-600:]))
         for what, mine, theirs in (("the files written", files2, files), ("the state written", state2, state),
                                    ("the Host calls", calls2, calls)):
-            if mine != theirs and intended.without_relay(mine, theirs) != theirs:
+            if mine != theirs and intended.without_relay(mine, theirs) != theirs and not (
+                    what == "the files written" and nu13.settle_files(self, label, mine, theirs)):
                 self.fail("%s: %s differ at %s (reference stderr %r)" % (label, what, first_difference(theirs, mine),
                                                                        err[-600:]))
         COUNTS["streams"] += 1

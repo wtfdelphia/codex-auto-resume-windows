@@ -110,7 +110,8 @@ class CliBase(ActingBase):
             if what == "the Host and Outside calls" and stop_asking(asked):
                 intended.held(self, "%s [%s] %s (calls)" % (named, kind, made_shown(made) if callable(world) else shown),
                               theirs, mine, "%s: %s" % (label, what))
-            elif mine != theirs and intended.without_relay(mine, theirs) != theirs:
+            elif mine != theirs and intended.without_relay(mine, theirs) != theirs and not (
+                    what == "the files written" and nu13.settle_files(self, named, mine, theirs)):
                 self.fail("%s: %s differ at %s (reference stderr %r)" % (label, what, first_difference(theirs, mine),
                                                                        err[-600:]))
         COUNTS["runs"] += 1

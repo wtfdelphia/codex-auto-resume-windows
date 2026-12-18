@@ -188,7 +188,7 @@ def _without_relay(rust, reference):
         out = {}
         for key, value in rust.items():
             if key in nu13.RELAY_FIELDS:
-                if key == "relay_mode" and isinstance(value, bool):
+                if key == "relay_mode" and value is False:
                     continue
                 if _json(value) == nu13.RELAY_VALUES.get(key):
                     continue

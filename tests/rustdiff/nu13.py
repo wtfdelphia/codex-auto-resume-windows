@@ -52,10 +52,11 @@ The fork's relay mode (settings `relay_mode`, off by default; DECISIONS.md "Rela
 (fork)") is not in v0.6.26 at all: Rust's settings, defaults, describe and status answers carry `relay_mode` and, beside
 the Custom waits' own lists, `relay_waits`, `relay_choices`, `relay_seconds` and `relay_custom`, and every catalog two
 words more (`field.relay_mode`, `help.relay_mode`). Where the reference has no relay mode, `take_out` takes exactly
-those out of Rust's text - each field only with the value relay mode lays down (`RELAY_VALUES`; `relay_mode` itself a
-bool), each word only as this checkout's catalogs say it - as `intended.without_added_words` takes the beta words out:
+those out of Rust's text - each field only with the value relay mode lays down (`RELAY_VALUES`; `relay_mode` itself
+false, the default - a true one is a drift and stays), each word only as this checkout's catalogs say it - as `intended.without_added_words` takes the beta words out:
 a drifted value is left standing and the difference still fails. What is left over of relay mode - a count of a
-catalog's words two higher - `settle_counts` judges under `<label> [relay]` (intended.json `relay-words-*`).
+catalog's words two higher per count - `settle_counts` passes it in `judge` only where it is exactly
+`len(RELAY_WORDS)` times the number of counts, the same exactness as the fields coming out.
 """
 from __future__ import annotations
 
@@ -334,7 +335,7 @@ _LEADING = re.compile(r",(?:[ ]|\\r\\n[ ]*|\\n[ ]*|\r\n[ ]*|\n[ ]*)?$")
 
 def without_relay_fields(text: str) -> tuple[str, int]:
     """`text` with relay mode's fields taken out where each stands exactly as relay mode lays it down
-    (`RELAY_VALUES`, `relay_mode` a bool), at every level a stream nests them, with the separator that joins it to its
+    (`RELAY_VALUES`, `relay_mode` false), at every level a stream nests them, with the separator that joins it to its
     neighbours; and how many came out. A field with any other value is left standing."""
     taken = 0
     for level in LEVELS:
@@ -385,7 +386,7 @@ def without_relay_fields(text: str) -> tuple[str, int]:
                     continue
                 value = _unwrapped(text[start:end], level)
                 if key == "relay_mode":
-                    if not isinstance(value, bool):
+                    if value is not False:
                         continue
                 elif value != RELAY_VALUES[key]:
                     continue
@@ -412,10 +413,37 @@ def without_relay(data, reference=None):
         return data
     text = text_of(data)
     text, _fields = without_relay_fields(text)
+    for ours, _old in pairs():
+        for key in RELAY_WORDS:
+            value = ours.get(key)
+            if value is None:
+                continue
+            for level in LEVELS:
+                for key_text in spellings(key, level):
+                    for value_text in spellings(value, level):
+                        for colon in COLONS:
+                            piece = key_text + colon + value_text
+                            for trailing in sorted(SEPARATORS, key=len, reverse=True):
+                                text = text.replace(piece + escaped(trailing, level), "")
+                            for leading in sorted(SEPARATORS, key=len, reverse=True):
+                                for closing in ("}", "\n}", "\r\n}"):
+                                    text = text.replace(escaped(leading, level) + piece + escaped(closing, level),
+                                                        escaped(closing, level))
+    if isinstance(data, (bytes, bytearray)):
+        return text.encode("utf-8", "surrogateescape")
+    return text
+
+
+def without_local(data):
+    """Rust's `data` (bytes or text) with the compatibility view's `local` objects taken out exactly as `take_out`
+    takes them, and their states in order. Only a whole-file comparison (a diagnostics bundle, `settle_files`) may
+    use this: everywhere else the object is `take_out`'s to count and `judge`'s to judge, never dropped unjudged."""
+    text = text_of(data)
+    states = []
     # A whole file (a diagnostics bundle) also carries the compatibility view's `local` object, judged in the
     # status streams through settle; here it comes out exactly as take_out takes it, or the file could never match.
     for level in LEVELS:
-        text = local_pattern(level).sub("", text)
+        text, found = local_pattern(level).subn(lambda m: states.append(m.group(1)) or "", text)
         # Pretty-printed (a bundle's indent): the same object, member by member.
         q = quote(level)
         needle = q + "local" + q
@@ -436,6 +464,7 @@ def without_relay(data, reference=None):
             if not (isinstance(value, dict) and set(value) == {"state", "recovered", "failed", "neither", "last_day"}
                     and value.get("state") in ("unavailable", "none_yet", "counted")):
                 continue
+            states.append(value["state"])
             following = _SEPARATOR.match(text[end:])
             leading = _LEADING.search(text[:found])
             if following and following.end():
@@ -445,25 +474,27 @@ def without_relay(data, reference=None):
             else:
                 text = text[:found] + text[end:]
             at = found
-    for ours, _old in pairs():
-        for key in RELAY_WORDS:
-            value = ours.get(key)
-            if value is None:
-                continue
-            for level in LEVELS:
-                for key_text in spellings(key, level):
-                    for value_text in spellings(value, level):
-                        for colon in COLONS:
-                            piece = key_text + colon + value_text
-                            for trailing in sorted(SEPARATORS, key=len, reverse=True):
-                                text = text.replace(piece + escaped(trailing, level), "")
-                            for leading in sorted(SEPARATORS, key=len, reverse=True):
-                                for closing in ("}", "\n}", "\r\n}"):
-                                    text = text.replace(escaped(leading, level) + piece + escaped(closing, level),
-                                                        escaped(closing, level))
     if isinstance(data, (bytes, bytearray)):
-        return text.encode("utf-8", "surrogateescape")
-    return text
+        return text.encode("utf-8", "surrogateescape"), states
+    return text, states
+
+
+def settle_files(test, label: str, mine: dict, theirs: dict) -> bool:
+    """True where the files written differ only by relay mode's pieces and the bundle's `local` objects: relay comes
+    out exactly (`without_relay`), `local` comes out with its states judged by `judge` under `<label> [nu13]`, as a
+    stream's are. False (nothing judged) where anything else differs."""
+    stripped, states = {}, []
+    for name, data in mine.items():
+        data, found = without_local(without_relay(data, theirs.get(name)))
+        stripped[name] = data
+        states += found
+    if stripped != theirs:
+        return False
+    if states:
+        judge(test, label, {"local": states, "catalog_entries": 0, "compatible_sentence": 0, "moved_words": 0,
+                            "setup_words": 0, "maker_sentence": 0, "history_words": 0, "logs76_words": 0,
+                            "relay_words": 0, "relay_fields": 0})
+    return True
 
 
 def settle_stream(test, label: str, rust: bytes) -> bytes:
@@ -486,17 +517,19 @@ NO_LOGS76 = {"logs76_words": 0}
 NO_RELAY = {"relay_words": 0}
 
 
-def judge(test, label: str, made: dict, relay_counts: bool = False) -> None:
+def judge(test, label: str, made: dict, relay_counts: int | None = None) -> None:
     """`made` (take_out's summary) through `intended.held`, each part that is not nothing under its own label: NU13's under
     `<label> [nu13]`, the moved words' count under `[catjson]`, the installer's words' under `[setup]`, the Korean
     Checked sentence under `[makerword]` and History's filter words under `[hist76]`."""
     from rustdiff import intended
     made = dict(made)
-    # Relay mode's fields and words came out exactly as they stand (take_out), as the beta words do; only a count of
-    # a catalog's words (`settle_counts`) is left over to judge, under `[relay]`.
+    # Relay mode's fields and words came out exactly as they stand (take_out), as the beta words do. A count of a
+    # catalog's words (`settle_counts`) passes only where it is exactly relay mode's two words per count
+    # (`relay_counts` is that expected total); any other count is left to held under `[relay]`, where it differs.
     relay_words = made.pop("relay_words", 0)
     made.pop("relay_fields", 0)
-    parts = ([("relay", NO_RELAY, {"relay_words": relay_words})] if relay_counts else []) + [("catjson", UNMOVED, {"moved_words": made.pop("moved_words")}),
+    parts = ([("relay", NO_RELAY, {"relay_words": relay_words})]
+             if relay_counts is not None and relay_words != relay_counts else []) + [("catjson", UNMOVED, {"moved_words": made.pop("moved_words")}),
              ("setup", NO_SETUP, {"setup_words": made.pop("setup_words")}),
              ("makerword", NO_MAKER, {"maker_sentence": made.pop("maker_sentence")}),
              ("hist76", NO_HISTORY, {"history_words": made.pop("history_words", 0)}),
@@ -541,7 +574,7 @@ def settle_counts(test, label: str, counts) -> bool:
                         "moved_words": kinds["moved_words"] * times, "setup_words": kinds["setup_words"] * times,
                         "maker_sentence": 0, "history_words": kinds["history_words"] * times,
                         "logs76_words": kinds["logs76_words"] * times,
-                        "relay_words": kinds["relay_words"] * times}, relay_counts=True)
+                        "relay_words": kinds["relay_words"] * times}, relay_counts=len(RELAY_WORDS) * times)
     return True
 
 
