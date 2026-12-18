@@ -42,6 +42,8 @@ pub mod jsonx;
 pub mod ledger;
 pub mod measure;
 pub mod measured;
+#[cfg(feature = "soak-probe")]
+mod memprobe;
 #[rustfmt::skip]
 mod measured_gen;
 pub mod plug;

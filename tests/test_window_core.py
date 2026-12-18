@@ -187,11 +187,15 @@ class SourceTests(unittest.TestCase):
         # carries installer.options.advanced_help_kept, the Options page's line for kept advanced choices - an added word,
         # every other bridge golden still 0622dbeb3's. From 0a3764e74 (beta.8, Discussion #76, decision beta-features):
         # strings.json carries History's six filter words (seat hist76) and View logs (seat logs76) - added words of the
-        # strings reply, every other bridge golden still 0622dbeb3's. From 5646d0800 (the fork's relay mode, decision
-        # relay-mode, tests/tag_amendments.json): the settings, defaults, describe, status, dashboard and update goldens
-        # carry the one relay_mode field (default false) and strings.json its two words - an added field the window
-        # reads only for its own switch; every other value is as it was.
-        for base, paths in (("109b2b939", ["tests/test_consumer_fields.py"]), ("5646d0800", ["tests/golden/bridge"])):
+        # strings reply, every other bridge golden still 0622dbeb3's. From d8b732a1a (the v0.6.27 final, decision histrange):
+        # strings.json carries the date filter's words of the person's own period (seat histrange), and from 343b7cc25 the
+        # fourteen of its Custom period dialog - added words of the strings reply, every other bridge golden still
+        # 0622dbeb3's.
+        # From d17607dc7 (the fork merging upstream 888136c2f into its relay mode; first 5646d0800, the fork's relay
+        # mode, decision relay-mode, tests/tag_amendments.json): the settings, defaults, describe, status, dashboard and
+        # update goldens carry the one relay_mode field (default false) and strings.json its two words - an added field
+        # the window reads only for its own switch; every other value is as it was.
+        for base, paths in (("109b2b939", ["tests/test_consumer_fields.py"]), ("d17607dc7", ["tests/golden/bridge"])):
             done = subprocess.run(["git", "diff", "--quiet", base, "--", *paths], cwd=ROOT, capture_output=True,
                                   timeout=60, creationflags=NO_WINDOW)
             if done.returncode not in (0, 1):

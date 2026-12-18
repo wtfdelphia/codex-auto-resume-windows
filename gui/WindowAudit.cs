@@ -217,6 +217,8 @@ namespace CodexAutoResume
                         form.AuditConversationMessage(snapshot, findings);
                         // v0.6.16-beta.3: and the dialog of a waiting task's words for this time, built the same way.
                         form.AuditOnceWords(snapshot, findings);
+                        // v0.6.27: and the dialog of History's date filter for a period of the person's own.
+                        form.AuditHistoryPeriod(findings);
                     }
                     // v0.6.11: the dialog of a value of the person's own, of each kind the schema offers (SettingsOwn.cs).
                     form.AuditOwnValues(schema, findings);
@@ -1804,6 +1806,70 @@ namespace CodexAutoResume
                     AuditLines = true;
                 }
             }
+        }
+
+        /// The Custom period dialog (v0.6.27), built at its opening size and never shown: nothing cut off, every input named,
+        /// each choice's words on one line and every drop-down wide enough for its widest choice - as it opens, and with the
+        /// refusal said, which moves nothing. And the date drop-down itself, wide enough for every period it can say.
+        private void AuditHistoryPeriod(List<string> findings)
+        {
+            const string where = "custom period";
+            AuditChoiceWidth("history filters", historyByDate, findings);
+            if (historyByDate != null && historyByDate.Width < WidestHistoryPeriod())
+                findings.Add("history filters :: the date drop-down is " + historyByDate.Width + " wide, its widest period needs " +
+                             WidestHistoryPeriod());
+            // The filters and Clear filters on one line of the page at the window's opening size, as before the period was there.
+            int across = 0;
+            Control row = historyByDate == null ? null : historyByDate.Parent;
+            if (row != null) foreach (Control child in row.Controls) across += child.Width + child.Margin.Horizontal;
+            if (row != null && row.ClientSize.Width >= Px(900) && across > row.ClientSize.Width)
+                findings.Add("history filters :: need " + across + " on one line, the page gives " + row.ClientSize.Width);
+            using (Form dialog = BuildHistoryPeriod())
+            {
+                dialog.TopLevel = false;
+                Materialise(dialog);
+                // Unless the screen this runs on is smaller than the dialog, which Windows then makes smaller than it was
+                // laid out for, as in the other dialogs (HeldByScreen).
+                bool whole = !HeldByScreen(dialog);
+                dialog.PerformLayout();
+                if (whole)
+                {
+                    Walk(dialog, where, findings);
+                    Rectangle quiet = InDialog(historyPeriodApply, dialog);
+                    historyPeriodRange.Checked = true;
+                    historyPeriodFirst.SelectedIndex = historyPeriodFirst.Items.Count - 1;
+                    historyPeriodLast.SelectedIndex = 0;
+                    dialog.PerformLayout();
+                    if (historyPeriodRefused.Text == "" || historyPeriodApply.Enabled)
+                        findings.Add(where + " :: a first day after the last is not refused");
+                    Walk(dialog, where + " refused", findings);
+                    if (InDialog(historyPeriodApply, dialog) != quiet)
+                        findings.Add(where + " :: the refusal moves its buttons from " + quiet + " to " + InDialog(historyPeriodApply, dialog));
+                    foreach (SoftCombo combo in new[] { historyPeriodUnit, historyPeriodFirst, historyPeriodLast })
+                        AuditChoiceWidth(where, combo, findings);
+                    foreach (ChoiceCard card in new[] { historyPeriodSpan, historyPeriodRange })
+                        if (card.Height > card.HeightFor(Px(4000)))
+                            findings.Add(where + " :: " + AuditName(card) + " wraps, " + card.Height + " high");
+                }
+                AuditLines = whole;
+                try
+                {
+                    AuditSpoken(where, dialog, findings);
+                    AuditTitleRow(where, dialog, findings);
+                    AuditDialogCard(where, dialog, findings);
+                }
+                finally
+                {
+                    AuditLines = true;
+                }
+            }
+        }
+
+        /// A drop-down narrower than its widest choice, which it would end in an ellipsis.
+        private void AuditChoiceWidth(string where, SoftCombo combo, List<string> findings)
+        {
+            if (combo != null && combo.Width < WidestChoice(combo))
+                findings.Add(where + "/" + combo.AccessibleName + " :: is " + combo.Width + " wide, its widest choice needs " + WidestChoice(combo));
         }
 
         /// A dashboard reply with no waiting and no finished recoveries in it.

@@ -101,12 +101,12 @@ pub fn line(world: &LookWorld, child: &Child, kind: &str) -> Option<String> {
 type Pending = BTreeMap<String, (Value, Vec<Value>)>;
 
 #[derive(Default)]
-struct Memory {
+pub(crate) struct Memory {
     looked: Option<f64>,
-    pending: Pending,
+    pub(crate) pending: Pending,
     /// Seat nt-a (SP): when each stopped child (by its key) was first seen by a look on an unsettled Codex, and seen on
     /// every look since; memory only.
-    first_seen: BTreeMap<String, f64>,
+    pub(crate) first_seen: BTreeMap<String, f64>,
 }
 
 /// `SubagentParent(paths, home=None)`.
@@ -114,7 +114,7 @@ pub struct SubagentParent {
     pub paths: Paths,
     binding: Option<Binding>,
     world: LookWorld,
-    memory: Arc<Mutex<Memory>>,
+    pub(crate) memory: Arc<Mutex<Memory>>,
     narrowing: Option<Narrowing>,
 }
 

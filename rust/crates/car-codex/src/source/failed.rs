@@ -273,87 +273,51 @@ impl LocalSource {
     /// read as a title: `title`, `preview` and `first_user_message` hold the raw first prompt (up to 67 KB seen), so
     /// they are never touched; `name` is capped and single-line-checked anyway. A missing column is no error.
     pub fn identity(&self, thread_id: &str) -> Result<Map> {
-        let blank = || {
-            obj(vec![
-                ("name", Value::Null),
-                ("project", Value::Null),
-                ("cwd_basename", Value::Null),
-            ])
-        };
         if !is_uuid(thread_id) {
-            return Ok(blank());
+            return Ok(blank_identity());
         }
-        let found = self.with_db("state", |connection| {
+        blank_unread(self.with_db("state", |connection| {
             let columns = sql::columns(connection, "threads")?;
-            let wanted: Vec<&str> = ["name", "cwd", "project_id"]
-                .into_iter()
-                .filter(|name| columns.iter().any(|each| each == name))
-                .collect();
-            if wanted.is_empty() {
-                return Ok(blank());
-            }
-            let row = sql::first(
-                connection,
-                &format!("SELECT {} FROM threads WHERE id=?", wanted.join(",")),
-                &[Param::Text(thread_id)],
-            )?;
-            let Some(row) = row else {
-                return Ok(blank());
-            };
-            let mut project = Value::Null;
-            let project_id = if row.has("project_id") {
-                row.get("project_id").clone()
+            identity_in(connection, &columns, thread_id)
+        }))
+    }
+
+    /// `identity` of each of `threads`, the state database opened once for all of them rather than once each: what a
+    /// list of recoveries asks (car-control's `described`, every refresh of an open Dashboard - v0.6.26 opened it twice
+    /// for each saved recovery, about 13 ms and 140 file operations). Nothing is kept between two calls. One whose
+    /// `identity` would be an error is left out.
+    pub fn identities<'a>(
+        &self,
+        threads: impl IntoIterator<Item = &'a str>,
+    ) -> std::collections::BTreeMap<&'a str, Map> {
+        let mut found = std::collections::BTreeMap::new();
+        let mut wanted = std::collections::BTreeSet::new();
+        for thread in threads {
+            if is_uuid(thread) {
+                wanted.insert(thread);
             } else {
-                Cell::Null
-            };
-            if project_id != Cell::Null {
-                let has_projects = sql::first(
-                    connection,
-                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='projects'",
-                    &[],
-                )?;
-                if has_projects.is_some() {
-                    let named = sql::first(
-                        connection,
-                        "SELECT name FROM projects WHERE id=?",
-                        &[project_id.param()],
-                    )?;
-                    if let Some(named) = named {
-                        project = label(&named.value("name")).map_or(Value::Null, Value::from);
-                    }
+                found.insert(thread, blank_identity());
+            }
+        }
+        if wanted.is_empty() {
+            return found;
+        }
+        let read = self.with_db("state", |connection| {
+            let columns = sql::columns(connection, "threads")?;
+            for thread in &wanted {
+                if let Ok(labels) = blank_unread(identity_in(connection, &columns, thread)) {
+                    found.insert(*thread, labels);
                 }
             }
-            let cwd = if row.has("cwd") {
-                row.get("cwd").clone()
-            } else {
-                Cell::Null
-            };
-            let mut base = Value::Null;
-            if let Cell::Text(cwd) = &cwd
-                && !car_machine::pytext::strip(cwd).is_empty()
-            {
-                // SQLite stores Windows extended paths; the prefix is not part of a name.
-                let plain = cwd.strip_prefix("\\\\?\\").unwrap_or(cwd);
-                base =
-                    label(&Value::from(name_of(plain).as_str())).map_or(Value::Null, Value::from);
-            }
-            let name = if row.has("name") {
-                row.value("name")
-            } else {
-                Value::Null
-            };
-            Ok(obj(vec![
-                ("name", label(&name).map_or(Value::Null, Value::from)),
-                ("project", project),
-                ("cwd_basename", base),
-            ]))
+            Ok(blank_identity())
         });
-        match found {
-            Err(Error::Source(_) | Error::Sqlite | Error::Os | Error::Python("ValueError")) => {
-                Ok(blank())
-            }
-            other => other,
+        // A database none of them can be read from names none of them.
+        if read.is_err()
+            && let Ok(blank) = blank_unread(read)
+        {
+            found.extend(wanted.into_iter().map(|thread| (thread, blank.clone())));
         }
+        found
     }
 
     /// `project_key(thread_id)`: the key of the project a conversation is filed under (`projects::key_for`), or None:
@@ -634,4 +598,88 @@ impl LocalSource {
         Ok(scan(&held, &end, turn_id, &row.value("completed_at"))
             .unwrap_or_else(|_| unknown_reset()))
     }
+}
+
+/// No label: what a conversation that cannot be named answers.
+fn blank_identity() -> Map {
+    obj(vec![
+        ("name", Value::Null),
+        ("project", Value::Null),
+        ("cwd_basename", Value::Null),
+    ])
+}
+
+/// What could not be read names nothing; any other error stays one.
+fn blank_unread(found: Result<Map>) -> Result<Map> {
+    match found {
+        Err(Error::Source(_) | Error::Sqlite | Error::Os | Error::Python("ValueError")) => {
+            Ok(blank_identity())
+        }
+        other => other,
+    }
+}
+
+/// One conversation's labels, read on an open state database whose `threads` has `columns`.
+fn identity_in(connection: &Connection, columns: &[String], thread_id: &str) -> Result<Map> {
+    let wanted: Vec<&str> = ["name", "cwd", "project_id"]
+        .into_iter()
+        .filter(|name| columns.iter().any(|each| each == name))
+        .collect();
+    if wanted.is_empty() {
+        return Ok(blank_identity());
+    }
+    let row = sql::first(
+        connection,
+        &format!("SELECT {} FROM threads WHERE id=?", wanted.join(",")),
+        &[Param::Text(thread_id)],
+    )?;
+    let Some(row) = row else {
+        return Ok(blank_identity());
+    };
+    let mut project = Value::Null;
+    let project_id = if row.has("project_id") {
+        row.get("project_id").clone()
+    } else {
+        Cell::Null
+    };
+    if project_id != Cell::Null {
+        let has_projects = sql::first(
+            connection,
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='projects'",
+            &[],
+        )?;
+        if has_projects.is_some() {
+            let named = sql::first(
+                connection,
+                "SELECT name FROM projects WHERE id=?",
+                &[project_id.param()],
+            )?;
+            if let Some(named) = named {
+                project = label(&named.value("name")).map_or(Value::Null, Value::from);
+            }
+        }
+    }
+    let cwd = if row.has("cwd") {
+        row.get("cwd").clone()
+    } else {
+        Cell::Null
+    };
+    let mut base = Value::Null;
+    if let Cell::Text(cwd) = &cwd
+        && !car_machine::pytext::strip(cwd).is_empty()
+    {
+        // SQLite stores Windows extended paths; the prefix is not part of a name.
+        let plain = cwd.strip_prefix("\\\\?\\").unwrap_or(cwd);
+        base = label(&Value::from(name_of(plain).as_str())).map_or(Value::Null, Value::from);
+    }
+    let name = if row.has("name") {
+        row.value("name")
+    } else {
+        Value::Null
+    };
+    Ok(obj(vec![
+        ("name", label(&name).map_or(Value::Null, Value::from)),
+        ("project", project),
+        ("cwd_basename", base),
+    ]))
 }

@@ -61,6 +61,13 @@ with car-host's feature `soak-probe` (`cargo build --release --locked -p car-hos
 target/soakprobe`, then `--core-dir target/soakprobe/release`) appends one line there every 30 s: the bytes Rust holds, what
 SQLite holds, every heap's summary and every long-lived collection's size (car-watcher's src/probe.rs). A shipped core
 writes nothing there; the report then says no probe line was written.
+
+`--edition advanced` (seat advsoak; soak_advanced.py holds its layout, its armed capabilities and its proof): the watcher is
+the advanced edition's - the same host beside the advanced workspace's core (`--core-dir`: advanced/rust/target/release), or
+v0.6.26's advanced package out of git - in a world of its own with the same script, the same rule and the same thresholds. The
+run ends at its start, with no report, where the watcher did not load the advanced edition; the reference of a pair too.
+
+    python -X utf8 tests/rustdiff/soak.py --edition advanced --engine rust --paired --hours 24 --report-dir <folder>
 """
 from __future__ import annotations
 
@@ -89,6 +96,8 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 for _folder in (str(HERE), str(ROOT / "tests")):
     if _folder not in sys.path:
         sys.path.insert(0, _folder)
+
+import soak_advanced  # noqa: E402  (beside this file)
 
 # --------------------------------------------------------------------------------------------- the script
 
@@ -385,6 +394,17 @@ def memory_passes(memory: dict, engine: str) -> bool:
     return memory.get("flat") is True
 
 
+def edition_of(report: dict) -> str:
+    """The edition a report's watcher was: standard where an earlier report names none."""
+    return report.get("edition") or "standard"
+
+
+def edition_held(report: dict) -> bool:
+    """Whether the run stayed the edition it names: an advanced run whose armed capabilities all stood on at its end. A
+    standard run has nothing to hold."""
+    return edition_of(report) == "standard" or (report.get("advanced") or {}).get("held") is True
+
+
 def apply_reference(report: dict, reference_report) -> dict:
     """Judges a finished Rust report's memory against the v0.6.26 report of the same script (or None: not judged), and
     the verdict's pass again. The reference's script must be this run's: the same hours and slot."""
@@ -392,7 +412,8 @@ def apply_reference(report: dict, reference_report) -> dict:
     reference = None
     if reference_report is not None:
         if (reference_report.get("engine") != "python" or reference_report.get("hours") != report["hours"]
-                or reference_report.get("slot_seconds") != report["slot_seconds"]):
+                or reference_report.get("slot_seconds") != report["slot_seconds"]
+                or edition_of(reference_report) != edition_of(report) or not edition_held(reference_report)):
             reference_report = None
         else:
             reference = reference_report.get("samples") or []
@@ -409,7 +430,7 @@ def apply_reference(report: dict, reference_report) -> dict:
     verdict["memory"] = memory
     answers = verdict["answers"]
     verdict["passed"] = (verdict["no_crash"] and memory_passes(memory, engine) and not answers["failed"]
-                         and not answers["duplicate_sends"])
+                         and not answers["duplicate_sends"] and edition_held(report))
     report["reference_run"] = None if reference_report is None else {
         "engine": "python", "started_utc": reference_report.get("started_utc"),
         "verdict_passed": reference_report.get("verdict", {}).get("passed"),
@@ -571,11 +592,12 @@ def long_path(path) -> Path:
     return Path(os.path.realpath(str(path)))
 
 
-def compile_world(folder: Path) -> Path:
-    """SoakWorld.cs as a console program, compiled by the in-box csc."""
+def compile_world(folder: Path, edition: str = "standard") -> Path:
+    """SoakWorld.cs as a console program, compiled by the in-box csc; the advanced edition's knows thread/queue/add too."""
     exe = folder / "SoakWorld.exe"
-    done = subprocess.run([str(CSC), "-nologo", "-target:exe", "-platform:x64", "-optimize+", "-warnaserror",
-                           "-out:" + str(exe), str(HERE / "SoakWorld.cs")],
+    done = subprocess.run([str(CSC), "-nologo", "-target:exe", "-platform:x64", "-optimize+", "-warnaserror"]
+                          + (["-define:ADVANCED"] if edition == "advanced" else [])
+                          + ["-out:" + str(exe), str(HERE / "SoakWorld.cs")],
                           capture_output=True, encoding="locale", errors="replace", creationflags=NO_WINDOW)
     if done.returncode != 0:
         raise RuntimeError("SoakWorld.cs did not compile:\n" + done.stdout + done.stderr)
@@ -611,8 +633,8 @@ PUBLISHER = "2p2nqsd0c76g0"
 class World:
     """The scratch PC: profile, local app data, a Codex home with the real tables, the Codex stand-in, an installation."""
 
-    def __init__(self, base: Path, engine: str, core_dir: Path, src: Path | None):
-        self.base, self.engine, self.core_dir = base, engine, core_dir
+    def __init__(self, base: Path, engine: str, core_dir: Path, src: Path | None, edition: str = "standard"):
+        self.base, self.engine, self.core_dir, self.edition = base, engine, core_dir, edition
         self.home = base / "install home"
         self.codex_home = base / "codex"
         self.local = base / "local"
@@ -656,6 +678,8 @@ class World:
                    CAR_NO_REAL_POWER="1", CAR_NO_REAL_LAUNCH="1")
         if self.probe is not None:
             env["CAR_SOAK_PROBE"] = str(self.probe)
+        if self.edition == "advanced":
+            env.update(soak_advanced.guards(self.driver))
         return env
 
     def write_settings(self, style: str | None = None) -> None:
@@ -723,9 +747,20 @@ class World:
         # the program text. No reference guard (refguard.py): this is a product run on a scratch tree, not a reference, and
         # what it looks up is the scratch tree's own stand-in processes (ProgramW6432 and LOCALAPPDATA name it).
         from refpython import interpreter
-        runner = ("import runpy, sys\nsys.path[:0] = [%r]\nsys.argv[:] = ['codex_auto_resume'] + sys.argv[1:]\n"
-                  "runpy.run_module('codex_auto_resume.cli', run_name='__main__', alter_sys=True)" % str(self.src))
+        runner = self.python_module("codex_auto_resume.cli")
         return [str(interpreter("bundled")), "-X", "utf8", "-c", runner, "--home", str(self.home), "--quiet", "run"]
+
+    def python_module(self, module: str) -> str:
+        return ("import runpy, sys\nsys.path[:0] = [%r]\nsys.argv[:] = ['codex_auto_resume'] + sys.argv[1:]\n"
+                "runpy.run_module(%r, run_name='__main__', alter_sys=True)" % (str(self.src), module))
+
+    def bridge_command(self) -> list:
+        """The long-lived bridge of this engine's own edition, as its Dashboard starts it (--edition advanced arms by it)."""
+        if self.engine == "python":
+            from refpython import interpreter
+            return [str(interpreter("bundled")), "-X", "utf8", "-c", self.python_module("codex_auto_resume.controlcli"),
+                    "--home", str(self.home), "serve"]
+        return [str(self.home / "app" / "bin" / "codex-auto-resume.exe"), "bridge", "--home", str(self.home), "serve"]
 
     def install_rust(self, host: Path) -> None:
         bin_folder = self.home / "app" / "bin"
@@ -794,6 +829,7 @@ class Codex:
         self.home._db = lambda name, root=world.codex_home: writable_db(root, name)
         self.requests = []               # (monotonic, thread, length) of every continuation the engine queued
         self.deletes = 0
+        self.added = 0                   # of `requests`, those through thread/queue/add (--edition advanced)
         self.pending = []                # (due, thread, turn) the app is to start / finish
         self.usage_flips = []            # (when, "ok") the usage the app server reports
         self.loaded = []
@@ -852,13 +888,20 @@ class Codex:
             elif request.get("op") == "queue":
                 text = path.with_suffix(".msg").read_text(encoding="utf-8")
                 payload = {"UserInput": {"content": [{"type": "text", "text": text}], "client_id": str(uuid.uuid4())}}
-                with self.home._db("queue_1.sqlite") as db:
-                    order = db.execute("SELECT coalesce(max(queue_order), 0) + 1 FROM queued_items").fetchone()[0]
-                    db.execute("INSERT INTO queued_items (id, thread_id, payload_json, queue_order) VALUES (?,?,?,?)",
-                               (request["id"], request["thread"], json.dumps(payload), order))
-                self.requests.append((time.monotonic(), request["thread"], len(text)))
-                self.pending.append((time.time() + START_AFTER, request["thread"], None))
+                self.queue_item(request["id"], request["thread"], payload, self.length(text))
                 ack.write_text("ok", encoding="ascii")
+            elif request.get("op") == "add":
+                # --edition advanced: thread/queue/add, its own client id kept on the message as Codex keeps it.
+                asked = json.loads(path.with_suffix(".msg").read_text(encoding="utf-8"))["params"]
+                if self.fault == "queue-fails":
+                    self.requests.append((time.monotonic(), asked["threadId"], 0))
+                    ack.write_text("exit:1", encoding="ascii")
+                else:
+                    payload = {"UserInput": {"content": asked["input"], "client_id": asked["clientUserMessageId"]}}
+                    self.added += 1
+                    self.queue_item(request["id"], asked["threadId"], payload,
+                                    self.length(asked["input"][0]["text"]))
+                    ack.write_text("ok", encoding="ascii")
             elif request.get("op") == "delete":
                 self.deletes += 1
                 done = self.home.remove_queued(request["queued"])
@@ -867,6 +910,20 @@ class Codex:
             path.with_suffix(".msg").unlink(missing_ok=True)
             taken += 1
         return taken
+
+    def length(self, text: str) -> int:
+        """A continuation's length, which the settings event compares by style. In the advanced edition a style's words go
+        with the marker or without it (marker_free_continuation's ceilings), so there it is the words' alone."""
+        return len(soak_advanced.words_of(text)) if self.world.edition == "advanced" else len(text)
+
+    def queue_item(self, queued: str, thread: str, payload: dict, length: int) -> None:
+        """One message in Codex's queue, the app to start a turn from it START_AFTER later."""
+        with self.home._db("queue_1.sqlite") as db:
+            order = db.execute("SELECT coalesce(max(queue_order), 0) + 1 FROM queued_items").fetchone()[0]
+            db.execute("INSERT INTO queued_items (id, thread_id, payload_json, queue_order) VALUES (?,?,?,?)",
+                       (queued, thread, json.dumps(payload), order))
+        self.requests.append((time.monotonic(), thread, length))
+        self.pending.append((time.time() + START_AFTER, thread, None))
 
     def advance(self) -> None:
         """The app's own work that is due: start a turn from the head of a queue, finish a running one; the usage reset."""
@@ -947,6 +1004,9 @@ class Soak:
         self.log_lines = []
         self.style_lengths = {}
         self.later = []                  # (monotonic due, callable)
+        self.edition = getattr(options, "edition", "standard")
+        self.reference_proof = None      # --edition advanced --paired: waits for the reference's own proof
+        self.advanced = None             # --edition advanced: what was armed, and the proof (soak_advanced.py)
 
     def say(self, text: str) -> None:
         line = "[%7.1f s] %s" % (time.monotonic() - self.origin, text)
@@ -960,22 +1020,29 @@ class Soak:
         self.base = base
         core_dir = Path(options.core_dir)
         if options.engine in ("rust", "rust-console"):
-            for need in (("car_core.dll",) if options.engine == "rust" else ("codex-auto-resume.exe",)):
+            needs = (("car_core.dll",) if options.engine == "rust" else ("codex-auto-resume.exe",))
+            for need in soak_advanced.core_files() if self.edition == "advanced" else needs:
                 if not (core_dir / need).is_file():
-                    raise SystemExit("no %s in %s: build it with `cargo build --release --locked` in rust/" % (need, core_dir))
+                    raise SystemExit("no %s in %s: build it with `cargo build --release --locked` in %s" % (
+                        need, core_dir, "advanced/rust/" if self.edition == "advanced" else "rust/"))
         tools = base / "tools"
         tools.mkdir()
         src = None
-        if options.reference:
+        if self.edition == "advanced":
+            if options.engine == "python":
+                src = soak_advanced.reference_tree(options.reference, base / "reference")
+        elif options.reference:
             import released
             src = released.package(options.reference)
-        self.world = World(base, options.engine, core_dir, src)
+        self.world = World(base, options.engine, core_dir, src, self.edition)
         self.world.probe = getattr(options, "probe_file", None)
-        self.world.install_stand_ins(compile_world(tools))
+        self.world.install_stand_ins(compile_world(tools, self.edition))
         if options.engine == "rust":
             self.world.install_rust(compile_host(tools, probe=self.world.probe is not None))
         elif options.engine == "rust-console":
             self.world.install_console()
+        if self.edition == "advanced" and options.engine != "python":
+            soak_advanced.install_package(self.world.home, core_dir, base)
         # The state is made with the product's own store (this tree's src, the tag's): the Rust watcher opens the same file.
         sys.path.insert(0, str(self.world.src))
         # The state, as the product makes it, enabled now: failures before this are never taken up.
@@ -1131,6 +1198,10 @@ class Soak:
             watcher = self.world.start_watcher()
             self.say("watcher started (pid %d)" % watcher.pid)
             self.wait_for_start()
+            if self.edition == "advanced":
+                self.prove_advanced()
+                if self.reference_proof is not None:
+                    self.reference_proof()
             self.origin = time.monotonic()      # t = 0: the watcher says it started
             next_sample = time.monotonic() + options.sample_seconds
             pending = list(self.events)
@@ -1157,6 +1228,9 @@ class Soak:
                         call()
                 if now >= next_sample:
                     self.sample(t)
+                    if self.advanced is not None:
+                        self.asked_to_stop()
+                        self.watch_advanced()
                     next_sample += options.sample_seconds
                 records = self.state.records()
                 for event in self.events:
@@ -1168,11 +1242,73 @@ class Soak:
                     break
                 time.sleep(0.4)
             self.sample(time.monotonic() - self.origin)
+            if self.edition == "advanced" and self.crash is None:
+                self.read_advanced()
             if self.crash is None:
                 self.stop_watcher()
         finally:
             left = self.world.end_all()
         return self.report(left)
+
+    def asked_to_stop(self) -> None:
+        """A pair's Rust run found no advanced edition: its reference ends too, by its own way out."""
+        asked = getattr(self.options, "stop_file", None)
+        if asked and os.path.exists(asked):
+            raise soak_advanced.NotAdvanced("the run it is the reference of ended at its start")
+
+    def watch_advanced(self) -> None:
+        """At each sample: an armed capability that turned itself off is said when it is seen, not at the end."""
+        for name, why in soak_advanced.turned_off(self.world.home).items():
+            if name not in self.advanced["turned_off"]:
+                self.advanced["turned_off"][name] = why
+                self.say("%s turned itself off: %s" % (name, why))
+
+    def bridge(self):
+        world = self.world
+        return soak_advanced.Bridge(world.bridge_command(), world.environment(), world.base)
+
+    def prove_advanced(self) -> None:
+        """--edition advanced, before t = 0: the capabilities turned on through the product's own bridge, then the proof
+        that this watcher is the advanced edition at work; soak_advanced.NotAdvanced where it is not, which ends the run."""
+        home, began = self.world.home, time.time()
+        until = time.monotonic() + soak_advanced.PROOF_SECONDS
+        with self.bridge() as bridge:
+            edition = (bridge.ask("status").get("status") or {}).get("edition")
+            missing = soak_advanced.proof_missing(edition, {name: "armed" for name in soak_advanced.armed_ids()},
+                                                  soak_advanced.armed_ids())
+            if missing is not None:
+                raise soak_advanced.NotAdvanced("not the advanced edition: " + missing)
+            soak_advanced.arm(bridge, self.base / "fleet")
+            self.world.signal_wake()
+            while True:
+                states = soak_advanced.standing(soak_advanced.listing(bridge))
+                acted = soak_advanced.acted_at_tick(home)
+                missing = soak_advanced.proof_missing(edition, states, acted)
+                if missing is None:
+                    break
+                if self.world.watcher.poll() is not None:
+                    missing = "the watcher ended, exit %s" % self.world.watcher.returncode
+                    until = 0
+                self.asked_to_stop()
+                if time.monotonic() >= until:
+                    raise soak_advanced.NotAdvanced("not the advanced edition: " + missing)
+                time.sleep(1.0)
+        self.advanced = {"armed": list(soak_advanced.armed_ids()), "left_out": dict(soak_advanced.LEFT_OUT),
+                         "proof": {"edition": edition, "acted_at_tick": acted, "seconds": round(time.time() - began, 1)},
+                         "held": None, "turned_off": {}}
+        self.say("%s: %d capabilities on; the watcher's own tick wrote %s" % (
+            soak_advanced.PROVEN, len(states), ", ".join(acted)))
+
+    def read_advanced(self) -> None:
+        """--edition advanced, at the end: every armed capability still on (`held`), what each did, what a guard refused."""
+        with self.bridge() as bridge:
+            states = soak_advanced.standing(soak_advanced.listing(bridge))
+        self.watch_advanced()
+        for name, state in states.items():
+            if state != "armed":
+                self.advanced["turned_off"].setdefault(name, state)
+        self.advanced.update(held=not self.advanced["turned_off"], activity=soak_advanced.activity(self.world.home),
+                             refused=soak_advanced.refused(self.world.driver), queue_adds=self.codex.added)
 
     def wait_for_start(self) -> None:
         log = self.world.home / "logs" / "auto-resume.log"
@@ -1209,7 +1345,7 @@ class Soak:
         verdict["stopped_by_event"] = getattr(self, "stop_code", None) == 0
         verdict["left_running"] = [{"name": name, "pid": pid} for name, pid in left]
         children = sorted({name for s in self.samples for name in s["children"]})
-        report = {"engine": self.options.engine, "reference": self.options.reference or "this tree's src",
+        report = {"engine": self.options.engine, "edition": self.edition, "reference": self.options.reference or "this tree's src",
                   "fault": self.options.fault,
                   "hours": self.options.hours, "slot_seconds": self.options.slot_seconds,
                   "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - (time.monotonic() - self.origin))),
@@ -1217,6 +1353,9 @@ class Soak:
                   "queue": {"continuations_sent": len(self.codex.requests), "deletes": self.codex.deletes},
                   "events": [event.view(self.origin) for event in self.events],
                   "samples": self.samples, "log": self.log_lines[-400:]}
+        if self.advanced is not None:
+            report["advanced"] = self.advanced
+            verdict["passed"] = verdict["passed"] and edition_held(report)
         verdict["memory"]["first_recovery_answered_s"] = first_recovery_answered(report["events"])
         probe = getattr(self.options, "probe_file", None)
         if probe is not None:
@@ -1274,7 +1413,8 @@ def probe_summary(path) -> dict:
 def text_report(report: dict) -> str:
     verdict, memory, answers = report["verdict"], report["verdict"]["memory"], report["verdict"]["answers"]
     samples = report["samples"]
-    lines = ["soak: %s watcher, %.2f h, %s" % (report["engine"], report["hours"], "PASSED" if verdict["passed"] else "FAILED"),
+    lines = ["soak: %s watcher, %s edition, %.2f h, %s" % (report["engine"], edition_of(report), report["hours"],
+                                                           "PASSED" if verdict["passed"] else "FAILED"),
              "no crash: %s%s" % (verdict["no_crash"], "" if verdict["crash"] is None else " (%s)" % verdict["crash"]),
              "memory at parity: %s (%s)" % ("not judged" if memory["flat"] is None else memory["flat"], memory["why"]),
              "  rule: %s" % memory["rule"]]
@@ -1304,6 +1444,8 @@ def text_report(report: dict) -> str:
         report["queue"]["continuations_sent"], report["queue"]["deletes"], ", ".join(report["child_processes_seen"]) or "none"))
     if verdict.get("left_running"):
         lines.append("STILL RUNNING: %s" % verdict["left_running"])
+    if report.get("advanced") is not None:
+        lines += soak_advanced.text_lines(report["advanced"])
     probe = report.get("probe")
     if probe is not None and not probe["lines"]:
         lines.append("probe: no line was written (a core built without car-host's feature soak-probe?)")
@@ -1331,13 +1473,17 @@ def text_report(report: dict) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="the watcher's soak on a scratch home (tests/rustdiff/soak.py)")
     parser.add_argument("--engine", choices=("rust", "rust-console", "python"), default="rust")
+    parser.add_argument("--edition", choices=("standard", "advanced"), default="standard",
+                        help="which edition's watcher: the advanced one runs with the capabilities soak_advanced.py arms, beside "
+                             "v0.6.26's advanced edition, and ends at its start where it was not loaded")
     parser.add_argument("--hours", type=float, default=1.0)
     parser.add_argument("--slot-seconds", type=float, default=SLOT_SECONDS)
     parser.add_argument("--sample-seconds", type=float, default=60.0)
     parser.add_argument("--drain", type=float, default=ANSWER_SECONDS, help="seconds after the run for the last answers")
     parser.add_argument("--reference", metavar="TAG", default=None,
                         help="the Python product of this tag, taken out of git (default: this tree's src, the v0.6.26 tag's)")
-    parser.add_argument("--core-dir", default=str(ROOT / "rust" / "target" / "release"))
+    parser.add_argument("--core-dir", default=None,
+                        help="where the Rust core is (default: the edition's own workspace's release folder)")
     parser.add_argument("--work", default=None, help="where the scratch tree is made (default: the system's temporary folder)")
     parser.add_argument("--report-dir", required=True, help="a folder outside the repository")
     parser.add_argument("--keep", action="store_true", help="keep the scratch tree")
@@ -1350,10 +1496,16 @@ def main(argv=None) -> int:
     parser.add_argument("--reference-report", default=None,
                         help="judge the memory against this earlier --engine python report (the same hours and slot)")
     parser.add_argument("--report-name", default=None, help=argparse.SUPPRESS)
+    parser.add_argument("--stop-file", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--fault", choices=("crash", "queue-fails"), default=None,
                         help="prove the verdict catches a fault: crash (the watcher is killed at 40 s) or queue-fails (every "
                              "continuation is refused by Codex's queue)")
     options = parser.parse_args(argv)
+    advanced = options.edition == "advanced"
+    if options.core_dir is None:
+        options.core_dir = str(soak_advanced.CORE_DIR if advanced else ROOT / "rust" / "target" / "release")
+    if advanced and options.engine == "python" and options.reference is None:
+        options.reference = PARITY_REFERENCE
     report_dir = Path(options.report_dir).resolve()
     try:
         report_dir.relative_to(ROOT)
@@ -1363,11 +1515,13 @@ def main(argv=None) -> int:
     report_dir.mkdir(parents=True, exist_ok=True)
     if (options.paired or options.reference_report) and options.engine == "python":
         raise SystemExit("--paired and --reference-report judge a Rust run; the python run is the reference")
-    name = options.report_name or "soak-%s-%sh-%s" % (options.engine, ("%g" % options.hours).replace(".", "_"),
+    name = options.report_name or "soak-%s%s-%sh-%s" % (options.engine, "-advanced" if advanced else "", ("%g" % options.hours).replace(".", "_"),
                                                       time.strftime("%Y%m%d-%H%M%S"))
     pair = start_reference(options, report_dir, name) if options.paired else None
     options.probe_file = report_dir / (name + "-probe.jsonl") if options.probe else None
     soak = Soak(options)
+    if advanced and pair is not None:
+        soak.reference_proof = lambda: soak_advanced.wait_for_reference(pair, report_dir / (name + "-reference.log"))
     ended = []
 
     def interrupted(*_):
@@ -1379,8 +1533,21 @@ def main(argv=None) -> int:
     except KeyboardInterrupt:
         print("interrupted: the processes it started were ended by pid", flush=True)
         if pair is not None and pair.poll() is None:
-            pair.terminate()
+            if advanced:
+                soak_advanced.stop_reference(pair, report_dir / (name + "-reference.stop"))
+            else:
+                pair.terminate()
         return 130
+    except soak_advanced.NotAdvanced as reason:
+        print("FAILED AT THE START, nothing was measured: %s" % reason, flush=True)
+        if pair is not None:
+            soak_advanced.stop_reference(pair, report_dir / (name + "-reference.stop"))
+        return 2
+    except BaseException:
+        # Whatever else ended an advanced run early (no core where it was looked for, say) ends its reference too.
+        if advanced and pair is not None:
+            soak_advanced.stop_reference(pair, report_dir / (name + "-reference.stop"))
+        raise
     finally:
         base = getattr(soak, "base", None)
         if base is not None and not options.keep:
@@ -1415,6 +1582,8 @@ def start_reference(options, report_dir: Path, name: str) -> subprocess.Popen:
     command += ["--reference", options.reference or PARITY_REFERENCE]
     if options.work:
         command += ["--work", options.work]
+    if getattr(options, "edition", "standard") == "advanced":
+        command += ["--edition", "advanced", "--stop-file", str(report_dir / (name + "-reference.stop"))]
     log = open(report_dir / (name + "-reference.log"), "w", encoding="utf-8")
     return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                             creationflags=NO_WINDOW)

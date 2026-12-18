@@ -227,7 +227,7 @@ impl Binding {
 /// Every hook at a point defaults to a raise: the runtime asks a code only at the points its definition names, and a
 /// code that has no hook there is one that raises when asked (Python's AttributeError). Every optional hook defaults to
 /// `None`: the class defines none, and the runtime goes on as Python's `_own(code, name) is None` does.
-pub trait Code {
+pub trait Code: std::any::Any {
     // ------------------------------------------------------------------ the points (HOOKS)
     /// P2: records of the edition's own due now (a list), or DEFER.
     fn records(&mut self, _view: &dyn View) -> Spoke {

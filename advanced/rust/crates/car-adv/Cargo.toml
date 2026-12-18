@@ -8,6 +8,11 @@ publish = false
 [lints]
 workspace = true
 
+[features]
+# Seat advmem: the soak's memory probe, car-host's feature of that name, over this edition: src/memprobe.rs hands
+# car-watcher's probe this edition's own collections and its state connection's page cache. Never in a shipped build.
+soak-probe = ["car-store/soak-probe", "car-watcher/soak-probe"]
+
 [dependencies]
 car-brand = { path = "../../../../rust/crates/car-brand" }
 car-codex = { path = "../../../../rust/crates/car-codex" }

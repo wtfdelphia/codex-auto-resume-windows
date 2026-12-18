@@ -89,6 +89,7 @@
   "tests/test_host_popup_opening_motion.py",
   "tests/test_host_popup_shadow_hidden.py",
   "tests/test_host_seams.py",
+  "tests/test_host_tray_memory.py",
   "tests/test_host_tray_open_popup.py",
   "tests/test_host_tray_power.py",
   "tests/test_host_tray_story.py",

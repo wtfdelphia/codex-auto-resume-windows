@@ -742,15 +742,13 @@ impl States {
     }
 }
 
+pub(crate) static LEAKED: std::sync::LazyLock<
+    std::sync::Mutex<std::collections::HashSet<&'static str>>,
+> = std::sync::LazyLock::new(Default::default);
+
 /// `object` takes `&'static str` keys; ids are the registry's own few dozen words, leaked once each.
 fn leak(word: &str) -> &'static str {
-    use std::collections::HashSet;
-    use std::sync::{Mutex, OnceLock};
-    static KEPT: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
-    let mut kept = KEPT
-        .get_or_init(|| Mutex::new(HashSet::new()))
-        .lock()
-        .expect("the keys");
+    let mut kept = LEAKED.lock().expect("the keys");
     if let Some(found) = kept.get(word) {
         return found;
     }
@@ -802,7 +800,7 @@ pub struct Arming<'a> {
     measured_fn: Option<MeasuredFn>,
     clock: ClockFn,
     why: RefCell<Vec<(String, String)>>,
-    owed: RefCell<BTreeMap<String, (f64, Option<f64>)>>,
+    pub(crate) owed: RefCell<BTreeMap<String, (f64, Option<f64>)>>,
 }
 
 impl<'a> Arming<'a> {

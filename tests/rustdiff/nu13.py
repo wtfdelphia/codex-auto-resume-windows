@@ -35,7 +35,9 @@ does for the Compatible sentence, counted apart (`maker_sentence`); `settle` jud
 Seat hist76 (v0.6.27-beta.8, DECISIONS.md "Discussion #76 goes into beta.8") added six words to every catalog for History's
 filter row alone (`HISTORY`, gen_catalogs.HISTORY_WORDS). The core never says them either; `take_out` takes them out as it
 takes the installer's, counted apart (`history_words`), and `judge` judges that count under `<label> [hist76]` (intended.json
-`hist76-words-*`).
+`hist76-words-*`). Seat histrange (the maintainer 2026-12-15, History's date filter takes a chosen span or range) added seven
+more to the same row - Last..., Date range..., their inputs' names, the days unit and the refusal of a first day after the
+last - counted with them.
 
 Seat logs76 (v0.6.27-beta.8, Discussion #76) added one word to every catalog, a feature card's View logs... button
 (`LOGS76`, gen_catalogs.LOGS76_WORDS). A stream that carries a whole catalog carries it; `take_out` takes it out as it takes
@@ -70,7 +72,12 @@ SETUP = ("installer.step.codex_wait", "installer.steps.codex_wait", "installer.d
          "installer.options.advanced_help_kept")
 # Seat hist76: History's filter row (gen_catalogs.HISTORY_WORDS).
 HISTORY = ("history.filter.all_conversations", "history.filter.all_kinds", "history.filter.all_outcomes",
-           "history.filter.clear", "history.filter.day", "history.filter.none")
+           "history.filter.clear", "history.filter.day", "history.filter.none",
+           # seat histrange (the maintainer 2026-12-15): the date filter's period of the person's own
+           "history.filter.apply", "history.filter.count", "history.filter.custom", "history.filter.days",
+           "history.filter.from", "history.filter.last", "history.filter.last_days", "history.filter.last_days_one",
+           "history.filter.last_hours", "history.filter.last_hours_one", "history.filter.period", "history.filter.range",
+           "history.filter.range_refused", "history.filter.to")
 # Seat logs76: a feature card's View logs... (gen_catalogs.LOGS76_WORDS).
 LOGS76 = ("logs.view",)
 LEVELS = (3, 2, 1, 0)

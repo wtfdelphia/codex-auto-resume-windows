@@ -416,7 +416,7 @@ class WordingTests(unittest.TestCase):
                    "v0.5.6", "v0.5.7", "v0.6.0", "v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5",
                    "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.6.11", "v0.6.12",
                    "v0.6.13", "v0.6.14", "v0.6.15", "v0.6.16", "v0.6.17", "v0.6.18", "v0.6.19-beta", "v0.6.19-beta.2", "v0.6.19-beta.3", "v0.6.19-beta.4", "v0.6.19", "v0.6.20-beta", "v0.6.20-beta.2", "v0.6.20-beta.3", "v0.6.20-beta.4", "v0.6.20", "v0.6.21", "v0.6.22-beta", "v0.6.22-beta.2", "v0.6.22", "v0.6.23-beta", "v0.6.23-beta.2", "v0.6.23", "v0.6.24-beta", "v0.6.24-beta.2", "v0.6.24", "v0.6.25", "v0.6.26-beta", "v0.6.26-beta.2", "v0.6.26", "v0.6.27-alpha", "v0.6.27-beta", "v0.6.27-beta.2", "v0.6.27-beta.3", "v0.6.27-beta.4", "v0.6.27-beta.5", "v0.6.27-beta.6",
-                   "v0.6.27-beta.7")
+                   "v0.6.27-beta.7", "v0.6.27-beta.8")
         text = (ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
         missing = [tag for tag in shipped
                    if not re.search(r"^##\s+%s\b" % re.escape(tag), text, re.M)]

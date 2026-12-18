@@ -38,13 +38,19 @@ fn rebind(binding: &Binding) -> Binding {
     binding.again()
 }
 
+/// A try RESTORE_EVERY old holds nothing back any more, as one never made: forgotten (v0.6.26 kept one for every
+/// conversation whose model was ever owed back, as long as the watcher ran).
+fn forget_old(tried: &mut BTreeMap<String, f64>, now: f64) {
+    tried.retain(|_, at| now - *at < RESTORE_EVERY);
+}
+
 /// `ModelFallback(paths, turns=..., session=..., follower=..., app_running=..., unheld_now=...)`.
 pub struct ModelFallback {
     pub paths: Paths,
     binding: Option<Binding>,
     world: RunWorld,
-    routes: BTreeMap<String, SharedRoute>,
-    tried: Arc<Mutex<BTreeMap<String, f64>>>,
+    pub(crate) routes: BTreeMap<String, SharedRoute>,
+    pub(crate) tried: Arc<Mutex<BTreeMap<String, f64>>>,
     /// `_on_default`: thread -> when; in the order first met, as a dict keeps it.
     on_default: Vec<(Value, f64)>,
 }
@@ -212,6 +218,7 @@ impl Code for ModelFallback {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
+        let mut read_at = None;
         let owed = binding
             .with(|scoped| -> Result<Vec<Row>, ()> {
                 let rows = scoped
@@ -219,6 +226,7 @@ impl Code for ModelFallback {
                     .runs_owed(&Value::Str(CAPABILITY.into()))
                     .map_err(|_| ())?;
                 let now = scoped.now();
+                read_at = Some(now);
                 Ok(rows
                     .into_iter()
                     .filter(|row| {
@@ -232,6 +240,12 @@ impl Code for ModelFallback {
             })
             .unwrap_or(Err(()))
             .unwrap_or_default();
+        if let Some(now) = read_at {
+            forget_old(
+                &mut self.tried.lock().unwrap_or_else(PoisonError::into_inner),
+                now,
+            );
+        }
         let Some(row) = owed.into_iter().next() else {
             return Ok(Said::Defer);
         };
@@ -360,4 +374,25 @@ pub fn make(paths: &Paths) -> Option<Box<dyn Code>> {
 /// `ModelFallback(paths, ...)` with an entry point's or a test's own world.
 pub fn make_with(paths: &Paths, world: RunWorld) -> Option<Box<dyn Code>> {
     Some(Box::new(ModelFallback::new(paths.clone(), world)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_try_is_kept_only_while_it_holds_the_next_one_back() {
+        let now = 1_000_000.0;
+        let mut tried: BTreeMap<String, f64> = (0..500)
+            .map(|at| (format!("old-{at}"), now - RESTORE_EVERY - f64::from(at)))
+            .collect();
+        tried.insert("just now".to_owned(), now);
+        tried.insert("a moment short".to_owned(), now - RESTORE_EVERY + 0.5);
+        tried.insert("the clock went back".to_owned(), now + 60.0);
+        forget_old(&mut tried, now);
+        assert_eq!(
+            tried.keys().map(String::as_str).collect::<Vec<_>>(),
+            ["a moment short", "just now", "the clock went back"]
+        );
+    }
 }

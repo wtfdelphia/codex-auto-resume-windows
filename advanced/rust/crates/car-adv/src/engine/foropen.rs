@@ -75,7 +75,7 @@ pub struct QueueForOpen {
     pub paths: Paths,
     binding: Option<Binding>,
     goal: GoalLook,
-    noted: Arc<Mutex<BTreeSet<String>>>,
+    pub(crate) noted: Arc<Mutex<BTreeSet<String>>>,
 }
 
 impl QueueForOpen {

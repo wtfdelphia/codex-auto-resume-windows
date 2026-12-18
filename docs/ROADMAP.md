@@ -1421,7 +1421,7 @@ Goals include:
 - preservation of exact-thread and fail-closed safety guarantees,
 - removal of the production Python core/runtime when ready.
 
-The Windows UI is **not** planned to move to Rust.
+The Windows UI is **not** planned to move to Rust in this release; v0.6.29 plans to replace it (below).
 
 The intended stack is:
 
@@ -1478,9 +1478,15 @@ The sixth beta of v0.6.27. In both editions: the setup program keeps a log of ev
 
 The seventh beta of v0.6.27, with what the sixth beta's live check found. In both editions: an update that had to close an open Dashboard ends with exactly one Dashboard, History's and Pending's column headers no longer flash black when you switch to them, during the load or after it, the finished page of an update stays until you close it, and the *Worked here* line shows "-" wherever the log cannot place a recovery. In the advanced edition the *Switch the Codex account* card no longer starts a short Codex process every few seconds.
 
-### v0.6.27-beta.8 🚧 — History as one timeline, each feature's last run and its logs, and steady memory (a pre-release)
+### v0.6.27-beta.8 ✅ — History as one timeline, each feature's last run and its logs, and steady memory (a pre-release)
 
 The eighth beta of v0.6.27, with three suggestions from [Discussion #76](https://github.com/songyb111-gachon/codex-auto-resume-windows/discussions/76) and the watcher's memory fix. In both editions: the watcher hands back the memory a check used for a moment, so it no longer grows by about 6.5 MiB a day, History is one timeline you can sort by a column heading and filter by conversation, kind, outcome and date, and the power action's card in Settings has a *View logs...* button. In the advanced edition *Start the 5-hour window early* says when it last started a window, how that request ended and the tokens it used where Codex reported them, *Sleep or shut down after tasks you pick* shows the same *Last time* line as Settings, and both, with *Check for updates once a week*, have a *View logs...* button.
+
+### v0.6.27-beta.9 🚧 — A watcher that stays light, a period of your own in History, and a quicker Dashboard (a pre-release)
+
+The ninth beta of v0.6.27. In both editions: the watcher no longer grows while the tray icon's light moves, History's date filter
+takes a period of your own, the Dashboard refreshes much faster with many saved recoveries, and the watcher keeps less of its
+record file in memory. In the advanced edition two features forget a conversation once it can no longer matter.
 
 ### v0.6.27 — The Rust core as the betas carry it
 
@@ -1525,6 +1531,11 @@ This is not intended to be the final full-system bug hunt.
 
 v0.6.29 is planned as the final comprehensive stabilization pass.
 
+On 2026-12-14 the maintainer decided that v0.6.29 also replaces the C# window: the Dashboard, the tray popup and the
+setup window are to be drawn by Rust instead of by WinForms and C#, and they keep what the window does today - Korean
+input, screen readers, the keyboard, DPI scaling and speed. Two one-page prototypes were compared, one on Direct2D and
+DirectWrite and one on an egui library, and which of them the release builds on is chosen at the start of v0.6.29.
+
 Expected focus includes:
 
 - race conditions and deadlocks,
@@ -1536,6 +1547,7 @@ Expected focus includes:
 - long-running watcher stability,
 - restart and sleep / resume,
 - Explorer restart,
+- the window drawn by Rust: Korean input, screen readers, the keyboard, DPI scaling and speed,
 - installer / update / repair / uninstall,
 - malformed or corrupted state,
 - Compatibility Registry cache/offline/failure behavior,
@@ -1558,6 +1570,8 @@ The intended final stack is:
 - **Rust** — recovery core and backend
 - **C# / .NET** — native Windows UI
 - **minimal PowerShell** — deployment-related work where it remains useful
+
+That is the stack of v0.6.27 and v0.6.28. From v0.6.29 the Windows UI is planned to be drawn by Rust too (see v0.6.29 above).
 
 Python is no part of the product from v0.6.27-alpha: nothing installed runs it. The tests - v0.6.26's suite, run
 against the Rust builds - and the scripts that build and check a release are still Python.
@@ -1818,8 +1832,13 @@ The seventh beta: one Dashboard after an update, and lists that never flash blac
 
         ↓
 
-v0.6.27-beta.8  🚧 In development → v0.6.27
+v0.6.27-beta.8  ✅ Released
 The eighth beta: History as one timeline, each feature's last run and its logs, and steady memory
+
+        ↓
+
+v0.6.27-beta.9  🚧 In development → v0.6.27
+The ninth beta: a watcher that stays light, a period of your own in History, and a quicker Dashboard
 + then the final: the Rust core as the betas carry it
 
         ↓

@@ -17,6 +17,11 @@ crate-type = ["cdylib", "rlib"]
 # names an export, `tick` or `worker` to panic once there. Never in a shipped build: tests/panic_feature.rs reads the
 # release DLL for the variable's name.
 panic-test = ["car_host_lib/panic-test"]
+# Seat advmem: the soak's memory probe over this edition, as car-host's feature of that name (CAR_SOAK_PROBE). Built only as
+# `cargo build --release --locked -p car-adv-host --features soak-probe --target-dir <a folder of its own>` for
+# tests/rustdiff/soak.py --edition advanced --probe; never in a shipped build: tests/panic_feature.rs reads the release
+# DLL for the variable.
+soak-probe = ["car-adv/soak-probe", "car_host_lib/soak-probe"]
 
 [dependencies]
 car-adv = { path = "../car-adv" }

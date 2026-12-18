@@ -43,6 +43,7 @@ pub mod retries;
 pub mod sessions;
 pub mod silent;
 pub mod steer;
+pub mod stopkept;
 pub mod subagent;
 pub mod supervise;
 pub mod updatecheck;

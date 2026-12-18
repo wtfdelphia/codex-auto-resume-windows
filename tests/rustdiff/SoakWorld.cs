@@ -179,7 +179,13 @@ namespace SoakWorld
         private static int AppServer()
         {
             string line;
-            while ((line = Console.In.ReadLine()) != null)
+#if ADVANCED
+            // thread/queue/add carries the continuation's own words: UTF-8, whatever this PC's console code page is.
+            TextReader asked = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
+#else
+            TextReader asked = Console.In;
+#endif
+            while ((line = asked.ReadLine()) != null)
             {
                 string method = Field(line, "method");
                 string id = RawField(line, "id");
@@ -205,6 +211,24 @@ namespace SoakWorld
                     string answer = WaitAck(box, key, 20);
                     result = "{\"deleted\":" + (answer == "deleted" ? "true" : "false") + "}";
                 }
+#if ADVANCED
+                // soak.py --edition advanced alone compiles this in: the advanced edition's marker-free continuation queues
+                // its message here, under a client id of its own. The driver, which is Codex's queue, reads the request.
+                else if (method == "thread/queue/add")
+                {
+                    string box = Outbox();
+                    string key = Guid.NewGuid().ToString();
+                    File.WriteAllText(Path.Combine(box, key + ".msg"), line, new UTF8Encoding(false));
+                    File.WriteAllText(Path.Combine(box, key + ".req"), "{\"op\":\"add\",\"id\":\"" + key + "\"}", new UTF8Encoding(false));
+                    if (WaitAck(box, key, 20) != "ok")
+                    {
+                        Console.Out.Write("{\"id\":" + id + ",\"error\":{\"code\":-32603,\"message\":\"refused\"}}\n");
+                        Console.Out.Flush();
+                        continue;
+                    }
+                    result = "{\"queuedSubmissionId\":\"" + key + "\"}";
+                }
+#endif
                 else
                 {
                     Console.Out.Write("{\"id\":" + id + ",\"error\":{\"code\":-32601,\"message\":\"unknown\"}}\n");

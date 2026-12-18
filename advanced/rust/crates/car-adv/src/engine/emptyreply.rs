@@ -358,8 +358,8 @@ pub fn empty(turn: Option<&Turn>) -> bool {
 type Shape = (String, Vec<(String, i64)>);
 
 #[derive(Default)]
-struct Memory {
-    seen: BTreeMap<String, (Shape, f64)>,
+pub(crate) struct Memory {
+    pub(crate) seen: BTreeMap<String, (Shape, f64)>,
     looked: Option<f64>,
 }
 
@@ -378,7 +378,7 @@ pub struct EmptyResponse {
     pub paths: Paths,
     binding: Option<Binding>,
     world: LookWorld,
-    memory: Arc<Mutex<Memory>>,
+    pub(crate) memory: Arc<Mutex<Memory>>,
 }
 
 /// `_Errand`: the look, run last in the tick.

@@ -100,3 +100,22 @@ fn the_release_dll_has_no_panic_wire() {
         );
     }
 }
+
+/// Seat advmem: the shipped advanced DLL carries no soak probe (the feature `soak-probe` names `CAR_SOAK_PROBE` and writes
+/// `rust_live` and `adv_cache`), as car-host's `the_release_dll_has_no_soak_probe` holds for the standard one; read as
+/// the panic wire is.
+#[test]
+fn the_release_dll_has_no_soak_probe() {
+    let Some(named) = std::env::var_os("CAR_CORE_DLL").filter(|value| !value.is_empty()) else {
+        eprintln!("CAR_CORE_DLL is not set: no release DLL to read");
+        return;
+    };
+    let bytes = std::fs::read(&named).unwrap_or_else(|error| panic!("{named:?}: {error}"));
+    for wire in [&b"CAR_SOAK_PROBE"[..], &b"rust_live"[..], &b"adv_cache"[..]] {
+        assert!(
+            !bytes.windows(wire.len()).any(|window| window == wire),
+            "{named:?} carries the soak probe's {:?}",
+            String::from_utf8_lossy(wire)
+        );
+    }
+}

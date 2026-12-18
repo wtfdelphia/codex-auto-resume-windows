@@ -40,7 +40,9 @@
     "final-fixes": "the v0.6.27 final's fixes from the beta.6 live check go into the final (maintainer 2026-12-12: beta.6 is the last beta; after its check the final ships)",
     "#76": "the maintainer 2026-12-14, Discussion #76 (DECISIONS.md 'Discussion #76 goes into beta.8', \"0.6.27 beta.8\uc5d0 \uac19\uc774 \ub123\uc790\"): History is one timeline of the recoveries and the advanced edition's completed messages, sortable by a column's heading and filtered by conversation, kind, outcome and date (seat hist76); History's filter words join every catalog (history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day, .none), and a tag file that holds a whole catalog carries them, every tag string kept",
     "picspeed": "maintainer 2026-12-14 ('이건 릴리즈랑은 상관없는 작업 아니야? / 지금 해두자', '생성 자체를 빠르게 할 방법은 없나'): the motion pictures are drawn stale-only and several plans at once, the scheduling in build/motion_pass.py outside the pictures' inputs; a tag test that reads the motion tool's source follows the code to its new file, every check kept",
-    "relay-mode": "fork owner (wtfdelphia) 2026-12-16, fork only and not an upstream maintainer decision: the default-off relay_mode setting (API key + relay setups); a tag test that pins the settings list, the catalogs or the wire shape counts the one field it adds, every assertion kept"
+    "relay-mode": "fork owner (wtfdelphia) 2026-12-16, fork only and not an upstream maintainer decision: the default-off relay_mode setting (API key + relay setups); a tag test that pins the settings list, the catalogs or the wire shape counts the one field it adds, every assertion kept",
+    "slow-runner": "main session 2026-12-15, listed for the maintainer's look (the dialog-overload precedent): v0.6.27-beta.8's release run 49315815861 failed a tag test whose probe measured the runner - the dialog-fade probe sampled 900 ms and a slow runner spent them before the fade's first step; the probe samples on until the dialog is opaque, every assertion kept (car-ci: a deadline that measures the runner becomes one that still catches the fault)",
+    "histrange": "maintainer 2026-12-15: History's date filter takes a period of the person's own (\"기록에서 최근 24시간 최근7일 최근30일 말고도 사용자가 지정한 값도 가능했으면 좋겠어\", both shapes; seat histrange, for the v0.6.27 final) - and, shown its inputs in the filter row, asked for a pop-up (\"저렇게 하지 말고 사용자 지정을 할 수 있는 팝업이 뜨게 해\") and approved it as drawn: Custom... opens the Custom period dialog, Last a number of hours or days back from now or Date range a first and a last calendar day; fourteen words join every catalog among History's filter words (history.filter.apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused, .to), a tag file that holds a whole catalog carries them and one that lists the window's dialogs lists this one, every tag string and assertion kept"
   },
   "classes": {
     "W-i": "the input or anchor follows a maintainer-decided interface change; every behavioural assertion is kept",
@@ -679,10 +681,11 @@
         "c96670d9a",
         "fe34802b4",
         "12a0bed14",
-        "25ee706fd"
+        "25ee706fd",
+        "72d71a8f8"
       ],
-      "sha256": "062f2fa05ab51271f2ebb2d8f08238dc5b1dd41cad7e7d58a9e37b3b9ea7e31c",
-      "keeps": "the tag's checks, and v0.6.26 and the v0.6.27 pre-releases through beta.7 join the shipped tags whose changelog entries must exist (stricter); the manifest namespaces also take Windows' SMI/2020/WindowsSettings, which the watcher host's manifest (gui/host.manifest, seat memfix2) names for its heapType - a name compared, never fetched, as the tag's 2005 and 2016 ones; every other address check stays exact"
+      "sha256": "9b3d39a60ad01c64c265cbc04dcca0718b16379b43c87b0582f3cf6343482e10",
+      "keeps": "the tag's checks, and v0.6.26 and the v0.6.27 pre-releases through beta.8 join the shipped tags whose changelog entries must exist (stricter); the manifest namespaces also take Windows' SMI/2020/WindowsSettings, which the watcher host's manifest (gui/host.manifest, seat memfix2) names for its heapType - a name compared, never fetched, as the tag's 2005 and 2016 ones; every other address check stays exact"
     },
     "tests/test_remote_debug_off.py": {
       "class": "W-d",
@@ -921,10 +924,10 @@
         "93a38d8d4",
         "68f499ad4",
         "3deb42a69",
-        "9fb3be16b"
+        "9fb3be16b", "855b1eaf1"
       ],
-      "sha256": "bfd2a4b1cb183c95d32acd3f2a10915056185845bd8cf00aae5fefec99a2fba2",
-      "keeps": "every tag check of the runner, release.yml and sync-ko.yml; release.yml's test job is the rest in 2 parts, its build needs [rust, test]; test.yml keeps every part's outcomes apart from its seconds, its rest's seconds reach the release lane's table, and HeldTests hold --held (every old test id held with its edition on its tree, or a finding; a skipped subtest or setUpClass held only by its whole test or class passing, a ledger holder only once reviewed, and tests/held_ledger.json naming what each skip names); from the switch (B) the parts, seconds, names and main-tree checks read test.yml's rest (both trees, the main half stripped as a promotion does), a dev run is at most 40 jobs with rust.yml's, and the Korean sync's splitter runs the Rust lane first; and (commit C, 2026-12-07) the refresh's part counts are read past the share argument; and (onewindowpython, kept from dev) the matrix reader evaluates a job's PARTS expression per edition and Python as GitHub expands it, while test.yml's 3.13/3.14/3.15 matrix it read went with the switch (seat gate2int); and (seat held2, gate 2, 2026-12-13) HeldTests add a python-lanes.yml outcomes rule (outcomes-<edition>-<part>: the old lanes on dev's tree, the report naming the trees a run proves) and its artifact names to the every-artifact-has-a-rule check - an addition only, every assertion kept",
+      "sha256": "6a6a920190ae4767821d4fe843866ff6c23bdbbe549e2d3dd50277a4273c8eaf",
+      "keeps": "every tag check of the runner, release.yml and sync-ko.yml; release.yml's test job is the rest in 2 parts, its build needs [rust, test]; test.yml keeps every part's outcomes apart from its seconds, its rest's seconds reach the release lane's table, and HeldTests hold --held (every old test id held with its edition on its tree, or a finding; a skipped subtest or setUpClass held only by its whole test or class passing, a ledger holder only once reviewed, and tests/held_ledger.json naming what each skip names); from the switch (B) the parts, seconds, names and main-tree checks read test.yml's rest (both trees, the main half stripped as a promotion does), a dev run is at most 40 jobs with rust.yml's, and the Korean sync's splitter runs the Rust lane first; and (commit C, 2026-12-07) the refresh's part counts are read past the share argument; and (onewindowpython, kept from dev) the matrix reader evaluates a job's PARTS expression per edition and Python as GitHub expands it, while test.yml's 3.13/3.14/3.15 matrix it read went with the switch (seat gate2int); and (seat held2, gate 2, 2026-12-13) HeldTests add a python-lanes.yml outcomes rule (outcomes-<edition>-<part>: the old lanes on dev's tree, the report naming the trees a run proves) and its artifact names to the every-artifact-has-a-rule check - an addition only, every assertion kept; and (2026-12-16, v0.6.27-beta.9) the deal's long file weighs ten times the number of files, not 1000 s, which 1,002 files outgrew - every assertion kept",
       "also": [
         "maintainerword"
       ]
@@ -1077,11 +1080,13 @@
         "e02231221",
         "76878b81f",
         "c355cf25a",
+        "d8b732a1a",
+        "343b7cc25",
         "67d7a0f15",
         "5646d0800"
       ],
-      "sha256": "61908a7744ccf8f768fbaeece2ce96bf512dc2b696ccc26d54108eb68bc822ba",
-      "keeps": "the tag's golden of the bridge's strings reply with one line added, power.unavailable.no_power_action after power.unavailable.privilege (O4, seat auditleft); every other string is the tag's; and, under decision 'beta-features' (6de56802b): the eight keys of the Worked here and Send route lines (compat.local, .counts, .none_yet, .meaning; compat.route, .queue, .app_server, .meaning, seat nusurf, NU13 and NU11) and the extended compat.meaning.COMPATIBLE are added, every tag string unchanged; and, under decision 'catjson' (44fa089e3): the three words car-words' beta.rs had held and seat catjson moved into every catalog - selfcheck.unknown_label and selfcheck.unknown_label.pointer after selfcheck.unpaired_after_update, reason.channel_not_taken after reason.usage_limit - are added, every tag string unchanged; and, under decision 'codex-wait' (43eccb34d): the three installer words installer.step.codex_wait, installer.steps.codex_wait and installer.done.plugin_left in their catalog places; and, under decision 'setupfive': installer.options.advanced_help_kept after installer.options.advanced_help; and, under decision '#76' (76878b81f, seat hist76): History's six filter words history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day and .none after history.empty; and, under decision 'beta-features' (c355cf25a; DECISIONS.md 'Discussion #76 goes into beta.8', seat logs76): logs.view, a feature card's View logs... button, after logs.note, every tag string unchanged; and, under decision 'relay-mode' (67d7a0f15, 5646d0800): relay mode's field.relay_mode and help.relay_mode added (67d7a0f15), and help.relay_mode's English then saying that a paused goal is set active only in a conversation the running Codex app does not have open, the usual continuation waiting up to 10 minutes while it carries the conversation on (5646d0800, the fork's relay-mode review fixes), every tag string unchanged"
+      "sha256": "6ee274b72f24ed50c9f05ce3bcdc75ba1f622e5284ae280e0ae836c063fb9cf6",
+      "keeps": "the tag's golden of the bridge's strings reply with one line added, power.unavailable.no_power_action after power.unavailable.privilege (O4, seat auditleft); every other string is the tag's; and, under decision 'beta-features' (6de56802b): the eight keys of the Worked here and Send route lines (compat.local, .counts, .none_yet, .meaning; compat.route, .queue, .app_server, .meaning, seat nusurf, NU13 and NU11) and the extended compat.meaning.COMPATIBLE are added, every tag string unchanged; and, under decision 'catjson' (44fa089e3): the three words car-words' beta.rs had held and seat catjson moved into every catalog - selfcheck.unknown_label and selfcheck.unknown_label.pointer after selfcheck.unpaired_after_update, reason.channel_not_taken after reason.usage_limit - are added, every tag string unchanged; and, under decision 'codex-wait' (43eccb34d): the three installer words installer.step.codex_wait, installer.steps.codex_wait and installer.done.plugin_left in their catalog places; and, under decision 'setupfive': installer.options.advanced_help_kept after installer.options.advanced_help; and, under decision '#76' (76878b81f, seat hist76): History's six filter words history.filter.all_conversations, .all_kinds, .all_outcomes, .clear, .day and .none after history.empty; and, under decision 'beta-features' (c355cf25a; DECISIONS.md 'Discussion #76 goes into beta.8', seat logs76): logs.view, a feature card's View logs... button, after logs.note; and, under decision 'histrange' (d8b732a1a and 343b7cc25, seat histrange, the maintainer 2026-12-15): the fourteen words of History's date filter's own period, history.filter.apply, .count, .custom, .days, .from, .last, .last_days, .last_days_one, .last_hours, .last_hours_one, .period, .range, .range_refused and .to, among History's filter words in key order; and, under decision 'relay-mode' (67d7a0f15, 5646d0800): relay mode's field.relay_mode and help.relay_mode added (67d7a0f15), and help.relay_mode's English then saying that a paused goal is set active only in a conversation the running Codex app does not have open, the usual continuation waiting up to 10 minutes while it carries the conversation on (5646d0800, the fork's relay-mode review fixes), every tag string unchanged"
     },
     "advanced/tests/test_advanced_page_accounts.py": {
       "class": "W-i",
@@ -2106,12 +2111,16 @@
     },
     "tests/test_gui_chrome_sources.py": {
       "class": "W-i",
-      "decision": "maintainerword",
+      "decision": "histrange",
       "commits": [
-        "d0da80e95"
+        "d0da80e95",
+        "343b7cc25"
       ],
-      "sha256": "6f2d8a0a5ed12522fc0d20422d4b9c6a59cb4d8ceb965217338752db82c18319",
-      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner"
+      "sha256": "886c95f07e4b260a9d658a52f7cb781f6594b51367fce418a9da599ac33199f0",
+      "keeps": "every test and assertion is the tag's; the table of the window's dialogs lists one more, History's Custom period dialog (gui/DashboardData.cs), with the Close button alone as the other dialogs that ask for an answer have; and only comments, docstrings and messages name the maintainer where they named the owner",
+      "also": [
+        "maintainerword"
+      ]
     },
     "tests/test_gui_chrome_window.py": {
       "class": "W-i",
@@ -2474,12 +2483,16 @@
     },
     "tests/test_gui_v0626_window_fixes.py": {
       "class": "W-i",
-      "decision": "maintainerword",
-      "commits": [
-        "d0da80e95"
+      "decision": "slow-runner",
+      "also": [
+        "maintainerword"
       ],
-      "sha256": "1e81d25785f321e557f75230900a7c1a39b33cb4b7fd8d96ea6cad6352e1781e",
-      "keeps": "every test and assertion is the tag's; only comments, docstrings and messages name the maintainer where they named the owner"
+      "commits": [
+        "d0da80e95",
+        "d726c9689"
+      ],
+      "sha256": "5c350ca46fc2cb9c5b771d738f953da59641d5097afbe39f222b0c546cbfc24e",
+      "keeps": "every test and assertion is the tag's; the dialog-fade probe samples on past its 900 ms until the dialog is opaque (10 s at most); comments, docstrings and messages name the maintainer where they named the owner"
     },
     "tests/test_gui_v064.py": {
       "class": "W-i",

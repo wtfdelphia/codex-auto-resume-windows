@@ -222,6 +222,10 @@ namespace CodexAutoResume
         /// Whether its list is open.
         internal bool Open { get { return drop != null; } }
 
+        /// Whether SelectedIndex is changing because an item was taken from its list (Pick), not by a key on the closed
+        /// drop-down or by the window's own code (v0.6.27: History's Custom... opens its dialog only when it is taken).
+        internal bool Taking { get; private set; }
+
         /// The item the highlight is on while the list is open: the one Enter takes.
         internal int Highlight { get { return highlight; } }
 
@@ -515,7 +519,9 @@ namespace CodexAutoResume
         {
             CloseList();
             if (index < 0 || index >= Items.Count || index == SelectedIndex) return;
-            SelectedIndex = index;
+            Taking = true;
+            try { SelectedIndex = index; }
+            finally { Taking = false; }
             OnSelectionChangeCommitted(EventArgs.Empty);
             AccessibilityNotifyClients(AccessibleEvents.ValueChange, -1);
         }
