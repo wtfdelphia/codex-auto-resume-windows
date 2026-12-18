@@ -184,6 +184,14 @@ def explain(reference, rust):
     want, got = text_of(reference), text_of(rust)
     if want == got:
         return None
+    if "relay_mode" not in want and "relay" in got:
+        # Relay mode's fields alone (a settings answer, ten thousand of them in one family): taking exactly those
+        # out settles it without walking every catalog for words the answer does not carry.
+        stripped, relay_fields = without_relay_fields(got)
+        if relay_fields and stripped == want:
+            return {"local": [], "catalog_entries": 0, "compatible_sentence": 0, "moved_words": 0,
+                    "setup_words": 0, "maker_sentence": 0, "history_words": 0, "logs76_words": 0,
+                    "relay_words": 0, "relay_fields": relay_fields}
     got, made = take_out(got, want)
     if got != want or not any(made.values()):
         return None
