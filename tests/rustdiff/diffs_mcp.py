@@ -257,7 +257,9 @@ class GoldenMcpDiff(McpBase):
     def _check(self, name: str, made: str):
         recorded = wg.recorded("mcp/%s.json" % name)
         self.assertIsNotNone(recorded, name)
-        if made != recorded:
+        # The golden is this checkout's (relay mode's fields and words in it); the reference's answer, which
+        # `mcp_both` returns, has no relay mode, so relay comes out of the golden exactly before comparing.
+        if made != recorded and nu13.without_relay(recorded, made) != made:
             at = next((index for index, (a, b) in enumerate(zip(made, recorded)) if a != b),
                       min(len(made), len(recorded)))
             self.fail("mcp/%s.json: Rust's document differs from the golden at character %d\ngolden: ...%s\nrust:   ...%s"
