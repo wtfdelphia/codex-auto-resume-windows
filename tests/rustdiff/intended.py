@@ -164,10 +164,25 @@ def verdict(entry, case: str, reference, rust) -> tuple[str, str]:
 def without_relay(rust, reference):
     """Rust's answer with relay mode's fields and catalog words taken out exactly, where the reference's answer has
     no relay mode; the answer itself otherwise. Objects are walked, text and bytes go through nu13's removal."""
-    from rustdiff import nu13
+    if not _has_relay(rust):
+        return rust
     if "relay_mode" in json.dumps(_json(reference), default=repr):
         return rust
     return _without_relay(rust, reference)
+
+
+def _has_relay(value) -> bool:
+    """Whether an answer carries relay mode's pieces at all; most answers do not, and they are judged as they stand
+    without walking them or dumping the reference."""
+    if isinstance(value, str):
+        return "relay" in value
+    if isinstance(value, (bytes, bytearray)):
+        return b"relay" in bytes(value)
+    if isinstance(value, dict):
+        return any("relay" in str(key) or _has_relay(each) for key, each in value.items())
+    if isinstance(value, (list, tuple)):
+        return any(_has_relay(each) for each in value)
+    return False
 
 
 def _without_relay(rust, reference):
@@ -183,7 +198,7 @@ def _without_relay(rust, reference):
             return nu13.without_relay(raw, reference).hex()
         return rust
     if isinstance(rust, (bytes, bytearray, str)):
-        return nu13.without_relay(rust, reference)
+        return nu13.without_relay(rust, reference) if _has_relay(rust) else rust
     if isinstance(rust, dict):
         out = {}
         for key, value in rust.items():

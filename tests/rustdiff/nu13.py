@@ -137,9 +137,16 @@ def spelled(value, level: int, modes) -> str:
     return text
 
 
+_SPELLINGS: dict = {}
+
+
 def spellings(value, level: int) -> list:
     """Every distinct way `value` can stand `level` strings deep."""
-    return sorted({spelled(value, level, modes) for modes in itertools.product((False, True), repeat=level + 1)})
+    key = (value, level)
+    if key not in _SPELLINGS:
+        _SPELLINGS[key] = sorted({spelled(value, level, modes)
+                                  for modes in itertools.product((False, True), repeat=level + 1)})
+    return _SPELLINGS[key]
 
 
 def escaped(text: str, level: int) -> str:
@@ -337,10 +344,12 @@ def without_relay_fields(text: str) -> tuple[str, int]:
     """`text` with relay mode's fields taken out where each stands exactly as relay mode lays it down
     (`RELAY_VALUES`, `relay_mode` false), at every level a stream nests them, with the separator that joins it to its
     neighbours; and how many came out. A field with any other value is left standing."""
+    if "relay" not in text:
+        return text, 0
     taken = 0
     for level in LEVELS:
         q = quote(level)
-        needle = q + "name" + q
+        needle = q + "relay_mode" + q
         at = 0
         while True:
             found = text.find(needle, at)
@@ -350,15 +359,15 @@ def without_relay_fields(text: str) -> tuple[str, int]:
             if found and text[found - 1] == "\\":
                 continue
             opening = text.rfind("{", 0, found)
-            if opening < 0 or text[opening + 1:found].strip(" \t\r\n") not in ("", "\\n", "\\r\\n"):
+            if opening < 0:
                 continue
             end = _value_span(text, opening, level)
             if end is None or _unwrapped(text[opening:end], level) != RELAY_DESCRIPTOR:
                 continue
-            following = _SEPARATOR.match(text[end:])
-            leading = _LEADING.search(text[:opening])
-            if following and following.end():
-                text = text[:opening] + text[end + following.end():]
+            following = _SEPARATOR.match(text, end)
+            leading = _LEADING.search(text, 0, opening)
+            if following and (following.end() - end):
+                text = text[:opening] + text[following.end():]
             elif leading:
                 text = text[:leading.start()] + text[end:]
             else:
@@ -377,7 +386,7 @@ def without_relay_fields(text: str) -> tuple[str, int]:
                 at = found + len(needle)
                 if found and text[found - 1] == "\\":
                     continue  # a quote of the level inside, not this level's key
-                colon = re.match(r"[ ]*:[ ]*", text[at:])
+                colon = re.match(r"[ ]*:[ ]*", text[at:at + 8])
                 if not colon:
                     continue
                 start = at + colon.end()
@@ -390,10 +399,10 @@ def without_relay_fields(text: str) -> tuple[str, int]:
                         continue
                 elif value != RELAY_VALUES[key]:
                     continue
-                following = _SEPARATOR.match(text[end:])
-                leading = _LEADING.search(text[:found])
-                if following and following.end():
-                    text = text[:found] + text[end + following.end():]
+                following = _SEPARATOR.match(text, end)
+                leading = _LEADING.search(text, 0, found)
+                if following and (following.end() - end):
+                    text = text[:found] + text[following.end():]
                 elif leading:
                     text = text[:leading.start()] + text[end:]
                 else:
@@ -412,8 +421,10 @@ def without_relay(data, reference=None):
     if want is not None and "relay_mode" in want:
         return data
     text = text_of(data)
+    if "relay" not in text:
+        return data
     text, _fields = without_relay_fields(text)
-    for ours, _old in pairs():
+    for ours, _old in pairs() if "relay_mode\"" in text or "field.relay_mode" in text or "help.relay_mode" in text else ():
         for key in RELAY_WORDS:
             value = ours.get(key)
             if value is None:
@@ -440,6 +451,8 @@ def without_local(data):
     use this: everywhere else the object is `take_out`'s to count and `judge`'s to judge, never dropped unjudged."""
     text = text_of(data)
     states = []
+    if "local" not in text:
+        return data, states
     # A whole file (a diagnostics bundle) also carries the compatibility view's `local` object, judged in the
     # status streams through settle; here it comes out exactly as take_out takes it, or the file could never match.
     for level in LEVELS:
@@ -455,7 +468,7 @@ def without_local(data):
             at = found + len(needle)
             if found and text[found - 1] == "\\":
                 continue
-            colon = re.match(r"[ ]*:[ ]*", text[at:])
+            colon = re.match(r"[ ]*:[ ]*", text[at:at + 8])
             if not colon:
                 continue
             start = at + colon.end()
@@ -465,10 +478,10 @@ def without_local(data):
                     and value.get("state") in ("unavailable", "none_yet", "counted")):
                 continue
             states.append(value["state"])
-            following = _SEPARATOR.match(text[end:])
-            leading = _LEADING.search(text[:found])
-            if following and following.end():
-                text = text[:found] + text[end + following.end():]
+            following = _SEPARATOR.match(text, end)
+            leading = _LEADING.search(text, 0, found)
+            if following and (following.end() - end):
+                text = text[:found] + text[following.end():]
             elif leading:
                 text = text[:leading.start()] + text[end:]
             else:
