@@ -183,8 +183,9 @@ def _short_wait(value) -> bool:
     (m15, m30, h1, h2, h3, h6), which the reference coerces to m15."""
     if not isinstance(value, str) or len(value) < 2 or value[0] not in "smh" or not value[1:].isdigit():
         return False
-    return value not in ("m15", "m30", "h1", "h2", "h3", "h6") and \
-        15 <= int(value[1:]) * {"s": 1, "m": 60, "h": 3600}[value[0]] <= 21600
+    seconds = int(value[1:]) * {"s": 1, "m": 60, "h": 3600}[value[0]]
+    return value not in ("m15", "m30", "h1", "h2", "h3", "h6") and 15 <= seconds <= 21600 and \
+        (seconds < 900 or value[0] == "s")
 
 
 def _has_relay(value) -> bool:
