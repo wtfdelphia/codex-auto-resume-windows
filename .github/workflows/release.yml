@@ -1,5 +1,8 @@
 name: release
 
+# Fork note (wtfdelphia/codex-auto-resume-windows): this comment registers the workflow
+# on the fork so workflow_dispatch can build and verify main without publishing.
+
 # Publishing runs here rather than on anyone's machine, so the artifact people download
 # is built from the tagged commit by a job whose whole input is public. Nothing is
 # uploaded from a developer's working tree, and no personal credential is involved: the
