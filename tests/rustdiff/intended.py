@@ -192,7 +192,15 @@ def _has_relay(value) -> bool:
     """Whether an answer carries relay mode's pieces at all; most answers do not, and they are judged as they stand
     without walking them or dumping the reference."""
     if isinstance(value, str):
-        return "relay" in value
+        if "relay" in value or "retry_wait" in value:
+            return True
+        if len(value) > 40 and len(value) % 2 == 0 and all(each in "0123456789abcdef" for each in value):
+            try:
+                raw = bytes.fromhex(value)
+            except ValueError:
+                return False
+            return b"relay_mode" in raw or b"retry_wait" in raw
+        return False
     if isinstance(value, (bytes, bytearray)):
         return b"relay" in bytes(value)
     if isinstance(value, dict):
