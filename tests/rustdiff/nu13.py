@@ -364,7 +364,7 @@ def without_relay_fields(text: str) -> tuple[str, int]:
         def kept(match):
             nonlocal taken
             seconds = int(match.group(4)) * {"s": 1, "m": 60, "h": 3600}[match.group(3)]
-            if not 15 <= seconds < 900:
+            if match.group(3) + match.group(4) in ("m15", "m30", "h1", "h2", "h3", "h6") or not 15 <= seconds <= 21600:
                 return match.group(0)
             taken += 1
             return match.group(0)[:match.start(3) - match.start()] + "m15" + match.group(0)[match.end(4) - match.start():]

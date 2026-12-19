@@ -179,10 +179,12 @@ def without_relay(rust, reference):
 
 
 def _short_wait(value) -> bool:
-    """A relay-only wait of steps 2-5: a duration of 15 seconds to under m15, which the reference coerces to m15."""
+    """A relay-only wait of steps 2-5: a duration of 15 seconds to h6 that is none of the reference's choices
+    (m15, m30, h1, h2, h3, h6), which the reference coerces to m15."""
     if not isinstance(value, str) or len(value) < 2 or value[0] not in "smh" or not value[1:].isdigit():
         return False
-    return 15 <= int(value[1:]) * {"s": 1, "m": 60, "h": 3600}[value[0]] < 900
+    return value not in ("m15", "m30", "h1", "h2", "h3", "h6") and \
+        15 <= int(value[1:]) * {"s": 1, "m": 60, "h": 3600}[value[0]] <= 21600
 
 
 def _has_relay(value) -> bool:
