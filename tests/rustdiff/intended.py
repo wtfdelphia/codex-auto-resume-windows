@@ -58,15 +58,15 @@ TALLY: Counter = Counter()
 INTENDED_SEEN: list[tuple[str, str, str]] = []  # (test id, entry id, case)
 
 
-_LOADED: dict = {}
+_CACHED: dict = {}
 
 
 def load(path: Path = FILE) -> list[dict]:
     # Held per case (ten thousand settings cases in one family): the file is read once, not per case.
     stamp = path.stat().st_mtime_ns
-    if _LOADED.get(path, (None,))[0] != stamp:
-        _LOADED[path] = (stamp, json.loads(path.read_text(encoding="utf-8")))
-    return _LOADED[path][1]
+    if _CACHED.get(path, (None,))[0] != stamp:
+        _CACHED[path] = (stamp, json.loads(path.read_text(encoding="utf-8")))
+    return _CACHED[path][1]
 
 
 def _json(value):
