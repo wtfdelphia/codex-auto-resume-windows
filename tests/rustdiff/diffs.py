@@ -23,7 +23,7 @@ import time
 import unittest
 
 import released
-from rustdiff import core, reference
+from rustdiff import core, nu13, reference
 
 ROOT = core.ROOT
 GOLDEN = ROOT / "tests" / "golden" / "bridge"
@@ -133,11 +133,12 @@ class DefaultsDiff(Base):
         self.assertEqual((expected.returncode, expected.stderr), (0, b""), expected.stderr[-2000:])
         self.assertEqual((actual.returncode, actual.stderr), (0, b""), actual.stderr[-2000:])
         reply = canonical(actual.stdout, rust_home)
-        self.assertEqual(reply, canonical(expected.stdout, reference_home), "the reply line differs from the tag's")
+        self.assertEqual(nu13.without_relay(reply, canonical(expected.stdout, reference_home)),
+                         canonical(expected.stdout, reference_home), "the reply line differs from the tag's")
         self.assertEqual(reply, golden_line("defaults"), "the reply line differs from tests/golden/bridge/defaults.json")
         written = (rust_home / "config" / "settings.json").read_bytes()
-        self.assertEqual(written, (reference_home / "config" / "settings.json").read_bytes(),
-                         "settings.json differs from the tag's")
+        theirs = (reference_home / "config" / "settings.json").read_bytes()
+        self.assertEqual(nu13.without_relay(written, theirs), theirs, "settings.json differs from the tag's")
         RECORD.append("defaults: reply %d bytes, settings.json %d bytes, identical to %s and to the golden"
                       % (len(reply), len(written), reference.TAG))
 

@@ -23,7 +23,7 @@ import tempfile
 from rustdiff import actworld as aw
 from rustdiff import bridgeworld as bw
 from rustdiff import cliworld as cw
-from rustdiff import core, intended, reference
+from rustdiff import core, intended, nu13, reference
 from rustdiff.diffs import RECORD
 from rustdiff.diffs_bridge_acting import ActingBase, first_difference, now
 import wiregolden as wg
@@ -93,8 +93,9 @@ class CliBase(ActingBase):
             ran.append((code, out, err, files, aw.state_dump(home), cw.normal_calls(calls)))
         (code, out, err, files, state, calls), (code2, out2, err2, files2, state2, calls2) = ran
         label = label or " ".join(str(each) for each in argv)
-        self.assertEqual(out2.decode("utf-8", "replace"), out.decode("utf-8", "replace"),
-                         "%s: stdout differs (reference stderr %r)" % (label, err[-800:]))
+        if out2 != out and not nu13.settle(self, label, out, out2):
+            self.assertEqual(out2.decode("utf-8", "replace"), out.decode("utf-8", "replace"),
+                             "%s: stdout differs (reference stderr %r)" % (label, err[-800:]))
         # Through the intended differences' rails (intended.py): the case's name is its argv, kind and world.
         named = " ".join(getattr(each, "__name__", str(each)) for each in argv)
         shown = json.dumps(world, sort_keys=True, default=str) if isinstance(world, dict) else (
@@ -109,7 +110,8 @@ class CliBase(ActingBase):
             if what == "the Host and Outside calls" and stop_asking(asked):
                 intended.held(self, "%s [%s] %s (calls)" % (named, kind, made_shown(made) if callable(world) else shown),
                               theirs, mine, "%s: %s" % (label, what))
-            elif mine != theirs:
+            elif mine != theirs and intended.without_relay(mine, theirs) != theirs and not (
+                    what == "the files written" and nu13.settle_files(self, named, mine, theirs)):
                 self.fail("%s: %s differ at %s (reference stderr %r)" % (label, what, first_difference(theirs, mine),
                                                                        err[-600:]))
         COUNTS["runs"] += 1

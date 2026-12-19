@@ -214,7 +214,8 @@ class ActingBase(BridgeBase):
                 # has landed, so its calls may be an entry's.
                 intended.held(self, label, theirs, mine)
                 continue
-            if mine != theirs:
+            if mine != theirs and intended.without_relay(mine, theirs) != theirs and not (
+                    what == "the files written" and nu13.settle_files(self, label, mine, theirs)):
                 self.fail("%s: %s differ at %s (reference stderr %r)" % (label, what, first_difference(theirs, mine),
                                                                        err[-600:]))
         COUNTS["streams"] += 1

@@ -632,6 +632,17 @@ AUDIT-v0628 line the maintainer has seen"). The rails:
   `CODEX_AR_PLANS` or `<worktree>/../plans/v0627-rust`; on CI the text check is skipped and says so -, every family and
   test there, every case stating two different results) and the four verdicts.
 
+The fork's relay mode (settings `relay_mode`, off by default; DECISIONS.md "Relay mode for API-key relay services
+(fork)") is not in v0.6.26: where the reference's answer has no relay mode, the comparison entry takes relay mode's
+fields (`relay_mode`, `relay_waits`, `relay_choices`, `relay_seconds`, `relay_custom`) and its two catalog words
+(`field.relay_mode`, `help.relay_mode`) out of Rust's answer exactly as they stand - `nu13.take_out` for a stream,
+`intended.without_relay` for an answer held as a value, `nu13.without_relay` for a file compared whole - as
+`without_added_words` takes the beta words out, so a drifted relay value (a `relay_mode` true among them) still
+differs. What relay mode leaves over, a catalog's word count two higher per count, `nu13.settle_counts` passes only
+where it is exactly that. A diagnostics bundle file also carries the compatibility view's `local` object: only the
+files-written comparison takes it out (`nu13.settle_files`), with its states judged under `<label> [nu13]` as a
+stream's are.
+
 Adding one (the F1-F22 and GF seats): fix in Rust with a test that fails before it; append the line to AUDIT-v0628.md
 under "Intended differences the maintainer accepted" (`2026-12-01, <seat> <sha>: <what now differs>, owner's answer <date>`);
 add a case to a diff (route it through `held`), run it once without an entry to read both answers from the DIFFER

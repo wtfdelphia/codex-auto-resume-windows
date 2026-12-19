@@ -202,14 +202,15 @@ class Nu13Parts(unittest.TestCase):
         made = nu13.explain(json.dumps(old, ensure_ascii=False), json.dumps(ours, ensure_ascii=False))
         self.assertEqual(made, {"local": [], "catalog_entries": len(nu13.ADDED), "compatible_sentence": 1,
                                 "moved_words": len(nu13.MOVED), "setup_words": len(nu13.SETUP), "maker_sentence": 1,
-                                "history_words": len(nu13.HISTORY), "logs76_words": len(nu13.LOGS76)})
+                                "history_words": len(nu13.HISTORY), "logs76_words": len(nu13.LOGS76),
+                                "relay_words": len(nu13.RELAY_WORDS), "relay_fields": 0})
 
     def test_counts_are_explained_only_by_exactly_the_words_added(self):
         from rustdiff import nu13
         kinds = nu13.added_per_catalog()
         self.assertEqual(kinds, {"catalog_entries": len(nu13.ADDED), "moved_words": len(nu13.MOVED),
                                  "setup_words": len(nu13.SETUP), "history_words": len(nu13.HISTORY),
-                                 "logs76_words": len(nu13.LOGS76)})
+                                 "logs76_words": len(nu13.LOGS76), "relay_words": len(nu13.RELAY_WORDS)})
         per = sum(kinds.values())
         judged = []
 

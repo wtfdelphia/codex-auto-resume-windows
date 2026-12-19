@@ -47,6 +47,16 @@ the installer's words, counted apart (`logs76_words`), and `judge` judges that c
 `settle_counts(test, label, pairs)` (seat gate1fix) is for an answer that counts a catalog's words rather than carrying
 them (the popup's `words.vocabulary`, the tray's `set_strings`): each Rust count must be the reference's plus exactly this
 checkout's added words (NU13's, the moved and the installer's), judged under the same three labels.
+
+The fork's relay mode (settings `relay_mode`, off by default; DECISIONS.md "Relay mode for API-key relay services
+(fork)") is not in v0.6.26 at all: Rust's settings, defaults, describe and status answers carry `relay_mode` and, beside
+the Custom waits' own lists, `relay_waits`, `relay_choices`, `relay_seconds` and `relay_custom`, and every catalog two
+words more (`field.relay_mode`, `help.relay_mode`). Where the reference has no relay mode, `take_out` takes exactly
+those out of Rust's text - each field only with the value relay mode lays down (`RELAY_VALUES`; `relay_mode` itself
+false, the default - a true one is a drift and stays), each word only as this checkout's catalogs say it - as `intended.without_added_words` takes the beta words out:
+a drifted value is left standing and the difference still fails. What is left over of relay mode - a count of a
+catalog's words two higher per count - `settle_counts` passes it in `judge` only where it is exactly
+`len(RELAY_WORDS)` times the number of counts, the same exactness as the fields coming out.
 """
 from __future__ import annotations
 
@@ -80,6 +90,22 @@ HISTORY = ("history.filter.all_conversations", "history.filter.all_kinds", "hist
            "history.filter.range_refused", "history.filter.to")
 # Seat logs76: a feature card's View logs... (gen_catalogs.LOGS76_WORDS).
 LOGS76 = ("logs.view",)
+# The fork's relay mode: its two catalog words, and the fields its answers carry beside v0.6.26's.
+RELAY_WORDS = ("field.relay_mode", "help.relay_mode")
+RELAY_FIELDS = ("relay_mode", "relay_waits", "relay_choices", "relay_seconds", "relay_custom")
+# The value each field stands with (ladder.previews(True), ladder.RELAY_LATER_WAITS and its seconds, the relay
+# Custom step's own-values spec as ownvalues.published says it); relay_mode is a bool, either way.
+# The field's own descriptor in a describe/schema answer, as an element of the fields list.
+RELAY_DESCRIPTOR = {"name": "relay_mode", "default": False, "type": "boolean", "group": "windows"}
+RELAY_VALUES = {
+    "relay_waits": {"conservative": [15, 30, 30, 30, 30], "normal": [5, 20, 20, 20, 20],
+                    "aggressive": [3, 18, 18, 18, 18]},
+    "relay_choices": ["s15", "s30", "m1", "m2", "m5", "m10", "m15", "m30", "h1", "h2", "h3", "h6"],
+    "relay_seconds": {"s15": 15, "s30": 30, "m1": 60, "m2": 120, "m5": 300, "m10": 600, "m15": 900, "m30": 1800,
+                      "h1": 3600, "h2": 7200, "h3": 10800, "h6": 21600},
+    "relay_custom": {"kind": "duration", "pattern": "^[smh][1-9][0-9]*$", "min": 15, "max": 21600,
+                     "units": ["s", "m", "h"]},
+}
 LEVELS = (3, 2, 1, 0)
 SEPARATORS = (", ", ",", ",\n  ", ",\n    ", ",\r\n  ")
 COLONS = (": ", ":")
@@ -111,9 +137,16 @@ def spelled(value, level: int, modes) -> str:
     return text
 
 
+_SPELLINGS: dict = {}
+
+
 def spellings(value, level: int) -> list:
     """Every distinct way `value` can stand `level` strings deep."""
-    return sorted({spelled(value, level, modes) for modes in itertools.product((False, True), repeat=level + 1)})
+    key = (value, level)
+    if key not in _SPELLINGS:
+        _SPELLINGS[key] = sorted({spelled(value, level, modes)
+                                  for modes in itertools.product((False, True), repeat=level + 1)})
+    return _SPELLINGS[key]
 
 
 def escaped(text: str, level: int) -> str:
@@ -151,6 +184,14 @@ def explain(reference, rust):
     want, got = text_of(reference), text_of(rust)
     if want == got:
         return None
+    if "relay_mode" not in want and "relay" in got:
+        # Relay mode's fields alone (a settings answer, ten thousand of them in one family): taking exactly those
+        # out settles it without walking every catalog for words the answer does not carry.
+        stripped, relay_fields = without_relay_fields(got)
+        if relay_fields and stripped == want:
+            return {"local": [], "catalog_entries": 0, "compatible_sentence": 0, "moved_words": 0,
+                    "setup_words": 0, "maker_sentence": 0, "history_words": 0, "logs76_words": 0,
+                    "relay_words": 0, "relay_fields": relay_fields}
     got, made = take_out(got, want)
     if got != want or not any(made.values()):
         return None
@@ -168,11 +209,12 @@ def take_out(got: str, want=None) -> tuple[str, dict]:
         if found:
             states += [each[0] for each in found]
             got = pattern.sub("", got)
-    entries = changed = moved = setup = maker = history = logs76 = 0
+    entries = changed = moved = setup = maker = history = logs76 = relay_words = 0
+    relay = want is None or "relay_mode" not in want
     for ours, old in pairs():
-        for key in ADDED + MOVED + SETUP + HISTORY + LOGS76:
+        for key in ADDED + MOVED + SETUP + HISTORY + LOGS76 + (RELAY_WORDS if relay else ()):
             value = ours.get(key)
-            if value is None:
+            if value is None or key not in got:
                 continue
             for level in LEVELS:
                 for key_text in spellings(key, level):
@@ -195,6 +237,8 @@ def take_out(got: str, want=None) -> tuple[str, dict]:
                                         history += count
                                     elif key in LOGS76:
                                         logs76 += count
+                                    elif key in RELAY_WORDS:
+                                        relay_words += count
                                     else:
                                         entries += count
                             # the last member of an object: its separator stands before it
@@ -213,14 +257,20 @@ def take_out(got: str, want=None) -> tuple[str, dict]:
                                             history += count
                                         elif key in LOGS76:
                                             logs76 += count
+                                        elif key in RELAY_WORDS:
+                                            relay_words += count
                                         else:
                                             entries += count
         box = [got]
         changed += put_back(ours, old, CHANGED, want, box)
         maker += put_back(ours, old, MAKER, want, box)
         got = box[0]
+    relay_fields = 0
+    if relay:
+        got, relay_fields = without_relay_fields(got)
     return got, {"local": states, "catalog_entries": entries, "compatible_sentence": changed, "moved_words": moved,
-                 "setup_words": setup, "maker_sentence": maker, "history_words": history, "logs76_words": logs76}
+                 "setup_words": setup, "maker_sentence": maker, "history_words": history, "logs76_words": logs76,
+                 "relay_words": relay_words, "relay_fields": relay_fields}
 
 
 def put_back(ours: dict, old: dict, key: str, want, box: list) -> int:
@@ -248,6 +298,243 @@ def put_back(ours: dict, old: dict, key: str, want, box: list) -> int:
     return count
 
 
+def _value_span(text: str, start: int, level: int) -> int | None:
+    """Where the JSON value at `start` in `text` (standing `level` strings deep) ends, or None where it does not parse
+    as one. A string's quote at this level is `quote(level)` not preceded by a further backslash (that would be a quote
+    of the level inside); braces and brackets inside a string are its text, not structure."""
+    q = quote(level)
+    if text.startswith(q, start):
+        at = start + len(q)
+        while True:
+            at = text.find(q, at)
+            if at < 0:
+                return None
+            if at == 0 or text[at - 1] != "\\":
+                return at + len(q)
+            at += 1
+    if start < len(text) and text[start] in "{[":
+        depth = 0
+        at = start
+        while at < len(text):
+            if text.startswith(q, at) and (at == 0 or text[at - 1] != "\\"):
+                end = _value_span(text, at, level)
+                if end is None:
+                    return None
+                at = end
+                continue
+            if text[at] in "{[":
+                depth += 1
+            elif text[at] in "}]":
+                depth -= 1
+                if depth == 0:
+                    return at + 1
+            at += 1
+        return None
+    match = re.match(r"[^,\s}\]\\]+", text[start:])
+    return start + match.end() if match else None
+
+
+def _unwrapped(text: str, level: int):
+    """The JSON value `text` (standing `level` strings deep) holds, or None where it holds none."""
+    try:
+        for _ in range(level):
+            text = json.loads('"%s"' % text)
+        return json.loads(text)
+    except (ValueError, TypeError):
+        return None
+
+
+_SEPARATOR = re.compile(r",(?:[ ]|\\r\\n[ ]*|\\n[ ]*|\r\n[ ]*|\n[ ]*)?")
+_LEADING = re.compile(r",(?:[ ]|\\r\\n[ ]*|\\n[ ]*|\r\n[ ]*|\n[ ]*)?$")
+
+
+def without_relay_fields(text: str) -> tuple[str, int]:
+    """`text` with relay mode's fields taken out where each stands exactly as relay mode lays it down
+    (`RELAY_VALUES`, `relay_mode` false), at every level a stream nests them, with the separator that joins it to its
+    neighbours; and how many came out. A field with any other value is left standing."""
+    if "relay" not in text and "retry_wait" not in text:
+        return text, 0
+    taken = 0
+    # A relay-only short wait kept in steps 2-5 (relay mode off, the value stored as it stands) reads in the
+    # reference as the step's default m15: its coerce knows no wait under m15 there.
+    for level in LEVELS:
+        q = re.escape(quote(level))
+        pattern = re.compile(q + r"(retry_wait_[2-5])" + q + r"([ ]*:[ ]*)" + q + r"([smh])([1-9][0-9]*)" + q)
+
+        def kept(match):
+            nonlocal taken
+            seconds = int(match.group(4)) * {"s": 1, "m": 60, "h": 3600}[match.group(3)]
+            if match.group(3) + match.group(4) in ("m15", "m30", "h1", "h2", "h3", "h6") or not 15 <= seconds <= 21600 or (seconds >= 900 and match.group(3) != "s"):
+                return match.group(0)
+            taken += 1
+            return match.group(0)[:match.start(3) - match.start()] + "m15" + match.group(0)[match.end(4) - match.start():]
+
+        text = pattern.sub(kept, text)
+    for level in LEVELS:
+        q = quote(level)
+        needle = q + "relay_mode" + q
+        at = 0
+        while True:
+            found = text.find(needle, at)
+            if found < 0:
+                break
+            at = found + len(needle)
+            if found and text[found - 1] == "\\":
+                continue
+            if q + "name" + q not in text[max(0, found - 24):found]:
+                continue  # a settings member, not the descriptor's name value; do not parse its whole object
+            opening = text.rfind("{", 0, found)
+            if opening < 0:
+                continue
+            end = _value_span(text, opening, level)
+            if end is None or _unwrapped(text[opening:end], level) != RELAY_DESCRIPTOR:
+                continue
+            following = _SEPARATOR.match(text, end)
+            leading = _LEADING.search(text, max(0, opening - 64), opening)
+            if following and (following.end() - end):
+                text = text[:opening] + text[following.end():]
+            elif leading:
+                text = text[:leading.start()] + text[end:]
+            else:
+                text = text[:opening] + text[end:]
+            taken += 1
+            at = opening
+    for level in LEVELS:
+        q = quote(level)
+        for key in RELAY_FIELDS:
+            needle = q + key + q
+            at = 0
+            while True:
+                found = text.find(needle, at)
+                if found < 0:
+                    break
+                at = found + len(needle)
+                if found and text[found - 1] == "\\":
+                    continue  # a quote of the level inside, not this level's key
+                colon = re.match(r"[ ]*:[ ]*", text[at:at + 8])
+                if not colon:
+                    continue
+                start = at + colon.end()
+                end = _value_span(text, start, level)
+                if end is None:
+                    continue
+                value = _unwrapped(text[start:end], level)
+                if key == "relay_mode":
+                    if value is not False:
+                        continue
+                elif value != RELAY_VALUES[key]:
+                    continue
+                following = _SEPARATOR.match(text, end)
+                leading = _LEADING.search(text, max(0, found - 64), found)
+                if following and (following.end() - end):
+                    text = text[:found] + text[following.end():]
+                elif leading:
+                    text = text[:leading.start()] + text[end:]
+                else:
+                    text = text[:found] + text[end:]
+                taken += 1
+                at = found
+    return text, taken
+
+
+def without_relay(data, reference=None):
+    """Rust's `data` (bytes or text) with relay mode's fields and catalog words taken out exactly, where the
+    reference's side has no relay mode; for a file or a reply a family compares whole rather than through `settle`."""
+    want = text_of(reference) if isinstance(reference, (bytes, bytearray, str)) else (
+        json.dumps(reference, default=repr) if reference is not None else None)
+    # Only relay mode's own pieces come out here, not NU13's: a whole-file comparison must not lose those unjudged.
+    if want is not None and "relay_mode" in want:
+        return data
+    text = text_of(data)
+    if "relay" not in text:
+        return data
+    text, _fields = without_relay_fields(text)
+    for ours, _old in pairs() if "relay_mode\"" in text or "field.relay_mode" in text or "help.relay_mode" in text else ():
+        for key in RELAY_WORDS:
+            value = ours.get(key)
+            if value is None:
+                continue
+            for level in LEVELS:
+                for key_text in spellings(key, level):
+                    for value_text in spellings(value, level):
+                        for colon in COLONS:
+                            piece = key_text + colon + value_text
+                            for trailing in sorted(SEPARATORS, key=len, reverse=True):
+                                text = text.replace(piece + escaped(trailing, level), "")
+                            for leading in sorted(SEPARATORS, key=len, reverse=True):
+                                for closing in ("}", "\n}", "\r\n}"):
+                                    text = text.replace(escaped(leading, level) + piece + escaped(closing, level),
+                                                        escaped(closing, level))
+    if isinstance(data, (bytes, bytearray)):
+        return text.encode("utf-8", "surrogateescape")
+    return text
+
+
+def without_local(data):
+    """Rust's `data` (bytes or text) with the compatibility view's `local` objects taken out exactly as `take_out`
+    takes them, and their states in order. Only a whole-file comparison (a diagnostics bundle, `settle_files`) may
+    use this: everywhere else the object is `take_out`'s to count and `judge`'s to judge, never dropped unjudged."""
+    text = text_of(data)
+    states = []
+    if "local" not in text:
+        return data, states
+    # A whole file (a diagnostics bundle) also carries the compatibility view's `local` object, judged in the
+    # status streams through settle; here it comes out exactly as take_out takes it, or the file could never match.
+    for level in LEVELS:
+        text, found = local_pattern(level).subn(lambda m: states.append(m.group(1)) or "", text)
+        # Pretty-printed (a bundle's indent): the same object, member by member.
+        q = quote(level)
+        needle = q + "local" + q
+        at = 0
+        while True:
+            found = text.find(needle, at)
+            if found < 0:
+                break
+            at = found + len(needle)
+            if found and text[found - 1] == "\\":
+                continue
+            colon = re.match(r"[ ]*:[ ]*", text[at:at + 8])
+            if not colon:
+                continue
+            start = at + colon.end()
+            end = _value_span(text, start, level)
+            value = _unwrapped(text[start:end], level) if end is not None else None
+            if not (isinstance(value, dict) and set(value) == {"state", "recovered", "failed", "neither", "last_day"}
+                    and value.get("state") in ("unavailable", "none_yet", "counted")):
+                continue
+            states.append(value["state"])
+            following = _SEPARATOR.match(text, end)
+            leading = _LEADING.search(text, max(0, found - 64), found)
+            if following and (following.end() - end):
+                text = text[:found] + text[following.end():]
+            elif leading:
+                text = text[:leading.start()] + text[end:]
+            else:
+                text = text[:found] + text[end:]
+            at = found
+    if isinstance(data, (bytes, bytearray)):
+        return text.encode("utf-8", "surrogateescape"), states
+    return text, states
+
+
+def settle_files(test, label: str, mine: dict, theirs: dict) -> bool:
+    """True where the files written differ only by relay mode's pieces and the bundle's `local` objects: relay comes
+    out exactly (`without_relay`), `local` comes out with its states judged by `judge` under `<label> [nu13]`, as a
+    stream's are. False (nothing judged) where anything else differs."""
+    stripped, states = {}, []
+    for name, data in mine.items():
+        data, found = without_local(without_relay(data, theirs.get(name)))
+        stripped[name] = data
+        states += found
+    if stripped != theirs:
+        return False
+    if states:
+        judge(test, label, {"local": states, "catalog_entries": 0, "compatible_sentence": 0, "moved_words": 0,
+                            "setup_words": 0, "maker_sentence": 0, "history_words": 0, "logs76_words": 0,
+                            "relay_words": 0, "relay_fields": 0})
+    return True
+
+
 def settle_stream(test, label: str, rust: bytes) -> bytes:
     """Seat b3int: Rust's side of a stream an intended entry judges whole (`<label>: stream`) with NU13's pieces and the
     moved words taken out, so the entry's digest holds what the entry is about; what was taken out is judged as
@@ -265,15 +552,22 @@ NO_SETUP = {"setup_words": 0}
 NO_MAKER = {"maker_sentence": 0}
 NO_HISTORY = {"history_words": 0}
 NO_LOGS76 = {"logs76_words": 0}
+NO_RELAY = {"relay_words": 0}
 
 
-def judge(test, label: str, made: dict) -> None:
+def judge(test, label: str, made: dict, relay_counts: int | None = None) -> None:
     """`made` (take_out's summary) through `intended.held`, each part that is not nothing under its own label: NU13's under
     `<label> [nu13]`, the moved words' count under `[catjson]`, the installer's words' under `[setup]`, the Korean
     Checked sentence under `[makerword]` and History's filter words under `[hist76]`."""
     from rustdiff import intended
     made = dict(made)
-    parts = [("catjson", UNMOVED, {"moved_words": made.pop("moved_words")}),
+    # Relay mode's fields and words came out exactly as they stand (take_out), as the beta words do. A count of a
+    # catalog's words (`settle_counts`) passes only where it is exactly relay mode's two words per count
+    # (`relay_counts` is that expected total); any other count is left to held under `[relay]`, where it differs.
+    relay_words = made.pop("relay_words", 0)
+    made.pop("relay_fields", 0)
+    parts = ([("relay", NO_RELAY, {"relay_words": relay_words})]
+             if relay_counts is not None and relay_words != relay_counts else []) + [("catjson", UNMOVED, {"moved_words": made.pop("moved_words")}),
              ("setup", NO_SETUP, {"setup_words": made.pop("setup_words")}),
              ("makerword", NO_MAKER, {"maker_sentence": made.pop("maker_sentence")}),
              ("hist76", NO_HISTORY, {"history_words": made.pop("history_words", 0)}),
@@ -294,7 +588,8 @@ def added_per_catalog() -> dict | None:
         added = [key for key in ours if key not in old]
         kinds = {"catalog_entries": sum(key in ADDED for key in added), "moved_words": sum(key in MOVED for key in added),
                  "setup_words": sum(key in SETUP for key in added), "history_words": sum(key in HISTORY for key in added),
-                 "logs76_words": sum(key in LOGS76 for key in added)}
+                 "logs76_words": sum(key in LOGS76 for key in added),
+                 "relay_words": sum(key in RELAY_WORDS for key in added)}
         if sum(kinds.values()) != len(added) or any(key not in ours for key in old) or found not in (None, kinds):
             return None
         found = kinds
@@ -316,7 +611,8 @@ def settle_counts(test, label: str, counts) -> bool:
     judge(test, label, {"local": [], "catalog_entries": kinds["catalog_entries"] * times, "compatible_sentence": 0,
                         "moved_words": kinds["moved_words"] * times, "setup_words": kinds["setup_words"] * times,
                         "maker_sentence": 0, "history_words": kinds["history_words"] * times,
-                        "logs76_words": kinds["logs76_words"] * times})
+                        "logs76_words": kinds["logs76_words"] * times,
+                        "relay_words": kinds["relay_words"] * times}, relay_counts=len(RELAY_WORDS) * times)
     return True
 
 

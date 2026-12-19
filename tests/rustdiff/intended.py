@@ -31,6 +31,12 @@ A word a beta lays into the bridge's `strings` (car-words `beta::TRANSLATED`, se
 Its own diff (diffs_auditleft `O4WordsDiff`) judges it in every language through `held`; every other stream of the bridge
 families takes exactly that `, "<key>": <sentence>` out of Rust's bytes before comparing (`without_added_words`), so any
 other difference there - and a sentence that drifted from its entry - still fails.
+
+The fork's relay mode (nu13.py) is taken out the same way at this entry: where the reference's answer has no
+`relay_mode`, Rust's answer is judged with relay mode's fields and catalog words removed
+exactly as they stand (`without_relay`), so a case that differs only by relay mode is EQUAL and anything else - a
+drifted relay value included - still differs. A count relay mode moves (a catalog's words) is not removed here; it is
+an intended entry's, judged where the count is made (nu13.settle_counts).
 """
 from __future__ import annotations
 
@@ -52,8 +58,15 @@ TALLY: Counter = Counter()
 INTENDED_SEEN: list[tuple[str, str, str]] = []  # (test id, entry id, case)
 
 
+_CACHED: dict = {}
+
+
 def load(path: Path = FILE) -> list[dict]:
-    return json.loads(path.read_text(encoding="utf-8"))
+    # Held per case (ten thousand settings cases in one family): the file is read once, not per case.
+    stamp = path.stat().st_mtime_ns
+    if _CACHED.get(path, (None,))[0] != stamp:
+        _CACHED[path] = (stamp, json.loads(path.read_text(encoding="utf-8")))
+    return _CACHED[path][1]
 
 
 def _json(value):
@@ -155,10 +168,104 @@ def verdict(entry, case: str, reference, rust) -> tuple[str, str]:
     return "INTENDED", entry["id"]
 
 
+def without_relay(rust, reference):
+    """Rust's answer with relay mode's fields and catalog words taken out exactly, where the reference's answer has
+    no relay mode; the answer itself otherwise. Objects are walked, text and bytes go through nu13's removal."""
+    if not _has_relay(rust):
+        return rust
+    if "relay_mode" in json.dumps(_json(reference), default=repr):
+        return rust
+    return _without_relay(rust, reference)
+
+
+def _short_wait(value) -> bool:
+    """A relay-only wait of steps 2-5: a duration of 15 seconds to h6 that is none of the reference's choices
+    (m15, m30, h1, h2, h3, h6), which the reference coerces to m15."""
+    if not isinstance(value, str) or len(value) < 2 or value[0] not in "smh" or not value[1:].isdigit():
+        return False
+    seconds = int(value[1:]) * {"s": 1, "m": 60, "h": 3600}[value[0]]
+    return value not in ("m15", "m30", "h1", "h2", "h3", "h6") and 15 <= seconds <= 21600 and \
+        (seconds < 900 or value[0] == "s")
+
+
+def _has_relay(value) -> bool:
+    """Whether an answer carries relay mode's pieces at all; most answers do not, and they are judged as they stand
+    without walking them or dumping the reference."""
+    if isinstance(value, str):
+        if "relay" in value or "retry_wait" in value:
+            return True
+        if len(value) > 40 and len(value) % 2 == 0 and all(each in "0123456789abcdef" for each in value):
+            try:
+                raw = bytes.fromhex(value)
+            except ValueError:
+                return False
+            return b"relay_mode" in raw or b"retry_wait" in raw
+        return False
+    if isinstance(value, (bytes, bytearray)):
+        return b"relay" in bytes(value)
+    if isinstance(value, dict):
+        return any("relay" in str(key) or (str(key) in ("retry_wait_2", "retry_wait_3", "retry_wait_4",
+                                                         "retry_wait_5") and _short_wait(each))
+                   or _has_relay(each) for key, each in value.items())
+    if isinstance(value, (list, tuple)):
+        return any(_has_relay(each) for each in value)
+    return False
+
+
+def _without_relay(rust, reference):
+    from rustdiff import nu13
+    if isinstance(rust, str) and len(rust) > 40 and len(rust) % 2 == 0 and all(
+            each in "0123456789abcdef" for each in rust):
+        # A file's bytes as hex (the settings families): relay mode's pieces come out of the file, then it is hex again.
+        try:
+            raw = bytes.fromhex(rust)
+        except ValueError:
+            raw = b""
+        if b"relay_mode" in raw:
+            return nu13.without_relay(raw, reference).hex()
+        return rust
+    if isinstance(rust, (bytes, bytearray, str)):
+        return nu13.without_relay(rust, reference) if _has_relay(rust) else rust
+    if isinstance(rust, dict):
+        out = {}
+        for key, value in rust.items():
+            if key in ("retry_wait_2", "retry_wait_3", "retry_wait_4", "retry_wait_5") and _short_wait(value):
+                # A relay-only short wait kept while relay mode is off; the reference coerces it to m15.
+                out[key] = "m15"
+                continue
+            if key in nu13.RELAY_FIELDS:
+                if key == "relay_mode" and value is False:
+                    continue
+                if _json(value) == nu13.RELAY_VALUES.get(key):
+                    continue
+            if key in nu13.RELAY_WORDS and value in _relay_sentences(key):
+                continue
+            out[key] = _without_relay(value, reference)
+        return out
+    if isinstance(rust, (list, tuple)):
+        return [_without_relay(each, reference) for each in rust
+                if not (isinstance(each, dict) and _json(each) == nu13.RELAY_DESCRIPTOR)]
+    return rust
+
+
+_RELAY_SENTENCES: dict | None = None
+
+
+def _relay_sentences(key: str) -> set:
+    """Every language's sentence for a relay catalog word, as this checkout's catalogs say it."""
+    global _RELAY_SENTENCES
+    if _RELAY_SENTENCES is None:
+        from rustdiff import nu13
+        _RELAY_SENTENCES = {word: {ours[word] for ours, _old in nu13.pairs() if word in ours}
+                            for word in nu13.RELAY_WORDS}
+    return _RELAY_SENTENCES.get(key, set())
+
+
 def held(test, case: str, reference, rust, message: str = "", entries=None) -> str:
     """Judge one case of the running unittest `test`; fail it on DIFFER or STALE. Returns the verdict."""
     family, name = test_name(test)
     entry = entry_for(family, name, case, entries)
+    rust = without_relay(rust, reference)
     found, why = verdict(entry, case, reference, rust)
     TALLY[found] += 1
     if entry is not None:

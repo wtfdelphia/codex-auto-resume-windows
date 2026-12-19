@@ -31,7 +31,7 @@ import tempfile
 
 from rustdiff import actworld as aw
 from rustdiff import bridgeworld as bw
-from rustdiff import core, maintainerword, nopy, nu13, reference
+from rustdiff import core, intended, maintainerword, nopy, nu13, reference
 from rustdiff.diffs import RECORD
 from rustdiff.diffs_bridge import TEMPLATES
 from rustdiff.diffs_bridge_acting import ActingBase, first_difference, now, write_file
@@ -165,7 +165,8 @@ class McpBase(ActingBase):
         self.assertEqual(code2, code, "%s: the exit code differs (reference stderr %r)" % (label, err[-600:]))
         for what, mine, theirs in (("the files written", files2, files), ("the state written", state2, state),
                                    ("the Host calls", calls2, calls)):
-            if mine != theirs:
+            if mine != theirs and intended.without_relay(mine, theirs) != theirs and not (
+                    what == "the files written" and nu13.settle_files(self, label, mine, theirs)):
                 self.fail("%s: %s differ at %s (reference stderr %r)" % (label, what, first_difference(theirs, mine),
                                                                        err[-600:]))
         COUNTS["streams"] += 1
@@ -256,7 +257,9 @@ class GoldenMcpDiff(McpBase):
     def _check(self, name: str, made: str):
         recorded = wg.recorded("mcp/%s.json" % name)
         self.assertIsNotNone(recorded, name)
-        if made != recorded:
+        # The golden is this checkout's (relay mode's fields and words in it); the reference's answer, which
+        # `mcp_both` returns, has no relay mode, so relay comes out of the golden exactly before comparing.
+        if made != recorded and nu13.without_relay(recorded, made) != made:
             at = next((index for index, (a, b) in enumerate(zip(made, recorded)) if a != b),
                       min(len(made), len(recorded)))
             self.fail("mcp/%s.json: Rust's document differs from the golden at character %d\ngolden: ...%s\nrust:   ...%s"
