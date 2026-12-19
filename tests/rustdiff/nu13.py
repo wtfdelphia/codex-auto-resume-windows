@@ -214,7 +214,7 @@ def take_out(got: str, want=None) -> tuple[str, dict]:
     for ours, old in pairs():
         for key in ADDED + MOVED + SETUP + HISTORY + LOGS76 + (RELAY_WORDS if relay else ()):
             value = ours.get(key)
-            if value is None:
+            if value is None or key not in got:
                 continue
             for level in LEVELS:
                 for key_text in spellings(key, level):
@@ -366,6 +366,8 @@ def without_relay_fields(text: str) -> tuple[str, int]:
             at = found + len(needle)
             if found and text[found - 1] == "\\":
                 continue
+            if q + "name" + q not in text[max(0, found - 24):found]:
+                continue  # a settings member, not the descriptor's name value; do not parse its whole object
             opening = text.rfind("{", 0, found)
             if opening < 0:
                 continue
@@ -373,7 +375,7 @@ def without_relay_fields(text: str) -> tuple[str, int]:
             if end is None or _unwrapped(text[opening:end], level) != RELAY_DESCRIPTOR:
                 continue
             following = _SEPARATOR.match(text, end)
-            leading = _LEADING.search(text, 0, opening)
+            leading = _LEADING.search(text, max(0, opening - 64), opening)
             if following and (following.end() - end):
                 text = text[:opening] + text[following.end():]
             elif leading:
@@ -408,7 +410,7 @@ def without_relay_fields(text: str) -> tuple[str, int]:
                 elif value != RELAY_VALUES[key]:
                     continue
                 following = _SEPARATOR.match(text, end)
-                leading = _LEADING.search(text, 0, found)
+                leading = _LEADING.search(text, max(0, found - 64), found)
                 if following and (following.end() - end):
                     text = text[:found] + text[following.end():]
                 elif leading:
@@ -487,7 +489,7 @@ def without_local(data):
                 continue
             states.append(value["state"])
             following = _SEPARATOR.match(text, end)
-            leading = _LEADING.search(text, 0, found)
+            leading = _LEADING.search(text, max(0, found - 64), found)
             if following and (following.end() - end):
                 text = text[:found] + text[following.end():]
             elif leading:
