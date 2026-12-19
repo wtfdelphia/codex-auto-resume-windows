@@ -178,6 +178,13 @@ def without_relay(rust, reference):
     return _without_relay(rust, reference)
 
 
+def _short_wait(value) -> bool:
+    """A relay-only wait of steps 2-5: a duration of 15 seconds to under m15, which the reference coerces to m15."""
+    if not isinstance(value, str) or len(value) < 2 or value[0] not in "smh" or not value[1:].isdigit():
+        return False
+    return 15 <= int(value[1:]) * {"s": 1, "m": 60, "h": 3600}[value[0]] < 900
+
+
 def _has_relay(value) -> bool:
     """Whether an answer carries relay mode's pieces at all; most answers do not, and they are judged as they stand
     without walking them or dumping the reference."""
@@ -186,7 +193,9 @@ def _has_relay(value) -> bool:
     if isinstance(value, (bytes, bytearray)):
         return b"relay" in bytes(value)
     if isinstance(value, dict):
-        return any("relay" in str(key) or _has_relay(each) for key, each in value.items())
+        return any("relay" in str(key) or (str(key) in ("retry_wait_2", "retry_wait_3", "retry_wait_4",
+                                                         "retry_wait_5") and _short_wait(each))
+                   or _has_relay(each) for key, each in value.items())
     if isinstance(value, (list, tuple)):
         return any(_has_relay(each) for each in value)
     return False
@@ -209,6 +218,10 @@ def _without_relay(rust, reference):
     if isinstance(rust, dict):
         out = {}
         for key, value in rust.items():
+            if key in ("retry_wait_2", "retry_wait_3", "retry_wait_4", "retry_wait_5") and _short_wait(value):
+                # A relay-only short wait kept while relay mode is off; the reference coerces it to m15.
+                out[key] = "m15"
+                continue
             if key in nu13.RELAY_FIELDS:
                 if key == "relay_mode" and value is False:
                     continue

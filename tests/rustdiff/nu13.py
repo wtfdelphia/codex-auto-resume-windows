@@ -352,9 +352,24 @@ def without_relay_fields(text: str) -> tuple[str, int]:
     """`text` with relay mode's fields taken out where each stands exactly as relay mode lays it down
     (`RELAY_VALUES`, `relay_mode` false), at every level a stream nests them, with the separator that joins it to its
     neighbours; and how many came out. A field with any other value is left standing."""
-    if "relay" not in text:
+    if "relay" not in text and "retry_wait" not in text:
         return text, 0
     taken = 0
+    # A relay-only short wait kept in steps 2-5 (relay mode off, the value stored as it stands) reads in the
+    # reference as the step's default m15: its coerce knows no wait under m15 there.
+    for level in LEVELS:
+        q = re.escape(quote(level))
+        pattern = re.compile(q + r"(retry_wait_[2-5])" + q + r"([ ]*:[ ]*)" + q + r"([smh])([1-9][0-9]*)" + q)
+
+        def kept(match):
+            nonlocal taken
+            seconds = int(match.group(4)) * {"s": 1, "m": 60, "h": 3600}[match.group(3)]
+            if not 15 <= seconds < 900:
+                return match.group(0)
+            taken += 1
+            return match.group(0)[:match.start(3) - match.start()] + "m15" + match.group(0)[match.end(4) - match.start():]
+
+        text = pattern.sub(kept, text)
     for level in LEVELS:
         q = quote(level)
         needle = q + "relay_mode" + q
